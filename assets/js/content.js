@@ -28,7 +28,7 @@ const HOURS = { gardens: null, sweifieh: null };
 
 // The restaurant's own photos (assets/img/s, AVIF and WebP at 480 and 960 px), by MakanE dish id: the studio set Saif sent on 10 Dec 2026 ('st-'),
 // then photos cut from its Instagram posts. Food only: promo posters are never dish photos. A dish without a line here uses its store photo, or a logo tile.
-// Studio photos not yet placed on a dish (used in the sufra section): st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
+// Studio photos without a matching dish on the store, kept for later: st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
 const PHOTOS = {
   // Studio photos from the restaurant (10 Dec 2026, "st-" files): one per single dish, sauce and salad.
   23359335: 'st-half-chicken-tikka',   // 2 Pieces Chicken Tikka (half chicken)
@@ -95,6 +95,13 @@ const PHOTOS = {
 // The same dish listed twice under two categories shares one photo.
 const SAME_DISH = { 34818923: 23359340, 23359348: 34818919, 34815875: 34818926 };
 
+// Build your sufra: three steps, each a list of MakanE ids (single dishes with a studio photo); 'on' marks the plates picked by default.
+const SUFRA = [
+  { key: 's1', ids: [23359335, 23359337, 34818919, 34818920, 34818933, 23359340], on: [23359335] },
+  { key: 's2', ids: [23359364, 23359396, 34802919, 23359398, 23359397, 27243904, 23359380], on: [23359364, 23359396] },
+  { key: 's3', ids: [23359392, 23359384, 23359377, 23359386, 23359391, 23359382, 23359388, 23359360], on: [23359392] }
+];
+
 // The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id.
 const SIGNATURE = [23503084, 23359335, 23359350, 34818924, 23359364, 34818926];
 
@@ -136,6 +143,12 @@ const TEXT = {
     mn_spicy: 'Can be made spicy', mn_legend: 'can be made spicy, just ask.', mn_off: 'Not available now',
     again_title: 'Order again', again_p: 'Your last basket on this phone: {n} · {t} JD',
     again_btn: 'Add it all to my basket', again_hide: 'Not now', again_done: 'Added to your basket',
+
+    sufra_eyebrow: 'Build your sufra', sufra_title: 'Your table, your way',
+    sufra_lead: 'Three steps, the way the counter asks. Tap the plates you want, then add them all at once.',
+    sufra_s1: 'The chicken', sufra_s2: 'Bread and dips', sufra_s3: 'Salads and sides',
+    sufra_your: 'Your sufra', sufra_n: '{n} plates', sufra_one: '1 plate', sufra_none: 'Pick a plate to start',
+    sufra_add: 'Add all to basket', sufra_added: 'On your sufra', sufra_pick: 'Pick {d}', sufra_unpick: 'Remove {d}',
 
     film_eyebrow: 'The mankal', film_title: 'Charcoal, not gas',
     film_1_w: 'Coals', film_1_p: 'Live charcoal under every piece. Since 1985.',
@@ -227,6 +240,16 @@ const TEXT = {
     mn_spicy: 'بتقدر تطلبها حارّة', mn_legend: 'بتقدر تطلبها حارّة، بس اطلب.', mn_off: 'غير متوفر حالياً',
     again_title: 'اطلب مرة ثانية', again_p: 'آخر سلة على هاد الجهاز: {n} · {t} د.أ',
     again_btn: 'ضيفها كلها على سلتي', again_hide: 'مش هلأ', again_done: 'انضافت على سلتك',
+
+    sufra_eyebrow: 'رتّب سفرتك', sufra_title: 'السفرة على ذوقك',
+
+    sufra_lead: 'ثلاث خطوات، زي ما بيسألك الكاشير. اختار الصحون اللي بدك ياها وضيفها كلها بكبسة وحدة.',
+
+    sufra_s1: 'الدجاج', sufra_s2: 'الخبز والصوصات', sufra_s3: 'السلطات والمقبلات',
+
+    sufra_your: 'سفرتك', sufra_n: '{n} صحون', sufra_one: 'صحن واحد', sufra_none: 'اختار صحن للبداية',
+
+    sufra_add: 'ضيف الكل على السلة', sufra_added: 'صارت على سفرتك', sufra_pick: 'اختار {d}', sufra_unpick: 'شيل {d}',
 
     film_eyebrow: 'المنقل', film_title: 'فحم، مش غاز',
     film_1_w: 'فحم', film_1_p: 'فحم حيّ تحت كل قطعة. من سنة ١٩٨٥.',
