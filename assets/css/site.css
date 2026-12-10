@@ -344,6 +344,59 @@ html[lang="ar"] .card .d { font-size: .9rem; line-height: 1.55; }
 .fly-x { transition: transform 620ms cubic-bezier(.3, 0, .6, 1); }
 .fly-y { transition: transform 620ms cubic-bezier(.4, -.4, .7, 1), opacity 200ms ease-in 420ms; }
 
+/* ---------- build your sufra: three steps of round plates. Cream on phones; from 900px the steps sit on the dark table (charcoal with a warm pool of light), and the fire band below continues it. ---------- */
+.sufra { padding: 40px 0 48px; }
+.sufra-steps { margin-top: 26px; display: grid; gap: 6px; }
+.sufra .step { display: grid; gap: 10px; padding: 18px 0 8px; border-top: 1px dashed var(--line); }
+.sufra .num { display: flex; align-items: baseline; gap: 12px; }
+.sufra .num b { font: 800 2.6rem/1 var(--display); color: var(--red); }
+.sufra .num span { font: 500 .8rem/1.2 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+html[lang="ar"] .sufra .num span { letter-spacing: 0; font-size: .95rem; }
+.sufra .plates { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 6px var(--gutter) 14px; margin: 0 calc(var(--gutter) * -1); scrollbar-width: none; }
+.sufra .plates::-webkit-scrollbar { display: none; }
+.plate { flex: 0 0 112px; scroll-snap-align: start; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; font: 500 .8rem/1.25 var(--text); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.plate .dish { position: relative; display: block; width: 112px; height: 112px; margin: 0 auto 9px; border-radius: 50%; overflow: hidden; background: var(--sand); box-shadow: 0 0 0 3px #fff, var(--shadow); transition: transform 260ms var(--spring), box-shadow 220ms var(--ease); }
+.plate .dish img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); display: block; }
+.plate .dish img.store { object-fit: contain; background: #fff; padding: 10%; transform: none; }
+.plate .tick { position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; transform: scale(0); transition: transform 240ms var(--spring); }
+.plate .tick svg { width: 16px; height: 16px; }
+.plate.on .dish { box-shadow: 0 0 0 3px var(--red), 0 0 0 7px rgba(200, 16, 46, .14), var(--shadow); }
+.plate.on .tick { transform: scale(1); }
+.plate.pop .dish { animation: plate-pop 420ms var(--spring); }
+@keyframes plate-pop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.plate b { display: block; font-weight: 500; }
+.plate small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; }
+.plate:focus-visible { outline: none; } .plate:focus-visible .dish { box-shadow: 0 0 0 3px var(--teal), var(--shadow); }
+@media (hover: hover) { .plate:hover .dish { transform: translateY(-3px); } }
+.sufra-sum { position: sticky; bottom: calc(var(--barh, 72px) + 10px); z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; padding: 14px 16px; background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow-up); }
+.sufra-sum .sum-text { display: grid; gap: 2px; min-width: 0; }
+.sufra-sum .sum-text span { font-size: .82rem; color: var(--muted); }
+.sufra-sum .sum-text b { font: 800 1.6rem/1 var(--display); color: var(--ink); }
+.sufra-sum .sum-text b small { font: 500 .8rem var(--text); color: var(--muted); }
+.sufra-sum .btn { white-space: nowrap; flex-shrink: 0; }
+.sufra-sum .btn-done { background: var(--open); color: #fff; display: inline-flex; align-items: center; gap: 8px; }
+.sufra-sum .btn-done svg { width: 18px; height: 18px; }
+.sufra-sum .btn[disabled] { opacity: .5; cursor: default; }
+@media (min-width: 900px) {
+  .sufra { position: relative; background: var(--char); color: #F7EFE3; padding: 72px 0 84px; isolation: isolate; overflow: hidden; }
+  .sufra::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: clamp(90px, 16vw, 200px); background: linear-gradient(180deg, var(--cream) 0%, rgba(251, 246, 236, .55) 38%, rgba(251, 246, 236, 0) 100%); pointer-events: none; }
+  .sufra::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 60% at 50% 70%, rgba(255, 138, 42, .14), transparent 70%), radial-gradient(40% 30% at 20% 100%, rgba(255, 138, 42, .10), transparent 70%); }
+  .sufra .eyebrow { color: var(--yellow); } .sufra .title { color: #F7EFE3; } .sufra .lead { color: rgba(247, 239, 227, .72); }
+  .sufra-steps { margin-top: 34px; gap: 0; }
+  .sufra .step { grid-template-columns: 150px 1fr; align-items: center; padding: 22px 0 10px; border-top-color: rgba(247, 239, 227, .14); }
+  .sufra .num { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .sufra .num b { font-size: 3.4rem; color: var(--yellow); }
+  .sufra .num span { color: rgba(247, 239, 227, .6); }
+  .sufra .plates { gap: 18px; padding: 8px 4px 16px; margin: 0; scroll-snap-type: none; flex-wrap: wrap; overflow: visible; }
+  .plate { flex-basis: 120px; color: #F7EFE3; }
+  .plate .dish { width: 120px; height: 120px; box-shadow: 0 0 0 3px rgba(247, 239, 227, .12), 0 18px 34px rgba(0, 0, 0, .55); }
+  .plate.on .dish { box-shadow: 0 0 0 3px var(--yellow), 0 0 0 8px rgba(245, 197, 24, .16), 0 18px 34px rgba(0, 0, 0, .55); }
+  .plate .tick { background: var(--yellow); color: var(--ink); }
+  .plate small { color: rgba(247, 239, 227, .6); }
+  .sufra-sum { position: static; margin-top: 22px; padding: 18px 22px; }
+  .sufra + .fire::before { display: none; }
+}
+
 /* ---------- the fire band: grill film, embers rising through the words ---------- */
 .fire { position: relative; background: var(--char); color: #F7EFE3; overflow: hidden; isolation: isolate; }
 /* Bridges: every dark chapter fades in from the cream above it and out into the cream below, so the eye is never hit by a hard edge. */

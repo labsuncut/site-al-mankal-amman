@@ -112,7 +112,7 @@
   function fly(from, id) {
     if (reduce) return;
     const to = innerWidth < 900 ? $('#bar-basket') : $('#basket-btn'); if (!to) return;
-    const card = from.closest('.card, .bk-line'), img = card && $('.card-ph img:not(.none img), .thumb img', card);
+    const card = from.closest('.card, .bk-line, .plate'), img = card && $('.card-ph img:not(.none img), .thumb img, .dish img', card);
     const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
     const x = document.createElement('i'); x.className = 'fly fly-x';
     const y = document.createElement('i'); y.className = 'fly-y'; y.style.display = 'block'; y.style.width = '100%'; y.style.height = '100%';
@@ -480,13 +480,53 @@
     const titles = { home: 'title_home', menu: 'title_menu', branches: 'title_branches', franchise: 'title_franchise' };
     if (titles[page]) document.title = t(titles[page]);
     litHero(); sizeLine();
-    renderRail(); renderGrid(false); renderMenuPage(false); renderAgain(); renderBasket(); renderHours(); renderReels(); syncChoices();
+    renderRail(); renderGrid(false); renderMenuPage(false); renderAgain(); renderBasket(); renderHours(); renderReels(); renderSufra(); syncChoices();
   }
   $('#lang').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
 
   // ---------- header line ----------
   const onScroll = () => body.classList.toggle('scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+
+  // ---------- build your sufra: three steps of round plates; picks are kept on the element, added to the basket in one tap ----------
+  const sufraSteps = $('#sufra-steps'), sufraSum = $('#sufra-sum');
+  const picks = new Set(); if (sufraSteps) SUFRA.forEach((st) => st.on.forEach((id) => { if (byId[id]) picks.add(String(id)); }));
+  function plateHtml(id) {
+    const it = byId[id]; if (!it) return '';
+    const p = photoOf(it), on = picks.has(String(id));
+    const img = p && p.own ? `<img src="assets/img/s/${p.own}-480.webp" srcset="assets/img/s/${p.own}-480.webp 480w, assets/img/s/${p.own}-960.webp 960w" sizes="132px" alt="" width="480" height="444" loading="lazy" decoding="async">` : p && p.store ? `<img class="store" src="${esc(p.store)}" alt="" loading="lazy">` : '';
+    return `<button class="plate${on ? ' on' : ''}" type="button" data-plate="${id}" aria-pressed="${on}" aria-label="${esc(t(on ? 'sufra_unpick' : 'sufra_pick', { d: it[lang] }))}"><span class="dish">${img}<i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></span><b>${esc(it[lang])}</b><small>${it.price.toFixed(2)} <span>${t('jd')}</span></small></button>`;
+  }
+  function renderSufra() {
+    if (!sufraSteps) return;
+    sufraSteps.innerHTML = SUFRA.map((st, i) => `<div class="step ap"><div class="num"><b>${i + 1}</b><span>${t('sufra_' + st.key)}</span></div><div class="plates" role="group" aria-label="${esc(t('sufra_' + st.key))}">${st.ids.map(plateHtml).join('')}</div></div>`).join('');
+    renderSufraSum();
+  }
+  function renderSufraSum(done) {
+    if (!sufraSum) return;
+    const ids = [...picks].filter((id) => byId[id]), sum = ids.reduce((a, id) => a + byId[id].price, 0);
+    const n = ids.length === 0 ? t('sufra_none') : ids.length === 1 ? t('sufra_one') : t('sufra_n', { n: ids.length });
+    sufraSum.innerHTML = `<div class="sum-text"><span>${t('sufra_your')} · ${n}</span><b>${sum.toFixed(2)} <small>${t('jd')}</small></b></div><button class="btn ${done ? 'btn-done' : 'btn-red'}" type="button" id="sufra-add"${ids.length ? '' : ' disabled'}>${done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}<span>${t(done ? 'sufra_added' : 'sufra_add')}</span></button>`;
+  }
+  if (sufraSteps) {
+    renderSufra();
+    sufraSteps.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-plate]'); if (!b) return;
+      const id = b.getAttribute('data-plate'), on = !picks.has(id);
+      if (on) picks.add(id); else picks.delete(id);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t(on ? 'sufra_unpick' : 'sufra_pick', { d: byId[id][lang] }));
+      if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      renderSufraSum();
+    });
+    let doneT = 0;
+    sufraSum.addEventListener('click', (e) => {
+      if (!e.target.closest('#sufra-add') || !picks.size) return;
+      const plates = [...picks].map((id) => $(`[data-plate="${id}"]`, sufraSteps)).filter(Boolean);
+      plates.forEach((pl, i) => setTimeout(() => setQty(pl.getAttribute('data-plate'), (basket[pl.getAttribute('data-plate')] || 0) + 1, $('img', pl) || pl), i * 90));
+      renderSufraSum(true); clearTimeout(doneT); doneT = setTimeout(() => renderSufraSum(false), 1800);
+    });
+  }
 
   // ---------- the hero film: the skewer loop and the small fire run only while the panel is on screen and after the curtain; a hand or a finger on it fans the coals ----------
   const mk = $('#hero-mankal');
