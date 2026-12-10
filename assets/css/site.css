@@ -407,7 +407,8 @@ html[lang="ar"] .sufra .num span { letter-spacing: 0; font-size: .95rem; }
 body[data-page="home"] .foot::before { display: none; }
 .foot-gap { height: clamp(90px, 14vw, 170px); }
 .fire-media { position: absolute; inset: 0; z-index: -1; }
-.fire-media video, .fire-media img { width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+/* The grill film carries the group's watermark in its bottom tenth: the frame is scaled from its top edge so that strip never enters the band. */
+.fire-media video, .fire-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: .55; transform: scale(1.14); transform-origin: 50% 0; }
 .fire-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26, 20, 16, .55), rgba(26, 20, 16, .2) 40%, rgba(26, 20, 16, .92)); }
 .fire .wrap { position: relative; z-index: 1; padding-top: clamp(96px, 16vw, 150px); padding-bottom: clamp(96px, 16vw, 150px); }
 .fire canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
