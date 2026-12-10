@@ -26,26 +26,71 @@ const BUSINESS = {
 // close may pass midnight (e.g. [660, 1500] is 11:00 to 01:00). While null, the branch cards say the hours are to be confirmed.
 const HOURS = { gardens: null, sweifieh: null };
 
-// The restaurant's own photos (assets/img/s, AVIF and WebP at 480 and 960 px, cut from its Instagram posts), by MakanE dish id.
-// Food only: the promo posters are not used as dish photos. A dish without a line here uses its store photo, or a logo tile.
+// The restaurant's own photos (assets/img/s, AVIF and WebP at 480 and 960 px), by MakanE dish id: the studio set Saif sent on 10 Dec 2026 ('st-'),
+// then photos cut from its Instagram posts. Food only: promo posters are never dish photos. A dish without a line here uses its store photo, or a logo tile.
+// Studio photos not yet placed on a dish (used in the sufra section): st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
 const PHOTOS = {
+  // Studio photos from the restaurant (10 Dec 2026, "st-" files): one per single dish, sauce and salad.
+  23359335: 'st-half-chicken-tikka',   // 2 Pieces Chicken Tikka (half chicken)
+  23359337: 'st-chicken-tikka-breast', // 1 Piece Breast Chicken Tikka
+  34818925: 'st-chicken-tikka-breast', // Diet Meal (one breast)
+  23359340: 'st-chicken-curry',        // Chicken Curry
+  34818933: 'st-butter-chicken',       // Butter Chicken
+  23359350: 'st-chicken-kebab',        // Chicken Kebab
+  34818920: 'st-chicken-kebab',        // Chicken Kebab (chicken meals)
+  34818921: 'st-chicken-kebab',        // Chicken Kebab Biryani
+  34818922: 'st-chicken-kebab',        // Chicken Kebab with Fries
+  34818919: 'st-shish-tawook',         // Shish Tawook
+  34818913: 'st-shish-tawook',         // Biryani Shish Tawook Meal
+  34818915: 'st-shish-tawook',         // Shish Tawook with Fries
+  34818926: 'st-chicken-tikka-sandwich',  // Tikka Sandwich
+  34818931: 'st-chicken-tikka-sandwich',  // Chicken Puri Tikka (meal)
+  34815879: 'st-chicken-tikka-sandwich',  // Tikka Puri Meal
+  34818928: 'st-chicken-kebab-sandwich',  // Chicken Kebab Sandwich
+  31892686: 'st-chicken-kebab-sandwich',  // Chicken Kebab Pouri
+  34818929: 'st-chicken-kebab-sandwich',  // Chicken Puri Chicken Kebab (meal)
+  34818927: 'st-shish-tawook-sandwich',   // Shish Tawook Sandwich
+  34818930: 'st-shish-tawook-sandwich',   // Chicken Puri Shish Tawook (meal)
+  23359364: 'st-puri-bread',           // Bouri Bread
+  23359360: 'st-plain-biryani-rice',   // Plain Biryani Rice
+  23359377: 'st-french-fries',         // French Fries
+  23359368: 'st-fried-kibbeh',         // Fried Kibbeh
+  23359370: 'st-cheese-sambousek',     // Cheese Sambousek
+  23359372: 'st-vegetable-sambousek',  // Vegetable Sambousek
+  23359382: 'st-spicy-turkish-salad',  // Spicy Turkish Salad
+  23359384: 'st-fattoush',             // Fattoush
+  23359386: 'st-tabbouleh',            // Tabbouleh
+  23359387: 'st-rocca-salad',          // Rocca Salad
+  23359388: 'st-coleslaw',             // Coleslaw Salad
+  23359390: 'st-baqdounieh',           // Baqdounsieh
+  23359391: 'st-eggplant-mutabbal',    // Mutabbal
+  27194244: 'st-beetroot-mutabbal',    // Beetroot Mutabbal
+  23359392: 'st-hummus',               // Hummus
+  23359393: 'st-cucumber-yogurt',      // Cucumber With Yoghurt
+  23359380: 'st-curry-sauce',          // Curry Sauce
+  23359396: 'st-garlic-dip',           // Garlic Dip
+  23359397: 'st-spicy-garlic-dip',     // Spicy Garlic Dip
+  23359398: 'st-smoked-garlic-dip',    // Smoked Garlic Dip
+  34802919: 'st-sumac-garlic-dip',     // Sumakye (sumac garlic)
+  27243904: 'st-tahini-sauce',         // Tarator Sauce (tahini)
+  23504857: 'st-half-chicken-tikka',   // Single meal (half chicken)
+  23505187: 'st-chicken-kebab',        // Rashmi Meal (1 kg kebab)
+  31892625: 'st-chicken-kebab-sandwich',  // Kombo Rashmi Pouri (2 kebab sandwiches)
+  23491157: 'st-chicken-tikka-sandwich',  // Ala Keefak Meal (2 sandwiches)
+  34818932: 'st-chicken-tikka-sandwich',  // Chicken Puri Mix
+  34802921: 'st-whole-chicken-tikka',  // Chicken & Fries Combo
+  34818916: 'st-whole-chicken-tikka',  // Chicken Biryani Combo
+  23506833: 'tikka-pieces',            // Chicken Carnival Meal
+  // Instagram photos (cut from the restaurant's posts): the meals and spreads, until Saif sends studio shots of them.
   23503084: 'spread-marble',      // Family Meal
-  23359335: 'chicken-tomato',     // 2 Pieces Chicken Tikka
-  23359350: 'kebab-teal',         // Chicken Kebab
   34818924: 'chicken-lemon',      // Tikka Master
-  23359364: 'puri',               // Bouri Bread
-  34818926: 'sandwich',           // Tikka Sandwich
-  34818919: 'tawook-teal',        // Shish Tawook
   23506487: 'spread-teal',        // Almankal Meal
   23513825: 'rice-legs',          // Double Meal
   23506593: 'tray-hands',         // Economic Meal
-  23359368: 'kibbeh',             // Fried Kibbeh
-  23359337: 'dip-hand',           // 1 Piece Breast
   34818917: 'chicken-board',      // Value Meal
   23598066: 'chicken-board-teal', // Giant Meal
   34818918: 'tikka-pieces',       // Chicken Carnival
-  23506618: 'plate-rice',         // Employee Meal
-  34818920: 'kebab-hand'          // Chicken Kebab (chicken meals)
+  23506618: 'plate-rice'          // Employee Meal
 };
 // The same dish listed twice under two categories shares one photo.
 const SAME_DISH = { 34818923: 23359340, 23359348: 34818919, 34815875: 34818926 };
