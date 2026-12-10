@@ -12,6 +12,8 @@
   const page = body.dataset.page || '';
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const session = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  // Showcase: Al Mankal shows its menu and prices here and takes orders by phone and in the branches. The basket code stays for the day ordering comes back; this switch is the body class.
+  const SHOW = body.classList.contains('showcase');
   const hasIO = 'IntersectionObserver' in window;
   if (!hasIO) body.classList.add('no-io');
 
@@ -84,6 +86,7 @@
   const plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const minus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
   function controlHtml(id) {
+    if (SHOW) return '';
     const q = basket[id] || 0;
     if (!q) return `<button class="add" type="button" data-add="${id}">${plus}<span>${t('add_btn')}</span></button>`;
     return `<div class="stepper" role="group" aria-label="${esc(t('qty'))}: ${esc(byId[id][lang])}"><button type="button" data-less="${id}" aria-label="${esc(t('less'))}">${minus}</button><span class="q" aria-live="polite">${q}</span><button type="button" data-more="${id}" aria-label="${esc(t('more'))}">${plus}</button></div>`;
@@ -253,6 +256,7 @@
   // ---------- order again: the last basket sent to checkout from this phone ----------
   function renderAgain() {
     const box = $('#again'); if (!box) return;
+    if (SHOW) { box.hidden = true; return; }
     let last = null;
     try { last = JSON.parse(store.get('mankal-last') || 'null'); } catch (e) { last = null; }
     const ids = last && last.items ? Object.keys(last.items).filter((id) => byId[id]) : [];
@@ -491,25 +495,28 @@
 
   // ---------- build your sufra: three steps of round plates; picks are kept on the element, added to the basket in one tap ----------
   const sufraSteps = $('#sufra-steps'), sufraSum = $('#sufra-sum');
-  const picks = new Set(); if (sufraSteps) SUFRA.forEach((st) => st.on.forEach((id) => { if (byId[id]) picks.add(String(id)); }));
+  const picks = new Set(); if (sufraSteps && !SHOW) SUFRA.forEach((st) => st.on.forEach((id) => { if (byId[id]) picks.add(String(id)); }));
   function plateHtml(id) {
     const it = byId[id]; if (!it) return '';
     const p = photoOf(it), on = picks.has(String(id));
     const img = p && p.own ? `<img src="assets/img/s/${p.own}-480.webp" srcset="assets/img/s/${p.own}-480.webp 480w, assets/img/s/${p.own}-960.webp 960w" sizes="132px" alt="" width="480" height="444" loading="lazy" decoding="async">` : p && p.store ? `<img class="store" src="${esc(p.store)}" alt="" loading="lazy">` : '';
+    if (SHOW) return `<div class="plate" role="listitem"><span class="dish">${img}</span><b>${esc(it[lang])}</b><small>${it.price.toFixed(2)} <span>${t('jd')}</span></small></div>`;
     return `<button class="plate${on ? ' on' : ''}" type="button" data-plate="${id}" aria-pressed="${on}" aria-label="${esc(t(on ? 'sufra_unpick' : 'sufra_pick', { d: it[lang] }))}"><span class="dish">${img}<i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></span><b>${esc(it[lang])}</b><small>${it.price.toFixed(2)} <span>${t('jd')}</span></small></button>`;
   }
   function renderSufra() {
     if (!sufraSteps) return;
-    sufraSteps.innerHTML = SUFRA.map((st, i) => `<div class="step ap"><div class="num"><b>${i + 1}</b><span>${t('sufra_' + st.key)}</span></div><div class="plates" role="group" aria-label="${esc(t('sufra_' + st.key))}">${st.ids.map(plateHtml).join('')}</div></div>`).join('');
+    sufraSteps.innerHTML = SUFRA.map((st, i) => `<div class="step ap"><div class="num"><b>${i + 1}</b><span>${t('sufra_' + st.key)}</span></div><div class="plates" role="${SHOW ? 'list' : 'group'}"${SHOW ? ' tabindex="0"' : ''} aria-label="${esc(t('sufra_' + st.key))}">${st.ids.map(plateHtml).join('')}</div></div>`).join('');
     renderSufraSum();
   }
   function renderSufraSum(done) {
     if (!sufraSum) return;
+    if (SHOW) { sufraSum.hidden = true; return; }
     const ids = [...picks].filter((id) => byId[id]), sum = ids.reduce((a, id) => a + byId[id].price, 0);
     const n = ids.length === 0 ? t('sufra_none') : ids.length === 1 ? t('sufra_one') : t('sufra_n', { n: ids.length });
     sufraSum.innerHTML = `<div class="sum-text"><span>${t('sufra_your')} · ${n}</span><b>${sum.toFixed(2)} <small>${t('jd')}</small></b></div><button class="btn ${done ? 'btn-done' : 'btn-red'}" type="button" id="sufra-add"${ids.length ? '' : ' disabled'}>${done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}<span>${t(done ? 'sufra_added' : 'sufra_add')}</span></button>`;
   }
-  if (sufraSteps) {
+  if (sufraSteps && SHOW) renderSufra();
+  if (sufraSteps && !SHOW) {
     renderSufra();
     sufraSteps.addEventListener('click', (e) => {
       const b = e.target.closest('[data-plate]'); if (!b) return;
