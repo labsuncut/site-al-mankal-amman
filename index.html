@@ -5,19 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- PREVIEW: noindex until Saif Khuffash approves the site. Remove this tag, the Disallow in robots.txt and X-Robots-Tag in _headers at launch. -->
   <meta name="robots" content="noindex, nofollow">
-  <title>Al Mankal Chicken Tikka | Order charcoal chicken in Amman</title>
-  <meta name="description" content="Al Mankal Chicken Tikka: chicken tikka, kebab and tawook over charcoal in Amman since 1985. Pick delivery or pickup, fill your basket, and order from Gardens or Sweifieh.">
-  <meta name="theme-color" content="#FBF6EC">
+  <title>Al Mankal Chicken Tikka | Charcoal chicken in Amman since 1985</title>
+  <meta name="description" content="Al Mankal Chicken Tikka: chicken tikka, kebab and tawook over charcoal in Amman since 1985. See the menu with prices, and find the Gardens and Sweifieh branches.">
+  <meta name="theme-color" content="#F5C518">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/barlow-condensed-latin-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=10">
+  <link rel="stylesheet" href="assets/css/site.css?v=13">
   <script src="assets/js/lang.js?v=7"></script>
-  <link rel="preload" as="image" href="assets/img/s/logo-760.webp">
-  <link rel="preload" as="image" href="assets/img/s/bed-cold.webp">
-  <link rel="preload" as="image" href="assets/img/s/bed-2.webp">
   <meta property="og:title" content="Al Mankal Chicken Tikka | On the coals since 1985">
-  <meta property="og:description" content="Chicken tikka grilled over real coals in Amman since 1985. Order from Gardens or Sweifieh.">
+  <meta property="og:description" content="Chicken tikka grilled over charcoal in Amman since 1985. Gardens and Sweifieh.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ar_JO">
@@ -36,24 +33,7 @@
   }
   </script>
 </head>
-<body data-page="home">
-  <!-- The entry: an ember falls onto the cold bed, the coals catch where it lands (the restaurant's own coals, cut from its grill film), a flame climbs and the logo rises out of it, the curtain lifts. Once per tab; Skip in the corner. -->
-  <div class="intro" id="intro">
-    <!-- Born from the coals: darkness, one ember in the bed, the coals catch from it, the fire film rises (the same fire as the hero), the emblem is lit by it, holds, and the whole scene opens into the page. -->
-    <div class="intro-stage" aria-hidden="true">
-      <i class="intro-impact"></i>
-      <div class="intro-bed" id="intro-bed">
-        <img src="assets/img/s/bed-cold.webp" alt="" width="720" height="150" decoding="sync" fetchpriority="high">
-        <div class="hole"><div class="hot"><img src="assets/img/s/bed-2.webp" alt="" width="720" height="150" decoding="sync" fetchpriority="high"><img src="assets/img/s/bed-1.webp" alt="" width="720" height="150"><img src="assets/img/s/bed-3.webp" alt="" width="720" height="150"></div></div>
-        <span class="glow"></span>
-      </div>
-      <video class="intro-flame" id="intro-flame" muted loop playsinline preload="auto" poster="assets/img/s/flame-still.webp" width="576" height="640"></video>
-      <canvas class="intro-fire" id="intro-sparks"></canvas>
-      <i class="intro-halo"></i>
-      <div class="intro-logo"><img src="assets/img/s/logo-760.webp" alt="" width="760" height="760" decoding="sync" fetchpriority="high"></div>
-    </div>
-    <button class="intro-skip" type="button" data-skip-intro data-t="skip_intro">Skip</button>
-  </div>
+<body class="showcase" data-page="home">
   <header class="head">
     <a class="skip" href="#menu" data-t="skip">Skip to the menu</a>
     <div class="wrap head-row">
@@ -79,7 +59,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-photo">
-          <!-- The hero visual: the restaurant's own skewer coming off the coals, a short seamless loop cut from its grill film (smoke drifting, embers under it), with small tongues of the fire film screen-blended low over the coals and live sparks. No name here: the intro has just said it. -->
+          <!-- The hero visual: the restaurant's own skewer coming off the coals, a short seamless loop cut from its grill film (smoke drifting, embers under it), with small tongues of the fire film screen-blended low over the coals and live sparks. -->
           <div class="mankal" id="hero-mankal" aria-hidden="true">
             <video class="coals" id="mankal-film" muted loop playsinline preload="none" poster="assets/img/s/skewer-still.webp" width="720" height="756"></video>
             <video class="flame" id="mankal-flame" muted loop playsinline preload="none" width="576" height="640"></video>
@@ -97,25 +77,10 @@
           <div class="fireline rise r3" aria-hidden="true"><span class="bed"><i></i></span><i class="tip"></i><b data-t="still_on">still on</b></div>
           <p class="hero-lead rise r3" data-t="lead">Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.</p>
 
-          <form class="order-card rise r4" id="order-card" action="#menu" aria-labelledby="oc-title">
-            <h2 id="oc-title" data-t="how">How do you want it?</h2>
-            <div class="seg-row">
-              <div class="seg" role="group" aria-label="Delivery or pickup" data-t-aria="mode_aria">
-                <button type="button" data-mode="delivery" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-t="delivery">Delivery</span></button>
-                <button type="button" data-mode="pickup" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span data-t="pickup">Pickup</span></button>
-              </div>
-              <p class="seg-label" id="from-label" data-t="from">From</p>
-              <div class="seg" role="group" aria-labelledby="from-label">
-                <button type="button" data-branch="gardens" aria-pressed="true" data-t="br_gardens">Gardens</button>
-                <button type="button" data-branch="sweifieh" aria-pressed="false" data-t="br_sweifieh">Sweifieh</button>
-              </div>
-            </div>
-            <div class="order-go">
-              <button class="btn btn-red" type="submit"><span data-t="start">Start my order</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
-              <button class="btn btn-line" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
-            </div>
-            <p class="note" data-t="mode_note">Address, phone and payment are confirmed on Al Mankal's own order page.</p>
-          </form>
+          <div class="order-go hero-go rise r4">
+            <a class="btn btn-red" href="#menu" id="hero-menu"><span data-t="see_menu">See the menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+            <button class="btn btn-line" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
+          </div>
         </div>
       </div>
     </section>
@@ -139,12 +104,12 @@
       </div>
     </section>
 
-    <!-- Build your sufra: three steps the way the counter asks, the restaurant's own plates (studio photos) and prices; the picks go into the basket in one tap. -->
+    <!-- The sufra: three rows of the restaurant's own plates (studio photos) with names and prices. Showcase only. -->
     <section class="sufra" id="sufra" aria-labelledby="sufra-title">
       <div class="wrap">
-        <p class="eyebrow ap" data-t="sufra_eyebrow">Build your sufra</p>
-        <h2 class="display title ap d1" id="sufra-title" data-t="sufra_title">Your table, your way</h2>
-        <p class="lead ap d2" data-t="sufra_lead">Three steps, the way the counter asks. Tap the plates you want, then add them all at once.</p>
+        <p class="eyebrow ap" data-t="sufra_eyebrow">The sufra</p>
+        <h2 class="display title ap d1" id="sufra-title" data-t="sufra_title">The whole table</h2>
+        <p class="lead ap d2" data-t="sufra_lead">Chicken off the coals, puri bread and dips, salads and sides.</p>
         <div class="sufra-steps" id="sufra-steps"></div>
         <div class="sufra-sum ap" id="sufra-sum" aria-live="polite"></div>
       </div>
@@ -187,7 +152,6 @@
             <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street</p>
             <p class="hours tbc" data-hours="gardens"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
             <div class="acts">
-              <a class="btn btn-red btn-small" href="#menu" data-pick="gardens" data-t="br_order">Order from here</a>
               <a class="btn btn-line btn-small" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a>
             </div>
           </article>
@@ -196,7 +160,6 @@
             <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
             <p class="hours tbc" data-hours="sweifieh"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
             <div class="acts">
-              <a class="btn btn-red btn-small" href="#menu" data-pick="sweifieh" data-t="br_order">Order from here</a>
               <a class="btn btn-line btn-small" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a>
             </div>
           </article>
@@ -298,8 +261,8 @@
     </aside>
   </div>
 
-  <script src="assets/js/content.js?v=7"></script>
+  <script src="assets/js/content.js?v=8"></script>
   <script src="assets/js/menu-data.js?v=7"></script>
-  <script src="assets/js/site.js?v=10"></script>
+  <script src="assets/js/site.js?v=12"></script>
 </body>
 </html>

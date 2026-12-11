@@ -47,20 +47,15 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
         errors.forEach((e) => problems.push(`${l} ${sz} ${p}: ${e}`));
         if (p === 'index.html') await page.screenshot({ path: join(out, `hero-${l}-${sz}.png`) });
         if (p === 'index.html') {
-          // Home: pick a category on the rail, add two dishes (one twice), open the basket and the hand-over screen, then the call sheet.
+          // Home: pick a category on the rail, check nothing sells, then the call sheet.
           await page.evaluate(() => { document.querySelectorAll('.tab')[3].click(); });
           await page.waitForTimeout(400);
-          await page.evaluate(() => { document.querySelectorAll('[data-add]')[0].click(); document.querySelectorAll('[data-add]')[1].click(); document.querySelectorAll('[data-more]')[0].click(); });
-          await page.waitForTimeout(900);
           await page.evaluate(() => document.querySelector('#menu').scrollIntoView());
           await page.waitForTimeout(400);
           await page.screenshot({ path: join(out, `menu-rail-${l}-${sz}.png`) });
-          await page.evaluate(() => document.querySelector(innerWidth < 900 ? '#bar-basket' : '#basket-btn').click()); await page.waitForTimeout(600);
-          await page.screenshot({ path: join(out, `basket-${l}-${sz}.png`) });
-          await page.click('#bk-go'); await page.waitForTimeout(400);
-          await page.screenshot({ path: join(out, `handover-${l}-${sz}.png`) });
-          await page.keyboard.press('Escape'); await page.waitForTimeout(500);
-          await page.evaluate(() => { try { localStorage.removeItem('mankal-basket'); } catch (e) {} });
+          // Showcase: no add button, stepper or basket may be visible anywhere on the page.
+          const shop = await page.evaluate(() => Array.from(document.querySelectorAll('[data-add], .stepper, .basket-btn, .bar-basket, #menu-for, .sufra-sum')).filter((e) => e.offsetParent).length);
+          if (shop) problems.push(`${l} ${sz} index.html: ${shop} ordering controls still visible`);
           await page.evaluate(() => scrollTo(0, 0));
           const tabs = await page.evaluate(() => document.querySelectorAll('.tab').length);
           if (tabs < 5) problems.push(`${l} ${sz} index.html: only ${tabs} menu tabs`);
@@ -76,10 +71,6 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           if (!(found > 0 && found < all)) problems.push(`${l} ${sz} menu.html: search for tikka shows ${found} of ${all} dishes`);
           await page.screenshot({ path: join(out, `menu-search-${l}-${sz}.png`) });
           await page.fill('#q', ''); await page.waitForTimeout(500);
-          await page.evaluate(() => { document.querySelectorAll('[data-add]')[0].click(); document.querySelectorAll('[data-add]')[2].click(); });
-          await page.waitForTimeout(900);
-          const count = await page.evaluate(() => (document.querySelector('#bar-total') || {}).textContent || '');
-          if (innerWidthLess(vp) && !/\d/.test(count)) problems.push(`${l} ${sz} menu.html: bar total empty after adding`);
           await page.evaluate(() => { try { localStorage.removeItem('mankal-basket'); } catch (e) {} });
         }
         // A full-page capture never scrolls, so the chapters would stay unrevealed: show them as a visitor would see them.

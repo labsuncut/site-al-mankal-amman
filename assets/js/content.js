@@ -117,8 +117,8 @@ const REELS = [
 const TEXT = {
   en: {
     lang_btn: 'عربي',
-    title_home: 'Al Mankal Chicken Tikka | Order charcoal chicken in Amman',
-    title_menu: 'Menu and ordering | Al Mankal Chicken Tikka',
+    title_home: 'Al Mankal Chicken Tikka | Charcoal chicken in Amman since 1985',
+    title_menu: 'Menu and prices | Al Mankal Chicken Tikka',
     title_branches: 'Branches | Al Mankal Chicken Tikka',
     title_franchise: 'Franchising | Al Mankal Chicken Tikka',
     skip: 'Skip to the menu', skip_main: 'Skip to content',
@@ -131,7 +131,7 @@ const TEXT = {
     lead: 'Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.',
     how: 'How do you want it?', mode_aria: 'Delivery or pickup',
     delivery: 'Delivery', pickup: 'Pickup', from: 'From',
-    start: 'Start my order', call: 'Call',
+    start: 'Start my order', see_menu: 'See the menu', call: 'Call',
     mode_note: "Address, phone and payment are confirmed on Al Mankal's own order page.",
 
     menu_eyebrow: 'The menu', menu_title: "What's on the coals today?",
@@ -144,8 +144,8 @@ const TEXT = {
     again_title: 'Order again', again_p: 'Your last basket on this phone: {n} · {t} JD',
     again_btn: 'Add it all to my basket', again_hide: 'Not now', again_done: 'Added to your basket',
 
-    sufra_eyebrow: 'Build your sufra', sufra_title: 'Your table, your way',
-    sufra_lead: 'Three steps, the way the counter asks. Tap the plates you want, then add them all at once.',
+    sufra_eyebrow: 'The sufra', sufra_title: 'The whole table',
+    sufra_lead: 'Chicken off the coals, puri bread and dips, salads and sides.',
     sufra_s1: 'The chicken', sufra_s2: 'Bread and dips', sufra_s3: 'Salads and sides',
     sufra_your: 'Your sufra', sufra_n: '{n} plates', sufra_one: '1 plate', sufra_none: 'Pick a plate to start',
     sufra_add: 'Add all to basket', sufra_added: 'On your sufra', sufra_pick: 'Pick {d}', sufra_unpick: 'Remove {d}',
@@ -189,8 +189,8 @@ const TEXT = {
     ft_made: 'Powered by FellowFlow', ft_preview: 'Preview, not yet public',
     bar_basket: 'Basket', bar_aria: 'Quick actions',
 
-    mn_eyebrow: 'Order online', mn_title: 'The menu',
-    mn_lead: "Everything on the grill, at the restaurant's own prices. Add to your basket, then checkout.",
+    mn_eyebrow: 'Gardens · Sweifieh', mn_title: 'The menu',
+    mn_lead: "Everything on the grill, at the restaurant's own prices.",
     mn_search: 'Search the menu', mn_empty: 'Nothing matches. Try another word.', mn_count: '{n} dishes',
     mn_note: 'Prices in Jordanian dinars, as listed by the restaurant. Delivery or pickup, cash on delivery.',
     mn_top: 'Back to top',
@@ -214,8 +214,8 @@ const TEXT = {
   },
   ar: {
     lang_btn: 'English',
-    title_home: 'المنقل تشكن تكا | اطلب دجاج على الفحم في عمّان',
-    title_menu: 'القائمة والطلب | المنقل تشكن تكا',
+    title_home: 'المنقل تشكن تكا | دجاج على الفحم في عمّان من 1985',
+    title_menu: 'القائمة والأسعار | المنقل تشكن تكا',
     title_branches: 'الفروع | المنقل تشكن تكا',
     title_franchise: 'الامتياز التجاري | المنقل تشكن تكا',
     skip: 'روح للقائمة', skip_main: 'روح للمحتوى',
@@ -228,7 +228,7 @@ const TEXT = {
     lead: 'تكا وكباب وطاووق على الفحم، مع خبز البوري والمثومة.',
     how: 'كيف بدك طلبك؟', mode_aria: 'توصيل أو استلام',
     delivery: 'توصيل', pickup: 'استلام', from: 'من فرع',
-    start: 'ابدأ طلبي', call: 'اتصل',
+    start: 'ابدأ طلبي', see_menu: 'شوف القائمة', call: 'اتصل',
     mode_note: 'العنوان والرقم والدفع بتأكدهم على صفحة الطلب الخاصة بالمنقل.',
 
     menu_eyebrow: 'القائمة', menu_title: 'شو على المنقل اليوم؟',
@@ -241,9 +241,9 @@ const TEXT = {
     again_title: 'اطلب مرة ثانية', again_p: 'آخر سلة على هاد الجهاز: {n} · {t} د.أ',
     again_btn: 'ضيفها كلها على سلتي', again_hide: 'مش هلأ', again_done: 'انضافت على سلتك',
 
-    sufra_eyebrow: 'رتّب سفرتك', sufra_title: 'السفرة على ذوقك',
+    sufra_eyebrow: 'السفرة', sufra_title: 'السفرة كاملة',
 
-    sufra_lead: 'ثلاث خطوات، زي ما بيسألك الكاشير. اختار الصحون اللي بدك ياها وضيفها كلها بكبسة وحدة.',
+    sufra_lead: 'دجاج من على الفحم، خبز بوري وصوصات، سلطات ومقبلات.',
 
     sufra_s1: 'الدجاج', sufra_s2: 'الخبز والصوصات', sufra_s3: 'السلطات والمقبلات',
 
@@ -290,8 +290,8 @@ const TEXT = {
     ft_made: 'Powered by FellowFlow', ft_preview: 'معاينة، غير منشور بعد',
     bar_basket: 'السلة', bar_aria: 'اختصارات',
 
-    mn_eyebrow: 'اطلب أونلاين', mn_title: 'القائمة',
-    mn_lead: 'كل اللي على المنقل بأسعار المطعم نفسها. ضيف على سلتك، وبعدين أتمّ الطلب.',
+    mn_eyebrow: 'الجاردنز · الصويفية', mn_title: 'القائمة',
+    mn_lead: 'كل اللي على المنقل بأسعار المطعم نفسها.',
     mn_search: 'ابحث في القائمة', mn_empty: 'ما في نتائج. جرّب كلمة ثانية.', mn_count: '{n} طبق',
     mn_note: 'الأسعار بالدينار الأردني كما حدّدها المطعم. توصيل أو استلام، والدفع كاش عند الاستلام.',
     mn_top: 'لفوق',
