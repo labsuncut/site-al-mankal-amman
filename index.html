@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/barlow-condensed-latin-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=13">
+  <link rel="stylesheet" href="assets/css/site.css?v=14">
   <script src="assets/js/lang.js?v=7"></script>
   <meta property="og:title" content="Al Mankal Chicken Tikka | On the coals since 1985">
   <meta property="og:description" content="Chicken tikka grilled over charcoal in Amman since 1985. Gardens and Sweifieh.">
@@ -33,7 +33,7 @@
   }
   </script>
 </head>
-<body class="showcase" data-page="home">
+<body data-page="home">
   <header class="head">
     <a class="skip" href="#menu" data-t="skip">Skip to the menu</a>
     <div class="wrap head-row">
@@ -48,10 +48,6 @@
         <a href="index.html#story" data-t="nav_story">Story</a>
       </nav>
       <button class="lang" id="lang" type="button" data-t="lang_btn">عربي</button>
-      <button class="basket-btn" id="basket-btn" type="button" aria-label="Basket" data-t-aria="nav_basket" aria-haspopup="dialog" aria-controls="basket">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18l-1.6 9.2a2 2 0 0 1-2 1.8H6.6a2 2 0 0 1-2-1.8L3 10z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        <span class="badge" id="basket-count" hidden>0</span>
-      </button>
     </div>
   </header>
 
@@ -77,7 +73,7 @@
           <div class="fireline rise r3" aria-hidden="true"><span class="bed"><i></i></span><i class="tip"></i><b data-t="still_on">still on</b></div>
           <p class="hero-lead rise r3" data-t="lead">Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.</p>
 
-          <div class="order-go hero-go rise r4">
+          <div class="hero-go rise r4">
             <a class="btn btn-red" href="#menu" id="hero-menu"><span data-t="see_menu">See the menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
             <button class="btn btn-line" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
           </div>
@@ -87,7 +83,6 @@
 
     <section class="menu" id="menu" aria-labelledby="menu-title">
       <div class="wrap">
-        <div class="again" id="again" hidden></div>
         <div class="menu-head">
           <div>
             <p class="eyebrow" data-t="menu_eyebrow">The menu</p>
@@ -95,7 +90,6 @@
           </div>
           <a class="btn btn-line" href="menu.html" data-t="full_menu">Full menu with search</a>
         </div>
-        <div class="for-pill" id="menu-for" data-change="#order-card"></div>
         <div class="rail-wrap">
           <div class="rail" id="rail" role="tablist" aria-label="Menu categories" data-t-aria="rail_aria"></div>
         </div>
@@ -111,7 +105,6 @@
         <h2 class="display title ap d1" id="sufra-title" data-t="sufra_title">The whole table</h2>
         <p class="lead ap d2" data-t="sufra_lead">Chicken off the coals, puri bread and dips, salads and sides.</p>
         <div class="sufra-steps" id="sufra-steps"></div>
-        <div class="sufra-sum ap" id="sufra-sum" aria-live="polite"></div>
       </div>
     </section>
 
@@ -174,10 +167,10 @@
           <p class="year" aria-hidden="true" data-count="1985">1985</p>
           <div>
             <p class="eyebrow ap" data-t="st_eyebrow">The story</p>
-            <h2 class="display ap d1" id="st-title" data-t="st_title">It started with one grill</h2>
-            <p class="ap d2" data-t="st_p1">In 1985 a charcoal grill was lit in Amman and the first chicken tikka went on it. The smoke drew a queue, and the queue never really left.</p>
-            <p class="ap d3" data-t="st_p2">Forty-one years later the coals are still lit the same way, in two branches, for the same city.</p>
-            <span class="draft ap d4" data-t="st_draft">Draft: the real story will be written with the family.</span>
+            <h2 class="display ap d1" id="st-title" data-t="st_title">Grilling for Amman</h2>
+            <p class="ap d2" data-t="st_p1">Al Mankal has served charcoal-grilled chicken in Amman since 1985.</p>
+            <p class="ap d3" data-t="st_p2">Today it has two branches, in Gardens and in Sweifieh.</p>
+            <span class="draft ap d4" data-t="st_draft">Draft: the full story will be written with Al Mankal.</span>
           </div>
         </div>
       </div>
@@ -199,7 +192,6 @@
       <div class="foot-grid">
         <div>
           <a class="brand" href="./" aria-label="Al Mankal Chicken Tikka, home"><img src="assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
-          <p class="note" style="color:inherit" data-t="ft_order_note">Checkout and payment run on the restaurant's own order page.</p>
           <p class="ft-tel"><a dir="ltr" href="tel:+96265540555">06 554 0555</a> <span data-t="ft_one">· both branches</span></p>
           <p><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
         </div>
@@ -228,7 +220,6 @@
 
   <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
     <button type="button" id="bar-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></button>
-    <button type="button" class="bar-basket" id="bar-basket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18l-1.6 9.2a2 2 0 0 1-2 1.8H6.6a2 2 0 0 1-2-1.8L3 10z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span id="bar-label" data-t="bar_basket">Basket</span><span class="bar-total" id="bar-total" hidden></span></button>
     <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span data-t="call">Call</span></button>
   </nav>
 
@@ -247,22 +238,8 @@
     </div>
   </div>
 
-  <!-- The basket: lives in localStorage, rendered by site.js. Checkout hands over to the restaurant's MakanE order page. -->
-  <div class="drawer" id="basket" role="dialog" aria-modal="true" aria-labelledby="bk-title" hidden>
-    <div class="drawer-back" data-close-basket></div>
-    <aside class="drawer-panel">
-      <header class="drawer-head">
-        <h2 class="display" id="bk-title" data-t="bk_title">Your basket</h2>
-        <span class="drawer-count" id="bk-count"></span>
-        <button class="x" type="button" data-close-basket aria-label="Close" data-t-aria="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      </header>
-      <div class="drawer-body" id="bk-body"></div>
-      <footer class="drawer-foot" id="bk-foot"></footer>
-    </aside>
-  </div>
-
-  <script src="assets/js/content.js?v=8"></script>
-  <script src="assets/js/menu-data.js?v=7"></script>
-  <script src="assets/js/site.js?v=12"></script>
+  <script src="assets/js/content.js?v=9"></script>
+  <script src="assets/js/menu-data.js?v=8"></script>
+  <script src="assets/js/site.js?v=13"></script>
 </body>
 </html>
