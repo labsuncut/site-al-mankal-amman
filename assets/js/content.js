@@ -142,10 +142,10 @@ const TEXT = {
     sufra_lead: 'Chicken off the coals, puri bread and dips, salads and sides.',
     sufra_s1: 'The chicken', sufra_s2: 'Bread and dips', sufra_s3: 'Salads and sides',
 
-    film_eyebrow: 'The mankal', film_title: 'Charcoal, not gas',
-    film_1_w: 'Coals', film_1_p: 'Live charcoal under every piece. Since 1985.',
-    film_2_w: 'Chicken', film_2_p: 'Whole chicken, pressed on the grate. A quarter, a half, or a tray.',
-    film_3_w: 'Puri', film_3_p: 'Puffed bread, fried to order. With every meal.',
+    film_eyebrow: 'The mankal', film_title: 'Cooked over charcoal',
+    film_1_w: 'Coals', film_1_p: 'In Amman since 1985.',
+    film_2_w: 'Chicken', film_2_p: 'Chicken tikka by the piece: a quarter, a half, or a family meal.',
+    film_3_w: 'Puri', film_3_p: 'Fried puri bread, in the sandwiches and with the meals.',
     film_4_w: 'Sides', film_4_p: 'Garlic dip, hummus, salad and biryani rice.',
 
     reels_eyebrow: 'From the kitchen', reels_title: 'See it before you taste it',
@@ -184,10 +184,10 @@ const TEXT = {
     bp_map_title: 'Map of the {b} branch',
 
     fp_eyebrow: 'Franchising', fp_title: 'Carry the fire',
-    fp_lead: 'Forty-one years of charcoal tikka in Amman. The next grill could be yours.',
+    fp_lead: 'Charcoal chicken tikka in Amman since 1985. The next grill could be yours.',
     fp_why_t: 'Why Al Mankal',
     fp_1_t: 'A name Amman knows', fp_1_p: 'Since 1985, two branches, one reputation built plate by plate.',
-    fp_2_t: 'A simple menu', fp_2_p: 'Chicken tikka, sandwiches, meals and mezze. Easy to run, easy to love.',
+    fp_2_t: 'A simple menu', fp_2_p: 'Chicken tikka, sandwiches, meals and mezze.',
     fp_3_t: 'Charcoal craft', fp_3_p: 'The grill is the brand, and it travels.',
     fp_talk_t: "Let's talk", fp_talk_p: "Tell us who you are and where you'd open. Everything else is a conversation.",
     fp_call: 'Call', fp_fb: 'Message us on Facebook',
@@ -226,10 +226,10 @@ const TEXT = {
 
     sufra_s1: 'الدجاج', sufra_s2: 'الخبز والصوصات', sufra_s3: 'السلطات والمقبلات',
 
-    film_eyebrow: 'المنقل', film_title: 'فحم، مش غاز',
-    film_1_w: 'فحم', film_1_p: 'فحم حيّ تحت كل قطعة. من سنة ١٩٨٥.',
-    film_2_w: 'دجاج', film_2_p: 'دجاج كامل مفروش على الشبك. ربع، نص، أو صينية.',
-    film_3_w: 'بوري', film_3_p: 'خبز منفوخ، مقلي عالطلب. مع كل وجبة.',
+    film_eyebrow: 'المنقل', film_title: 'مشوي على الفحم',
+    film_1_w: 'فحم', film_1_p: 'في عمّان من سنة ١٩٨٥.',
+    film_2_w: 'دجاج', film_2_p: 'تشكن تكا بالقطعة: ربع، نص، أو وجبة عائلية.',
+    film_3_w: 'بوري', film_3_p: 'خبز بوري مقلي، بالساندويشات ومع الوجبات.',
     film_4_w: 'مقبلات', film_4_p: 'مثومة، حمص، سلطة ورز برياني.',
 
     reels_eyebrow: 'من المطبخ', reels_title: 'شوفها قبل ما تدوقها',
@@ -268,10 +268,10 @@ const TEXT = {
     bp_map_title: 'خريطة فرع {b}',
 
     fp_eyebrow: 'الامتياز التجاري', fp_title: 'احمل الشعلة',
-    fp_lead: 'واحد وأربعين سنة تكا فحم في عمّان. المنقل الجاي ممكن يكون إلك.',
+    fp_lead: 'تشكن تكا على الفحم في عمّان من سنة ١٩٨٥. المنقل الجاي ممكن يكون إلك.',
     fp_why_t: 'ليش المنقل',
     fp_1_t: 'اسم عمّان بتعرفه', fp_1_p: 'منذ ١٩٨٥، فرعين، وسمعة انبنت طبق ورا طبق.',
-    fp_2_t: 'قائمة بسيطة', fp_2_p: 'تشكن تكا، ساندويشات، وجبات ومقبلات. سهلة التشغيل، وسهل تنحب.',
+    fp_2_t: 'قائمة بسيطة', fp_2_p: 'تشكن تكا، ساندويشات، وجبات ومقبلات.',
     fp_3_t: 'صنعة الفحم', fp_3_p: 'المنقل هو العلامة، وبيسافر.',
     fp_talk_t: 'خلينا نحكي', fp_talk_p: 'احكيلنا مين إنت ووين بدك تفتح. الباقي حديث بيناتنا.',
     fp_call: 'اتصل', fp_fb: 'راسلنا على فيسبوك',
