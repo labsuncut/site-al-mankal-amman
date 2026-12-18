@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/barlow-condensed-latin-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=14">
+  <link rel="stylesheet" href="assets/css/site.css?v=15">
   <script src="assets/js/lang.js?v=7"></script>
   <meta property="og:title" content="Al Mankal Chicken Tikka | On the coals since 1985">
   <meta property="og:description" content="Chicken tikka grilled over charcoal in Amman since 1985. Gardens and Sweifieh.">
@@ -79,6 +79,8 @@
           </div>
         </div>
       </div>
+      <!-- The melt: the page below rises into the yellow like heat, in two soft veils (see DESIGN.md, "the heat ramp"). -->
+      <div class="melt to-cream" aria-hidden="true"><i></i><i></i></div>
     </section>
 
     <section class="menu" id="menu" aria-labelledby="menu-title">
@@ -100,6 +102,7 @@
 
     <!-- The sufra: three rows of the restaurant's own plates (studio photos) with names and prices. Showcase only. -->
     <section class="sufra" id="sufra" aria-labelledby="sufra-title">
+      <div class="melt heat-up" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="wrap">
         <p class="eyebrow ap" data-t="sufra_eyebrow">The sufra</p>
         <h2 class="display title ap d1" id="sufra-title" data-t="sufra_title">The whole table</h2>
@@ -108,30 +111,65 @@
       </div>
     </section>
 
-    <section class="fire" aria-labelledby="fire-title">
-      <div class="fire-media" aria-hidden="true"><video id="fire-video" muted loop playsinline preload="none"></video></div>
-      <div class="glow" aria-hidden="true"></div>
-      <canvas aria-hidden="true"></canvas>
-      <div class="wrap">
-        <p class="eyebrow ap" data-t="film_eyebrow">The mankal</p>
-        <h2 class="display" id="fire-title" data-t="film_title" data-split>Cooked over charcoal</h2>
-        <ul class="truths">
-          <li class="ap d1"><b data-t="film_1_w">Coals</b><p data-t="film_1_p">In Amman since 1985.</p></li>
-          <li class="ap d2"><b data-t="film_2_w">Chicken</b><p data-t="film_2_p">Chicken tikka by the piece: a quarter, a half, or a family meal.</p></li>
-          <li class="ap d3"><b data-t="film_3_w">Puri</b><p data-t="film_3_p">Fried puri bread, in the sandwiches and with the meals.</p></li>
-          <li class="ap d4"><b data-t="film_4_w">Sides</b><p data-t="film_4_p">Garlic dip, hummus, salad and biryani rice.</p></li>
-        </ul>
+    <!-- The mankal: four beats cut from Al Mankal's own film (coals, chicken, puri, sides). Where the page can pin, the scroll walks through them:
+         the film, the light behind it and the ember on the coal line follow. A tap on a word picks its beat. Without JavaScript it is a still chapter with all four lines. -->
+    <section class="fire" id="fire" aria-labelledby="fire-title">
+      <div class="melt heat-up" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="fire-track">
+        <div class="fire-stage">
+          <div class="fire-back" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="glow" aria-hidden="true"></div>
+          <canvas aria-hidden="true"></canvas>
+          <div class="wrap fire-grid">
+            <div class="fire-film" id="fire-film" aria-hidden="true">
+              <video class="on" muted loop playsinline preload="none" poster="assets/img/s/fire-coals.webp" data-film="fire-coals" width="640" height="690"></video>
+              <video muted loop playsinline preload="none" poster="assets/img/s/fire-chicken.webp" data-film="fire-chicken" width="640" height="690"></video>
+              <video muted loop playsinline preload="none" poster="assets/img/s/fire-puri.webp" data-film="fire-puri" width="640" height="690"></video>
+              <video muted loop playsinline preload="none" poster="assets/img/s/fire-sides.webp" data-film="fire-sides" width="640" height="690"></video>
+              <i class="flare"></i>
+            </div>
+            <div class="fire-text">
+              <p class="eyebrow" data-t="film_eyebrow">The mankal</p>
+              <h2 class="display" id="fire-title" data-t="film_title" data-split>Cooked over charcoal</h2>
+              <div class="truths-wrap">
+                <ol class="truths">
+                  <li><button class="truth on" type="button" data-beat="0" aria-current="true"><b data-t="film_1_w">Coals</b><span data-t="film_1_p">In Amman since 1985.</span></button></li>
+                  <li><button class="truth" type="button" data-beat="1" aria-current="false"><b data-t="film_2_w">Chicken</b><span data-t="film_2_p">Chicken tikka by the piece: a quarter, a half, or a family meal.</span></button></li>
+                  <li><button class="truth" type="button" data-beat="2" aria-current="false"><b data-t="film_3_w">Puri</b><span data-t="film_3_p">Fried puri bread, in the sandwiches and with the meals.</span></button></li>
+                  <li><button class="truth" type="button" data-beat="3" aria-current="false"><b data-t="film_4_w">Sides</b><span data-t="film_4_p">Garlic dip, hummus, salad and biryani rice.</span></button></li>
+                </ol>
+                <div class="coal" aria-hidden="true"><i class="bed"></i><i class="lit"></i><i class="tip"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+      <div class="melt heat-down" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </section>
 
-    <section class="reels-sec" aria-labelledby="reels-title">
-      <div class="wrap">
-        <p class="eyebrow ap" data-t="reels_eyebrow">From the kitchen</p>
-        <h2 class="display title ap d1" id="reels-title" data-t="reels_title">See it before you taste it</h2>
-        <p class="lead ap d2" data-t="reels_lead">The restaurant's own reels: the grill, the trays, the dining room.</p>
-        <div class="reels" id="reels"></div>
-        <p class="reels-cta ap"><a class="btn btn-line" id="follow" href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener" data-t="reels_follow">Follow Al Mankal</a></p>
+    <!-- From the kitchen: the restaurant's own reels on the brand yellow. One reel in focus at a time; the arrows, a swipe or the list pick another. -->
+    <section class="reels-sec" id="kitchen" aria-labelledby="reels-title">
+      <div class="wrap reels-grid">
+        <div class="reels-text">
+          <p class="eyebrow ap" data-t="reels_eyebrow">From the kitchen</p>
+          <h2 class="display title ap d1" id="reels-title" data-t="reels_title">See it before you taste it</h2>
+          <p class="lead ap d2" data-t="reels_lead">The restaurant's own reels: the grill, the trays, the dining room.</p>
+          <ol class="reel-list ap d3" id="reel-list"></ol>
+        </div>
+        <div class="reels-stage ap">
+          <div class="reels-view"><div class="reels" id="reels" role="group" aria-label="Reels" data-t-aria="reels_aria"></div></div>
+          <div class="reels-nav">
+            <button class="x" id="reel-prev" type="button" aria-label="Previous reel" data-t-aria="reels_prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <p class="reel-now" id="reel-now" aria-live="polite"><b></b><span dir="ltr"></span></p>
+            <button class="x" id="reel-next" type="button" aria-label="Next reel" data-t-aria="reels_next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="follow ap">
+          <p class="follow-h" data-t="reels_follow">Follow Al Mankal</p>
+          <p class="socials" data-socials="named"><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
+        </div>
       </div>
+      <div class="melt to-cream" aria-hidden="true"><i></i><i></i></div>
     </section>
 
     <section class="branches" id="branches" aria-labelledby="br-title">
@@ -193,7 +231,7 @@
         <div>
           <a class="brand" href="./" aria-label="Al Mankal Chicken Tikka, home"><img src="assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
           <p class="ft-tel"><a dir="ltr" href="tel:+96265540555">06 554 0555</a> <span data-t="ft_one">· both branches</span></p>
-          <p><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
+          <p class="socials" data-socials><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
         </div>
         <div>
           <h2 data-t="br_gardens">Gardens</h2>
@@ -238,8 +276,8 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=10"></script>
+  <script src="assets/js/content.js?v=11"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/site.js?v=13"></script>
+  <script src="assets/js/site.js?v=14"></script>
 </body>
 </html>

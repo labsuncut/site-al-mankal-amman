@@ -8,8 +8,13 @@ const BUSINESS = {
   phone: '+96265540555',
   phoneDisplay: '06 554 0555',
   facebook: 'https://www.facebook.com/ALMANKAL',
-  // CONFIRM: the Instagram handle (the posts exist, the handle was not captured). "Follow" links fall back to Facebook.
+  // Social links ("Follow Al Mankal" on the home page and the icons in every footer): paste the full address of each account Al Mankal confirms,
+  // starting with https:// (WhatsApp: https://wa.me/9627XXXXXXXX). An empty one, or one that is not a full address, is not drawn anywhere on the site.
+  // CONFIRM: the Instagram address (the posts exist, the handle was not captured).
   instagram: '',
+  tiktok: '',
+  snapchat: '',
+  youtube: '',
   whatsapp: '',
   email: '',
   branches: [
@@ -103,13 +108,13 @@ const SUFRA = [
 // The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id.
 const SIGNATURE = [23503084, 23359335, 23359350, 34818924, 23359364, 34818926];
 
-// The reels: the restaurant's own Instagram videos (assets/video). Sound is off until the visitor taps.
+// The reels: the restaurant's own Instagram videos (assets/video); sec is each film's length in seconds. Sound is off until the visitor taps.
 const REELS = [
-  { file: 'reel-1', en: 'The grill', ar: 'المنقل' },
-  { file: 'reel-2', en: 'Out the door', ar: 'من المطعم' },
-  { file: 'reel-3', en: 'A full tray', ar: 'صينية كاملة' },
-  { file: 'reel-4', en: 'The dining room', ar: 'صالة المطعم' },
-  { file: 'reel-5', en: 'On air', ar: 'على الهوا' }
+  { file: 'reel-1', sec: 19, en: 'The grill', ar: 'المنقل' },
+  { file: 'reel-2', sec: 20, en: 'Out the door', ar: 'من المطعم' },
+  { file: 'reel-3', sec: 22, en: 'A full tray', ar: 'صينية كاملة' },
+  { file: 'reel-4', sec: 25, en: 'The dining room', ar: 'صالة المطعم' },
+  { file: 'reel-5', sec: 30, en: 'On air', ar: 'على الهوا' }
 ];
 
 const TEXT = {
@@ -151,6 +156,8 @@ const TEXT = {
     reels_eyebrow: 'From the kitchen', reels_title: 'See it before you taste it',
     reels_lead: "The restaurant's own reels: the grill, the trays, the dining room.",
     reels_follow: 'Follow Al Mankal', reels_sound_on: 'Sound on', reels_sound_off: 'Sound off', reels_play: 'Play',
+    reels_aria: 'Reels', reels_prev: 'Previous reel', reels_next: 'Next reel',
+    soc_instagram: 'Instagram', soc_facebook: 'Facebook', soc_tiktok: 'TikTok', soc_snapchat: 'Snapchat', soc_youtube: 'YouTube', soc_whatsapp: 'WhatsApp',
 
     br_eyebrow: 'Branches', br_title: 'Two grills in Amman',
     br_gardens: 'Gardens', br_gardens_addr: 'Wasfi Al Tal Street',
@@ -235,6 +242,8 @@ const TEXT = {
     reels_eyebrow: 'من المطبخ', reels_title: 'شوفها قبل ما تدوقها',
     reels_lead: 'ريلز المطعم نفسه: المنقل، الصواني، والصالة.',
     reels_follow: 'تابع المنقل', reels_sound_on: 'الصوت شغّال', reels_sound_off: 'الصوت مسكّر', reels_play: 'شغّل',
+    reels_aria: 'الريلز', reels_prev: 'الريل السابق', reels_next: 'الريل التالي',
+    soc_instagram: 'انستغرام', soc_facebook: 'فيسبوك', soc_tiktok: 'تيك توك', soc_snapchat: 'سناب شات', soc_youtube: 'يوتيوب', soc_whatsapp: 'واتساب',
 
     br_eyebrow: 'الفروع', br_title: 'منقلين في عمّان',
     br_gardens: 'الجاردنز', br_gardens_addr: 'شارع وصفي التل',

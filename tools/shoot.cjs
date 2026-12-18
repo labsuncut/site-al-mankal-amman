@@ -1,7 +1,8 @@
 // Screenshots and checks for the quality pass: every page, phone (375) and desktop (1280), English and Arabic.
 //   NODE_PATH=$(npm root -g) node tools/shoot.cjs [outdir]
 // Serves the repo on a local port, blocks every outside request (so dishes without a photo show the logo tile),
-// logs console errors and horizontal overflow, checks that no ordering control, store link or ordering word exists, and writes full-page PNGs.
+// logs console errors and horizontal overflow, checks that no ordering control, store link or ordering word exists, walks the home page's
+// charcoal scene (four beats) and kitchen reels, checks the melts and social links on every page, and writes full-page PNGs.
 const { chromium } = require('playwright');
 const { createServer } = require('http');
 const { readFileSync, existsSync, mkdirSync } = require('fs');
@@ -73,6 +74,38 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           await page.screenshot({ path: join(out, `sheet-${l}-${sz}.png`) });
           await page.keyboard.press('Escape'); await page.waitForTimeout(500);
         }
+        if (p === 'index.html') {
+          // Home, "Cooked over charcoal": the scroll walks through the four beats (coals, chicken, puri, sides). One capture per beat.
+          const pin = await page.evaluate(() => { const f = document.querySelector('.fire'); return f && f.classList.contains('fx') ? f.classList.contains('scene') : null; });
+          if (pin === null) problems.push(`${l} ${sz} index.html: the charcoal chapter did not start`);
+          else {
+            for (let k = 0; k < 4; k++) {
+              if (pin) await page.evaluate((k) => { const t = document.querySelector('.fire-track'), st = document.querySelector('.fire-stage'), head = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--head'), 10) || 72, r = t.getBoundingClientRect(); scrollTo(0, scrollY + r.top - head + (r.height - st.offsetHeight) * (k + .5) / 4); }, k);
+              else await page.evaluate((k) => { const b = document.querySelectorAll('.fire .truth')[k]; b.scrollIntoView({ block: 'center' }); b.click(); }, k);
+              await page.waitForTimeout(900);
+              const st = await page.evaluate(() => { const f = document.querySelector('.fire'); return { beat: f.dataset.beat, on: f.querySelectorAll('.fire-film video.on').length, cur: Array.from(f.querySelectorAll('.truth')).findIndex((b) => b.getAttribute('aria-current') === 'true'), lit: f.classList.contains('lit') }; });
+              if (st.beat !== String(k) || st.on !== 1 || st.cur !== k || !st.lit) problems.push(`${l} ${sz} index.html: charcoal beat ${k + 1} shows ${JSON.stringify(st)}`);
+              await page.screenshot({ path: join(out, `fire-${k + 1}-${l}-${sz}.png`) });
+            }
+          }
+          // "From the kitchen": one reel in focus, Next moves the focus, the name and the count follow.
+          await page.evaluate(() => document.querySelector('#kitchen').scrollIntoView()); await page.waitForTimeout(900);
+          const k0 = await page.evaluate(() => ({ n: document.querySelectorAll('#reels .reel').length, on: Array.from(document.querySelectorAll('#reels .reel')).findIndex((r) => r.classList.contains('on')), now: document.querySelector('#reel-now').innerText.trim() }));
+          await page.evaluate(() => document.querySelector('#reel-next').click()); await page.waitForTimeout(1100);
+          const k1 = await page.evaluate(() => ({ on: Array.from(document.querySelectorAll('#reels .reel')).findIndex((r) => r.classList.contains('on')), ons: document.querySelectorAll('#reels .reel.on').length, now: document.querySelector('#reel-now').innerText.trim() }));
+          if (k0.n < 2 || k0.on !== 0 || k1.on !== 1 || k1.ons !== 1 || !k1.now || k1.now === k0.now) problems.push(`${l} ${sz} index.html: kitchen reels ${JSON.stringify(k0)} then ${JSON.stringify(k1)}`);
+          await page.screenshot({ path: join(out, `kitchen-${l}-${sz}.png`) });
+          await page.evaluate(() => document.querySelector('#reel-prev').click()); await page.waitForTimeout(1100);
+          // The franchise band's photo fills the band down to the footer (on a phone it once stopped short and left a grey strip).
+          const band = await page.evaluate(() => { const b = document.querySelector('.band'), i = b && b.querySelector('.band-media img'); return b && i ? Math.round(b.getBoundingClientRect().bottom - i.getBoundingClientRect().bottom) : null; });
+          if (band === null || band > 1) problems.push(`${l} ${sz} index.html: the band photo stops ${band}px above the band's foot`);
+          await page.evaluate(() => scrollTo(0, 0));
+        }
+        // Every page: the ground changes through a melt, and every social link drawn is a full https address with a name.
+        const fx = await page.evaluate(() => ({ melts: Array.from(document.querySelectorAll('.melt')).filter((m) => m.offsetHeight > 40 && m.children.length > 1).length, soc: Array.from(document.querySelectorAll('.socials a')).map((a) => ({ h: a.getAttribute('href') || '', t: (a.getAttribute('aria-label') || a.innerText || '').trim() })) }));
+        if (!fx.melts) problems.push(`${l} ${sz} ${p}: no melt between grounds`);
+        if (!fx.soc.length) problems.push(`${l} ${sz} ${p}: no social link drawn`);
+        fx.soc.forEach((a) => { if (!/^https:\/\/[^\s]+$/.test(a.h) || !a.t) problems.push(`${l} ${sz} ${p}: social link ${JSON.stringify(a)}`); });
         if (p === 'menu.html') {
           // Menu page: search narrows the list, clearing it brings every section back.
           const all = await page.evaluate(() => document.querySelectorAll('#cats .card').length);
@@ -83,7 +116,13 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           await page.fill('#q', ''); await page.waitForTimeout(500);
         }
         // A full-page capture never scrolls, so the chapters would stay unrevealed: show them as a visitor would see them.
-        await page.evaluate(() => document.querySelectorAll('.ap, .rise, .fstep').forEach((el) => { el.style.transitionDelay = '0ms'; el.classList.add('in'); }));
+        // The pinned charcoal scene is laid out still (its four beats are captured above), the scroll-linked drift of the melts and the film rests at its end,
+        // and the reel row does not glide while the capture resizes the window.
+        await page.evaluate(() => {
+          document.querySelectorAll('.ap, .rise, .fstep').forEach((el) => { el.style.transitionDelay = '0ms'; el.classList.add('in'); });
+          const f = document.querySelector('.fire'); if (f) f.classList.remove('scene');
+          const st = document.createElement('style'); st.textContent = '.melt i, .fire-film video { animation: none !important; } #reels { scroll-behavior: auto !important; } .reel, .reel-row { transition: none !important; }'; document.head.appendChild(st);
+        });
         // Load every image now (lazy ones too), walk down the page for the sticky frames, then back to the top.
         await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }));
         await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});

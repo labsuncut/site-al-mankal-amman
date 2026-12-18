@@ -3,7 +3,8 @@
    and an ember jumps from the coal line to Call. One dark band carries the grill film and embers. Nothing on the site takes an order.
    Colour: the logo's own yellow and red lead (yellow header and hero, red for actions, labels and prices), on a warm white page, with the char of the grill for the dark bands. No colour that is not in the logo.
    Type: Barlow Condensed 800 (Latin display), Lalezar (Arabic display), Rubik (Latin text), IBM Plex Sans Arabic (Arabic text). All SIL OFL, self-hosted.
-   Motion: transform and opacity only, 150-250 ms for feedback, one orchestrated moment per section. Reduce Motion gets a calm version. */
+   Motion: transform and opacity only, 150-250 ms for feedback, one orchestrated moment per section. Reduce Motion gets a calm version.
+   Grounds: a change of ground always travels along the heat ramp (char, red, ember, yellow, warm white) through a soft melt, never a straight edge and never grey. See DESIGN.md. */
 
 @font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-display: swap; src: url('../fonts/barlow-condensed-latin-800.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Lalezar'; font-weight: 400; font-display: swap; src: url('../fonts/lalezar-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
@@ -27,6 +28,8 @@
   --yellow: #F5C518;
   --teal: #8A0B20; /* the label colour: the logo's red, deepened so small text reads on white and on yellow */
   --ember: #FF8A2A;
+  --pale: #FAE086;   /* halfway between the yellow and the page: the first veil of a melt */
+  --blaze: #E8501C;  /* between the red and the ember on the heat ramp */
   --open: #1E8A4C;
 
   --display: 'Barlow Condensed', 'Lalezar', Impact, sans-serif;
@@ -36,6 +39,7 @@
   --head: 72px;
   --radius: 18px;
   --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
   --spring: cubic-bezier(.34, 1.4, .64, 1);
   --shadow: 0 1px 2px rgba(36, 27, 21, .06), 0 6px 18px rgba(36, 27, 21, .06);
   --shadow-up: 0 2px 4px rgba(36, 27, 21, .06), 0 14px 32px rgba(36, 27, 21, .12);
@@ -65,7 +69,7 @@ html[lang="ar"] .eyebrow { letter-spacing: 0; font-size: .92rem; }
 .note { font-size: .86rem; color: var(--muted); margin: 0; }
 html[lang="ar"] .note { font-size: .92rem; }
 .lead { font-size: 1.1rem; line-height: 1.5; color: var(--muted); margin: 12px 0 0; max-width: 40ch; }
-.title { font-size: clamp(2.3rem, 1.7rem + 2.6vw, 3.8rem); }
+.title { font-size: clamp(2.3rem, 1.7rem + 2.6vw, 3.8rem); text-wrap: balance; }
 .centre { text-align: center; }
 .centre .lead { margin-inline: auto; }
 
@@ -114,7 +118,7 @@ html[lang="ar"] .brand small { text-transform: none; letter-spacing: 0; font-siz
 @media (min-width: 900px) { .head-nav { display: flex; } }
 
 /* ---------- home hero: the skewer off the coals (the restaurant's own film, a short seamless loop) and the two ways in: See the menu and Call. It assembles when the page lights. ---------- */
-.hero { padding: 0 0 36px; overflow: hidden; }
+.hero { padding: 0 0 36px; overflow: hidden; overflow: clip; }
 .hero-grid { display: grid; gap: 0; }
 .hero-photo { position: relative; margin: 0 calc(var(--gutter) * -1); }
 @keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.06) translate(-1.2%, 1%); } }
@@ -247,6 +251,7 @@ html[lang="ar"] .card .d { font-size: .9rem; line-height: 1.55; }
 
 /* ---------- build your sufra: three steps of round plates. Cream on phones; from 900px the steps sit on the dark table (charcoal with a warm pool of light), and the fire band below continues it. ---------- */
 .sufra { padding: 40px 0 48px; }
+.sufra > .melt { display: none; }
 .sufra-steps { margin-top: 26px; display: grid; gap: 6px; }
 .sufra .step { display: grid; gap: 10px; padding: 18px 0 8px; border-top: 1px dashed var(--line); }
 .sufra .num { display: flex; align-items: baseline; gap: 12px; }
@@ -263,9 +268,9 @@ html[lang="ar"] .sufra .num span { letter-spacing: 0; font-size: .95rem; }
 .plate small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; }
 .plate:focus-visible { outline: none; } .plate:focus-visible .dish { box-shadow: 0 0 0 3px var(--teal), var(--shadow); }
 @media (min-width: 900px) {
-  .sufra { position: relative; background: var(--char); color: #F7EFE3; padding: 72px 0 84px; isolation: isolate; overflow: hidden; }
-  .sufra::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: clamp(90px, 16vw, 200px); background: linear-gradient(180deg, var(--cream) 0%, rgba(255, 252, 244, .55) 38%, rgba(255, 252, 244, 0) 100%); pointer-events: none; }
-  .sufra::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 60% at 50% 70%, rgba(255, 138, 42, .14), transparent 70%), radial-gradient(40% 30% at 20% 100%, rgba(255, 138, 42, .10), transparent 70%); }
+  .sufra { position: relative; background: var(--char); color: #F7EFE3; padding: 0 0 84px; isolation: isolate; overflow: hidden; overflow: clip; }
+  .sufra > .melt { display: block; margin-bottom: 26px; }
+  .sufra::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--char) 0, rgba(26, 20, 16, 0) 26%), radial-gradient(70% 60% at 50% 70%, rgba(255, 138, 42, .14), transparent 70%), radial-gradient(40% 30% at 20% 100%, rgba(255, 138, 42, .10), transparent 70%); }
   .sufra .eyebrow { color: var(--yellow); } .sufra .title { color: #F7EFE3; } .sufra .lead { color: rgba(247, 239, 227, .72); }
   .sufra-steps { margin-top: 34px; gap: 0; }
   .sufra .step { grid-template-columns: 150px 1fr; align-items: center; padding: 22px 0 10px; border-top-color: rgba(247, 239, 227, .14); }
@@ -276,55 +281,215 @@ html[lang="ar"] .sufra .num span { letter-spacing: 0; font-size: .95rem; }
   .plate { flex-basis: 120px; color: #F7EFE3; }
   .plate .dish { width: 120px; height: 120px; box-shadow: 0 0 0 3px rgba(247, 239, 227, .12), 0 18px 34px rgba(0, 0, 0, .55); }
   .plate small { color: rgba(247, 239, 227, .6); }
-  .sufra + .fire::before { display: none; }
+  .sufra + .fire > .heat-up { display: none; }
 }
 
-/* ---------- the fire band: grill film, embers rising through the words ---------- */
-.fire { position: relative; background: var(--char); color: #F7EFE3; overflow: hidden; isolation: isolate; }
-/* Bridges: every dark chapter fades in from the cream above it and out into the cream below, so the eye is never hit by a hard edge. */
-.fire::before, .band::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: clamp(90px, 16vw, 200px); background: linear-gradient(180deg, var(--cream) 0%, rgba(255, 252, 244, .55) 38%, rgba(255, 252, 244, 0) 100%); z-index: 0; pointer-events: none; }
+/* ---------- the melt: where one ground ends, the next one rises into it in soft veils, like heat off the grill.
+   Each veil is one flat colour cut by a soft, tileable alpha texture (assets/img/s/melt-*.webp): the texture shapes the top, a solid block carries the rest.
+   Where the browser can tie animation to scroll, the veils rise at different speeds as the edge crosses the screen (transform only). ---------- */
+.melt { position: relative; height: clamp(110px, 18vw, 210px); overflow: hidden; overflow: clip; pointer-events: none; view-timeline: --melt block; }
+.melt i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: var(--c);
+  -webkit-mask: var(--m) var(--x, 0) 0 / var(--w, 1200px) 62% repeat-x, linear-gradient(#000, #000) 0 100% / 100% calc(38% + 1px) no-repeat;
+  mask: var(--m) var(--x, 0) 0 / var(--w, 1200px) 62% repeat-x, linear-gradient(#000, #000) 0 100% / 100% calc(38% + 1px) no-repeat; }
+.melt i:nth-child(1) { --m: url('../img/s/melt-a.webp'); --w: max(1200px, 84vw); --lag: 18%; }
+.melt i:nth-child(2) { --m: url('../img/s/melt-b.webp'); --w: max(900px, 63vw); --x: 37%; height: 80%; --lag: 24%; }
+.melt i:nth-child(3) { --m: url('../img/s/melt-c.webp'); --w: max(1024px, 72vw); --x: 68%; height: 60%; --lag: 30%; }
+.melt i:nth-child(4) { --m: url('../img/s/melt-a.webp'); --w: max(1000px, 70vw); --x: 21%; height: 42%; --lag: 36%; }
+/* yellow into the page: a pale veil, then the warm white */
+.melt.to-cream { background: var(--yellow); height: clamp(130px, 20vw, 250px); }
+.melt.to-cream i:nth-child(1) { --c: var(--pale); }
+.melt.to-cream i:nth-child(2) { --c: var(--cream); height: 84%; --lag: 36%; }
+/* the page into the dark: it heats up, yellow, ember, red, then char */
+.melt.heat-up { background: var(--cream); }
+.melt.heat-up i:nth-child(1) { --c: var(--yellow); }
+.melt.heat-up i:nth-child(2) { --c: var(--blaze); }
+.melt.heat-up i:nth-child(3) { --c: var(--teal); }
+.melt.heat-up i:nth-child(4) { --c: var(--char); }
+/* the dark into yellow: the coals light, deep red, blaze, ember, then the yellow */
+.melt.heat-down { background: var(--char); }
+.melt.heat-down i:nth-child(1) { --c: var(--teal); }
+.melt.heat-down i:nth-child(2) { --c: var(--blaze); }
+.melt.heat-down i:nth-child(3) { --c: var(--ember); }
+.melt.heat-down i:nth-child(4) { --c: var(--yellow); }
+.melt.to-foot { margin-top: 12px; }
+@keyframes melt-rise { from { transform: translateY(var(--lag, 20%)); } to { transform: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .melt i { animation: melt-rise linear both; animation-timeline: --melt; animation-range: entry 0% cover 62%; }
+  }
+}
+
+/* ---------- the mankal: four beats cut from the restaurant's own film (coals, chicken, puri, sides).
+   .fx (JavaScript on): a tap on a word picks its beat. .scene (the page can pin and motion is welcome): the stage sticks under the header and the scroll walks through the beats.
+   Without either it is a still chapter: the film's first frame and all four lines. ---------- */
+.fire { position: relative; background: var(--char); color: #F7EFE3; overflow: hidden; overflow: clip; isolation: isolate; }
+.fire-stage { position: relative; overflow: hidden; overflow: clip; isolation: isolate; }
+/* The light behind the film (laptops, where the film is a panel): a tiny blurred frame of the current shot, so the whole band takes the colour of what is on the fire.
+   On the phone the film runs edge to edge and dissolves into plain char, so this layer is off there. */
+.fire-back { position: absolute; inset: 0; z-index: -1; display: none; }
+.fire-back i { position: absolute; inset: -6%; background: center / cover no-repeat; opacity: 0; transition: opacity 900ms var(--ease); }
+.fire-back i:nth-child(1) { background-image: url('../img/s/fire-coals-bg.webp'); }
+.fire-back i:nth-child(2) { background-image: url('../img/s/fire-chicken-bg.webp'); }
+.fire-back i:nth-child(3) { background-image: url('../img/s/fire-puri-bg.webp'); }
+.fire-back i:nth-child(4) { background-image: url('../img/s/fire-sides-bg.webp'); }
+.fire-back i.on { opacity: .28; }
+.fire-back::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--char) 0, rgba(26, 20, 16, .5) 24%, rgba(26, 20, 16, .5) 70%, var(--char) 100%); }
+.fire-stage::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, var(--char) 0, rgba(26, 20, 16, 0) 12%, rgba(26, 20, 16, 0) 86%, var(--char) 100%); }
+.fire canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+/* The hearth glow: a warm breath at the foot of the stage that the embers rise out of. */
+.fire .glow { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: 0; pointer-events: none; background: radial-gradient(70% 100% at 50% 100%, rgba(255, 122, 26, .3), rgba(200, 40, 20, .12) 45%, transparent 75%); animation: breathe 5.5s ease-in-out infinite alternate; }
+@keyframes breathe { from { opacity: .6; } to { opacity: 1; } }
+.fire-grid { position: relative; z-index: 1; display: grid; gap: 0; padding-bottom: 44px; }
+/* The film: on the phone it runs edge to edge and dissolves into the char, and the words rise out of that fade (the hero's composition). */
+.fire-film { position: relative; margin: 0 calc(var(--gutter) * -1); height: min(50svh, 420px); overflow: hidden; background: #0b0806; isolation: isolate; view-timeline: --film block; }
+.fire-film::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, var(--char) 0, rgba(26, 20, 16, 0) 16%, rgba(26, 20, 16, 0) 52%, rgba(26, 20, 16, .76) 82%, var(--char) 100%); }
+.fire-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms var(--ease); }
+.fire-film video.on { opacity: 1; z-index: 2; }
+.fire-film video.was { opacity: 1; z-index: 1; transition: none; }
+/* The flare: when the shot changes, or a hand fans the film, the fire catches for a moment. */
+.fire-film .flare { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(80% 60% at 50% 78%, rgba(255, 170, 70, .75), rgba(255, 110, 30, .28) 45%, transparent 75%); }
+.fire-film.flash .flare { animation: flare 720ms var(--ease-out); }
+@keyframes flare { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
+.fire-text { position: relative; z-index: 5; margin-top: -64px; }
+.fire .eyebrow { color: var(--yellow); }
+.fire h2 { font-size: clamp(2.6rem, 2rem + 4vw, 5.6rem); max-width: 12ch; text-wrap: balance; }
+/* The heading is cold until the band is on screen, then its words light one after another and an ember glow settles behind them. */
+.fire h2 .w { position: relative; display: inline-block; transform: none; opacity: .24; transition: opacity 800ms var(--ease); transition-delay: calc(var(--i, 0) * 160ms); }
+.fire h2 .w::after { content: attr(data-w); position: absolute; inset: 0; z-index: -1; color: transparent; text-shadow: 0 0 26px rgba(255, 138, 42, .85), 0 0 4px rgba(255, 190, 90, .5); opacity: 0; pointer-events: none; }
+.fire h2 .w.in, .fire.lit h2 .w { opacity: 1; }
+.fire.fx h2 .w.in { opacity: .24; }
+.fire.fx.lit h2 .w { opacity: 1; }
+.fire.lit h2 .w::after { animation: catch 1500ms var(--ease) both; animation-delay: calc(var(--i, 0) * 160ms + 120ms); }
+@keyframes catch { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: .38; } }
+/* The four lines. Still chapter: a plain list. */
+.truths-wrap { position: relative; margin-top: 22px; }
+.truths { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.truth { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; color: #F7EFE3; -webkit-tap-highlight-color: transparent; }
+.truth b { display: block; font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1; text-transform: uppercase; letter-spacing: .01em; color: #fff; }
+html[lang="ar"] .truth b { font-weight: 400; text-transform: none; font-size: 1.45rem; line-height: 1.2; }
+.truth span { display: block; margin-top: 4px; font-size: .95rem; line-height: 1.5; color: rgba(247, 239, 227, .86); max-width: 38ch; }
+.truth:focus-visible { outline-color: var(--yellow); }
+.coal { display: none; }
+/* With JavaScript, on the phone: the four words sit in one row over the coal line, the ember marks the one on the fire, and its sentence shows below. */
+.fire.fx .truths { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px; }
+.fire.fx .truth { padding: 8px 0 10px; }
+.fire.fx .truth b { font-size: 1.32rem; color: rgba(247, 239, 227, .5); transition: color 260ms var(--ease-out); }
+.fire.fx .truth.on b { color: #fff; }
+.fire.fx .truths-wrap { padding-bottom: 4.9em; }
+.fire.fx .truth span { position: absolute; inset-inline: 0; bottom: 0; height: 4.3em; margin: 0; opacity: 0; transition: opacity 320ms var(--ease-out); pointer-events: none; }
+.fire.fx .truth.on span { opacity: 1; transition-delay: 120ms; }
+/* The coal line: the hero's fire line again. The lit part reaches the word on the fire and the ember rests there. */
+.fire.fx .coal { display: block; position: relative; height: 14px; }
+.coal .bed, .coal .lit { position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; }
+.coal .bed { background: repeating-linear-gradient(90deg, #3a2a20 0 14px, #2a1e17 14px 31px, #46342a 31px 40px, #2a1e17 40px 57px); }
+.coal .lit { background: linear-gradient(90deg, #c23b12, var(--ember) 22%, #ff6a1a 48%, #ffb347 66%, #ff7a26 84%, #c23b12); box-shadow: 0 0 12px 1px rgba(255, 122, 26, .35); transform: scaleX(0); transform-origin: 0 50%; transition: transform 520ms var(--ease-out); }
+html[dir="rtl"] .coal .lit { transform-origin: 100% 50%; }
+.coal .tip { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffd37a, var(--ember) 55%, #c23b12); box-shadow: 0 0 12px 4px rgba(255, 138, 42, .6); transition: transform 520ms var(--ease-out); }
+.coal .tip::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; box-shadow: 0 0 16px 6px rgba(255, 138, 42, .55); animation: breathe 1.5s ease-in-out infinite alternate; }
+/* The pinned scene: the track is the scroll length (one screen plus four beats), the stage sticks under the header. */
+.fire.scene .fire-track { height: calc(100svh - var(--head) + 4 * 54svh); }
+.fire.scene .fire-stage { position: sticky; top: var(--head); height: calc(100svh - var(--head)); }
+.fire.scene .fire-grid { height: 100%; grid-template-rows: minmax(0, 1fr) auto; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+.fire.scene .fire-film { height: auto; min-height: 0; }
+@media (min-width: 900px) {
+  .fire-grid { grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); align-items: center; gap: clamp(40px, 5.5vw, 88px); padding-top: 56px; padding-bottom: 72px; }
+  .fire-back { display: block; }
+  .fire-film { margin: 0; height: auto; aspect-ratio: 640 / 690; width: 100%; max-width: 560px; justify-self: end; border-radius: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+  .fire-film::after { background: linear-gradient(180deg, rgba(8, 5, 3, .3) 0, rgba(8, 5, 3, 0) 28%, rgba(8, 5, 3, 0) 70%, rgba(8, 5, 3, .42) 100%); }
+  .fire-text { margin-top: 0; }
+  .truths-wrap { margin-top: 30px; }
+  .truths { gap: 20px; }
+  .truth b { font-size: 1.7rem; }
+  /* With JavaScript, on a laptop: the list stays whole, the line runs down beside it, and the lines that are not on the fire step back. */
+  .fire.fx .truths-wrap { display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 24px; padding-bottom: 0; }
+  .fire.fx .truths { grid-column: 2; grid-row: 1; grid-template-columns: none; justify-content: stretch; gap: 20px; }
+  .fire.fx .coal { grid-column: 1; grid-row: 1; height: auto; width: 14px; }
+  .fire.fx .coal .bed, .fire.fx .coal .lit { left: 5px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; }
+  .fire.fx .coal .bed { background: repeating-linear-gradient(180deg, #3a2a20 0 14px, #2a1e17 14px 31px, #46342a 31px 40px, #2a1e17 40px 57px); }
+  .fire.fx .coal .lit { background: linear-gradient(180deg, #c23b12, var(--ember) 22%, #ff6a1a 48%, #ffb347 66%, #ff7a26 84%, #c23b12); transform: scaleY(0); transform-origin: 50% 0; }
+  html[dir="rtl"] .fire.fx .coal .lit { transform-origin: 50% 0; }
+  .fire.fx .truth { padding: 0; opacity: .62; transition: opacity 320ms var(--ease-out); }
+  .fire.fx .truth.on { opacity: 1; }
+  .fire.fx .truth b { font-size: 1.7rem; color: #fff; }
+  .fire.fx .truth span { position: static; height: auto; margin-top: 4px; opacity: 1; pointer-events: auto; }
+  .fire.scene .fire-grid { grid-template-rows: none; padding-top: 0; padding-bottom: 0; }
+  .fire.scene .fire-film { height: min(100% - 88px, 620px); width: auto; max-width: 100%; }
+}
+@media (hover: hover) and (pointer: fine) { .fire.fx .truth:hover { opacity: 1; } .fire.fx .truth:hover b { color: #fff; } }
+/* Where animation can follow the scroll, the film eases back from a close crop as the band crosses the screen. */
+@keyframes film-ease { from { transform: scale(1.12); } to { transform: scale(1.001); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fire-film video { animation: film-ease linear both; animation-timeline: --film; animation-range: entry 0% cover 55%; }
+  }
+}
+
+/* Bridges kept from before for the franchise photo band: the page melts down into the photo, and the photo fades into the footer's char. */
+.band::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: clamp(80px, 14vw, 170px); background: var(--cream); z-index: 0; pointer-events: none; transform: scaleY(-1);
+  -webkit-mask: url('../img/s/melt-b.webp') 30% 0 / max(900px, 63vw) 100% repeat-x; mask: url('../img/s/melt-b.webp') 30% 0 / max(900px, 63vw) 100% repeat-x; }
 .band::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(90px, 14vw, 180px); background: linear-gradient(0deg, var(--char) 0%, rgba(26, 20, 16, .6) 45%, rgba(26, 20, 16, 0) 100%); z-index: 0; pointer-events: none; }
 .foot { position: relative; }
-.foot::before { content: ''; display: block; height: clamp(90px, 14vw, 170px); margin: -44px 0 40px; background: linear-gradient(180deg, var(--cream) 0%, #d9ccb8 28%, #5a4536 66%, var(--char) 100%); }
-body[data-page="home"] .foot::before { display: none; }
-.foot-gap { height: clamp(90px, 14vw, 170px); }
-.fire-media { position: absolute; inset: 0; z-index: -1; }
-/* The grill film carries the group's watermark in its bottom tenth: the frame is scaled from its top edge so that strip never enters the band. */
-.fire-media video, .fire-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: .55; transform: scale(1.14); transform-origin: 50% 0; }
-.fire-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26, 20, 16, .55), rgba(26, 20, 16, .2) 40%, rgba(26, 20, 16, .92)); }
-.fire .wrap { position: relative; z-index: 1; padding-top: clamp(96px, 16vw, 150px); padding-bottom: clamp(96px, 16vw, 150px); }
-.fire canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-/* The hearth glow: a warm breath at the foot of the band that the embers rise out of. */
-.fire .glow { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 0; pointer-events: none; background: radial-gradient(70% 100% at 50% 100%, rgba(255, 122, 26, .38), rgba(200, 40, 20, .14) 45%, transparent 75%); animation: breathe 5.5s ease-in-out infinite alternate; }
-@keyframes breathe { from { opacity: .6; } to { opacity: 1; } }
-.fire .eyebrow { color: var(--yellow); }
-.fire h2 { font-size: clamp(2.8rem, 2rem + 4vw, 5.6rem); max-width: 12ch; }
-.fire h2 .w { display: inline-block; }
-.truths { display: grid; gap: 18px; margin: 34px 0 0; padding: 0; list-style: none; }
-.truths li { border-top: 2px solid rgba(245, 197, 24, .5); padding-top: 12px; }
-.truths b { display: block; font-size: 1.05rem; margin-bottom: 4px; color: #fff; }
-.truths p { margin: 0; font-size: .92rem; color: rgba(247, 239, 227, .82); }
-@media (min-width: 700px) { .truths { grid-template-columns: repeat(2, 1fr); gap: 26px; } }
-@media (min-width: 1100px) { .truths { grid-template-columns: repeat(4, 1fr); } .fire .wrap { padding-top: 130px; padding-bottom: 140px; } }
 
-/* ---------- reels: the restaurant's own videos, playing while in view ---------- */
-.reels-sec { padding: 0 0 0; }
-.reels-sec::before { content: ''; display: block; height: clamp(80px, 13vw, 160px); margin-bottom: 8px; background: linear-gradient(180deg, var(--char) 0%, #3a2d24 35%, #b9a893 70%, var(--cream) 100%); }
-.reels { display: flex; gap: 12px; overflow-x: auto; padding: 18px var(--gutter) 8px; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(var(--gutter) * -1); }
+/* ---------- from the kitchen: the restaurant's own reels on the brand yellow. One reel in focus; its neighbours wait at the edges. ---------- */
+.reels-sec { background: var(--yellow); padding: 18px 0 0; }
+.reels-sec .eyebrow { color: var(--ink); }
+.reels-sec .lead { color: #3D2F10; }
+.reels-grid { display: grid; gap: 18px; }
+.reels-text, .reels-stage, .follow { min-width: 0; }
+.reels-view { margin: 0 calc(var(--gutter) * -1); }
+.reels { --rw: min(60vw, 248px); position: relative; display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 14px calc(50% - var(--rw) / 2) 22px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%); }
 .reels::-webkit-scrollbar { display: none; }
-.reel { position: relative; flex: none; width: min(62vw, 250px); aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: var(--sand); scroll-snap-align: start; margin: 0; box-shadow: var(--shadow); }
+.reel { position: relative; flex: none; width: var(--rw); aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: var(--char); scroll-snap-align: center; margin: 0; box-shadow: 0 12px 28px rgba(36, 27, 21, .24); transform: scale(.86); opacity: .6; transition: transform 380ms var(--ease-out), opacity 380ms var(--ease-out); }
+.reel.on { transform: none; opacity: 1; }
 .reel video { width: 100%; height: 100%; object-fit: cover; }
-.reel figcaption { position: absolute; left: 12px; right: 12px; bottom: 12px; color: #fff; font-weight: 500; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); font-size: .92rem; }
 .reel-play, .reel-sound { position: absolute; border: 0; background: rgba(26, 20, 16, .55); color: #fff; display: grid; place-items: center; cursor: pointer; transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
 .reel-sound { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .reel-play { inset: 0; width: 100%; height: 100%; background: transparent; }
-.reel-play svg { width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: rgba(26, 20, 16, .55); }
-.reel.playing .reel-play svg { opacity: 0; transform: scale(.7); }
-.reel-sound { top: 10px; inset-inline-end: 10px; width: 38px; height: 38px; border-radius: 50%; }
+.reel-play svg { width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: rgba(26, 20, 16, .55); transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
+.reel.playing .reel-play svg, .reel:not(.on) .reel-play svg { opacity: 0; transform: scale(.85); }
+.reel-sound { top: 10px; inset-inline-end: 10px; width: 40px; height: 40px; border-radius: 50%; }
+.reel:not(.on) .reel-sound { opacity: 0; pointer-events: none; }
 .reel-sound svg { width: 18px; height: 18px; }
 .reel-sound .on { display: none; } .reel.sound .reel-sound .on { display: block; } .reel.sound .reel-sound .off { display: none; }
-.reels-cta { margin: 14px 0 0; }
-@media (min-width: 900px) { .reels { margin: 0; padding-inline: 0; } .reel { width: 230px; } }
+.reels-nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.reels-nav .x { background: rgba(255, 255, 255, .6); flex: none; }
+.reels-nav .x[aria-disabled="true"] { opacity: .35; cursor: default; }
+html[dir="rtl"] .reels-nav .x svg { transform: scaleX(-1); }
+.reel-now { margin: 0; min-width: 11.5em; text-align: center; line-height: 1.25; }
+.reel-now b { display: block; font-weight: 700; }
+.reel-now span { font-size: .84rem; color: #3D2F10; font-variant-numeric: tabular-nums; }
+.reel-list { display: none; }
+.follow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-top: 6px; }
+.follow-h { margin: 0; font-weight: 700; }
+.follow .socials { justify-content: center; }
+/* Social links: only the accounts in BUSINESS (content.js) are drawn. */
+.socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.soc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 16px 0 13px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 500; -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--ease-out), background-color 180ms var(--ease); }
+.soc svg { width: 20px; height: 20px; flex: none; }
+.soc:active { transform: scale(.97); }
+.foot .socials { margin-top: 12px; }
+.foot .soc { padding: 0; background: rgba(247, 239, 227, .12); }
+@media (hover: hover) { .soc:hover { background: #000; } .foot .soc:hover { background: rgba(247, 239, 227, .22); } }
+@media (min-width: 900px) {
+  .reels-sec { padding-top: 36px; }
+  .reels-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-areas: 'text stage' 'follow stage'; align-items: center; column-gap: clamp(32px, 5vw, 72px); row-gap: 0; }
+  .reels-text { grid-area: text; align-self: end; }
+  .reels-stage { grid-area: stage; }
+  .follow { grid-area: follow; align-self: start; justify-content: flex-start; margin-top: 26px; }
+  .follow .socials { justify-content: flex-start; }
+  .reels-view { margin: 0; }
+  .reels { --rw: 292px; gap: 18px; padding-top: 18px; padding-bottom: 26px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
+  /* The list of reels: five rows, the one on screen marked. */
+  .reel-list { display: block; list-style: none; margin: 26px 0 0; padding: 0; max-width: 430px; border-top: 1.5px solid rgba(36, 27, 21, .22); }
+  .reel-row { display: grid; grid-template-columns: 2.3em 1fr auto; align-items: baseline; gap: 10px; width: 100%; padding: 12px 10px; border: 0; border-bottom: 1.5px solid rgba(36, 27, 21, .22); background: none; cursor: pointer; text-align: start; color: #4A3A12; -webkit-tap-highlight-color: transparent; transition: background-color 200ms var(--ease), color 200ms var(--ease); }
+  .reel-row .n { font-family: 'Barlow Condensed', var(--display); font-weight: 800; font-size: 1.25rem; }
+  .reel-row b { font-weight: 500; font-size: 1.05rem; }
+  .reel-row .t { font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .reel-row[aria-current="true"] { color: var(--ink); background: rgba(255, 255, 255, .5); }
+  .reel-row[aria-current="true"] b { font-weight: 700; }
+}
+@media (hover: hover) and (pointer: fine) { .reel-row:hover { color: var(--ink); background: rgba(255, 255, 255, .28); } .reels-nav .x:not([aria-disabled="true"]):hover { background: rgba(255, 255, 255, .85); } }
 
 /* ---------- branches: cards with hours and an open-now light ---------- */
 .branches { padding: 56px 0; }
@@ -356,6 +521,7 @@ body[data-page="home"] .foot::before { display: none; }
 /* ---------- franchise band on the home page ---------- */
 .band { position: relative; color: #fff; overflow: hidden; isolation: isolate; }
 .band-media { position: absolute; inset: 0; z-index: -1; }
+.band-media picture { display: block; height: 100%; }
 .band-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.001); transition: transform 1200ms var(--ease); }
 .band-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(26, 20, 16, .85), rgba(26, 20, 16, .55) 60%, rgba(26, 20, 16, .3)); }
 html[dir="rtl"] .band-media::after { background: linear-gradient(270deg, rgba(26, 20, 16, .85), rgba(26, 20, 16, .55) 60%, rgba(26, 20, 16, .3)); }
@@ -474,7 +640,9 @@ body.modal-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .sparks i { animation: none !important; }
-  .tiles .food img, .fire .glow { animation: none !important; }
+  .tiles .food img, .fire .glow, .coal .tip::after, .fire.lit h2 .w::after, .fire-film.flash .flare { animation: none !important; }
+  .fire.lit h2 .w::after { opacity: .38; }
+  .fire h2 .w, .fire-film video, .fire-back i, .truth, .truth b, .truth span, .coal .lit, .coal .tip, .reel, .soc { transition-duration: 1ms; transition-delay: 0ms; }
   .hero h1 .lit i::before, .hero h1 .lit .sp, .fireline .bed i, .fireline .tip, .hero-go [data-call].ring svg { animation: none !important; }
   .hero h1 .lit i::before { opacity: .7; } .fireline .bed { transform: none; animation: none; } .fireline .tip { opacity: 1; transform: translateX(var(--w, 0px)); } .fireline b { opacity: 1; animation: none; }
   .hours.open i::after { animation: none; }
@@ -490,11 +658,12 @@ body.modal-open { overflow: hidden; }
 .hero-go .btn svg { width: 18px; height: 18px; }
 
 /* Yellow leads: the header, the home hero and each page's opening sit on the logo's yellow and melt into the warm white page below (no hard edge). On yellow, small text is ink, never red. */
-.hero, .page-hero { background: linear-gradient(180deg, var(--yellow) 0, var(--yellow) calc(100% - 96px), var(--cream) 100%); }
-.hero { padding-bottom: 72px; }
-.page-hero { padding-bottom: 72px; }
+.hero, .page-hero { background: var(--yellow); }
+.hero, .page-hero, .page-hero.with-photo { padding-bottom: 0; }
+.hero > .melt, .page-hero > .melt { margin-top: 4px; }
 .hero .eyebrow, .page-hero .eyebrow { color: var(--ink); }
-.hero-lead, .page-hero .lead, .head .brand small { color: #3D2F10; }
+.hero-lead, .page-hero .lead, .page-hero .note, .head .brand small { color: #3D2F10; }
+.fireline b { color: var(--teal); }
 
 @media (max-width: 899px) { .hero-text { z-index: 6; } .hero-photo::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--yellow); z-index: 5; } }
 @media (min-width: 900px) { .mankal { clip-path: inset(0 round 28px); background: transparent; } .mankal .coals, .mankal .dark, .mankal .sparks { border-radius: 28px; } }

@@ -1,5 +1,6 @@
 // AL MANKAL "Sufra": a showcase of the restaurant. Language, the hero (the word COALS lit, the skewer film, the ember to Call), the menu rail and cards,
-// the menu page (search, scroll spy), the sufra plates, the branch sheet, opening hours, the fire band (grill film, embers), reels and the scroll reveals.
+// the menu page (search, scroll spy), the sufra plates, the branch sheet, opening hours, the mankal scene (four beats of the restaurant's film that follow the scroll, embers),
+// the reels (one in focus), the social links and the scroll reveals.
 // Nothing here takes an order: the site shows the restaurant and its menu, and Call opens the branch numbers. No frameworks, no trackers.
 // Reads TEXT, BUSINESS, HOURS, PHOTOS, SAME_DISH, SIGNATURE, SUFRA and REELS from content.js and MENU from menu-data.js.
 (function () {
@@ -200,35 +201,99 @@
     });
   }
 
-  // ---------- reels ----------
-  const reelIO = hasIO ? new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      const v = $('video', en.target); if (!v) return;
-      if (en.isIntersecting && en.intersectionRatio >= .55) { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+  // ---------- reels: one in focus at a time. The row snaps a reel to the centre; that reel plays while the row is on screen, the others wait at the edges. ----------
+  const reelRow = $('#reels');
+  let reelAt = 0, reelsSeen = false, reelSpy = null, reelT = 0;
+  const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  const reelFigs = () => $$('.reel', reelRow);
+  const playReel = (v) => { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  function focusReel(i) {
+    reelAt = i;
+    reelFigs().forEach((f, k) => {
+      const v = $('video', f), on = k === i;
+      f.classList.toggle('on', on);
+      $$('button', f).forEach((b) => { b.tabIndex = on ? 0 : -1; });
+      if (on) return;
+      v.pause();
+      if (f.classList.contains('sound')) { f.classList.remove('sound'); v.muted = true; const sb = $('.reel-sound', f); sb.setAttribute('aria-pressed', 'false'); sb.setAttribute('aria-label', t('reels_sound_off')); }
     });
-  }, { threshold: [0, .55] }) : null;
+    $$('.reel-row').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    const now = $('#reel-now'); if (now) { $('b', now).textContent = REELS[i][lang]; $('span', now).textContent = `${i + 1} / ${REELS.length}`; }
+    const pv = $('#reel-prev'), nx = $('#reel-next');
+    if (pv) pv.setAttribute('aria-disabled', String(i === 0)); if (nx) nx.setAttribute('aria-disabled', String(i === REELS.length - 1));
+    // The film starts once the row has settled on this reel, so a long jump does not load every reel it passes.
+    clearTimeout(reelT);
+    reelT = setTimeout(() => { const f = reelFigs()[reelAt]; if (f && reelsSeen && !reduce) playReel($('video', f)); }, 260);
+  }
+  function goReel(i, smooth) {
+    const f = reelFigs()[i]; if (!f) return;
+    reelRow.scrollTo({ left: f.offsetLeft - (reelRow.clientWidth - f.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    if (!hasIO) focusReel(i);
+  }
   function renderReels() {
-    const row = $('#reels'); if (!row) return;
-    row.innerHTML = REELS.map((r) => `<figure class="reel">
+    if (!reelRow) return;
+    reelRow.innerHTML = REELS.map((r, i) => `<figure class="reel" data-i="${i}">
         <video playsinline muted loop preload="none" poster="assets/img/s/${r.file}.webp" data-src="assets/video/${r.file}.mp4" aria-label="${esc(r[lang])}"></video>
         <button class="reel-play" type="button" aria-label="${esc(t('reels_play'))}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-        <figcaption>${esc(r[lang])}</figcaption>
         <button class="reel-sound" type="button" aria-label="${esc(t('reels_sound_off'))}" aria-pressed="false"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button>
       </figure>`).join('');
-    $$('.reel', row).forEach((fig) => {
+    const list = $('#reel-list');
+    if (list) list.innerHTML = REELS.map((r, i) => `<li><button class="reel-row" type="button" data-reel="${i}" aria-current="${i === reelAt}"><span class="n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><b>${esc(r[lang])}</b><span class="t" dir="ltr">${clock(r.sec)}</span></button></li>`).join('');
+    reelFigs().forEach((fig) => {
       const v = $('video', fig);
       v.addEventListener('playing', () => fig.classList.add('playing'));
       v.addEventListener('pause', () => fig.classList.remove('playing'));
-      $('.reel-play', fig).addEventListener('click', () => { if (!v.src) v.src = v.dataset.src; if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); });
-      $('.reel-sound', fig).addEventListener('click', (e) => {
-        const on = !fig.classList.contains('sound');
-        $$('.reel', row).forEach((o) => { if (o !== fig) { o.classList.remove('sound'); $('video', o).muted = true; $('.reel-sound', o).setAttribute('aria-pressed', 'false'); } });
-        fig.classList.toggle('sound', on); v.muted = !on; e.currentTarget.setAttribute('aria-pressed', String(on)); e.currentTarget.setAttribute('aria-label', t(on ? 'reels_sound_on' : 'reels_sound_off'));
-        if (on && v.paused) { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-      });
-      if (reelIO && !reduce) reelIO.observe(fig);
     });
-    const follow = $('#follow'); if (follow && BUSINESS.instagram) follow.href = BUSINESS.instagram;
+    if (reelSpy) reelSpy.disconnect();
+    if (hasIO) {
+      // A reel is in focus when it crosses the centre line of the row.
+      reelSpy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) focusReel(+e.target.dataset.i); }), { root: reelRow, rootMargin: '0px -50% 0px -50%' });
+      reelFigs().forEach((f) => reelSpy.observe(f));
+    }
+    focusReel(reelAt); goReel(reelAt, false);
+  }
+  if (reelRow) {
+    reelRow.addEventListener('click', (e) => {
+      const fig = e.target.closest('.reel'); if (!fig) return;
+      const i = +fig.dataset.i, v = $('video', fig);
+      if (i !== reelAt) { goReel(i, true); return; }
+      const sb = e.target.closest('.reel-sound');
+      if (sb) {
+        const on = !fig.classList.contains('sound');
+        fig.classList.toggle('sound', on); v.muted = !on; sb.setAttribute('aria-pressed', String(on)); sb.setAttribute('aria-label', t(on ? 'reels_sound_on' : 'reels_sound_off'));
+        if (on && v.paused) playReel(v);
+        return;
+      }
+      if (e.target.closest('.reel-play')) { if (v.paused) playReel(v); else v.pause(); }
+    });
+    const step = (d) => goReel(Math.max(0, Math.min(REELS.length - 1, reelAt + d)), true);
+    $('#reel-prev').addEventListener('click', () => step(-1));
+    $('#reel-next').addEventListener('click', () => step(1));
+    const list = $('#reel-list'); if (list) list.addEventListener('click', (e) => { const b = e.target.closest('.reel-row'); if (b) goReel(+b.dataset.reel, true); });
+    if (hasIO) new IntersectionObserver((es) => es.forEach((e) => {
+      reelsSeen = e.isIntersecting;
+      const f = reelFigs()[reelAt]; if (!f) return;
+      if (reelsSeen && !reduce) playReel($('video', f)); else $('video', f).pause();
+    }), { threshold: .4 }).observe(reelRow);
+    let rrT = 0; addEventListener('resize', () => { clearTimeout(rrT); rrT = setTimeout(() => goReel(reelAt, false), 200); });
+  }
+
+  // ---------- social links: only the accounts set in BUSINESS (content.js) are drawn: named links beside "Follow", round icons in the footer ----------
+  const SOCIAL = {
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.6-1.5h1.5V4.3c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.6V21h2.8Z"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 3h-3v12.2a2.5 2.5 0 1 1-2.5-2.5c.3 0 .5 0 .8.1V9.7a5.6 5.6 0 1 0 4.7 5.5V9.3a6.7 6.7 0 0 0 3.9 1.2v-3a3.9 3.9 0 0 1-3.9-3.9V3Z"/></svg>',
+    snapchat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.3c2.5 0 4.2 1.9 4.2 4.4v2.3l1.7.7-1.5 1c.5 1.4 1.6 2.5 3.1 3-.6.7-1.5.9-2.4 1l-.4 1.1c-.9-.2-1.7-.2-2.5.3-.7.5-1.3 1.1-2.2 1.1s-1.5-.6-2.2-1.1c-.8-.5-1.6-.5-2.5-.3l-.4-1.1c-.9-.1-1.8-.3-2.4-1 1.5-.5 2.6-1.6 3.1-3l-1.5-1 1.7-.7V7.7c0-2.5 1.7-4.4 4.2-4.4Z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.6a2.6 2.6 0 0 0-1.8-1.8C18.2 5.4 12 5.4 12 5.4s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8C2 9.2 2 12 2 12s0 2.8.4 4.4a2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8c.4-1.6.4-4.4.4-4.4s0-2.8-.4-4.4ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.3a8.6 8.6 0 0 0-7.4 13l-1.2 4.4 4.5-1.2A8.6 8.6 0 1 0 12 3.3Z"/><path d="M9 8.5c-.7.7-.8 1.7-.3 2.7a8 8 0 0 0 4.1 4.1c1 .5 2 .4 2.7-.3l.3-.6-1.9-1.1-.8.7c-1.2-.5-2.2-1.5-2.7-2.7l.7-.8L10 8.6l-1-.1Z" fill="currentColor" stroke="none"/></svg>'
+  };
+  function renderSocials() {
+    const on = Object.keys(SOCIAL).filter((k) => /^https:\/\/\S+$/.test(BUSINESS[k] || ''));
+    $$('[data-socials]').forEach((el) => {
+      const named = el.dataset.socials === 'named';
+      el.hidden = !on.length;
+      el.innerHTML = on.map((k) => `<a class="soc" href="${esc(BUSINESS[k])}" target="_blank" rel="noopener"${named ? '' : ` aria-label="${esc(t('soc_' + k))}"`}>${SOCIAL[k]}${named ? `<span>${esc(t('soc_' + k))}</span>` : ''}</a>`).join('');
+    });
   }
 
   // ---------- reveals: .ap rises once; the year counts up; words in a split heading rise in turn ----------
@@ -251,7 +316,7 @@
     requestAnimationFrame(step);
   }
   // A heading marked data-split gets each word in its own span, so they can rise one after another.
-  function split(el) { el.innerHTML = el.textContent.split(' ').map((w, i) => `<span class="w ap" style="transition-delay:${i * 90}ms">${esc(w)}</span>`).join(' '); }
+  function split(el) { el.innerHTML = el.textContent.split(' ').map((w, i) => `<span class="w ap" data-w="${esc(w)}" style="--i:${i}">${esc(w)}</span>`).join(' '); }
 
   // ---------- the hero's fire: the word COALS lit from below, the fire line, the ember that lands on Call ----------
   function litHero() {
@@ -301,7 +366,7 @@
     const titles = { home: 'title_home', menu: 'title_menu', branches: 'title_branches', franchise: 'title_franchise' };
     if (titles[page]) document.title = t(titles[page]);
     litHero(); sizeLine();
-    renderRail(); renderGrid(false); renderMenuPage(false); renderHours(); renderReels(); renderSufra();
+    renderRail(); renderGrid(false); renderMenuPage(false); renderHours(); renderReels(); renderSufra(); renderSocials(); fireMark();
   }
   $('#lang').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
 
@@ -349,20 +414,63 @@
     let rT = 0; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (sparks) { sparks.stop(); sparks = null; } if (on) { on = false; start(); } }, 200); });
   }
 
-  // ---------- the fire band: the grill loop and the embers, only while on screen ----------
+  // ---------- the mankal: four beats cut from Al Mankal's own film (coals, chicken, puri, sides). A tap on a word picks its beat. Where the page can pin
+  // and motion is welcome, the stage sticks under the header and the scroll walks through the beats; embers rise over the stage while it is on screen. ----------
   const fire = $('.fire');
+  let fireMark = () => {};
   if (fire) {
-    const fv = $('#fire-video', fire), canvas = $('canvas', fire);
-    const tall = innerWidth / innerHeight < .9, file = tall ? 'grill-tall' : 'grill-wide';
-    fv.poster = `assets/img/s/${file}.webp`;
-    const src = fv.canPlayType('video/mp4; codecs="avc1.4d401e"') ? `assets/video/${file}.mp4` : `assets/video/${file}.webm`;
-    const play = () => { if (!fv.src) fv.src = src; const p = fv.play(); if (p && p.catch) p.catch(() => {}); };
-    // Embers: they are born in the glow at the foot of the band, rise on a slow wind, flicker, and cool from white-gold to red as they fade.
+    const stage = $('.fire-stage', fire), track = $('.fire-track', fire), film = $('.fire-film', fire), canvas = $('canvas', fire);
+    const vids = $$('video', film), backs = $$('.fire-back i', fire), btns = $$('.truth', fire), coal = $('.coal', fire), tip = $('.tip', coal), litLine = $('.lit', coal);
+    const mp4 = vids[0].canPlayType('video/mp4; codecs="avc1.4d401e"');
+    const load = (v) => { if (!v.src) v.src = `assets/video/${v.dataset.film}.${mp4 ? 'mp4' : 'webm'}`; };
+    const playV = (v) => { if (reduce || !v) return; load(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    const pin = !reduce && hasIO && !!(window.CSS && CSS.supports && CSS.supports('position', 'sticky') && CSS.supports('overflow', 'clip'));
+    fire.classList.add('fx'); if (pin) fire.classList.add('scene');
+    fire.dataset.beat = '0';
+    let beat = 0, near = false, swapT = 0, fanT = 0, headH = 72, tick = false;
+    const measure = () => { headH = parseInt(getComputedStyle(html).getPropertyValue('--head'), 10) || 72; };
+    const flash = () => { if (reduce) return; film.classList.remove('flash'); void film.offsetWidth; film.classList.add('flash'); };
+    // The ember rests on the word that is on the fire and the lit part of the coal line reaches it: one transform each, set when the beat changes.
+    function mark() {
+      const b = $('b', btns[beat]), c = coal.getBoundingClientRect(); if (!b || !c.width) return;
+      const r = b.getBoundingClientRect();
+      if (c.height > c.width) { const y = Math.max(0, Math.min(c.height - 14, r.top + r.height / 2 - c.top - 7)); tip.style.transform = `translateY(${y.toFixed(1)}px)`; litLine.style.transform = `scaleY(${((y + 7) / c.height).toFixed(4)})`; }
+      else { const x = Math.max(0, Math.min(c.width - 14, r.left + r.width / 2 - c.left - 7)); tip.style.transform = `translateX(${x.toFixed(1)}px)`; litLine.style.transform = `scaleX(${((html.dir === 'rtl' ? c.width - x - 7 : x + 7) / c.width).toFixed(4)})`; }
+    }
+    fireMark = mark;
+    function setBeat(i, quiet) {
+      if (i === beat) return;
+      const prev = vids[beat]; beat = i; fire.dataset.beat = String(i);
+      vids.forEach((v, k) => { v.classList.toggle('on', k === i); v.classList.toggle('was', v === prev); });
+      backs.forEach((b, k) => b.classList.toggle('on', k === i));
+      btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', String(k === i)); });
+      if (near) playV(vids[i]);
+      clearTimeout(swapT); swapT = setTimeout(() => vids.forEach((v, k) => { v.classList.remove('was'); if (k !== beat) v.pause(); }), 700);
+      if (!quiet) flash();
+      mark();
+      const next = vids[i + 1]; if (next && near && !reduce) { next.preload = 'auto'; load(next); } // warm the next shot so its crossfade never waits
+    }
+    // Where the band is in its scroll: lights the heading as it arrives and, in the pinned scene, picks the beat (four equal parts of the pin).
+    function where() {
+      if (!near || tick) return; tick = true;
+      requestAnimationFrame(() => {
+        tick = false;
+        const r = track.getBoundingClientRect(), span = r.height - stage.offsetHeight;
+        if (r.top - headH < innerHeight * .45) fire.classList.add('lit');
+        if (pin && span > 0) setBeat(Math.min(3, Math.floor(Math.min(.999, Math.max(0, (headH - r.top) / span)) * 4)));
+      });
+    }
+    btns.forEach((b, k) => b.addEventListener('click', () => {
+      if (!pin) { setBeat(k); return; }
+      const r = track.getBoundingClientRect(), span = r.height - stage.offsetHeight;
+      scrollTo({ top: scrollY + r.top - headH + span * (k + .5) / 4, behavior: 'smooth' });
+    }));
+    // Embers: they are born in the glow at the foot of the stage, rise on a slow wind, flicker, and cool from white-gold to red as they fade.
     // A few heavier sparks tumble up more slowly. Everything is drawn on one canvas with additive light, so overlapping embers brighten.
     const ex = canvas.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 1.5), phone = innerWidth < 900;
     let W = 0, H = 0, embers = [], running = false, last = 0, bellow = 0, wind = 0, windTarget = 0;
     const rnd = (a, b) => a + Math.random() * (b - a);
-    function size() { const r = fire.getBoundingClientRect(); W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height)); canvas.width = W * dpr; canvas.height = H * dpr; ex.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function size() { const r = stage.getBoundingClientRect(); W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height)); canvas.width = W * dpr; canvas.height = H * dpr; ex.setTransform(dpr, 0, 0, dpr, 0, 0); }
     function born() {
       const heavy = Math.random() < .12, cx = W * .5 + (Math.random() - .5) * (Math.random() - .5) * W * 1.6;
       return { x: Math.min(W - 4, Math.max(4, cx)), y: H + rnd(0, 14), vx: rnd(-.1, .1), vy: heavy ? -rnd(.22, .45) : -rnd(.45, 1.15), life: 0, max: heavy ? rnd(4500, 7500) : rnd(2400, 5200), s: heavy ? rnd(2.2, 3.4) : rnd(.9, 2.2), ph: rnd(0, 6.28), fl: rnd(.004, .012), sw: rnd(.5, 1.6), heavy };
@@ -399,12 +507,18 @@
     }
     function start() { if (running || reduce || document.hidden) return; running = true; last = 0; bellow = .6; requestAnimationFrame(frame); }
     function stop() { running = false; }
-    if (hasIO && !reduce) {
-      let near = false;
-      new IntersectionObserver((en) => { en.forEach((x) => { near = x.isIntersecting; if (near) { size(); start(); play(); } else { stop(); fv.pause(); } }); }, { rootMargin: '80px 0px' }).observe(fire);
-      addEventListener('resize', () => { if (near) size(); });
-      document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); fv.pause(); } else if (near) { start(); play(); } });
-    }
+    // A hand or a finger on the film fans the fire: the shot runs faster for a moment, the flare catches and the embers jump.
+    const fan = () => { if (reduce || !near) return; bellow = 1; const v = vids[beat]; playV(v); v.playbackRate = 1.7; flash(); clearTimeout(fanT); fanT = setTimeout(() => { v.playbackRate = 1; }, 900); };
+    film.addEventListener('pointerdown', fan); if (fine) film.addEventListener('pointerenter', fan);
+    if (hasIO) {
+      new IntersectionObserver((en) => en.forEach((x) => {
+        near = x.isIntersecting;
+        if (near) { measure(); size(); start(); playV(vids[beat]); mark(); where(); } else { stop(); vids.forEach((v) => v.pause()); }
+      }), { rootMargin: '120px 0px' }).observe(fire);
+      addEventListener('scroll', where, { passive: true });
+      addEventListener('resize', () => { measure(); if (near) { size(); mark(); where(); } });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); vids.forEach((v) => v.pause()); } else if (near) { start(); playV(vids[beat]); } });
+    } else fire.classList.add('lit');
   }
 
   // ---------- sparks over the hero's coals: particles on one canvas with additive light. The hero calls it with sparksOnly, so only the tiny long-lived sparks are drawn;
