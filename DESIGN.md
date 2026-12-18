@@ -109,3 +109,24 @@ Every word and fact lives in `assets/js/content.js`, English and Arabic. Nothing
 ## 9. Still to refine
 
 The menu and the sufra (Basha, 18 December: later, to match the page). The small label over each heading (the Taste Skill check suggests removing them; it is a site-wide choice for Basha).
+
+## 10. The three templates (18 December 2026)
+
+Saif chooses one of three (a founder's note of 18 December 2026). Sections 2 to 6 above describe template 1. Templates 2 and 3 keep sections 1, 7 and 8 (what the site is, words and facts, the checks) and each has its own look, written at the top of its stylesheet. The three are meant to differ in every way a design can, so nothing is shared between their looks.
+
+| | 1. The story (root) | 2. The menu card (`t2/`) | 3. The sign (`t3/`) |
+| --- | --- | --- | --- |
+| Lead colour | Yellow | White paper, red spine | Red |
+| Shape | Melts along the heat ramp | Square paper, thin rules | Round: disc, pills, boards with round shoulders |
+| Alignment | Words left, film right | Headings in the margin, lists beside them | The hero in the middle, big words across |
+| Navigation | Top bar | Spine on laptops, tab bar on phones | Three round buttons and a full board of pages |
+| Latin headings | Barlow Condensed 800 | Young Serif | Archivo, wide and black |
+| Arabic headings | Lalezar | Markazi Text | Rakkas |
+| The menu | Photo cards | Printed list, one photo follows | Shelves that are swiped |
+| The whole table | Round plates in rows | Round plates in rows of eight | Three words pick a tray |
+| Charcoal | A pinned scroll scene | Four stills in a row | Four big words switch one photo |
+| Motion | The hero assembles, the scene scrolls | The cover photo changes, the list photo follows | The hero rises once, the board of pages opens from its button |
+
+Rules that hold in all three: dish photos are shown whole; one phone number; nothing takes an order. In templates 2 and 3 also: no text sits on a photo or a film, every film plays forward at its own speed, and nothing fades in on scroll.
+
+Open for the founder who leads design: in template 3 the hero film plays inside a disc, which cuts the film's corners (the other two show it or the dish photos whole).

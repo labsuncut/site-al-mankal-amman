@@ -20,6 +20,19 @@ Showcase site for Al Mankal Chicken Tikka (Gardens and Sweifieh, Amman; owner Sa
 
 Preview: https://al-mankal-amman.pages.dev (Cloudflare Pages from `main`).
 
+## Three templates (18 December 2026)
+
+Saif asked for three templates to choose from (a founder's note of 18 December 2026). The three hold the same words, menu, prices, photos, branches and story, because all three read `assets/js/content.js` and `assets/js/menu-data.js`. Only the design differs. All three are `noindex`.
+
+- **`templates.html`** is the page where they are compared: a picture of each (`assets/img/tpl/`, the first screen of each template on a laptop and a phone), a line on its idea, and a button that opens it. English and Arabic are both in the page (`assets/css/templates.css`, `assets/js/templates.js`).
+- **Template 1, "The story"**: the site at the root (the pages listed above), unchanged.
+- **Template 2, "The menu card"** (`t2/`: `index.html`, `menu.html`, `branches.html`, `franchise.html`, `t2.css`, `t2.js`). White paper, a red spine on laptops (name, pages, the menu's sections, the phone number) and a tab bar on phones. Dishes are a printed list with dotted leaders and prices; on laptops one photo beside the list follows the dish under the pointer, on phones a tap opens the dish. Type: Young Serif, Markazi Text (Arabic headings), Figtree.
+- **Template 3, "The sign"** (`t3/`: `index.html`, `menu.html`, `t3.css`, `t3.js`). Red leads. One long page of full boards with round shoulders, the film in a disc, three round buttons that stay in the corner (language, call, the list of pages), dishes on shelves that are swiped, big words that switch a tray of plates or a photo. Type: Archivo (wide and black for headings), Rakkas (Arabic headings).
+- `assets/js/tpl-core.js` is shared by templates 2 and 3: the words, the menu and photo look-ups, the icons, the call sheet, opening hours, social links and the language switch. Each template's own script draws its shell (navigation, footer, sheets), so their pages hold the main content only. They have no JSON-LD yet: the one that is chosen gets it before launch.
+- Fonts added for them, all SIL Open Font License, from Google Fonts, self-hosted in `assets/fonts/`: Young Serif, Figtree, Markazi Text, Archivo, Rakkas.
+- `NODE_PATH=$(npm root -g) node tools/shoot-templates.cjs <folder>` checks the compare page and every page of templates 2 and 3 (phone 375 and laptop 1280, English and Arabic) and must print `no problems`. `tools/shoot.cjs` still checks template 1.
+- When Saif has chosen, the other two templates and `templates.html` leave the repo (a founder's yes is needed before files are deleted), and the chosen one moves to the root.
+
 ## Quality pass
 
 `NODE_PATH=$(npm root -g) node tools/shoot.cjs ../shots` serves the site locally, blocks outside requests, captures every page at 375 px and 1280 px in English and Arabic, exercises the rail, the call sheet and the menu search, walks the charcoal scene (one capture per beat) and the kitchen reels, checks that every page has its melts and that every social link is a full address with a name, checks that no ordering control, store link or ordering word exists on any page, and reports console errors, sideways scroll and stray "undefined" text. It must print `no problems`.

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- PREVIEW, template 2 of 3 ("The menu card"): one of three designs for Al Mankal to choose from. noindex like the rest of the preview. -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Menu and prices | Al Mankal Chicken Tikka</title>
+  <meta name="description" content="Al Mankal's full menu with prices: chicken tikka, meals, sandwiches, appetizers, dips and drinks.">
+  <meta name="theme-color" content="#FFFDF8">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/young-serif-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/figtree-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="t2.css?v=1">
+  <script src="../assets/js/lang.js?v=7"></script>
+</head>
+<body data-page="menu" data-root="../">
+  <main id="main">
+    <section class="wrap pg-head" aria-labelledby="h-mn">
+      <h1 class="d" id="h-mn" data-t="mn_title">The menu</h1>
+      <p class="lead" data-t="mn_lead">Everything on the grill, at the restaurant's own prices.</p>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <label class="vh" for="q" data-t="mn_search">Search the menu</label>
+        <input id="q" type="search" placeholder="Search the menu" data-t-ph="mn_search" autocomplete="off" enterkeyhint="search">
+        <span id="q-count" aria-live="polite"></span>
+      </div>
+    </section>
+    <!-- The sections of the menu: a row of links on phones (the red spine lists them on laptops). -->
+    <nav class="chips" id="chips" aria-label="Menu categories" data-t-aria="rail_aria"></nav>
+    <!-- Every section is a printed list. On laptops one photo beside the list follows the dish under the pointer; on phones a tap opens the dish. -->
+    <div class="wrap" id="menu-list"></div>
+    <div class="wrap mn-foot">
+      <p class="note"><span data-t="mn_note">Prices in Jordanian dinars.</span> <i class="chilli" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.2 5.9c.2-1.9 1.4-3.3 3.3-3.9.6-.2 1.1.5.7 1-1 1.1-1.5 2-1.7 3.1" fill="none" stroke="#3b8f3b" stroke-width="1.9" stroke-linecap="round"/><path d="M14.3 5.6c-2.5 3.6-3.4 8.5-7.4 11.2-1.8 1.2-3.9 1.6-5.7 1.3-.6-.1-.9.6-.4 1 2.6 2.1 6.4 2.6 9.8 1.2 4.3-1.8 7.3-6 7.6-10.7.1-1.8-.4-3.3-1.4-4.3-.8-.8-2-.6-2.5.3Z" fill="#d7262d"/></svg></i><span data-t="mn_legend">can be made spicy, just ask.</span></p>
+      <p class="note" data-t="photo_note">Photos are Al Mankal's own. Dishes without one yet show the logo.</p>
+    </div>
+  </main>
+
+  <script src="../assets/js/content.js?v=11"></script>
+  <script src="../assets/js/menu-data.js?v=8"></script>
+  <script src="../assets/js/tpl-core.js?v=1"></script>
+  <script src="t2.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+// AL MANKAL, templates 2 and 3: the shared core. The same words, facts, menu and photos as the main site (content.js, menu-data.js),
+// so the three templates differ in design only. Each template adds its own script (t2/t2.js, t3/t3.js) and stylesheet.
+// Nothing here takes an order. No frameworks, no trackers.
+(function () {
+  'use strict';
+  const html = document.documentElement, body = document.body;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const ROOT = body.dataset.root || '../';
+  const page = body.dataset.page || '';
+
+  // ---------- words ----------
+  // The few words the templates need that the main site does not have.
+  const EXTRA = {
+    en: { nav_home: 'Home', tpl_of: 'Template {n} of 3', tpl_all: 'See all three', show_photo: 'Photo', sections: 'Sections', nav_open: 'Open the list of pages', prev: 'Previous', next: 'Next' },
+    ar: { nav_home: 'الرئيسية', tpl_of: 'القالب {n} من ٣', tpl_all: 'شوف الثلاثة', show_photo: 'الصورة', sections: 'الأقسام', nav_open: 'افتح قائمة الصفحات', prev: 'السابق', next: 'التالي' }
+  };
+  let lang = html.lang === 'ar' ? 'ar' : 'en';
+  function t(key, vars) {
+    const pick = (l) => (TEXT[l][key] != null ? TEXT[l][key] : EXTRA[l][key]);
+    let s = pick(lang); if (s == null) s = pick('en'); if (s == null) s = key;
+    if (vars) Object.keys(vars).forEach((k) => { s = s.replace('{' + k + '}', vars[k]); });
+    return s;
+  }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (n) => n.toFixed(2);
+  const arDigits = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const count = (n) => t('mn_count', { n: lang === 'ar' ? arDigits(n) : n });
+
+  // The store's descriptions, tidied for reading only (spaces after numbers and full stops, no doubled commas). The words stay the restaurant's own.
+  function clean(s) {
+    if (!s) return '';
+    return String(s)
+      .replace(/(\d)([A-Za-z\u0600-\u06FF]{3,})/g, '$1 $2')
+      .replace(/\s*,\s*(,\s*)+/g, ', ')
+      .replace(/\s+([.,)])/g, '$1').replace(/\(\s+/g, '(').replace(/([A-Za-z])\(/g, '$1 (')
+      .replace(/([.,])(?=[A-Za-z\u0600-\u06FF])/g, '$1 ')
+      .replace(/\s{2,}/g, ' ').trim()
+      .replace(/^[a-z]/, (c) => c.toUpperCase());
+  }
+
+  // ---------- menu data and photos ----------
+  const byId = {}; MENU.forEach((c) => c.items.forEach((i) => { byId[i.id] = i; }));
+  const SIG = SIGNATURE.map((id) => byId[id]).filter(Boolean);
+  function photoOf(item) {
+    const id = SAME_DISH[item.id] && byId[SAME_DISH[item.id]] ? SAME_DISH[item.id] : item.id;
+    if (PHOTOS[id]) return { own: PHOTOS[id] };
+    const src = byId[id].img || item.img;
+    return src ? { store: src } : null;
+  }
+  function pic(name, sizes, eager) {
+    const b = `${ROOT}assets/img/s/${name}`;
+    return `<picture><source type="image/avif" srcset="${b}-480.avif 480w, ${b}-960.avif 960w" sizes="${sizes}"><source type="image/webp" srcset="${b}-480.webp 480w, ${b}-960.webp 960w" sizes="${sizes}"><img src="${b}-480.webp" alt="" width="480" height="444" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
+  }
+  const logoTile = () => `<span class="ph none"><img src="${ROOT}assets/img/s/logo-380.webp" alt="" width="380" height="380" loading="lazy" decoding="async"></span>`;
+  // A dish's picture: the restaurant's own photo, else its store photo, else the logo on yellow.
+  function media(item, sizes, eager) {
+    const p = photoOf(item);
+    if (!p) return logoTile();
+    if (p.own) return `<span class="ph">${pic(p.own, sizes, eager)}</span>`;
+    return `<span class="ph"><img class="store" src="${esc(p.store)}" alt="" width="640" height="640" loading="lazy" decoding="async"></span>`;
+  }
+  // A photo that fails to load (a store photo, mostly) gives way to the logo tile.
+  function guard(root) {
+    $$('img', root).forEach((img) => {
+      const fail = () => { const ph = img.closest('.ph'); if (ph && !ph.classList.contains('none')) ph.outerHTML = logoTile(); };
+      if (img.complete && img.naturalWidth === 0 && img.currentSrc) fail(); else img.addEventListener('error', fail, { once: true });
+    });
+  }
+  const CHILLI = '<svg viewBox="0 0 24 24"><path d="M12.2 5.9c.2-1.9 1.4-3.3 3.3-3.9.6-.2 1.1.5.7 1-1 1.1-1.5 2-1.7 3.1" fill="none" stroke="#3b8f3b" stroke-width="1.9" stroke-linecap="round"/><path d="M14.3 5.6c-2.5 3.6-3.4 8.5-7.4 11.2-1.8 1.2-3.9 1.6-5.7 1.3-.6-.1-.9.6-.4 1 2.6 2.1 6.4 2.6 9.8 1.2 4.3-1.8 7.3-6 7.6-10.7.1-1.8-.4-3.3-1.4-4.3-.8-.8-2-.6-2.5.3Z" fill="#d7262d"/></svg>';
+  const chilli = (item) => (item.spicy ? `<i class="chilli" role="img" aria-label="${esc(t('mn_spicy'))}" title="${esc(t('mn_spicy'))}">${CHILLI}</i>` : '');
+
+  // ---------- icons ----------
+  const ICON = {
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4Z"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l11-6.500Z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>'
+  };
+  const SOCIAL = {
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.6-1.5h1.5V4.3c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.6V21h2.8Z"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 3h-3v12.2a2.5 2.5 0 1 1-2.5-2.5c.3 0 .5 0 .8.1V9.7a5.6 5.6 0 1 0 4.7 5.5V9.3a6.7 6.7 0 0 0 3.9 1.2v-3a3.9 3.9 0 0 1-3.9-3.9V3Z"/></svg>',
+    snapchat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.3c2.5 0 4.2 1.9 4.2 4.4v2.3l1.7.7-1.5 1c.5 1.4 1.6 2.5 3.1 3-.6.7-1.5.9-2.4 1l-.4 1.1c-.9-.2-1.7-.2-2.5.3-.7.5-1.3 1.1-2.2 1.1s-1.5-.6-2.2-1.1c-.8-.5-1.6-.5-2.5-.3l-.4-1.1c-.9-.1-1.8-.3-2.4-1 1.5-.5 2.6-1.6 3.1-3l-1.5-1 1.7-.7V7.7c0-2.5 1.7-4.4 4.2-4.4Z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.6a2.6 2.6 0 0 0-1.8-1.8C18.2 5.4 12 5.4 12 5.4s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8C2 9.2 2 12 2 12s0 2.8.4 4.4a2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8c.4-1.6.4-4.4.4-4.4s0-2.8-.4-4.4ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.3a8.6 8.6 0 0 0-7.4 13l-1.2 4.4 4.5-1.2A8.6 8.6 0 1 0 12 3.3Z"/><path d="M9 8.5c-.7.7-.8 1.7-.3 2.7a8 8 0 0 0 4.1 4.1c1 .5 2 .4 2.7-.3l.3-.6-1.9-1.1-.8.7c-1.2-.5-2.2-1.500-2.7-2.7l.7-.8L10 8.6l-1-.1Z" fill="currentColor" stroke="none"/></svg>'
+  };
+  // Only the accounts filled in BUSINESS with a full https address are drawn.
+  function socials() {
+    const on = Object.keys(SOCIAL).filter((k) => /^https:\/\/\S+$/.test(BUSINESS[k] || ''));
+    $$('[data-socials]').forEach((el) => {
+      el.hidden = !on.length;
+      el.innerHTML = on.map((k) => `<a class="soc" href="${esc(BUSINESS[k])}" target="_blank" rel="noopener">${SOCIAL[k]}<span>${esc(t('soc_' + k))}</span></a>`).join('');
+    });
+  }
+
+  // ---------- opening hours (Amman time). While HOURS has no times for a branch, the line says they are to be confirmed. ----------
+  function ammanNow() {
+    try {
+      const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Amman', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+      const get = (k) => (p.find((x) => x.type === k) || {}).value;
+      return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), min: (+get('hour') % 24) * 60 + +get('minute') };
+    } catch (e) { const d = new Date(); return { day: d.getDay(), min: d.getHours() * 60 + d.getMinutes() }; }
+  }
+  const hhmm = (m) => { m %= 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  function hours() {
+    $$('[data-hours]').forEach((el) => {
+      const week = HOURS[el.dataset.hours];
+      if (!week) { el.dataset.state = 'tbc'; el.textContent = t('hours_tbc'); return; }
+      const now = ammanNow(), today = week[now.day], yest = week[(now.day + 6) % 7];
+      let open = false, until = 0;
+      if (today && now.min >= today[0] && now.min < today[1]) { open = true; until = today[1]; }
+      else if (yest && yest[1] > 1440 && now.min < yest[1] - 1440) { open = true; until = yest[1]; }
+      el.dataset.state = open ? 'open' : 'closed';
+      el.textContent = open ? t('open_now', { t: hhmm(until) }) : t('closed_now', { t: today ? hhmm(today[0]) : '' });
+    });
+  }
+
+  // ---------- sheets (the call sheet, a dish's photo): open, close, Escape, focus back where it was ----------
+  let sheetOpen = null, sheetFocus = null;
+  function openSheet(el, focusSel) {
+    if (sheetOpen) closeSheet();
+    sheetFocus = document.activeElement; sheetOpen = el; el.hidden = false; body.classList.add('modal-open');
+    requestAnimationFrame(() => { el.classList.add('open'); const f = focusSel ? $(focusSel, el) : $('button, a', el); if (f) f.focus({ preventScroll: true }); });
+  }
+  function closeSheet() {
+    const el = sheetOpen; if (!el) return;
+    sheetOpen = null; el.classList.remove('open'); body.classList.remove('modal-open');
+    setTimeout(() => { el.hidden = true; }, reduce ? 0 : 260);
+    if (sheetFocus && sheetFocus.focus) sheetFocus.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) { closeSheet(); return; }
+    const c = e.target.closest('[data-call]'); if (c && $('#call-sheet')) { e.preventDefault(); openSheet($('#call-sheet'), '.sheet-tel'); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'Tab' && sheetOpen) { // keep the focus inside the open sheet
+      const f = $$('a[href], button:not([disabled])', sheetOpen).filter((x) => x.offsetParent !== null); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  // The call sheet's inside: one number for both branches, with each branch's street and directions.
+  const callSheetHtml = () => `<div class="sheet-back" data-close></div>
+    <div class="sheet-panel">
+      <h2 id="call-title" data-t="sheet_title"></h2>
+      <p class="sheet-note" data-t="sheet_lead"></p>
+      <a class="sheet-tel" dir="ltr" href="tel:${BUSINESS.phone}">${ICON.phone}<span>${BUSINESS.phoneDisplay}</span></a>
+      <ul class="sheet-br">${BUSINESS.branches.map((b) => `<li><b data-t="br_${b.key}"></b><span data-t="br_${b.key}_addr"></span><a href="${esc(b.map)}" target="_blank" rel="noopener" data-t="br_dir"></a></li>`).join('')}</ul>
+      <button class="sheet-x" type="button" data-close data-t-aria="close">${ICON.close}</button>
+    </div>`;
+
+  // ---------- films: a film plays only while it is on screen and the tab is in front; with Reduce Motion on it rests on its poster ----------
+  function playSeen(video, src, threshold) {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    let seen = false;
+    const go = () => { if (!seen || document.hidden) { video.pause(); return; } if (!video.src) video.src = src; const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+    new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; go(); }), { threshold: threshold || .25 }).observe(video);
+    document.addEventListener('visibilitychange', go);
+  }
+  const film = (name) => { const v = document.createElement('video'); return `${ROOT}assets/video/${name}.${v.canPlayType('video/mp4; codecs="avc1.4d401e"') ? 'mp4' : 'webm'}`; };
+
+  // ---------- language ----------
+  const renders = [];
+  function applyLang() {
+    html.lang = lang; html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    store.set('mankal-lang', lang);
+    renders.forEach((fn) => fn());
+    $$('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t, el.dataset.n ? { n: lang === 'ar' ? arDigits(el.dataset.n) : el.dataset.n } : null); });
+    $$('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); });
+    $$('[data-t-ph]').forEach((el) => { el.placeholder = t(el.dataset.tPh); });
+    $$('[data-map-title]').forEach((el) => { el.title = t('bp_map_title', { b: t('br_' + el.dataset.mapTitle) }); });
+    const titles = { home: 'title_home', menu: 'title_menu', branches: 'title_branches', franchise: 'title_franchise' };
+    if (titles[page]) document.title = t(titles[page]);
+    hours(); socials();
+  }
+  function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); }
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-lang]')) toggleLang(); });
+
+  window.MK = {
+    $, $$, esc, num, clean, count, arDigits, reduce, ROOT, page, t, byId, SIG, photoOf, pic, media, guard, chilli, logoTile, ICON,
+    openSheet, closeSheet, callSheetHtml, playSeen, film, applyLang,
+    get lang() { return lang; },
+    // A template registers what it must draw again when the language changes.
+    onLang(fn) { renders.push(fn); }
+  };
+})();
