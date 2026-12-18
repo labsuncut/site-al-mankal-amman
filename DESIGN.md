@@ -77,12 +77,14 @@ Barlow Condensed 800 (Latin display, upper case), Lalezar (Arabic display), Rubi
 - **One orchestrated moment per page.** On the home page it is the charcoal scene. Everything else stays quiet: chapters rise once, cards deal in, buttons answer a press.
 - Transform and opacity only. Never `transition: all`. Feedback runs 150 to 250 ms with `--ease-out`; longer times belong to the scene and the hero.
 - Hover effects sit behind `@media (hover: hover)`.
-- Films play only while on screen and only one at a time per section.
+- Films play only while on screen and only one at a time per section. A film of the restaurant plays forward at its own speed. The one place that plays forward and back is the charcoal scene, whose four shots are under a second long each in the source and are slowed to hold a beat.
 - Reduce Motion: nothing pins, nothing drifts, films rest on their posters, and everything stays reachable by tap or keyboard.
 - Without JavaScript the charcoal scene is a still chapter with all four lines readable.
 - Measure before pushing: a slow-phone trace (375 px, CPU slowed six times) of the page being scrolled, compared with `main`.
 
 ## 6. Components
+
+**The hero film** (`#hero-mankal`). The restaurant's own reel, whole, playing from start to end and then again from the start (a founder's note of 18 December 2026, from the founder who sent the film: "make it play not boomarang"). No sound, no forward-and-back loop, nothing drawn over it. Cut above the film's logo mark and caption.
 
 **The charcoal scene** (`#fire`, *proposed*). Four beats cut from Al Mankal's own film: coals, chicken, puri, sides. On a screen that can pin, the stage sticks under the header and the scroll walks through the beats: the film crossfades with a short flare, the ember travels along the coal line to the word on the fire, and that word's sentence shows. The heading lights word by word as the scene arrives. A tap on a word jumps to its beat; a finger or pointer on the film fans the fire. Each beat is one clip in `assets/video/fire-<name>.mp4` and `.webm` (640 by 690, a few seconds, loops cleanly, no sound), a poster `assets/img/s/fire-<name>.webp` and a tiny blurred backdrop `fire-<name>-bg.webp`. The words are `film_*` in `content.js`. Cut clips above the film's watermark and captions.
 

@@ -61,6 +61,11 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
         errors.forEach((e) => problems.push(`${l} ${sz} ${p}: ${e}`));
         if (p === 'index.html') await page.screenshot({ path: join(out, `hero-${l}-${sz}.png`) });
         if (p === 'index.html') {
+          // The hero film is the restaurant's whole reel, set to start again from the start when it ends, and it runs forward.
+          const hf = await page.evaluate(async () => { const f = document.querySelector('#mankal-film'); const a = f.currentTime; await new Promise((r) => setTimeout(r, 600)); return { src: (f.currentSrc || '').split('/').pop(), dur: Math.round(f.duration || 0), loop: f.loop, muted: f.muted, a, b: f.currentTime }; });
+          if (!/^hero-reel/.test(hf.src) || hf.dur < 15 || !hf.loop || !hf.muted || !(hf.b > hf.a)) problems.push(`${l} ${sz} index.html: hero film ${JSON.stringify(hf)}`);
+        }
+        if (p === 'index.html') {
           // Home: pick a category on the rail, then the call sheet.
           await page.evaluate(() => { document.querySelectorAll('.tab')[3].click(); });
           await page.waitForTimeout(400);

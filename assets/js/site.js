@@ -1,4 +1,4 @@
-// AL MANKAL "Sufra": a showcase of the restaurant. Language, the hero (the word COALS lit, the skewer film, the ember to Call), the menu rail and cards,
+// AL MANKAL "Sufra": a showcase of the restaurant. Language, the hero (the word COALS lit, the restaurant's reel, the ember to Call), the menu rail and cards,
 // the menu page (search, scroll spy), the sufra plates, the branch sheet, opening hours, the mankal scene (four beats of the restaurant's film that follow the scroll, embers),
 // the reels (one in focus), the social links and the scroll reveals.
 // Nothing here takes an order: the site shows the restaurant and its menu, and Call opens the branch numbers. No frameworks, no trackers.
@@ -388,30 +388,24 @@
     sufraSteps.innerHTML = SUFRA.map((st, i) => `<div class="step ap"><div class="num"><b>${i + 1}</b><span>${t('sufra_' + st.key)}</span></div><div class="plates" role="list" tabindex="0" aria-label="${esc(t('sufra_' + st.key))}">${st.ids.map(plateHtml).join('')}</div></div>`).join('');
   }
 
-  // ---------- the hero film: the skewer loop and the small fire run only while the panel is on screen and once the page is lit; a hand or a finger on it fans the coals ----------
+  // ---------- the hero film: the restaurant's own reel, from start to end and then again from the start (no sound). It plays only while the panel is on screen,
+  // the tab is in front and the page is lit. With Reduce Motion on it rests on its first picture. ----------
   const mk = $('#hero-mankal');
   let wakeMankal = () => {};
   if (mk) {
-    const film = $('#mankal-film', mk), vid = $('#mankal-flame', mk), sp = $('#mankal-sparks', mk);
-    const h264 = vid.canPlayType('video/mp4; codecs="avc1.4d401e"');
-    const filmSrc = h264 ? 'assets/video/skewer.mp4' : 'assets/video/skewer.webm';
-    const src = h264 ? (innerWidth < 700 ? 'assets/video/flame-sm.mp4' : 'assets/video/flame.mp4') : 'assets/video/flame.webm';
-    let sparks = null, on = false, seen = false, lit = false, fanT = 0;
-    const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    const film = $('#mankal-film', mk);
+    const h264 = film.canPlayType('video/mp4; codecs="avc1.4d401e"');
+    const filmSrc = h264 ? (innerWidth < 700 ? 'assets/video/hero-reel-sm.mp4' : 'assets/video/hero-reel.mp4') : 'assets/video/hero-reel.webm';
+    let on = false, seen = !hasIO, lit = false;
     const start = () => {
-      if (on || !seen || !lit || reduce) return; on = true;
+      if (on || !seen || !lit || reduce || document.hidden) return; on = true;
       if (!film.src) film.src = filmSrc;
-      if (!vid.src) vid.src = src;
-      play(film); play(vid);
-      if (!sparks) { const r = mk.getBoundingClientRect(); sparks = flame(sp, r.width / 2, r.top + r.height * .9, r.top + r.height * .45, true); }
-      sparks.start();
+      const p = film.play(); if (p && p.catch) p.catch(() => {});
     };
-    const stop = () => { if (!on) return; on = false; film.pause(); vid.pause(); if (sparks) sparks.stop(); };
-    const fan = () => { if (!on) return; mk.classList.add('fan'); vid.playbackRate = 1.6; if (sparks && sparks.burst) sparks.burst(12); clearTimeout(fanT); fanT = setTimeout(() => { mk.classList.remove('fan'); vid.playbackRate = 1; }, 900); };
-    new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; seen ? start() : stop(); }), { threshold: .15 }).observe(mk);
-    wakeMankal = () => { lit = true; start(); setTimeout(fan, 1150); };
-    mk.addEventListener('pointerenter', fan); mk.addEventListener('pointerdown', fan);
-    let rT = 0; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (sparks) { sparks.stop(); sparks = null; } if (on) { on = false; start(); } }, 200); });
+    const stop = () => { if (!on) return; on = false; film.pause(); };
+    if (hasIO) new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; if (seen) start(); else stop(); }), { threshold: .15 }).observe(mk);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+    wakeMankal = () => { lit = true; start(); };
   }
 
   // ---------- the mankal: four beats cut from Al Mankal's own film (coals, chicken, puri, sides). A tap on a word picks its beat. Where the page can pin
@@ -521,51 +515,7 @@
     } else fire.classList.add('lit');
   }
 
-  // ---------- sparks over the hero's coals: particles on one canvas with additive light. The hero calls it with sparksOnly, so only the tiny long-lived sparks are drawn;
-  // without it, soft flame discs (white-yellow at birth, orange then red as they climb) and grey smoke are drawn too. ----------
-  function flame(canvas, ox, oy, topY, sparksOnly) {
-    const cx = canvas.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 1.5), cb = canvas.getBoundingClientRect(), W = Math.round(cb.width), H = Math.round(cb.height);
-    canvas.width = W * dpr; canvas.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); oy -= cb.top; topY -= cb.top; // the canvas covers only the lower part of the screen, so less to clear each frame
-    const sprite = (inner, mid) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, inner); r.addColorStop(.42, mid); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c; };
-    const S = [sprite('rgba(255,250,225,1)', 'rgba(255,205,90,.55)'), sprite('rgba(255,175,60,1)', 'rgba(255,110,30,.45)'), sprite('rgba(255,90,30,.95)', 'rgba(190,30,20,.35)'), sprite('rgba(130,120,115,.5)', 'rgba(80,75,72,.12)'), sprite('rgba(255,235,190,1)', 'rgba(255,150,50,.6)')];
-    const reach = Math.max(200, oy - topY + 120), phone = W < 700, spread = Math.min(W * .3, phone ? 210 : 270), base = Math.max(8, reach * (phone ? .038 : .05));
-    const fire = [], smoke = [], sparks = [];
-    let power = 0, target = 1, raf = 0, last = 0, on = false, carry = [0, 0, 0], gust = 1;
-    const born = (kind) => {
-      const t = (Math.random() - .5) * 2, edge = 1 - Math.abs(t) * .5;
-      if (kind === 2) return { x: ox + t * spread, y: oy, vx: (Math.random() - .5) * 60, vy: -reach * (1.1 + Math.random() * .8), s: 1.2 + Math.random() * 1.4, life: 0, max: 900 + Math.random() * 900, sway: Math.random() * 6.3 };
-      if (kind === 1) return { x: ox + t * spread * .9, y: oy - base, vx: (Math.random() - .5) * 24, vy: -reach * (.45 + Math.random() * .3) * edge, s: base * (1.4 + Math.random() * .8), life: 0, max: 1500 + Math.random() * 900, sway: Math.random() * 6.3 };
-      const core = Math.abs(t) < .35; return { x: ox + t * spread, y: oy + base * .6 + (Math.random() - .5) * base * .6, vx: (Math.random() - .5) * 70, vy: -(reach / .52) * (.9 + Math.random() * .5) * edge * gust * (core ? 1.15 : 1), s: base * (phone ? .95 : .75) * (1 + Math.random() * 1.1) * (core ? 1.15 : 1), life: 0, max: 620 + Math.random() * 400, sway: Math.random() * 6.3, f: 120 + Math.random() * 120 };
-    };
-    const spawn = (list, kind, rate, dt, cap) => { carry[kind] += rate * power * dt / 1000; while (carry[kind] >= 1 && list.length < cap) { list.push(born(kind)); carry[kind] -= 1; } };
-    const move = (list, dt, slow, pull) => { for (let i = list.length - 1; i >= 0; i--) { const p = list[i]; p.life += dt; const u = p.life / p.max; if (u >= 1) { list.splice(i, 1); continue; } p.x += (p.vx + Math.sin(p.sway + p.life / (p.f || 150)) * 34 + (ox - p.x) * pull) * dt / 1000; p.y += p.vy * (1 - u * slow) * dt / 1000; p.u = u; } };
-    const frame = (now) => {
-      if (!on) return;
-      const dt = Math.min(48, now - last || 16); last = now;
-      power += (target - power) * Math.min(1, dt / 420);
-      // Gusts: the fire breathes hard and unevenly, so it never looks like a steady fountain.
-      gust = .7 + .45 * Math.abs(Math.sin(now / 95) * Math.sin(now / 260)) + (Math.random() < .03 ? .5 : 0);
-      if (!sparksOnly) { spawn(fire, 0, (phone ? 300 : 600) * gust, dt, 820); spawn(smoke, 1, phone ? 6 : 9, dt, 40); } spawn(sparks, 2, sparksOnly ? 12 : 7, dt, 40);
-      move(fire, dt, .5, 1.6); move(smoke, dt, .3, .4); move(sparks, dt, .2, 0);
-      cx.clearRect(0, 0, W, H);
-      cx.globalCompositeOperation = 'source-over';
-      for (const p of smoke) { const a = .13 * (1 - p.u) * Math.min(1, p.u * 4) * power, r = p.s * (.6 + p.u * 1.8); cx.globalAlpha = a; cx.drawImage(S[3], p.x - r, p.y - r, r * 2, r * 2); }
-      cx.globalCompositeOperation = 'lighter';
-      for (const p of fire) { const a = (p.u < .16 ? p.u / .16 : Math.pow(1 - p.u, .85)) * .6, r = p.s * (1.3 - p.u * .55); cx.globalAlpha = a; cx.drawImage(S[p.u < .2 ? 0 : p.u < .62 ? 1 : 2], p.x - r, p.y - r, r * 2, r * 2); }
-      for (const p of sparks) { const a = 1 - p.u, r = p.s * 2.2; cx.globalAlpha = a; cx.drawImage(S[4], p.x - r, p.y - r, r * 2, r * 2); }
-      cx.globalAlpha = 1;
-      raf = requestAnimationFrame(frame);
-    };
-    return {
-      start() { on = true; last = performance.now(); raf = requestAnimationFrame(frame); },
-      settle(v) { target = v; },
-      // A roar: one burst of fast particles, used when a hand fans the coals.
-      burst(n) { for (let i = 0; i < n; i++) { const p = born(0); p.vy *= 1.25; fire.push(p); } },
-      stop() { on = false; cancelAnimationFrame(raf); cx.clearRect(0, 0, W, H); }
-    };
-  }
-
-  // The page lights once it is ready: the hero's fire wakes and, on the home page, an ember jumps from the coal line to Call.
+  // The page lights once it is ready: the hero's film starts and, on the home page, an ember jumps from the coal line to Call.
   requestAnimationFrame(() => { body.classList.add('lit'); wakeMankal(); if (page === 'home') setTimeout(emberToCall, 3450); });
 
   applyLang();

@@ -1,5 +1,5 @@
 /* AL MANKAL, "Sufra": the family table in daylight, the menu first, the fire kept for the moments that earn it.
-   Signature: the hero assembles itself as the page lights: the skewer film settles, the words rise, the word COALS glows
+   Signature: the hero assembles itself as the page lights: the restaurant's reel settles in and plays, the words rise, the word COALS glows
    and an ember jumps from the coal line to Call. One dark band carries the grill film and embers. Nothing on the site takes an order.
    Colour: the logo's own yellow and red lead (yellow header and hero, red for actions, labels and prices), on a warm white page, with the char of the grill for the dark bands. No colour that is not in the logo.
    Type: Barlow Condensed 800 (Latin display), Lalezar (Arabic display), Rubik (Latin text), IBM Plex Sans Arabic (Arabic text). All SIL OFL, self-hosted.
@@ -117,25 +117,18 @@ html[lang="ar"] .brand small { text-transform: none; letter-spacing: 0; font-siz
 .lang { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .6); cursor: pointer; font-weight: 500; }
 @media (min-width: 900px) { .head-nav { display: flex; } }
 
-/* ---------- home hero: the skewer off the coals (the restaurant's own film, a short seamless loop) and the two ways in: See the menu and Call. It assembles when the page lights. ---------- */
+/* ---------- home hero: the restaurant's own reel and the two ways in: See the menu and Call. It assembles when the page lights. ---------- */
 .hero { padding: 0 0 36px; overflow: hidden; overflow: clip; }
 .hero-grid { display: grid; gap: 0; }
 .hero-photo { position: relative; margin: 0 calc(var(--gutter) * -1); }
 @keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.06) translate(-1.2%, 1%); } }
-/* The hero panel: the skewer off the coals, a short seamless loop cut from the restaurant's own grill film (smoke drifting, embers under it),
-   small tongues of the fire film (assets/video/flame-*.mp4) screen-blended low over the coals, and live sparks on a canvas. */
+/* The hero panel: the restaurant's own reel (assets/video/hero-reel*), cut above its logo mark and caption. It plays start to end, then again from the start. */
 .mankal { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 10 / 10.4; max-height: 440px; background: #0b0806; }
 /* On the phone the charcoal dissolves into the page and the headline rises up into that fade, so the picture and the words are one piece. */
 .mankal .fade { inset: 0; z-index: 4; background: linear-gradient(180deg, transparent 50%, rgba(245, 197, 24, .75) 78%, var(--yellow) 100%); pointer-events: none; }
 .hero-text { margin-top: -27%; }
 .mankal > * { position: absolute; }
-.mankal .coals { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; filter: saturate(1.04) contrast(1.04); background: #0b0806 url('../img/s/skewer-still.webp') center 40% / cover no-repeat; }
-.mankal .dark { inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(8, 5, 3, .34) 0%, rgba(8, 5, 3, 0) 30%, rgba(8, 5, 3, 0) 72%, rgba(8, 5, 3, .42) 100%), radial-gradient(90% 80% at 50% 45%, transparent 60%, rgba(8, 5, 3, .5) 100%); }
-.mankal .heat { inset: 0; z-index: 1; background: radial-gradient(60% 30% at 50% 96%, rgba(255, 150, 60, .26), transparent 70%); opacity: 0; transition: opacity 500ms var(--ease); }
-.mankal.fan .heat { opacity: 1; transition-duration: 220ms; }
-.mankal .flame { left: 18%; width: 64%; top: 58%; height: 40%; object-fit: cover; object-position: 50% 100%; mix-blend-mode: screen; z-index: 1; opacity: .34; -webkit-mask-image: radial-gradient(ellipse 42% 85% at 50% 100%, #000 35%, transparent 100%); mask-image: radial-gradient(ellipse 42% 85% at 50% 100%, #000 35%, transparent 100%); transform-origin: 50% 100%; transition: transform 700ms var(--ease); }
-.mankal.fan .flame { transform: scaleY(1.08); transition-duration: 350ms; }
-.mankal .sparks { inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.mankal .film { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; background: #0b0806 url('../img/s/hero-reel.webp') center / cover no-repeat; }
 .hero-text { position: relative; }
 .hero h1 { font-size: clamp(3.3rem, 2.2rem + 4.6vw, 6.2rem); max-width: 9ch; line-height: .9; letter-spacing: .005em; }
 .hero h1 .lit { text-shadow: 0 6px 22px rgba(255, 122, 26, .22); }
@@ -647,7 +640,6 @@ body.modal-open { overflow: hidden; }
   .hero h1 .lit i::before { opacity: .7; } .fireline .bed { transform: none; animation: none; } .fireline .tip { opacity: 1; transform: translateX(var(--w, 0px)); } .fireline b { opacity: 1; animation: none; }
   .hours.open i::after { animation: none; }
   body.lit .hero .mankal, body.lit .hero .rise, body.lit .page-hero .photo img { animation-duration: 1ms; animation-delay: 0ms; }
-  .mankal .flame { transition: none; }
   .grid.swap .card { animation: none; }
   .ap, .bar, .card-ph img, .band-media img, .tiles img, .brand img { transition-duration: 1ms; transition-delay: 0ms; }
   .btn, .tab, .sheet-panel, .sheet-back, .card { transition-duration: 0ms; }
@@ -665,5 +657,7 @@ body.modal-open { overflow: hidden; }
 .hero-lead, .page-hero .lead, .page-hero .note, .head .brand small { color: #3D2F10; }
 .fireline b { color: var(--teal); }
 
-@media (max-width: 899px) { .hero-text { z-index: 6; } .hero-photo::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--yellow); z-index: 5; } }
-@media (min-width: 900px) { .mankal { clip-path: inset(0 round 28px); background: transparent; } .mankal .coals, .mankal .dark, .mankal .sparks { border-radius: 28px; } }
+/* On the phone the lower part of the panel dissolves into the yellow under the headline, so the film is drawn a quarter taller and anchored to the panel's foot:
+   the middle of each shot then sits in the clear upper part. */
+@media (max-width: 899px) { .mankal .film { inset: auto 0 0 0; height: 125%; } .hero-text { z-index: 6; } .hero-photo::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--yellow); z-index: 5; } }
+@media (min-width: 900px) { .mankal { clip-path: inset(0 round 28px); background: transparent; } .mankal .film { border-radius: 28px; } }
