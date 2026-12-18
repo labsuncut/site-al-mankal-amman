@@ -1,7 +1,7 @@
 // Screenshots and checks for the quality pass: every page, phone (375) and desktop (1280), English and Arabic.
 //   NODE_PATH=$(npm root -g) node tools/shoot.cjs [outdir]
 // Serves the repo on a local port, blocks every outside request (so dishes without a photo show the logo tile),
-// logs console errors and horizontal overflow, and writes full-page PNGs.
+// logs console errors and horizontal overflow, checks that no ordering control, store link or ordering word exists, and writes full-page PNGs.
 const { chromium } = require('playwright');
 const { createServer } = require('http');
 const { readFileSync, existsSync, mkdirSync } = require('fs');
@@ -28,7 +28,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   for (const l of ['en', 'ar']) {
     for (const [sz, vp] of Object.entries(sizes)) {
       const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, locale: l === 'ar' ? 'ar-JO' : 'en-US', isMobile: sz === 'phone', hasTouch: sz === 'phone' });
-      await ctx.addInitScript((lang) => { try { localStorage.setItem('mankal-lang', lang); sessionStorage.setItem('mankal-intro', '1'); } catch (e) {} }, l);
+      await ctx.addInitScript((lang) => { try { localStorage.setItem('mankal-lang', lang); } catch (e) {} }, l);
       await ctx.route(/^(?!http:\/\/localhost)/, (r) => r.abort());
       for (const p of pages) {
         const page = await ctx.newPage();
@@ -44,23 +44,28 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
         });
         if (over.sw > over.w + 1) problems.push(`${l} ${sz} ${p}: page scrolls sideways (${over.sw} > ${over.w}) ${over.bad.join(' | ')}`);
         if (/undefined|NaN|\[object/.test(over.text)) problems.push(`${l} ${sz} ${p}: undefined/NaN in text`);
+        // Showcase only (Saif, 10 and 16 Dec 2026): no ordering control, store link or ordering word on any page, visible or hidden.
+        // ('just ask' for a spicy dish, بس اطلب, is about the dish in the restaurant and stays.)
+        const shop = await page.evaluate(() => {
+          const sel = '[data-add], [data-more], [data-less], [data-ctl], [data-mode], [data-branch], [data-pick], [data-plate], .stepper, .basket-btn, .bar-basket, #basket, #again, #menu-for, #order-card, .sufra-sum';
+          const links = Array.from(document.querySelectorAll('a[href]')).map((a) => a.getAttribute('href')).filter((h) => /makane|talabat|careem|\/products\/|almankal\.com/i.test(h));
+          const words = (document.body.innerText.match(/\b(basket|checkout|add to|order (online|now|again)|delivery|pickup|cart)\b|السلة|سلة|الدفع|توصيل|استلام|أضف|اطلب الآن|اطلب أونلاين/gi) || []);
+          let stored = []; try { stored = Object.keys(localStorage).filter((k) => k !== 'mankal-lang'); } catch (e) {}
+          return { els: document.querySelectorAll(sel).length, links, words, stored };
+        });
+        if (shop.els) problems.push(`${l} ${sz} ${p}: ${shop.els} ordering elements in the page`);
+        if (shop.links.length) problems.push(`${l} ${sz} ${p}: store links ${shop.links.join(' ')}`);
+        if (shop.words.length) problems.push(`${l} ${sz} ${p}: ordering words ${shop.words.join(', ')}`);
+        if (shop.stored.length) problems.push(`${l} ${sz} ${p}: stores ${shop.stored.join(', ')}`);
         errors.forEach((e) => problems.push(`${l} ${sz} ${p}: ${e}`));
         if (p === 'index.html') await page.screenshot({ path: join(out, `hero-${l}-${sz}.png`) });
         if (p === 'index.html') {
-          // Home: pick a category on the rail, add two dishes (one twice), open the basket and the hand-over screen, then the call sheet.
+          // Home: pick a category on the rail, then the call sheet.
           await page.evaluate(() => { document.querySelectorAll('.tab')[3].click(); });
           await page.waitForTimeout(400);
-          await page.evaluate(() => { document.querySelectorAll('[data-add]')[0].click(); document.querySelectorAll('[data-add]')[1].click(); document.querySelectorAll('[data-more]')[0].click(); });
-          await page.waitForTimeout(900);
           await page.evaluate(() => document.querySelector('#menu').scrollIntoView());
           await page.waitForTimeout(400);
           await page.screenshot({ path: join(out, `menu-rail-${l}-${sz}.png`) });
-          await page.evaluate(() => document.querySelector(innerWidth < 900 ? '#bar-basket' : '#basket-btn').click()); await page.waitForTimeout(600);
-          await page.screenshot({ path: join(out, `basket-${l}-${sz}.png`) });
-          await page.click('#bk-go'); await page.waitForTimeout(400);
-          await page.screenshot({ path: join(out, `handover-${l}-${sz}.png`) });
-          await page.keyboard.press('Escape'); await page.waitForTimeout(500);
-          await page.evaluate(() => { try { localStorage.removeItem('mankal-basket'); } catch (e) {} });
           await page.evaluate(() => scrollTo(0, 0));
           const tabs = await page.evaluate(() => document.querySelectorAll('.tab').length);
           if (tabs < 5) problems.push(`${l} ${sz} index.html: only ${tabs} menu tabs`);
@@ -69,18 +74,13 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           await page.keyboard.press('Escape'); await page.waitForTimeout(500);
         }
         if (p === 'menu.html') {
-          // Menu page: search narrows the list, clearing it brings every section back; add a dish from a section.
+          // Menu page: search narrows the list, clearing it brings every section back.
           const all = await page.evaluate(() => document.querySelectorAll('#cats .card').length);
           await page.fill('#q', 'tikka'); await page.waitForTimeout(500);
           const found = await page.evaluate(() => Array.from(document.querySelectorAll('#cats .card')).filter((c) => !c.hidden && c.offsetParent).length);
           if (!(found > 0 && found < all)) problems.push(`${l} ${sz} menu.html: search for tikka shows ${found} of ${all} dishes`);
           await page.screenshot({ path: join(out, `menu-search-${l}-${sz}.png`) });
           await page.fill('#q', ''); await page.waitForTimeout(500);
-          await page.evaluate(() => { document.querySelectorAll('[data-add]')[0].click(); document.querySelectorAll('[data-add]')[2].click(); });
-          await page.waitForTimeout(900);
-          const count = await page.evaluate(() => (document.querySelector('#bar-total') || {}).textContent || '');
-          if (innerWidthLess(vp) && !/\d/.test(count)) problems.push(`${l} ${sz} menu.html: bar total empty after adding`);
-          await page.evaluate(() => { try { localStorage.removeItem('mankal-basket'); } catch (e) {} });
         }
         // A full-page capture never scrolls, so the chapters would stay unrevealed: show them as a visitor would see them.
         await page.evaluate(() => document.querySelectorAll('.ap, .rise, .fstep').forEach((el) => { el.style.transitionDelay = '0ms'; el.classList.add('in'); }));
