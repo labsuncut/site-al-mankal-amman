@@ -38,37 +38,45 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- The whole Branches page is one screen on the brand yellow: the title and the one phone number in large type, both branches beside one map, and the restaurant's photos
-         moving along the foot of the screen. A tap on a branch puts it on the map (site.js); each branch has its own Directions button, which opens the route in Google Maps. -->
+    <!-- The Branches page in three compartments on the brand yellow: the title and the one phone number in large type; the two branches, each a card with its own map;
+         and the restaurant's photos moving along the foot of the screen. -->
     <section class="find" aria-labelledby="bp-title">
       <div class="wrap">
         <div class="find-head">
           <h1 class="display rise r1" id="bp-title" data-t="bp_title">Find your grill</h1>
           <p class="big-call rise r2"><a class="big-num" dir="ltr" href="tel:+96265540555"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><b>06 554 0555</b></a><span data-t="one_number">One number for both branches</span></p>
         </div>
+        <!-- The second compartment: one card for each branch. The card carries the branch's own map (a tap on it opens the branch in Google Maps), its street, its hours
+             and its Directions button, which opens the route in Google Maps. The second map loads when it comes near the screen (site.js). -->
         <div class="find-body rise r3">
-          <div class="find-list">
-          <article class="place on" id="gardens" data-place="gardens">
-            <div class="place-what">
-              <h2 class="display"><button class="place-pick" type="button" data-show="gardens" aria-pressed="true" aria-label="Show Gardens on the map"><span data-t="br_gardens">Gardens</span></button></h2>
-              <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street</p>
-              <p class="hours tbc" data-hours="gardens"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
+          <article class="place" id="gardens" data-place="gardens">
+            <div class="place-map">
+              <iframe title="Map of the Gardens branch" data-map-title="gardens" src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Wasfi+Al+Tal+Street,+Amman&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" aria-label="Open Gardens in Google Maps" data-map-open="gardens"></a>
             </div>
-            <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
+            <div class="place-row">
+              <div class="place-what">
+                <h2 class="display" data-t="br_gardens">Gardens</h2>
+                <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street</p>
+                <p class="hours tbc" data-hours="gardens"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
+              </div>
+              <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
+            </div>
           </article>
           <article class="place" id="sweifieh" data-place="sweifieh">
-            <div class="place-what">
-              <h2 class="display"><button class="place-pick" type="button" data-show="sweifieh" aria-pressed="false" aria-label="Show Sweifieh on the map"><span data-t="br_sweifieh">Sweifieh</span></button></h2>
-              <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
-              <p class="hours tbc" data-hours="sweifieh"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
+            <div class="place-map">
+              <iframe title="Map of the Sweifieh branch" data-map-title="sweifieh" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Ali+Al+Sarayreh+Street,+Sweifieh,+Amman&amp;output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" aria-label="Open Sweifieh in Google Maps" data-map-open="sweifieh"></a>
             </div>
-            <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
+            <div class="place-row">
+              <div class="place-what">
+                <h2 class="display" data-t="br_sweifieh">Sweifieh</h2>
+                <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
+                <p class="hours tbc" data-hours="sweifieh"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
+              </div>
+              <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
+            </div>
           </article>
-          </div>
-          <div class="find-map" id="find-map">
-            <iframe title="Map of the Gardens branch" data-map="gardens" data-map-title="gardens" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Wasfi+Al+Tal+Street,+Amman&amp;output=embed"></iframe>
-            <iframe title="Map of the Sweifieh branch" data-map="sweifieh" data-map-title="sweifieh" referrerpolicy="no-referrer-when-downgrade" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Ali+Al+Sarayreh+Street,+Sweifieh,+Amman&amp;output=embed" hidden></iframe>
-          </div>
         </div>
       </div>
       <!-- Inside Al Mankal: the restaurant's own photos as one strip that moves by itself (strip.js draws them from INSIDE in content.js). -->
@@ -83,7 +91,8 @@
   </main>
 
   <div class="melt yellow-foot" aria-hidden="true"></div>
-  <!-- The foot of every page: the sign again (logo and name), the one number in the brand yellow, both branches with a Directions button, and Al Mankal's accounts. -->
+  <!-- The foot of every page: the sign again (logo and name), the one number in the brand yellow, both branches each with its own small map and a Directions button,
+       and Al Mankal's accounts. The two maps are fetched only when the foot comes near the screen (site.js); a tap on a map opens that branch in Google Maps. -->
   <footer class="foot">
     <div class="wrap">
       <div class="foot-top">
@@ -92,14 +101,18 @@
       </div>
       <div class="foot-grid">
         <div class="ft-br">
-          <h2 data-t="br_gardens">Gardens</h2>
-          <p data-t="br_gardens_addr">Wasfi Al Tal Street</p>
-          <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+          <div class="ft-map"><iframe title="Map of the Gardens branch" data-map-title="gardens" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Wasfi+Al+Tal+Street,+Amman&amp;output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" aria-label="Open Gardens in Google Maps" data-map-open="gardens"></a></div>
+          <div class="ft-br-row">
+            <div><h2 data-t="br_gardens">Gardens</h2><p data-t="br_gardens_addr">Wasfi Al Tal Street</p></div>
+            <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+          </div>
         </div>
         <div class="ft-br">
-          <h2 data-t="br_sweifieh">Sweifieh</h2>
-          <p data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
-          <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+          <div class="ft-map"><iframe title="Map of the Sweifieh branch" data-map-title="sweifieh" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Ali+Al+Sarayreh+Street,+Sweifieh,+Amman&amp;output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" aria-label="Open Sweifieh in Google Maps" data-map-open="sweifieh"></a></div>
+          <div class="ft-br-row">
+            <div><h2 data-t="br_sweifieh">Sweifieh</h2><p data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p></div>
+            <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+          </div>
         </div>
         <div class="ft-follow">
           <h2 data-t="reels_follow">Follow Al Mankal</h2>
@@ -137,7 +150,7 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=13"></script>
+  <script src="assets/js/content.js?v=14"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
   <script src="assets/js/strip.js?v=1"></script>
   <script src="assets/js/site.js?v=18"></script>

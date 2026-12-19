@@ -237,18 +237,13 @@
   stripUp($('#feed'), 'feed', 34);
   stripUp($('#inside'), 'inside', 26);
 
-  // ---------- the Branches page: two branches and one map. A tap on a branch (or its name with the keyboard) puts that branch on the map; the second map is fetched the first time it is asked for.
-  // Each branch carries its own Directions button. Without this script the first map and both Directions buttons work. ----------
-  const findMap = $('#find-map');
-  if (findMap) {
-    const places = $$('.place'), maps = $$('iframe', findMap);
-    const pick = (key) => {
-      places.forEach((p) => { const on = p.dataset.place === key; p.classList.toggle('on', on); const b = $('.place-pick', p); if (b) b.setAttribute('aria-pressed', String(on)); });
-      maps.forEach((m) => { const on = m.dataset.map === key; if (on && !m.src && m.dataset.src) m.src = m.dataset.src; m.hidden = !on; });
-    };
-    places.forEach((p) => p.addEventListener('click', (e) => { if (e.target.closest('a')) return; pick(p.dataset.place); }));
-    // A link that lands on a branch (branches.html#sweifieh) opens with that branch on the map.
-    const want = location.hash.slice(1); if (places.some((p) => p.dataset.place === want)) pick(want);
+  // ---------- maps: every branch has its own map (the Branches page's two cards, and the foot of every page). A map that waits (data-src) is fetched when it comes near
+  // the screen, so a page never loads a map nobody scrolls to. Without this script the first map on the Branches page still loads and every Directions button works. ----------
+  const lazyMaps = $$('iframe[data-src]');
+  if (lazyMaps.length) {
+    const loadMap = (m) => { if (!m.getAttribute('src')) m.src = m.dataset.src; };
+    if (hasIO) { const mio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { mio.unobserve(e.target); loadMap(e.target); } }), { rootMargin: '500px 0px' }); lazyMaps.forEach((m) => mio.observe(m)); }
+    else lazyMaps.forEach(loadMap);
   }
 
   // ---------- social links: only the accounts set in BUSINESS (content.js) are drawn: named links beside "Follow", round icons in the footer ----------
@@ -331,7 +326,7 @@
     litHero();
     renderRail(); renderGrid(false); renderMenuPage(false); renderHours(); renderSufra(); renderSocials(); fireMark();
     strips.forEach((st) => { st.way = html.dir === 'rtl' ? -1 : 1; });
-    $$('.place-pick').forEach((b) => { b.setAttribute('aria-label', t('bp_show', { b: t(b.dataset.show === 'sweifieh' ? 'br_sweifieh' : 'br_gardens') })); });
+    $$('[data-map-open]').forEach((a) => { a.setAttribute('aria-label', t('bp_open', { b: t(a.dataset.mapOpen === 'sweifieh' ? 'br_sweifieh' : 'br_gardens') })); });
     // Everything that was just drawn again is watched again, so nothing stays hidden after a change of language.
     watch(document);
   }
@@ -438,9 +433,9 @@
     let bT = 0; addEventListener('resize', () => { clearTimeout(bT); bT = setTimeout(() => { if (innerWidth !== beltW) { renderSufra(); watch(sufraSteps); } }, 220); });
   }
 
-  // ---------- the hearth under the hero: Al Mankal's own coals glow in a band of heat, and sparks rise from them into the yellow above. One small 2D canvas (no drawn flames, no WebGL):
-  // each spark is born in the coals, rises on a slow wind and cools from white-gold to red as it fades. It is drawn about thirty times a second, only while the band is on screen
-  // and the tab is in front. With Reduce Motion on there are no sparks: the coals and their glow stay. ----------
+  // ---------- the hearth under the hero: Al Mankal's own coals breathe (the stylesheet), and a few fine sparks rise from them. One small 2D canvas (no drawn flames, no WebGL):
+  // each spark is born in the coals, rises on a slow wind, cools from white-gold to red and is gone before it reaches the yellow. It is drawn about thirty times a second, only
+  // while the band is on screen and the tab is in front; off screen the coals rest too. With Reduce Motion on there are no sparks and the glow is steady. ----------
   const hearth = $('#embers');
   if (hearth && !reduce) {
     const cv = $('canvas', hearth), bed = $('.bed', hearth), cx = cv && cv.getContext ? cv.getContext('2d') : null;
@@ -452,7 +447,7 @@
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
         top = bed.offsetTop - cv.offsetTop; deep = bed.offsetHeight;   // where the coals begin in the canvas, and how deep they are
       };
-      const born = () => ({ x: rnd(0, W), y: top + deep * rnd(.3, .62), vx: rnd(-5, 5), vy: -rnd(16, 52), life: 0, max: rnd(2.4, 5.4), s: rnd(.9, 2.5), ph: rnd(0, 6.28), sw: rnd(.5, 1.5) });
+      const born = () => ({ x: rnd(0, W), y: top + deep * rnd(.3, .62), vx: rnd(-4, 4), vy: -rnd(10, 30), life: 0, max: rnd(1.8, 4), s: rnd(.6, 1.7), ph: rnd(0, 6.28), sw: rnd(.5, 1.5) });
       const frame = (now) => {
         if (!run) return;
         if (!seen || document.hidden) { run = false; return; }
@@ -461,7 +456,7 @@
         const dt = Math.min(.08, (now - (last || now)) / 1000); last = now;
         if (Math.random() < dt / 2.6) windTo = rnd(-14, 14);
         wind += (windTo - wind) * dt / 1.8;
-        let n = W / 85 * dt; while (n > 0) { if (n >= 1 || Math.random() < n) sparks.push(born()); n -= 1; }
+        let n = W / 170 * dt; while (n > 0) { if (n >= 1 || Math.random() < n) sparks.push(born()); n -= 1; }
         cx.clearRect(0, 0, W, H);
         for (let i = sparks.length - 1; i >= 0; i--) {
           const e = sparks[i]; e.life += dt;
@@ -471,7 +466,7 @@
           // How far above the coals it is: 0 in the coals, 1 at the top of the canvas. Over the coals it is white-gold, in the heat it is orange, over the yellow it is a small red dot.
           const h = Math.max(0, Math.min(1, (top - e.y) / top));
           const r = Math.round(255 - h * 70), g = Math.round(214 - Math.min(1, h * 1.7) * 166), b = Math.round(120 - Math.min(1, h * 2.2) * 96);
-          const a = (u < .12 ? u / .12 : 1 - (u - .12) / .88) * (.78 + .22 * Math.sin(now * .011 + e.ph)) * (1 - h * .35), sz = e.s * (1 - u * .4);
+          const a = (u < .12 ? u / .12 : 1 - (u - .12) / .88) * (.78 + .22 * Math.sin(now * .011 + e.ph)) * (1 - h) * (1 - h), sz = e.s * (1 - u * .4);
           cx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
           cx.beginPath(); cx.arc(e.x, e.y, sz, 0, 6.2832); cx.fill();
           if (h < .3 && sz > 1.1) { cx.fillStyle = `rgba(255,150,40,${(a * .16).toFixed(3)})`; cx.beginPath(); cx.arc(e.x, e.y, sz * 3.4, 0, 6.2832); cx.fill(); }
@@ -479,7 +474,7 @@
       };
       const go = () => { if (run || !seen || document.hidden) return; run = true; last = 0; requestAnimationFrame(frame); };
       size();
-      if (hasIO) new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; if (seen) { size(); go(); } }), { rootMargin: '80px 0px' }).observe(hearth);
+      if (hasIO) new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; hearth.classList.toggle('rest', !seen); if (seen) { size(); go(); } }), { rootMargin: '80px 0px' }).observe(hearth);
       else go();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
       let hT = 0; addEventListener('resize', () => { clearTimeout(hT); hT = setTimeout(size, 200); });

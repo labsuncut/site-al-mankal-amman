@@ -67,7 +67,7 @@
     ['div#rail', '.tab', 'pill'],               // template 1: the menu's categories (home and menu page); template 3's side rail is a nav and is left alone
     ['#chips', '.chip', 'pill'],                // template 2: the menu page's sections
     ['#tabs', 'a', 'line', 10],                 // template 3: the menu page's sections on a phone
-    ['.find-list, .places', '.place', 'box'],   // the two branches, in all three templates
+    ['.places', '.place', 'box'],               // the two branches on a laptop (templates 2 and 3)
     ['#counter, #thumbs', '.thumb', 'ring']     // the six small signature plates (templates 2 and 3)
   ];
   GLIDES.forEach(([rows, item, kind, pad]) => $$(rows).forEach((row) => glide(row, item, kind, pad || 0)));
@@ -75,7 +75,7 @@
   // ---------- 2. pictures sweep in ----------
   // A picture that is already there (the browser kept it) shows at once, with no sweep and no fade. Only a picture still on its way after a short moment gets the sweep.
   // Only that one picture is held back (img.ld-w), never the frame's next one; and after twelve seconds the sweep gives up, so no picture is ever left hidden.
-  const FRAME = '.card-ph, .ph, .tile, .plate .dish, .why-card picture';
+  const FRAME = '.card-ph, .ph, .tile, .plate .dish';
   if (hasIO && !reduce) {
     const state = new WeakMap();   // frame -> { img, t }
     const landed = (frame, st) => {

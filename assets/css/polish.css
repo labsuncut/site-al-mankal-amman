@@ -28,9 +28,15 @@
 .chips.gl .chip[aria-current] { background: transparent; border-color: transparent; transition: color 170ms var(--ease) 90ms, border-color 200ms var(--ease), transform 160ms var(--ease-out); }
 /* Template 3: the menu page's sections on a phone. One red line travels under the names, in place of a line that grew under each. */
 .tabs.gl a::after { display: none; }
-/* The two branches, in all three templates: the dark ground travels from one branch to the other. */
-.gl > .place { transition: color 140ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out); }
-.gl > .place.on { background: transparent; border-color: transparent; transition: color 200ms var(--ease) 90ms, border-color 220ms var(--ease), transform 160ms var(--ease-out); }
+/* The two branches (templates 2 and 3, laptops): the dark ground travels from one branch to the other. On phones each branch is a card with its own map and nothing is chosen. */
+.places > .glider { display: none; }
+@media (min-width: 900px) {
+  .places > .glider { display: block; }
+  /* The chosen row is dark in its own right once the travelling ground has arrived: its own colour comes on as the travel ends and leaves at once when the other
+     branch is chosen, so the words on it always sit on a real dark ground (and a checker that cannot see the travelling shape measures the true contrast). */
+  .gl > .place { transition: color 140ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out), background-color 1ms linear; }
+  .gl > .place.on { border-color: transparent; transition: color 200ms var(--ease) 90ms, border-color 220ms var(--ease), transform 160ms var(--ease-out), background-color 1ms linear 330ms; }
+}
 /* The six small signature plates (templates 2 and 3): the red ring travels from plate to plate. Under a mouse the ring follows the pointer, so a plate no longer swells as well. */
 .gl > .thumb[aria-pressed="true"] { box-shadow: none; }
 #thumbs .g-ring { box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--red); border-radius: 13px; }
@@ -39,8 +45,7 @@
 
 /* ---------- 2. pictures sweep in ----------
    A frame whose picture is still on its way (.ld) carries one light band that crosses it; the picture itself waits (img.ld-w) and fades in when it lands (img.ld-in).
-   Every frame this is used on already clips its picture and is its own positioned box; the Franchising page's cards are given that here. */
-.why-card picture.ld { position: relative; overflow: hidden; }
+   Every frame this is used on already clips its picture and is its own positioned box. */
 img.ld-w { opacity: 0; }
 .ld::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; transform: translateX(-100%); animation: sweep 1.3s cubic-bezier(.4, 0, .2, 1) infinite;
   background: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .62) 50%, rgba(255, 255, 255, 0) 70%); }

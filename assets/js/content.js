@@ -29,6 +29,14 @@ const BUSINESS = {
 // close may pass midnight (e.g. [660, 1500] is 11:00 to 01:00). While null, the branch cards say the hours are to be confirmed.
 const HOURS = { gardens: null, sweifieh: null };
 
+// Franchise enquiries: where the form on the Franchising page delivers. CONFIRM with Al Mankal, then fill in ONE of the two:
+//   whatsapp: the number that should receive enquiries, digits only with the country code (9627XXXXXXXX). The form then opens WhatsApp with the enquiry written
+//             and the visitor presses send there. The number is visible in that link, so it should be a business number.
+//   endpoint: an address on this site that receives the form (for example /api/franchise, a function that keeps the enquiry or forwards it by email).
+//             The form says "Sent" only when that address answers that it has the enquiry.
+// While both are empty, the form checks the answers and then says plainly that it is not switched on yet. It never says Sent for something that was not sent.
+const ENQUIRY = { whatsapp: '', endpoint: '' };
+
 // The restaurant's own photos (assets/img/s, AVIF and WebP at 480 and 960 px), by MakanE dish id: the studio set Saif sent on 10 Dec 2026 ('st-'),
 // then photos cut from its Instagram posts. Food only: promo posters are never dish photos. A dish without a line here uses its store photo, or a logo tile.
 // Studio photos without a matching dish on the store, kept for later: st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
@@ -222,16 +230,35 @@ const TEXT = {
     bp_map: 'Open in Google Maps',
     bp_map_title: 'Map of the {b} branch',
     bp_show: 'Show {b} on the map',
+    bp_open: 'Open {b} in Google Maps',
 
     fp_eyebrow: 'Franchising', fp_title: 'Carry the fire',
     fp_lead: 'Charcoal chicken tikka in Amman since 1985. The next grill could be yours.',
-    fp_why_t: 'Why Al Mankal',
-    fp_1_t: 'A name Amman knows', fp_1_p: 'Since 1985, two branches, one reputation built plate by plate.',
-    fp_2_t: 'A simple menu', fp_2_p: 'Chicken tikka, sandwiches, meals and mezze.',
-    fp_3_t: 'Charcoal craft', fp_3_p: 'The grill is the brand, and it travels.',
-    fp_talk_t: "Let's talk", fp_talk_p: "Tell us who you are and where you'd open. Everything else is a conversation.",
-    fp_call: 'Call', fp_fb: 'Message us on Facebook',
+    fp_fb: 'Message us on Facebook',
     fp_note: 'Figures and terms are discussed in person.',
+    // The Franchising page: one call to action, three true figures, three steps, and the enquiry form. DRAFT words: Al Mankal confirms them (above all "gets back to you"
+    // and the line on how the details are used) before the site goes public.
+    fq_cta: 'Send an enquiry', fq_or_call: 'or call',
+    fq_carry_t: 'What you would carry',
+    fq_f1_k: 'years on the coals', fq_f1_p: 'Grilling in Amman since 1985.',
+    fq_f2_k: 'branches today', fq_f2_p: 'Gardens and Sweifieh, with one number for both.',
+    fq_f3_k: 'dishes on one menu', fq_f3_p: 'Tikka, kebab and tawook over charcoal, with puri bread and garlic.',
+    fq_how_t: 'How it goes',
+    fq_s1: 'You tell us who you are and where you would open.',
+    fq_s2: 'Al Mankal reads your enquiry and gets back to you.',
+    fq_form_t: 'Tell us about you', fq_form_p: 'Three short answers, and a message if you like.',
+    fq_name: 'Your name', fq_phone: 'Phone number', fq_phone_hint: 'With the country code if you are outside Jordan.',
+    fq_where: 'Where would you open?', fq_where_ph: 'City and country',
+    fq_exp: 'Have you run a restaurant before?', fq_exp_yes: 'Yes', fq_exp_no: 'Not yet', fq_opt: 'Optional',
+    fq_msg: 'Anything else?',
+    fq_send: 'Send enquiry', fq_sending: 'Sending', fq_sent: 'Sent',
+    fq_e_name: 'Please write your name.', fq_e_phone: 'Please write a phone number we can reach you on.', fq_e_where: 'Please write the city you have in mind.',
+    fq_fail: 'This did not send. Please try again, or call',
+    fq_off: 'This form is not switched on yet, so nothing was sent. For now, please call',
+    fq_privacy: 'Your details are used only to answer this enquiry.',
+    fq_done_t: 'Sent. Thank you.', fq_done_p: 'Al Mankal has your enquiry.',
+    fq_wa_t: 'WhatsApp is open with your enquiry written', fq_wa_p: 'Press send there to deliver it.',
+    fq_alt: 'Prefer to talk?',
 
     nf_title: "This plate isn't on the menu.", nf_home: 'Back to Al Mankal'
   },
@@ -319,16 +346,33 @@ const TEXT = {
     bp_map: 'افتح في خرائط جوجل',
     bp_map_title: 'خريطة فرع {b}',
     bp_show: 'اعرض {b} على الخريطة',
+    bp_open: 'افتح فرع {b} في خرائط جوجل',
 
     fp_eyebrow: 'الامتياز التجاري', fp_title: 'احمل الشعلة',
     fp_lead: 'تشكن تكا على الفحم في عمّان من سنة ١٩٨٥. المنقل الجاي ممكن يكون إلك.',
-    fp_why_t: 'ليش المنقل',
-    fp_1_t: 'اسم عمّان بتعرفه', fp_1_p: 'منذ ١٩٨٥، فرعين، وسمعة انبنت طبق ورا طبق.',
-    fp_2_t: 'قائمة بسيطة', fp_2_p: 'تشكن تكا، ساندويشات، وجبات ومقبلات.',
-    fp_3_t: 'صنعة الفحم', fp_3_p: 'المنقل هو العلامة، وبيسافر.',
-    fp_talk_t: 'خلينا نحكي', fp_talk_p: 'احكيلنا مين إنت ووين بدك تفتح. الباقي حديث بيناتنا.',
-    fp_call: 'اتصل', fp_fb: 'راسلنا على فيسبوك',
+    fp_fb: 'راسلنا على فيسبوك',
     fp_note: 'الأرقام والشروط بتنحكى بالمقابلة.',
+    fq_cta: 'ابعت استفسارك', fq_or_call: 'أو اتصل',
+    fq_carry_t: 'شو بتحمل معك',
+    fq_f1_k: 'سنة على الفحم', fq_f1_p: 'نشوي في عمّان من سنة ١٩٨٥.',
+    fq_f2_k: 'فروعنا اليوم', fq_f2_p: 'الجاردنز والصويفية، ورقم واحد للفرعين.',
+    fq_f3_k: 'طبق على قائمة واحدة', fq_f3_p: 'تكا وكباب وطاووق على الفحم، مع خبز البوري والمثومة.',
+    fq_how_t: 'كيف بتمشي الأمور',
+    fq_s1: 'بتحكيلنا مين إنت ووين بدك تفتح.',
+    fq_s2: 'المنقل بيقرأ استفسارك وبيرجعلك.',
+    fq_form_t: 'احكيلنا عنك', fq_form_p: 'ثلاث إجابات قصيرة، ورسالة إذا بتحب.',
+    fq_name: 'اسمك', fq_phone: 'رقم التلفون', fq_phone_hint: 'مع مفتاح الدولة إذا كنت خارج الأردن.',
+    fq_where: 'وين بدك تفتح؟', fq_where_ph: 'المدينة والدولة',
+    fq_exp: 'شغّلت مطعم قبل هيك؟', fq_exp_yes: 'نعم', fq_exp_no: 'لسّا', fq_opt: 'اختياري',
+    fq_msg: 'في شي تاني؟',
+    fq_send: 'ابعت الاستفسار', fq_sending: 'عم ينبعت', fq_sent: 'انبعت',
+    fq_e_name: 'اكتب اسمك لو سمحت.', fq_e_phone: 'اكتب رقم تلفون نقدر نوصلك عليه.', fq_e_where: 'اكتب المدينة اللي ببالك.',
+    fq_fail: 'ما انبعت. جرّب مرة تانية، أو اتصل على',
+    fq_off: 'هذا النموذج لسّا مش مفعّل، فما انبعت شي. هلأ اتصل على',
+    fq_privacy: 'بياناتك بتنستخدم بس للرد على هذا الاستفسار.',
+    fq_done_t: 'انبعت. شكراً إلك.', fq_done_p: 'استفسارك صار عند المنقل.',
+    fq_wa_t: 'الواتساب انفتح واستفسارك مكتوب', fq_wa_p: 'اكبس إرسال هناك ليوصل.',
+    fq_alt: 'بتفضّل تحكي؟',
 
     nf_title: 'هذا الطبق مش على القائمة.', nf_home: 'ارجع للمنقل'
   }

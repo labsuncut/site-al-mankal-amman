@@ -3,9 +3,11 @@
 // Serves the repo on a local port, blocks every outside request (so dishes without a photo show the logo tile),
 // logs console errors and horizontal overflow, checks that no ordering control, store link or ordering word exists, walks the home page's
 // charcoal scene (four beats), watches the Instagram feed strip (it moves by itself, stops on its button, a reel plays, every post has its link), switches the language
-// on the page and looks at the table again, checks the hero title (two lines that fit), the moving plates, the Branches page (the one number, both Directions buttons,
-// the map that follows the branch, the photo strip), the phone tab bar, every change of ground (it is there, and no line shows at its edges) and the social links
-// on every page, and writes full-page PNGs.
+// on the page and looks at the table again, checks the hero title (two lines that fit), the moving plates, the hearth under the hero (its three glow layers breathe),
+// the Branches page (the one number, a card for each branch with its own map and its Directions button, the photo strip), the Franchising page (one call to action,
+// the three figures, the three steps, the form on show), the foot of every page (a map and a Directions button for each branch, no map box without an address),
+// the phone tab bar, every change of ground (it is there, and no line shows at its edges) and the social links on every page, and writes full-page PNGs.
+// The enquiry form itself (mistakes, ticks, Send to Sent, a refusal, the WhatsApp route) has its own tool: tools/shoot-form.cjs.
 const { chromium } = require('playwright');
 const { createServer } = require('http');
 const { readFileSync, existsSync, mkdirSync } = require('fs');
@@ -29,7 +31,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   const sizes = { phone: { width: 375, height: 740 }, desktop: { width: 1280, height: 800 } };
   const problems = [];
   // A stylesheet with one closing brace too many silently loses the rule that follows it (on 19 December 2026 the Franchising page's three cards lost their grid that way).
-  for (const f of ['assets/css/site.css', 'assets/css/polish.css', 'assets/css/tpl-base.css', 'assets/css/templates.css', 't2/t2.css', 't3/t3.css']) {
+  for (const f of ['assets/css/site.css', 'assets/css/polish.css', 'assets/css/enquiry.css', 'assets/css/tpl-base.css', 'assets/css/templates.css', 't2/t2.css', 't3/t3.css']) {
     const css = readFileSync(join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '');
     let depth = 0, low = false;
     for (const c of css) { if (c === '{') depth++; else if (c === '}') { depth--; if (depth < 0) { low = true; depth = 0; } } }
@@ -103,6 +105,13 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           // The hero title: two lines, each on one row and inside its column; the line under it says how many years.
           const ht = await page.evaluate(() => { const h = document.querySelector('#hero-title'), box = h.parentElement.getBoundingClientRect(), ln = Array.from(h.querySelectorAll('.ln')); return { lines: ln.length, rows: ln.map((x) => x.getClientRects().length), fits: ln.every((x) => { const r = x.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1; }), still: document.querySelector('#still-on').innerText.trim() }; });
           if (ht.lines !== 2 || ht.rows.some((r) => r !== 1) || !ht.fits || !/\d|[٠-٩]/.test(ht.still)) problems.push(`${l} ${sz} index.html: hero title ${JSON.stringify(ht)}`);
+          // The hearth under the hero: the coal picture with three glow layers cut from it. Each layer has its picture and breathes at its own pace (opacity only),
+          // and the sparks have their canvas. Looked at twice, a little apart: at least one layer has changed.
+          await page.evaluate(() => document.querySelector('#embers').scrollIntoView({ block: 'center' })); await page.waitForTimeout(700);
+          const hearth = () => page.evaluate(() => { const e = document.querySelector('#embers'); return { layers: Array.from(e.querySelectorAll('.bed b')).map((x) => { const c = getComputedStyle(x); return { img: /hearth-glow-\d/.test(c.backgroundImage), an: c.animationName, run: c.animationPlayState, o: +c.opacity }; }), canvas: !!e.querySelector('canvas'), rest: e.classList.contains('rest') }; });
+          const h1 = await hearth(); await page.waitForTimeout(900); const h2 = await hearth();
+          if (h1.layers.length !== 3 || !h1.canvas || h1.rest || h1.layers.some((x) => !x.img || !/^coal-/.test(x.an) || x.run !== 'running') || !h1.layers.some((x, i) => Math.abs(x.o - h2.layers[i].o) > .004)) problems.push(`${l} ${sz} index.html: the hearth ${JSON.stringify(h1)} then ${JSON.stringify(h2.layers.map((x) => x.o))}`);
+          await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
         }
         if (p === 'index.html') {
           // "The whole table": three rows of plates. They show, they move by themselves (a row that scrolls would not), and they are still there after the language
@@ -185,6 +194,13 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
         if (!fx.melts) problems.push(`${l} ${sz} ${p}: no melt between grounds`);
         if (!fx.soc.length) problems.push(`${l} ${sz} ${p}: no social link drawn`);
         fx.soc.forEach((a) => { if (!/^https:\/\/[^\s]+$/.test(a.h) || !a.t) problems.push(`${l} ${sz} ${p}: social link ${JSON.stringify(a)}`); });
+        // The foot of every page: a small map for each branch (fetched when the foot comes near the screen), a way to open the branch in Google Maps on touch screens,
+        // and a Directions button. No map box anywhere on the page is left without an address to load.
+        await page.evaluate(() => document.querySelector('footer.foot').scrollIntoView({ block: 'end' })); await page.waitForTimeout(900);
+        const ftm = await page.evaluate(() => ({ maps: Array.from(document.querySelectorAll('footer.foot .ft-br')).map((b) => { const f = b.querySelector('.ft-map iframe'), t = b.querySelector('.ft-map .map-tap'), g = b.querySelector('.ft-br-row a.btn'); return { src: f ? f.getAttribute('src') || '' : '', title: f ? f.getAttribute('title') || '' : '', h: f ? Math.round(f.getBoundingClientRect().height) : 0, tap: t ? t.getAttribute('href') || '' : '', named: t ? (t.getAttribute('aria-label') || '').trim().length > 0 : false, layer: t ? getComputedStyle(t).display !== 'none' : false, go: g ? g.getAttribute('href') || '' : '', word: g ? g.innerText.trim().length > 0 : false }; }), empty: Array.from(document.querySelectorAll('iframe')).filter((f) => !f.getAttribute('src') && !f.dataset.src).length }));
+        if (ftm.maps.length !== 2 || ftm.empty) problems.push(`${l} ${sz} ${p}: the foot has ${ftm.maps.length} branch maps, and ${ftm.empty} map boxes have no address`);
+        ftm.maps.forEach((m, i) => { if (!/^https:\/\/www\.google\.com\/maps\?q=.+output=embed$/.test(m.src) || !m.title || m.h < 120 || !/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(m.tap) || !m.named || m.layer !== (sz === 'phone') || !/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/.test(m.go) || !m.word) problems.push(`${l} ${sz} ${p}: foot map ${i + 1} ${JSON.stringify(m)}`); });
+        await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
         (await seams(page, vp)).forEach((b) => problems.push(`${l} ${sz} ${p}: a line shows at ${b}`));
         if (sz === 'phone') {
           // Phones: the bar at the foot has the three pages and Call, each big enough for a thumb, and marks the page you are on.
@@ -193,19 +209,24 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           if (!bar.shown || bar.n !== 4 || bar.small || bar.here.join() !== want.join()) problems.push(`${l} ${sz} ${p}: the phone bar ${JSON.stringify(bar)}`);
         }
         if (p === 'branches.html') {
-          // Branches: the one number dials, each branch has a Directions button that opens a route, a tap on the second branch puts it on the map, and the photo strip moves.
+          // Branches: the one number dials; each branch is a card that carries its own map, its name in large type and a Directions button that opens a route;
+          // on touch screens a layer over each map opens the branch in Google Maps (so a thumb scrolling past is never caught inside a map); and the photo strip moves.
+          await page.evaluate(() => document.querySelector('#sweifieh').scrollIntoView({ block: 'center' })); await page.waitForTimeout(900);
           const b0 = await page.evaluate(() => ({ tel: (document.querySelector('.find .big-num') || {}).href || '', go: Array.from(document.querySelectorAll('.place .go')).map((a) => a.getAttribute('href')), words: Array.from(document.querySelectorAll('.place .go')).filter((a) => a.innerText.trim()).length,
-            places: document.querySelectorAll('.place').length, maps: Array.from(document.querySelectorAll('#find-map iframe')).map((m) => ({ k: m.dataset.map, shown: !m.hidden, src: !!m.getAttribute('src') })), name: Math.round(parseFloat(getComputedStyle(document.querySelector('.place h2')).fontSize)), num: Math.round(parseFloat(getComputedStyle(document.querySelector('.find .big-num b')).fontSize)) }));
-          if (b0.tel !== 'tel:+96265540555' || b0.places !== 2 || b0.go.length !== 2 || b0.words !== 2 || !b0.go.every((h) => /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/.test(h)) || b0.name < 30 || b0.num < 38 || b0.maps.length !== 2 || !b0.maps[0].shown || b0.maps[1].shown) problems.push(`${l} ${sz} branches.html: the first view ${JSON.stringify(b0)}`);
-          await page.evaluate(() => document.querySelector('#sweifieh .place-pick').click()); await page.waitForTimeout(500);
-          const b1 = await page.evaluate(() => ({ on: Array.from(document.querySelectorAll('.place.on')).map((x) => x.id), pressed: Array.from(document.querySelectorAll('.place-pick')).map((x) => x.getAttribute('aria-pressed')), maps: Array.from(document.querySelectorAll('#find-map iframe')).map((m) => ({ k: m.dataset.map, shown: !m.hidden, src: !!m.getAttribute('src') })) }));
-          if (b1.on.join() !== 'sweifieh' || b1.pressed.join() !== 'false,true' || b1.maps[0].shown || !b1.maps[1].shown || !b1.maps[1].src) problems.push(`${l} ${sz} branches.html: after picking Sweifieh ${JSON.stringify(b1)}`);
+            places: document.querySelectorAll('.place').length, name: Math.round(parseFloat(getComputedStyle(document.querySelector('.place h2')).fontSize)), num: Math.round(parseFloat(getComputedStyle(document.querySelector('.find .big-num b')).fontSize)),
+            maps: Array.from(document.querySelectorAll('.place')).map((pl) => { const f = pl.querySelector('.place-map iframe'), t = pl.querySelector('.place-map .map-tap'), r = f ? f.getBoundingClientRect() : { width: 0, height: 0 }; return { k: pl.id, src: f ? f.getAttribute('src') || '' : '', title: f ? f.getAttribute('title') || '' : '', w: Math.round(r.width), h: Math.round(r.height), tap: t ? t.getAttribute('href') || '' : '', named: t ? (t.getAttribute('aria-label') || '').trim().length > 0 : false, layer: t ? getComputedStyle(t).display !== 'none' : false }; }) }));
+          if (b0.tel !== 'tel:+96265540555' || b0.places !== 2 || b0.go.length !== 2 || b0.words !== 2 || !b0.go.every((h) => /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/.test(h)) || b0.name < 26 || b0.num < 38 || b0.maps.length !== 2) problems.push(`${l} ${sz} branches.html: the first view ${JSON.stringify(b0)}`);
+          b0.maps.forEach((m) => { if (!/^https:\/\/www\.google\.com\/maps\?q=.+output=embed$/.test(m.src) || !m.title || m.w < 240 || m.h < 150 || !/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(m.tap) || !m.named || m.layer !== (sz === 'phone')) problems.push(`${l} ${sz} branches.html: the map of ${m.k} ${JSON.stringify(m)}`); });
           await page.screenshot({ path: join(out, `branches-first-${l}-${sz}.png`) });
-          await page.evaluate(() => document.querySelector('#gardens').click()); await page.waitForTimeout(400);
           await page.evaluate(() => document.querySelector('#inside').scrollIntoView({ block: 'center' })); await page.waitForTimeout(1200);
           const ins = await page.evaluate(async () => { const el = document.querySelector('#inside'), first = el.querySelector('.tile'); const x0 = first.getBoundingClientRect().left; await new Promise((r) => setTimeout(r, 800)); return { tiles: el.querySelectorAll('.tile:not([data-copy])').length, moved: Math.round(Math.abs(first.getBoundingClientRect().left - x0)), shown: !el.closest('[data-strip-box]').hidden }; });
           if (ins.tiles < 6 || ins.moved < 3 || !ins.shown) problems.push(`${l} ${sz} branches.html: the photo strip ${JSON.stringify(ins)}`);
           await page.evaluate(() => scrollTo(0, 0));
+        }
+        if (p === 'franchise.html') {
+          // Franchising: one call to action at the top that leads to the form, the phone number beside it, three figures that are filled in, three steps, and the form on show.
+          const fr = await page.evaluate(() => { const hero = document.querySelector('main section'), cta = hero ? Array.from(hero.querySelectorAll('a.btn')) : []; return { cta: cta.map((a) => a.getAttribute('href')), tel: hero ? Array.from(hero.querySelectorAll('a[href^="tel:"]')).map((a) => a.getAttribute('href')) : [], figs: Array.from(document.querySelectorAll('.facts .fact-n')).map((x) => x.innerText.trim()), steps: document.querySelectorAll('.steps li').length, form: (() => { const f = document.querySelector('#enq'); return !!f && !f.hidden && f.getBoundingClientRect().height > 300; })(), box: !!document.querySelector('#enquire') }; });
+          if (fr.cta.join() !== '#enquire' || fr.tel.join() !== 'tel:+96265540555' || fr.figs.length !== 3 || fr.figs.some((x) => !/^[\d٠-٩]+$/.test(x)) || fr.steps !== 3 || !fr.form || !fr.box) problems.push(`${l} ${sz} franchise.html: the page ${JSON.stringify(fr)}`);
         }
         if (p === 'menu.html') {
           // Menu page: search narrows the list, clearing it brings every section back.
@@ -216,7 +237,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           await page.screenshot({ path: join(out, `menu-search-${l}-${sz}.png`) });
           await page.fill('#q', ''); await page.waitForTimeout(500);
         }
-        // The small details (assets/js/polish.js). The gliding highlight sits exactly on the chosen tab or branch. On a laptop the top bar's Call shows only while no other
+        // The small details (assets/js/polish.js). The gliding highlight sits exactly on the chosen tab. On a laptop the top bar's Call shows only while no other
         // Call button or phone number is on screen, and stands clear of the name and the links; on a phone it is not drawn (the bottom bar has Call).
         await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
         {
@@ -233,7 +254,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
             });
             return { rows: rows.length, off };
           });
-          if (['index.html', 'menu.html', 'branches.html'].includes(p) && !gl.rows) problems.push(`${l} ${sz} ${p}: the gliding highlight did not start`);
+          if (['index.html', 'menu.html'].includes(p) && !gl.rows) problems.push(`${l} ${sz} ${p}: the gliding highlight did not start`);
           gl.off.forEach((m) => problems.push(`${l} ${sz} ${p}: the highlight of ${m}`));
           const hc = await page.evaluate(() => {
             const h = document.querySelector('.head-call'); if (!h) return null;

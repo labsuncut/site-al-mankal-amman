@@ -4,11 +4,13 @@
 // laptop (1280), English and Arabic: logs console errors, sideways overflow, empty or broken words, broken local images and dead local links,
 // checks noindex, the phone number, that nothing takes an order, that each menu page holds every dish, then presses what can be pressed.
 // Template 2 (the counter): the stage that holds one picture for the part being read, the signature counter beside the menu, the Instagram strip that moves by itself,
-// the two branches with Directions and their map, the large picture a phone opens, the search, the call sheet.
+// the two branches with Directions and their map (laptops: the chosen branch takes the stage's map; phones: each branch is a card with its own map),
+// the large picture a phone opens, the search, the call sheet, and the Franchising page (a call to action, three figures, three steps, the form on show).
 // Template 3 (the chapters): the introduction with Al Mankal's reel, the menu as a contents page with the signature counter at its side, the four grill films,
 // the Instagram strip, the branch map, the list of chapters down the side, the dish sheet, the search, the call sheet.
-// Both: the socials at the top (Instagram among them), the branded foot with the number, both branches and Directions, and on a phone the introduction's
-// button above the bottom bar (also on a short screen, 667 high). It writes full-page JPEGs.
+// Both: the socials at the top (Instagram among them), the branded foot with the number, both branches each with a small map and Directions, and on a phone
+// the introduction's button above the bottom bar (also on a short screen, 667 high). It writes full-page JPEGs.
+// The enquiry form itself (mistakes, ticks, Send to Sent, a refusal, the WhatsApp route) has its own tool: tools/shoot-form.cjs.
 const { chromium } = require('playwright');
 const { createServer } = require('http');
 const { readFileSync, existsSync, mkdirSync } = require('fs');
@@ -114,12 +116,19 @@ const DISHES = 73;
             const soc = Array.from(document.querySelectorAll('[data-socials="icons"] a')).filter(vis).map((a) => a.getAttribute('href'));
             const ft = document.querySelector('footer.ft');
             return { soc, ft: !!ft, num: ft ? (ft.querySelector('.ft-num') || { getAttribute() { return ''; } }).getAttribute('href') : '', br: ft ? ft.querySelectorAll('.ft-br').length : 0,
-              dirs: ft ? Array.from(ft.querySelectorAll('.ft-br a')).map((a) => a.getAttribute('href')) : [], follow: ft ? Array.from(ft.querySelectorAll('.ft-follow a')).map((a) => a.getAttribute('href')) : [] };
+              dirs: ft ? Array.from(ft.querySelectorAll('.ft-br .ft-br-row a')).map((a) => a.getAttribute('href')) : [], follow: ft ? Array.from(ft.querySelectorAll('.ft-follow a')).map((a) => a.getAttribute('href')) : [] };
           });
           if (!top.soc.some((h) => /instagram\.com\/almankal/.test(h)) || top.soc.length < 2) bad(`socials at the top are ${top.soc.join(' ') || 'missing'}`);
           if (!top.ft || top.num !== TEL || top.br !== 2) bad(`foot ${JSON.stringify({ ft: top.ft, num: top.num, br: top.br })}`);
           if (top.dirs.length !== 2 || !top.dirs.every((h) => /\/maps\/dir\/\?api=1&destination=/.test(h))) bad(`foot Directions ${top.dirs.join(' ')}`);
           if (!top.follow.some((h) => /instagram\.com\/almankal/.test(h))) bad(`foot socials ${top.follow.join(' ')}`);
+          // The foot's two small maps: fetched when the foot comes near the screen, each with a name, and on touch screens a layer that opens the branch in Google Maps.
+          // No map box that is on show anywhere on the page is left without an address to load.
+          await page.evaluate(() => document.querySelector('footer.ft').scrollIntoView({ block: 'end', behavior: 'instant' })); await page.waitForTimeout(900);
+          const fm = await page.evaluate(() => ({ maps: Array.from(document.querySelectorAll('footer.ft .ft-br')).map((b) => { const f = b.querySelector('.ft-map iframe'), t = b.querySelector('.ft-map .map-tap'); return { src: f ? f.getAttribute('src') || '' : '', title: f ? f.getAttribute('title') || '' : '', h: f ? Math.round(f.getBoundingClientRect().height) : 0, tap: t ? t.getAttribute('href') || '' : '', named: t ? (t.getAttribute('aria-label') || '').trim().length > 0 : false, layer: t ? getComputedStyle(t).display !== 'none' : false }; }), empty: Array.from(document.querySelectorAll('iframe')).filter((f) => f.getClientRects().length > 0 && !f.getAttribute('src') && !f.dataset.src).length }));
+          if (fm.maps.length !== 2 || fm.empty) bad(`the foot has ${fm.maps.length} branch maps, and ${fm.empty} map boxes on show have no address`);
+          fm.maps.forEach((m, i) => { if (!/^https:\/\/www\.google\.com\/maps\?q=.+output=embed$/.test(m.src) || !m.title || m.h < 120 || !/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(m.tap) || !m.named || m.layer !== phone) bad(`foot map ${i + 1} ${JSON.stringify(m)}`); });
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
         }
         // A strip that moves by itself: it is mounted, holds its own tiles, moves, and its button stops it.
         const strip = async (id, own) => {
@@ -138,12 +147,20 @@ const DISHES = 73;
           if (Math.abs(c2.x - c1.x) > 1.5 || (await page.getAttribute(btn, 'aria-pressed')) !== 'true') bad(`${id} strip does not stop`);
           await press(btn); await page.waitForTimeout(200);
         };
-        // The two branches: both rows, Directions that open a route, and the second branch takes the map.
+        // The two branches: both there, Directions that open a route, the one number. Laptops: the second branch takes the map when it is pressed.
+        // Phones: nothing is chosen; each branch is a card that carries its own map (fetched as it comes near) under a layer that opens the branch in Google Maps.
         const places = async (mapSel) => {
           const pl = await page.evaluate(() => ({ n: document.querySelectorAll('.place').length, dirs: Array.from(document.querySelectorAll('.place .route')).map((a) => a.getAttribute('href')), num: (document.querySelector('.big-num') || { getAttribute() { return ''; } }).getAttribute('href') }));
           if (pl.n !== 2 || pl.dirs.length !== 2 || !pl.dirs.every((h) => /\/maps\/dir\/\?api=1&destination=/.test(h)) || pl.dirs[0] === pl.dirs[1]) bad(`branches ${JSON.stringify(pl)}`);
           if (pl.num !== TEL) bad(`the large number is ${pl.num}`);
           await page.evaluate(() => document.querySelector('.place').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(600);
+          if (phone) {
+            await page.evaluate(() => document.querySelector('.place:nth-of-type(2)').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(800);
+            const maps = await page.evaluate(() => Array.from(document.querySelectorAll('.place')).map((x) => { const f = x.querySelector('.place-map iframe'), t = x.querySelector('.place-map .map-tap'), b = x.querySelector('.place-pick'), r = f ? f.getBoundingClientRect() : { width: 0, height: 0 }; return { k: x.dataset.place, src: f ? f.getAttribute('src') || '' : '', title: f ? f.getAttribute('title') || '' : '', w: Math.round(r.width), h: Math.round(r.height), tap: t ? t.getAttribute('href') || '' : '', named: t ? (t.getAttribute('aria-label') || '').trim().length > 0 : false, layer: t ? getComputedStyle(t).display !== 'none' : false, pick: b ? getComputedStyle(b).display : 'none' }; }));
+            if (maps.length !== 2 || maps[0].src === maps[1].src) bad(`branch maps ${JSON.stringify(maps.map((m) => m.src.slice(-40)))}`);
+            maps.forEach((m) => { if (!/^https:\/\/www\.google\.com\/maps\?q=.+output=embed$/.test(m.src) || !m.title || m.w < 240 || m.h < 150 || !/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(m.tap) || !m.named || !m.layer || m.pick !== 'none') bad(`the map of ${m.k} ${JSON.stringify(m)}`); });
+            return;
+          }
           const src = () => page.evaluate((q) => { const f = document.querySelector(q); return f ? f.getAttribute('src') : ''; }, mapSel);
           const m0 = await src();
           await press('.place:nth-of-type(2) .place-pick'); await page.waitForTimeout(700);
@@ -189,12 +206,19 @@ const DISHES = 73;
             await page.keyboard.press('Escape'); await page.waitForTimeout(450);
             if (!(await shut('#shot-sheet'))) bad('large dish did not close');
             await strip('#feed', 17);
-            await places('#pmap iframe');
+            await places('');
           }
         }
         if (p === 't2/branches.html') {
-          await places(phone ? '#pmap iframe' : '#screen .shot.on iframe');
+          await places('#screen .shot.on iframe');
           await strip('#inside', 9);
+        }
+        if (p === 't2/franchise.html' || p === 't3/index.html') {
+          // Franchising: three figures that are filled in, three steps, the form on show, and a call to action that leads to it. Template 3 shows that button on phones
+          // only (on a laptop the form stands beside the words); template 2 shows it at the top of the page on both.
+          const fr = await page.evaluate((three) => { const box = three ? document.querySelector('#franchise') : document.querySelector('main'); const cta = Array.from(box.querySelectorAll('a.btn[href="#enquire"]')); const f = document.querySelector('#enq');
+            return { cta: cta.length, shown: cta.filter((a) => a.getClientRects().length > 0).length, figs: Array.from(box.querySelectorAll('.facts .fact-n')).map((x) => x.textContent.trim()), steps: box.querySelectorAll('.steps li').length, form: !!f && !f.hidden && box.contains(f) && f.getBoundingClientRect().height > 300, tel: Array.from(box.querySelectorAll('.enq-box a[href^="tel:"]')).length }; }, p === 't3/index.html');
+          if (fr.cta !== 1 || fr.shown !== (p === 't3/index.html' && !phone ? 0 : 1) || fr.figs.length !== 3 || fr.figs.some((x) => !/^[\d\u0660-\u0669]+$/.test(x)) || fr.steps !== 3 || !fr.form || !fr.tel) bad(`franchising ${JSON.stringify(fr)}`);
         }
         if (p === 't2/menu.html') {
           if (await n('.msec') !== 9) bad('menu is not 9 sections');
@@ -274,7 +298,7 @@ const DISHES = 73;
         await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(900);
         // The small details (assets/js/polish.js): after a walk down the page no title is left waiting to rise, the year reads 1985, no picture is held back behind its sweep,
-        // and each gliding highlight (the two branches, the six plates, the menu page's sections) sits exactly on its chosen item.
+        // and each gliding highlight (the two branches on a laptop, the six plates, the menu page's sections) sits exactly on its chosen item.
         if (t2 || t3) {
           // The walk above is faster than a heavy page paints, so a title it flew past is still waiting: each one is visited the way a reader would meet it, and must then rise.
           for (let i = 0; i < 12; i++) {
@@ -293,7 +317,7 @@ const DISHES = 73;
             rows.forEach((row) => {
               const g = row.querySelector(':scope > .glider'), el = Array.from(row.children).find((x) => x !== g && x.matches(ON) && x.offsetParent !== null);
               if (!g) { off.push((row.id || row.className) + ' has no shape'); return; }
-              if (!el) return;
+              if (!el || getComputedStyle(g).display === 'none') return;
               const r = el.getBoundingClientRect(), pill = g.classList.contains('g-pill'), a = (pill ? g.children[0] : g).getBoundingClientRect(), z = (pill ? g.children[2] : g).getBoundingClientRect();
               const d = g.classList.contains('g-line') ? Math.max(r.left - a.left, z.right - r.right, r.top - a.top, z.bottom - r.bottom, 12 - (z.right - a.left)) : Math.max(Math.abs(a.left - r.left), Math.abs(z.right - r.right), Math.abs(a.top - r.top), Math.abs(z.bottom - r.bottom));
               if (!g.classList.contains('is') || d > 1.5) off.push((row.id || row.className.replace(/\s*gl\b/, '')) + ' is ' + d.toFixed(1) + 'px off its chosen item');

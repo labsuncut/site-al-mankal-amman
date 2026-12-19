@@ -46,7 +46,8 @@
   </main>
 
   <div class="melt heat-up to-foot" aria-hidden="true"></div>
-  <!-- The foot of every page: the sign again (logo and name), the one number in the brand yellow, both branches with a Directions button, and Al Mankal's accounts. -->
+  <!-- The foot of every page: the sign again (logo and name), the one number in the brand yellow, both branches each with its own small map and a Directions button,
+       and Al Mankal's accounts. The two maps are fetched only when the foot comes near the screen (site.js); a tap on a map opens that branch in Google Maps. -->
   <footer class="foot">
     <div class="wrap">
       <div class="foot-top">
@@ -55,14 +56,18 @@
       </div>
       <div class="foot-grid">
         <div class="ft-br">
-          <h2 data-t="br_gardens">Gardens</h2>
-          <p data-t="br_gardens_addr">Wasfi Al Tal Street</p>
-          <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+          <div class="ft-map"><iframe title="Map of the Gardens branch" data-map-title="gardens" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Wasfi+Al+Tal+Street,+Amman&amp;output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" aria-label="Open Gardens in Google Maps" data-map-open="gardens"></a></div>
+          <div class="ft-br-row">
+            <div><h2 data-t="br_gardens">Gardens</h2><p data-t="br_gardens_addr">Wasfi Al Tal Street</p></div>
+            <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+          </div>
         </div>
         <div class="ft-br">
-          <h2 data-t="br_sweifieh">Sweifieh</h2>
-          <p data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
-          <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+          <div class="ft-map"><iframe title="Map of the Sweifieh branch" data-map-title="sweifieh" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Ali+Al+Sarayreh+Street,+Sweifieh,+Amman&amp;output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" aria-label="Open Sweifieh in Google Maps" data-map-open="sweifieh"></a></div>
+          <div class="ft-br-row">
+            <div><h2 data-t="br_sweifieh">Sweifieh</h2><p data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p></div>
+            <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+          </div>
         </div>
         <div class="ft-follow">
           <h2 data-t="reels_follow">Follow Al Mankal</h2>
@@ -100,7 +105,7 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=13"></script>
+  <script src="assets/js/content.js?v=14"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
   <script src="assets/js/site.js?v=18"></script>
   <script src="assets/js/polish.js?v=1"></script>

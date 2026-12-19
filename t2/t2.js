@@ -133,26 +133,18 @@
     if (e.target.closest('#shot-sheet [data-close]')) { closeLarge(); return; }
     const el = e.target.closest('button[data-shot]');
     if (el) { if (wide.matches) show(el); else openLarge(el); return; }
-    // A press on a branch (not on its Directions) puts that branch on the map.
+    // Laptops: a press on a branch (not on its Directions) puts that branch on the stage's map.
     const pl = e.target.closest('.place'); if (pl && !e.target.closest('a')) pickPlace(pl.dataset.place);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLarge(); });
 
-  // ---------- the branches: the chosen one is the dark row; its map is on the stage (laptops) or in the box under the two rows (phones) ----------
-  let placeKey = 'gardens';
+  // ---------- the branches. Laptops: the chosen one is the dark row and its map is on the stage. Phones: each branch carries its own map (tpl-core.js), nothing is chosen. ----------
   function markPlace(key) {
-    placeKey = key;
     $$('.place').forEach((pl) => { const on = pl.dataset.place === key; pl.classList.toggle('on', on); const b = $('.place-pick', pl); if (b) b.setAttribute('aria-pressed', String(on)); });
   }
-  function phoneMap(key) {
-    const box = $('#pmap'), b = BUSINESS.branches.find((x) => x.key === key); if (!box || !b || box.dataset.key === key) return;
-    box.dataset.key = key;
-    box.innerHTML = `<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc(b.embed)}" data-map-title="${esc(b.key)}" title="${esc(t('bp_map_title', { b: t('br_' + b.key) }))}"></iframe>`;
-  }
   function pickPlace(key) {
-    const el = $(`.place[data-place="${key}"]`); if (!el) return;
-    markPlace(key);
-    if (wide.matches) show(el); else phoneMap(key);
+    const el = $(`.place[data-place="${key}"]`); if (!el || !wide.matches) return;
+    markPlace(key); show(el);
   }
 
   // ---------- the signature counter: six small plates in the stage's foot; the one chosen is the plate on the stage ----------
@@ -239,7 +231,6 @@
   if (M.page === 'branches') M.stripUp($('#inside'), 'inside', 24);
   M.applyLang();
   // Phones: the map under the two branches shows the chosen one. A link to a branch (branches.html#sweifieh) chooses it.
-  if ($('#pmap')) { const sync = () => { if (!wide.matches) phoneMap(placeKey); }; sync(); wide.addEventListener('change', sync); }
   // The Branches page on a laptop opens with the map of the first branch on the stage.
   if (M.page === 'branches' && wide.matches) requestAnimationFrame(() => requestAnimationFrame(() => show($('.place.on'))));
   if (M.page === 'branches' && location.hash) { const k = location.hash.slice(1); if (BUSINESS.branches.some((b) => b.key === k)) requestAnimationFrame(() => pickPlace(k)); }

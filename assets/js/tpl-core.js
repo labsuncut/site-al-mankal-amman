@@ -176,17 +176,30 @@
   }
   const film = (name) => { const v = document.createElement('video'); return `${ROOT}assets/video/${name}.${v.canPlayType('video/mp4; codecs="avc1.4d401e"') ? 'mp4' : 'webm'}`; };
 
-  // ---------- the foot of every page: the sign again, the one number, both branches with Directions, the accounts, and the preview notes ----------
+  // ---------- a branch's own map: a small window. It loads when it comes near the screen. On a touch screen a press anywhere on it opens the branch in Google Maps
+  // (a map that moves under the finger would catch the page's scroll); under a mouse the map itself can be moved. ----------
+  const mapHtml = (b, cls) => `<div class="${cls}"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="${esc(b.embed)}" data-map-title="${esc(b.key)}" title=""></iframe><a class="map-tap" href="${esc(b.map)}" target="_blank" rel="noopener" data-map-open="${esc(b.key)}"></a></div>`;
+  // Phones: each branch row carries its own map above its name (tpl-base.css: .place-map shows under 900 px only, and a map that is not shown is never loaded).
+  $$('.place[data-place]').forEach((pl) => { const b = BUSINESS.branches.find((x) => x.key === pl.dataset.place); if (b) pl.insertAdjacentHTML('afterbegin', mapHtml(b, 'place-map')); });
+  function lazyMaps() {
+    const maps = $$('iframe[data-src]');
+    if (!('IntersectionObserver' in window)) { maps.forEach((m) => { if (m.offsetParent !== null) { m.src = m.dataset.src; m.removeAttribute('data-src'); } }); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const m = e.target; io.unobserve(m); if (m.dataset.src) { m.src = m.dataset.src; m.removeAttribute('data-src'); } }), { rootMargin: '500px 0px' });
+    maps.forEach((m) => io.observe(m));
+  }
+
+  // ---------- the foot of every page: the sign again, the one number, both branches with a small map and Directions, the accounts, and the preview notes ----------
   const footHtml = (n) => `<div class="ft-top">
       <a class="brand" href="index.html"><img src="${ROOT}assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand"></b><small data-t="brand_sub"></small></span></a>
       <p class="ft-call"><span data-t="one_number"></span><a class="ft-num" dir="ltr" href="tel:${BUSINESS.phone}"><i>${ICON.phone}</i><b>${BUSINESS.phoneDisplay}</b></a></p>
     </div>
     <div class="ft-grid">${BUSINESS.branches.map((b) => `
-      <div class="ft-br"><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div>`).join('')}
+      <div class="ft-br">${mapHtml(b, 'ft-map')}<div class="ft-br-row"><div><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p></div><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div></div>`).join('')}
       <div class="ft-follow"><h2 data-t="reels_follow"></h2><div class="socials" data-socials></div></div>
     </div>
     <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span><span data-t="tpl_of" data-n="${esc(n)}"></span><a href="${ROOT}templates.html" data-t="tpl_all"></a></p>`;
   $$('[data-foot]').forEach((el) => { el.innerHTML = footHtml(el.dataset.foot); });
+  lazyMaps();
 
   // ---------- the moving strips (strip.js): the Instagram feed and "Inside Al Mankal". The button beside a strip's title stops it and starts it again. ----------
   const strips = [];
@@ -219,6 +232,7 @@
     $$('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); });
     $$('[data-t-ph]').forEach((el) => { el.placeholder = t(el.dataset.tPh); });
     $$('[data-map-title]').forEach((el) => { el.title = t('bp_map_title', { b: t('br_' + el.dataset.mapTitle) }); });
+    $$('[data-map-open]').forEach((el) => { el.setAttribute('aria-label', t('bp_open', { b: t('br_' + el.dataset.mapOpen) })); });
     $$('[data-years]').forEach((el) => { el.textContent = t('years_on', { n: lang === 'ar' ? arDigits(YEARS) : YEARS }); });
     $$('.place-pick[data-show]').forEach((el) => { el.setAttribute('aria-label', t('bp_show', { b: t('br_' + el.dataset.show) })); });
     strips.forEach((st) => { st.way = html.dir === 'rtl' ? -1 : 1; });

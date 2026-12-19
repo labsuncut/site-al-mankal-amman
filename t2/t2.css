@@ -54,14 +54,26 @@
 /* The places under the button: phones only. On a laptop the stage carries them under the reel, and a thing is said once on a screen. */
 .intro .where { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 500; font-size: .98rem; color: #3D2F10; }
 .intro .where svg { width: 18px; height: 18px; flex: none; color: var(--edge); }
-/* Phones, home page: the first screen holds the reel, the title, the years, one line and the button, all above the bottom bar.
-   So the reel takes the height that is left over (never less than 150 px), the stage's caption steps aside for the places line under the button, and the fade is shorter. */
+/* Phones: the picture is the top of the page, edge to edge (a founder's note of 19 December 2026 on this template's opening: the reel stood as a box inside a yellow block,
+   "very awkwardly placed"; "integrate the yellow into the website"). The yellow is woven in instead of standing as a block: it runs down from the top bar into the picture,
+   and the picture's lower edge dissolves into it before it gives way to the page. On the home page the first screen still holds the reel, the title, the years, one line and
+   the button above the bottom bar, so the reel takes the height that is left (never less than 220 px). The other pages open with a shorter band (the shopfront, the table).
+   The menu page opens with no picture: its rows carry their own, and a press opens a dish large. The stage's caption steps aside on phones. Straight gradients only. */
 @media (max-width: 899.98px) {
-  .t2[data-page="home"] .screen { height: clamp(150px, 100vh - 490px, min(38vh, 86vw)); height: clamp(150px, 100svh - 490px, min(38svh, 86vw)); }
-  .t2[data-page="home"] .cap { display: none; }
-  .t2[data-page="home"] .stage { padding-bottom: 14px; }
-  .t2[data-page="home"] .stage::after { height: 64px; }
-  .t2[data-page="home"] .col { padding-top: 50px; }
+  .t2 .stage { padding: 0; }
+  .t2 .stage-top { position: absolute; z-index: 3; left: 0; right: 0; top: 0; padding: max(8px, env(safe-area-inset-top)) var(--gutter) 0; }
+  .t2 .stage::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(108px + env(safe-area-inset-top, 0px)); pointer-events: none;
+    background: linear-gradient(180deg, #F5C518 0, rgba(245, 197, 24, .96) 34%, rgba(245, 197, 24, .78) 54%, rgba(245, 197, 24, .44) 72%, rgba(245, 197, 24, .15) 88%, rgba(245, 197, 24, 0) 100%); }
+  .t2 .screen { margin: 0; height: clamp(230px, 38vh, 310px); height: clamp(230px, 38svh, 310px); }
+  .t2[data-page="home"] .screen { height: clamp(220px, 100vh - 416px, 54vh); height: clamp(220px, 100svh - 416px, 54svh); }
+  .t2 .screen .shot { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; transform: none; }
+  .t2 .screen::after { content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: -1px; height: 40%; pointer-events: none;
+    background: linear-gradient(0deg, #F5C518 0, rgba(245, 197, 24, .96) 10%, rgba(245, 197, 24, .8) 26%, rgba(245, 197, 24, .52) 46%, rgba(245, 197, 24, .24) 68%, rgba(245, 197, 24, .07) 86%, rgba(245, 197, 24, 0) 100%); }
+  .t2 .cap { display: none; }
+  .t2 .stage::after { height: 64px; }
+  .t2 .col { padding-top: 56px; }
+  .t2[data-page="menu"] .stage { min-height: calc(64px + max(8px, env(safe-area-inset-top))); }
+  .t2[data-page="menu"] .stage::before, .t2[data-page="menu"] .screen { display: none; }
 }
 .open h1 { font-size: clamp(1.7rem, 1.1rem + 2.6vw, 2.6rem); text-wrap: balance; }
 .open .lead { margin-top: 10px; max-width: 40ch; }
@@ -84,8 +96,7 @@
 /* The Instagram row and the photo row: a window with round corners in the page; the tiles move inside it. */
 .t2 .feedstrip { --th: clamp(230px, 62vw, 300px); }
 .blk .big-call, .find .big-call { margin-top: 10px; }
-.places { margin-top: 14px; }
-.mapwin { margin-top: 12px; aspect-ratio: 1.3; }
+.places { margin-top: 16px; }
 .find-places { margin-top: 18px; }
 .more { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
 /* A picture inside the page on a phone: whole, in its own shape (--r is its width over its height). */
@@ -109,12 +120,11 @@ html[dir="rtl"] .row .go svg { transform: scaleX(-1); }
 .row.big .n, .row.sec .n { font: 400 1.5rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
 html[lang="ar"] .row.big .n, html[lang="ar"] .row.sec .n { text-transform: none; letter-spacing: 0; line-height: 1.25; }
 
-/* Reasons (the franchise page): blocks of words that the stage can follow, but that are not pressed. */
-.whys { margin-top: 14px; display: grid; gap: 4px; }
-.why { position: relative; padding: 16px 10px; border-radius: 16px; }
-.why + .why::before { content: ''; position: absolute; left: 10px; right: 10px; top: -3px; height: 1px; background: var(--line); }
-.why .n { font-size: 1.5rem; }
-.why .s { color: var(--muted); margin-top: 4px; }
+/* The Franchising page (shared parts: assets/css/enquiry.css). The three figures are rows the stage can follow, but that are not pressed; the form is a pale panel in the page. */
+.t2 .fact { padding: 16px 10px; border-radius: 16px; }
+.t2 .fact + .fact { border-top: 0; }
+.t2 .fact + .fact::before { content: ''; position: absolute; left: 10px; right: 10px; top: -1px; height: 1px; background: var(--line); }
+.enq-blk { --box: var(--sand); --field: var(--paper); --enq-top: 86px; }
 
 .story { display: grid; gap: 10px; }
 .story .year { font-size: clamp(4.4rem, 2.6rem + 9vw, 8rem); line-height: .86; color: var(--red); font-variant-numeric: tabular-nums; }
@@ -156,7 +166,6 @@ html[lang="ar"] .msec h2 { text-transform: none; letter-spacing: 0; line-height:
 #shot-sheet .ds { margin-top: 8px; color: var(--muted); }
 
 /* The menu page on a phone: a lower stage, so the search and the tabs sit in the first screen. */
-@media (max-width: 899.98px) { .t2[data-page="menu"] .screen { height: min(30vh, 86vw); height: min(30svh, 86vw); } }
 
 /* ---------- laptops: the split ---------- */
 @media (min-width: 900px) {
@@ -205,10 +214,10 @@ html[lang="ar"] .msec h2 { text-transform: none; letter-spacing: 0; line-height:
   .row .s { -webkit-line-clamp: 1; }
   .row.big .n, .row.sec .n { font-size: 1.7rem; }
   /* The row the stage is showing: a warm ground and a coal at its start. */
-  .row.is-shown, .why.is-shown { background: var(--sand); }
-  .row.is-shown::after, .why.is-shown::after { content: ''; position: absolute; inset-inline-start: -14px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(200, 16, 46, .18); }
-  .why { padding: 18px 16px; transition: background-color 160ms var(--ease); }
-  .why .n { font-size: 1.7rem; }
+  .row.is-shown, .fact.is-shown { background: var(--sand); }
+  .row.is-shown::after, .fact.is-shown::after { content: ''; position: absolute; inset-inline-start: -14px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(200, 16, 46, .18); }
+  .t2 .fact { padding: 18px 16px; transition: background-color 160ms var(--ease); }
+  .enq-blk { --enq-top: 24px; }
   .chipbar { top: 72px; margin: 8px -12px 0; padding: 0 6px; }
   .chips { padding: 9px 6px; }
   .msec { scroll-margin-top: 150px; }
@@ -216,7 +225,7 @@ html[lang="ar"] .msec h2 { text-transform: none; letter-spacing: 0; line-height:
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   /* With a mouse the row of tabs cannot be swiped, so two small arrows move it. */
   .chip-go { display: grid; }
-  .row:hover, .why:hover { background: var(--sand); }
+  .row:hover, .fact:hover { background: var(--sand); }
   .thumb:hover { transform: scale(1.08); }
   .chip:hover { border-color: var(--ink); }
 }

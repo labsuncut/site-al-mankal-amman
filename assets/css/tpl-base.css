@@ -118,7 +118,7 @@ html[lang="ar"] .brand b { text-transform: none; letter-spacing: 0; font-size: 1
 .credits a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- phone bottom bar: the three pages and Call, like the tab bar of an app ---------- */
-.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; gap: 4px; padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; gap: 4px; padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: #FFFFFF; border-top: 1px solid var(--line); }
 .bar a, .bar button { min-height: 54px; min-width: 0; border: 0; border-radius: 14px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .78rem; line-height: 1.1; transition: transform 160ms var(--ease-out), background-color 160ms var(--ease); }
 html[lang="ar"] .bar a, html[lang="ar"] .bar button { font-size: .8rem; }
 .bar a:active, .bar button:active { transform: scale(.95); }
@@ -183,27 +183,46 @@ html[lang="ar"] .still { text-transform: none; letter-spacing: 0; line-height: 1
 .big-num b { font: 400 clamp(2.4rem, 1.5rem + 3.4vw, 4.2rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .big-num:active { transform: scale(.97); opacity: .8; }
 @media (hover: hover) and (pointer: fine) { .big-num:hover i svg { animation: ringing 1s ease-in-out infinite; } }
-/* A branch: its name large, its street, its hours, and Directions as a red disc with the turn arrow. The branch that is on the map is the dark row. */
-.places { display: grid; gap: 10px; }
-.place { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; border: 3px solid rgba(36, 27, 21, .22); cursor: pointer; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out); }
-.place.on { background: var(--ink); border-color: var(--ink); color: #FFF6E2; cursor: default; }
-.place:not(.on):active { transform: scale(.99); }
-.place-what { display: grid; gap: 3px; min-width: 0; }
+/* A branch: its name large, its street, its hours, and Directions as a red disc with the turn arrow.
+   Phones (a founder's note of 19 December 2026: "I want the map to show for each branch"): each branch is a card that carries its own map (.place-map, drawn by
+   tpl-core.js), then its name, street and hours with Directions beside them. Nothing is chosen, so nothing has to be pressed to see a map.
+   Laptops: the two branches are rows and the branch that is on the big map is the dark row; a button laid over the row chooses it (.place-pick), Directions stays above it. */
+.places { display: grid; gap: 16px; }
+.place { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 12px; padding: 8px 8px 14px; border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 28px rgba(36, 27, 21, .12); }
+.place-map { grid-column: 1 / -1; position: relative; height: clamp(190px, 30vh, 270px); height: clamp(190px, 30svh, 270px); border-radius: 19px; overflow: hidden; background: var(--sand); isolation: isolate; }
+.place-map iframe, .ft-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* On a touch screen a press anywhere on a small map opens the branch in Google Maps; under a mouse the map itself can be moved. */
+.map-tap { position: absolute; inset: 0; z-index: 1; -webkit-tap-highlight-color: transparent; }
+.map-tap:focus-visible { outline: 3px solid var(--red); outline-offset: -5px; border-radius: 18px; }
+@media (hover: hover) and (pointer: fine) { .map-tap { display: none; } }
+.place-what { display: grid; gap: 3px; min-width: 0; padding-inline-start: 10px; }
 .place h3 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.8rem); }
-.place-pick { all: unset; cursor: pointer; display: inline-block; }
-.place.on .place-pick { cursor: default; color: var(--yellow); }
-.place-pick:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
 .place .addr { font-size: 1.12rem; font-weight: 500; }
 .place [data-hours] { font-size: .98rem; }
-.place.on [data-hours][data-state="tbc"] { color: rgba(255, 246, 226, .8); }
-.place.on [data-hours][data-state="open"] { color: #7FE0A6; }
+.place-pick { display: none; }
 .route { display: grid; justify-items: center; gap: 6px; min-width: 84px; padding: 2px 0; text-decoration: none; color: inherit; font-weight: 700; font-size: .95rem; }
 .route i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
 .route i svg { width: 26px; height: 26px; }
 .route:active i { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 .route:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 14px; }
 html[dir="rtl"] .route svg { transform: scaleX(-1); }
-@media (hover: hover) and (pointer: fine) { .place:not(.on):hover { border-color: var(--ink); } .route:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); } }
+@media (hover: hover) and (pointer: fine) { .route:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); } }
+@media (min-width: 900px) {
+  .places { gap: 10px; }
+  .place { gap: 12px; padding: 14px 16px; border-radius: 22px; border: 3px solid rgba(36, 27, 21, .22); background: none; box-shadow: none; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out); }
+  .place.on { background: var(--ink); border-color: var(--ink); color: #FFF6E2; }
+  .place:not(.on):active { transform: scale(.99); }
+  .place-map { display: none; }
+  .place-what { padding-inline-start: 0; }
+  .place.on h3 { color: var(--yellow); }
+  .place-pick { display: block; position: absolute; inset: -3px; z-index: 0; margin: 0; padding: 0; border: 0; border-radius: 22px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .place.on .place-pick { cursor: default; }
+  .place-pick:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .place .route { position: relative; z-index: 1; }
+  .place.on [data-hours][data-state="tbc"] { color: rgba(255, 246, 226, .8); }
+  .place.on [data-hours][data-state="open"] { color: #7FE0A6; }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) { .place:not(.on):hover { border-color: var(--ink); } }
 .mapwin { position: relative; border-radius: 22px; overflow: hidden; background: var(--sand); border: 3px solid var(--ink); }
 .mapwin iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 
@@ -240,7 +259,8 @@ html[dir="rtl"] .route svg { transform: scaleX(-1); }
 .feed-at a b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .feed-at a:active { opacity: .6; }
 
-/* The foot of every page carries the brand: the sign again (logo and name), the one number in the brand yellow, both branches with a Directions button, and Al Mankal's accounts. */
+/* The foot of every page carries the brand: the sign again (logo and name), the one number in the brand yellow, both branches each with a small map and a Directions button
+   (a founder's note of 19 December 2026 on the foot: "Here too"), and Al Mankal's accounts. */
 .ft { background: var(--char); color: rgba(247, 239, 227, .86); }
 .ft a { color: #fff; }
 .ft :focus-visible { outline-color: var(--yellow); }
@@ -257,10 +277,16 @@ html[lang="ar"] .ft .brand b { font-size: 2.1rem; }
 .ft-num i { display: grid; place-items: center; width: .88em; height: .88em; border-radius: 50%; background: var(--red); color: #fff; flex: none; }
 .ft-num svg { width: 52%; height: 52%; transform-origin: 50% 50%; }
 .ft-num:active { transform: scale(.97); opacity: .8; }
-.ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 26px 30px; margin-top: 26px; padding-top: 26px; border-top: 1px solid rgba(247, 239, 227, .14); }
+.ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px 30px; margin-top: 26px; padding-top: 26px; border-top: 1px solid rgba(247, 239, 227, .14); }
 .ft h2 { font: 400 1.8rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 8px; color: #fff; }
 html[lang="ar"] .ft h2 { text-transform: none; letter-spacing: 0; font-size: 1.9rem; line-height: 1.2; }
-.ft-br p { margin: 0 0 14px; font-size: 1.1rem; }
+.ft-br { display: grid; gap: 14px; align-content: start; }
+.ft-map { position: relative; height: clamp(160px, 44vw, 190px); border-radius: 18px; overflow: hidden; background: #2E2620; isolation: isolate; }
+.ft-br-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ft-br-row > div { min-width: 0; }
+.ft-br h2 { margin-bottom: 4px; }
+.ft-br p { margin: 0; font-size: 1.1rem; }
+.ft-br .btn { flex: none; }
 .ft a.btn-yellow { color: var(--ink); }
 html[dir="rtl"] .ft-br .btn svg { transform: scaleX(-1); }
 .ft-follow h2 { margin-bottom: 14px; }
