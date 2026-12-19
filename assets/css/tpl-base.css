@@ -1,0 +1,313 @@
+/* AL MANKAL, templates 2 and 3: what the two share with template 1 so that only the FORMAT differs between the three.
+   The same colours (the logo's yellow and red, char, warm white), the same type (Lilita One / Rubik Black for titles, Rubik for text, a scale that grows on laptops,
+   Arabic about 8% larger), the same buttons (big, a solid edge, a ringing Call), the same phone bar and call sheet. Each template adds its own layout (t2/t2.css, t3/t3.css).
+   No masks anywhere: a change of ground is always one straight, eased gradient. Hovers only for a mouse. Nothing here takes an order. */
+@font-face { font-family: 'Lilita One'; font-weight: 400; font-display: swap; src: url('../fonts/lilita-one-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Arabic titles: Rubik at its heaviest. The face names weight 900 alone, so a title asked for at 400 (what Lilita One needs) is still drawn at 900. */
+@font-face { font-family: 'Rubik Black AR'; font-weight: 900; font-display: swap; src: url('../fonts/rubik-arabic-var.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Rubik'; font-weight: 300 900; font-display: swap; src: url('../fonts/rubik-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 300 900; font-display: swap; src: url('../fonts/rubik-arabic-var.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+
+:root {
+  --cream: #FFFCF4; --paper: #FFFFFF; --sand: #FBEFC2; --line: #EFE0AE;
+  --ink: #241B15; --muted: #65584D; --char: #1A1410;
+  --red: #C8102E; --red-d: #A00C24; --edge: #8A0B20; --yellow: #F5C518; --ember: #FF8A2A; --open: #1E8A4C;
+  --display: 'Lilita One', 'Rubik Black AR', Impact, sans-serif;
+  --text: 'Rubik', system-ui, sans-serif;
+  --gutter: 16px; --barh: 67px;
+  --ease: cubic-bezier(.2, .7, .2, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --spring: cubic-bezier(.34, 1.4, .64, 1);
+}
+html[lang="ar"] { --display: 'Rubik Black AR', 'Lilita One', sans-serif; }
+@media (min-width: 700px) { :root { --gutter: 28px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html[lang="ar"] { font-size: 108%; }
+@media (min-width: 1100px) { html { font-size: 106.25%; } html[lang="ar"] { font-size: 114%; } }
+@media (min-width: 1500px) { html { font-size: 112.5%; } html[lang="ar"] { font-size: 120%; } }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 1rem/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+html[lang="ar"] body { line-height: 1.7; }
+img, video, picture { display: block; max-width: 100%; }
+a { color: inherit; touch-action: manipulation; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--edge); outline-offset: 2px; border-radius: 6px; }
+.on-dark :focus-visible { outline-color: var(--yellow); }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 90; background: var(--char); color: #fff; padding: 10px 14px; border-radius: 10px; text-decoration: none; }
+.skip:focus { top: 8px; }
+/* Controls are not text: a long press on a phone must not select the label or open the link preview. */
+button, .btn, .lang, .x, .soc, .bar a, .navlink { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+.d { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+html[lang="ar"] .d { text-transform: none; line-height: 1.2; letter-spacing: 0; }
+.lead { font-size: 1.12rem; line-height: 1.5; color: var(--muted); }
+.note { font-size: .88rem; color: var(--muted); }
+.price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price small { font: 500 .62em/1 var(--text); letter-spacing: .02em; }
+.chilli { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; margin-inline-start: .3em; }
+.chilli svg { width: 100%; height: 100%; display: block; }
+
+/* A picture is always shown whole, in a frame of its own shape. A dish without a photo shows the logo on the brand yellow. */
+.ph { position: relative; display: block; overflow: hidden; background: var(--sand); }
+.ph picture, .ph img, .ph video { width: 100%; height: 100%; }
+.ph img, .ph video { object-fit: cover; }
+.ph img.store { object-fit: contain; background: #fff; }
+.ph img.store.fill { object-fit: cover; background: none; }   /* a shop photo of the plate itself (content.js, SHOP_FILL) fills its frame */
+.ph.none { background: var(--yellow); display: grid; place-items: center; }
+.ph.none img { width: 46%; height: auto; object-fit: contain; }
+
+/* Buttons: big, round and tactile. Red marks the one main action on a screen and sits on a solid edge that gives under the thumb.
+   Under a mouse every button leans toward the pointer (tpl-core.js, "the magnet"). */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 600; font-size: 1.06rem; text-decoration: none; white-space: nowrap; transition: background-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease), transform 140ms var(--ease-out); }
+.btn svg { width: 22px; height: 22px; flex: none; transition: transform 260ms var(--spring); }
+html[dir="rtl"] .btn svg.flip { transform: scaleX(-1); }
+.btn:active { transform: scale(.97) translateY(2px); }
+.btn-red { background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); }
+.btn-red:active { box-shadow: 0 1px 0 var(--edge); }
+.btn-line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn-yellow { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #B98F00; }
+.btn-yellow:active { box-shadow: 0 1px 0 #B98F00; }
+.btn-ghost { background: transparent; color: #F7EFE3; box-shadow: inset 0 0 0 2px rgba(247, 239, 227, .7); }
+.btn-small { min-height: 48px; padding: 0 20px; font-size: 1rem; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-red:hover { background: #D8142F; box-shadow: 0 6px 0 var(--edge); }
+  .btn-line:hover { background: var(--ink); color: var(--yellow); }
+  .btn-yellow:hover { background: #FFD43A; box-shadow: 0 6px 0 #B98F00; }
+  .btn-ghost:hover { background: #F7EFE3; color: var(--ink); }
+}
+/* Call: the handset shakes from side to side as if it rings: while the pointer is on the button and, on any screen, each time the button scrolls into view (tpl-core.js adds .ring). */
+[data-call] svg { transform-origin: 50% 55%; }
+@keyframes ringing { 0%, 100% { transform: rotate(0) translateX(0); } 10% { transform: rotate(-15deg) translateX(-2px); } 22% { transform: rotate(13deg) translateX(2px); } 34% { transform: rotate(-13deg) translateX(-2px); } 46% { transform: rotate(11deg) translateX(2px); } 58% { transform: rotate(-8deg) translateX(-1px); } 70% { transform: rotate(6deg) translateX(1px); } 82% { transform: rotate(-3deg); } }
+[data-call].ring svg { animation: ringing 1s ease-in-out 2; }
+@media (hover: hover) and (pointer: fine) { [data-call]:hover svg { animation: ringing 1s ease-in-out infinite; } }
+
+.lang { min-height: 46px; padding: 0 18px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .6); cursor: pointer; font-weight: 600; font-size: 1.02rem; transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 140ms var(--ease-out); }
+.lang:active { transform: scale(.96); }
+.x { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 0; background: var(--sand); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 180ms var(--ease); }
+.x svg { width: 20px; height: 20px; }
+.x:active { transform: scale(.94); }
+.x[disabled] { opacity: .35; cursor: default; }
+html[dir="rtl"] .x svg.flip { transform: scaleX(-1); }
+.navlink { position: relative; display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 1.05rem; white-space: nowrap; transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 140ms var(--ease-out); }
+.navlink[aria-current] { background: var(--ink); color: var(--yellow); }
+.navlink:active { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) { .navlink:hover, .lang:hover { background: var(--ink); color: var(--yellow); } .x:not([disabled]):hover { background: #F6E29A; } }
+
+/* The brand: the logo on its yellow disc and the name. */
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); min-height: 48px; }
+.brand img { width: 52px; height: 52px; flex: none; border-radius: 50%; transition: transform 300ms var(--spring); }
+.brand b { display: block; font: 400 1.5rem/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+html[lang="ar"] .brand b { text-transform: none; letter-spacing: 0; font-size: 1.55rem; }
+.brand small { display: block; margin-top: 3px; font-size: .78rem; color: #3D2F10; white-space: nowrap; }
+.brand:active img { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .brand:hover img { transform: rotate(-8deg) scale(1.06); } }
+
+/* Social links: only the accounts the restaurant has confirmed are drawn. */
+.socials { display: flex; flex-wrap: wrap; gap: 8px; }
+.soc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; transition: transform 160ms var(--ease-out), background-color 180ms var(--ease); }
+.soc svg { width: 20px; height: 20px; flex: none; }
+.soc:active { transform: scale(.96); }
+
+/* Opening hours: a line per branch. Until the restaurant confirms them it says so. */
+[data-hours] { font-weight: 500; }
+[data-hours][data-state="open"] { color: var(--open); }
+[data-hours][data-state="tbc"] { color: var(--muted); font-weight: 400; }
+
+/* The foot of every page: who made it, that it is a preview, and the way back to the three templates. */
+.credits { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; font-size: .86rem; }
+.credits a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------- phone bottom bar: the three pages and Call, like the tab bar of an app ---------- */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; gap: 4px; padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: #FFFFFF; border-top: 1px solid var(--line); }
+.bar a, .bar button { min-height: 54px; min-width: 0; border: 0; border-radius: 14px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .78rem; line-height: 1.1; transition: transform 160ms var(--ease-out), background-color 160ms var(--ease); }
+html[lang="ar"] .bar a, html[lang="ar"] .bar button { font-size: .8rem; }
+.bar a:active, .bar button:active { transform: scale(.95); }
+.bar a:active { background: var(--sand); }
+.bar svg { width: 22px; height: 22px; flex: none; }
+.bar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar a[aria-current="page"] { color: var(--red-d); background: var(--sand); }
+.bar [data-call] { background: var(--red); color: #fff; box-shadow: 0 3px 0 var(--edge); margin-bottom: 3px; min-height: 51px; }
+@media (min-width: 900px) { .bar { display: none; } }
+
+/* ---------- sheets: the call sheet and the sheet that shows a dish or a film large on a phone ---------- */
+body.modal-open { overflow: hidden; }
+.sheet { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; }
+.sheet-back { position: absolute; inset: 0; background: rgba(26, 20, 16, .5); opacity: 0; transition: opacity 240ms var(--ease); }
+.sheet.open .sheet-back { opacity: 1; }
+.sheet-panel { position: relative; max-height: calc(100vh - 24px); max-height: calc(100svh - 24px); overflow-y: auto; overscroll-behavior: contain; background: var(--cream); border-radius: 24px 24px 0 0; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform 300ms var(--ease); max-width: 640px; width: 100%; margin: 0 auto; }
+.sheet.open .sheet-panel { transform: none; }
+.sheet-panel h2 { font: 400 2rem/1.05 var(--display); text-transform: uppercase; margin: 0 56px 4px 0; }
+html[dir="rtl"] .sheet-panel h2 { margin: 0 0 4px 56px; text-transform: none; line-height: 1.2; }
+.sheet-note { color: var(--muted); }
+.sheet-x { position: absolute; top: 14px; inset-inline-end: 14px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--sand); display: grid; place-items: center; cursor: pointer; transition: transform 140ms var(--ease-out); }
+.sheet-x:active { transform: scale(.92); }
+.sheet-x svg { width: 20px; height: 20px; }
+.sheet-tel { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; margin-top: 14px; border-radius: 999px; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); text-decoration: none; font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.sheet-tel svg { width: 22px; height: 22px; }
+.sheet-tel:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.sheet-br { margin-top: 14px; display: grid; gap: 8px; }
+.sheet-br li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; background: var(--paper); border-radius: 14px; padding: 10px 14px; }
+.sheet-br b { font-size: 1.05rem; }
+.sheet-br a { margin-inline-start: auto; font-weight: 700; padding: 10px 0 10px 12px; }
+.sheet-br a:active { opacity: .55; }
+@media (min-width: 700px) { .sheet { align-items: center; } .sheet-panel { border-radius: 24px; } }
+
+/* ---------- what templates 2 and 3 take from template 1's round of 19 December, so the three stay one look ---------- */
+/* The accounts as round icons, top right of the page beside the language button. */
+.soc.ico { width: 46px; min-width: 46px; min-height: 46px; padding: 0; background: rgba(255, 255, 255, .6); color: var(--ink); transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 160ms var(--ease-out); }
+.soc.ico svg { width: 22px; height: 22px; }
+.top-soc { display: flex; gap: 6px; }
+@media (hover: hover) and (pointer: fine) { .soc.ico:hover { background: var(--ink); color: var(--yellow); } }
+/* Small phones: the top bar holds the logo, the name, the socials and the language button. The line under the name steps out, and the rest is a little smaller, so the bar fits a 360px screen in both languages
+   and the page never grows wider than the phone. */
+@media (max-width: 479px) {
+  .cover-top, .stage-top { gap: 8px; }
+  .cover-top .brand, .stage-top .brand { gap: 8px; min-width: 0; }
+  .cover-top .brand img, .stage-top .brand img { width: 46px; height: 46px; }
+  .cover-top .brand b, .stage-top .brand b { font-size: clamp(1.05rem, 4.9vw, 1.5rem); white-space: nowrap; }
+  html[lang="ar"] .cover-top .brand b, html[lang="ar"] .stage-top .brand b { font-size: clamp(1.25rem, 5.6vw, 1.55rem); }
+  .cover-top .brand small, .stage-top .brand small { display: none; }
+  .cover-top .top-end, .stage-top .top-end { flex: none; gap: 4px; }
+  .cover-top .top-soc, .stage-top .top-soc { gap: 4px; }
+  .cover-top .soc.ico, .stage-top .soc.ico { width: 44px; min-width: 44px; min-height: 44px; }
+  .cover-top .lang, .stage-top .lang { min-height: 44px; padding: 0 12px; }
+}
+/* "41 years, still on": the line under the title. */
+.still { margin-top: 12px; font: 400 clamp(1.4rem, 1.05rem + 1vw, 2rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+html[lang="ar"] .still { text-transform: none; letter-spacing: 0; line-height: 1.25; }
+/* The one number, large: a red disc with the handset and the digits. The handset rings under a mouse. */
+.big-call { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; font-size: 1.08rem; font-weight: 500; color: var(--muted); }
+.big-num { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: var(--ink); transition: transform 140ms var(--ease-out), opacity 140ms var(--ease); }
+.big-num i { display: grid; place-items: center; flex: none; width: clamp(46px, 5vw, 60px); height: clamp(46px, 5vw, 60px); border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); }
+.big-num i svg { width: 52%; height: 52%; transform-origin: 50% 60%; }
+.big-num b { font: 400 clamp(2.4rem, 1.5rem + 3.4vw, 4.2rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.big-num:active { transform: scale(.97); opacity: .8; }
+@media (hover: hover) and (pointer: fine) { .big-num:hover i svg { animation: ringing 1s ease-in-out infinite; } }
+/* A branch: its name large, its street, its hours, and Directions as a red disc with the turn arrow.
+   Phones (a founder's note of 19 December 2026: "I want the map to show for each branch"): each branch is a card that carries its own map (.place-map, drawn by
+   tpl-core.js), then its name, street and hours with Directions beside them. Nothing is chosen, so nothing has to be pressed to see a map.
+   Laptops: the two branches are rows and the branch that is on the big map is the dark row; a button laid over the row chooses it (.place-pick), Directions stays above it. */
+.places { display: grid; gap: 16px; }
+.place { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 12px; padding: 8px 8px 14px; border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 28px rgba(36, 27, 21, .12); }
+.place-map { grid-column: 1 / -1; position: relative; height: clamp(190px, 30vh, 270px); height: clamp(190px, 30svh, 270px); border-radius: 19px; overflow: hidden; background: var(--sand); isolation: isolate; }
+.place-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* On a touch screen a press anywhere on a small map opens the branch in Google Maps; under a mouse the map itself can be moved. */
+.map-tap { position: absolute; inset: 0; z-index: 1; -webkit-tap-highlight-color: transparent; }
+.map-tap:focus-visible { outline: 3px solid var(--red); outline-offset: -5px; border-radius: 18px; }
+@media (hover: hover) and (pointer: fine) { .map-tap { display: none; } }
+.place-what { display: grid; gap: 3px; min-width: 0; padding-inline-start: 10px; }
+.place h3 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.8rem); }
+.place .addr { font-size: 1.12rem; font-weight: 500; }
+.place [data-hours] { font-size: .98rem; }
+.place-pick { display: none; }
+.route { display: grid; justify-items: center; gap: 6px; min-width: 84px; padding: 2px 0; text-decoration: none; color: inherit; font-weight: 700; font-size: .95rem; }
+.route i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.route i svg { width: 26px; height: 26px; }
+.route:active i { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.route:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 14px; }
+html[dir="rtl"] .route svg { transform: scaleX(-1); }
+@media (hover: hover) and (pointer: fine) { .route:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); } }
+@media (min-width: 900px) {
+  .places { gap: 10px; }
+  .place { gap: 12px; padding: 14px 16px; border-radius: 22px; border: 3px solid rgba(36, 27, 21, .22); background: none; box-shadow: none; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out); }
+  .place.on { background: var(--ink); border-color: var(--ink); color: #FFF6E2; }
+  .place:not(.on):active { transform: scale(.99); }
+  .place-map { display: none; }
+  .place-what { padding-inline-start: 0; }
+  .place.on h3 { color: var(--yellow); }
+  .place-pick { display: block; position: absolute; inset: -3px; z-index: 0; margin: 0; padding: 0; border: 0; border-radius: 22px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .place.on .place-pick { cursor: default; }
+  .place-pick:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .place .route { position: relative; z-index: 1; }
+  .place.on [data-hours][data-state="tbc"] { color: rgba(255, 246, 226, .8); }
+  .place.on [data-hours][data-state="open"] { color: #7FE0A6; }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) { .place:not(.on):hover { border-color: var(--ink); } }
+.mapwin { position: relative; border-radius: 22px; overflow: hidden; background: var(--sand); border: 3px solid var(--ink); }
+.mapwin iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+/* The moving strips (assets/js/strip.js): Al Mankal's Instagram feed, and "Inside Al Mankal". One row of tiles of the same height (--th) inside a window with round corners.
+   The script moves it; without the script, or with Reduce Motion on, it is a plain row that scrolls sideways. The row is laid out left to right in both languages; in Arabic it moves the other way. */
+.feedstrip { --th: clamp(230px, 26vw, 360px); position: relative; direction: ltr; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-radius: 22px; outline-offset: -5px; }
+.feedstrip::-webkit-scrollbar { display: none; }
+.strip-row { display: flex; gap: 12px; width: max-content; direction: ltr; }
+.feedstrip.on { overflow: hidden; overflow: clip; touch-action: pan-y; cursor: grab; }
+.feedstrip.on.drag { cursor: grabbing; }
+.tile { position: relative; display: block; flex: none; height: var(--th); margin: 0; border-radius: 18px; overflow: hidden; background: var(--sand) center / cover no-repeat; -webkit-touch-callout: none; }
+.tile.post { width: calc(var(--th) * .8); }
+.tile.reel { width: calc(var(--th) * .5625); background-color: var(--char); }
+.tile.pic { width: calc(var(--th) * var(--ar, 1)); }
+.tile picture { display: block; height: 100%; }
+.tile img, .tile video { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
+.tile img { transition: transform 500ms var(--ease-out); }
+.tile.post:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .feedstrip:not(.drag) .tile:hover img { transform: scale(1.045); } }
+/* The band ("Inside Al Mankal"): the photos touch, square where they meet, so the row reads as one unbroken piece of film; strip.js sets each photo's size as it slides. */
+.joined .strip-row { gap: 0; }
+.joined .tile { border-radius: 0; }
+.joined .tile img { transition: none; }
+.reel-play, .reel-sound { position: absolute; border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.reel-play { inset: 0; width: 100%; height: 100%; background: transparent; }
+.reel-play svg { width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: rgba(26, 20, 16, .55); transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
+.tile.reel.playing .reel-play svg { opacity: 0; transform: scale(.85); }
+.reel-sound { bottom: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; background: rgba(26, 20, 16, .6); }
+.reel-sound:active { transform: scale(.92); }
+.reel-sound svg { width: 18px; height: 18px; }
+.reel-sound .on { display: none; } .tile.reel.sound .reel-sound .on { display: block; } .tile.reel.sound .reel-sound .off { display: none; }
+.strip-toggle .play, .strip-toggle[aria-pressed="true"] .pause { display: none; }
+.strip-toggle[aria-pressed="true"] .play { display: block; }
+.feed-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.feed-at { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; font-size: 1.08rem; color: var(--muted); }
+.feed-at a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--red-d); font-weight: 700; text-decoration: none; }
+.feed-at a svg { width: 24px; height: 24px; flex: none; }
+.feed-at a b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.feed-at a:active { opacity: .6; }
+
+/* The foot of every page carries the brand: the sign again (logo and name), the one number in the brand yellow, both branches each with a small map and a Directions button
+   (a founder's note of 19 December 2026 on the foot: "Here too"), and Al Mankal's accounts. */
+.ft { background: var(--char); color: rgba(247, 239, 227, .86); }
+.ft a { color: #fff; }
+.ft :focus-visible { outline-color: var(--yellow); }
+.ft-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; }
+.ft .brand { color: #fff; gap: 16px; }
+.ft .brand img { width: 72px; height: 72px; }
+.ft .brand b { font-size: 2rem; }
+html[lang="ar"] .ft .brand b { font-size: 2.1rem; }
+.ft .brand small { color: rgba(247, 239, 227, .72); font-size: .86rem; margin-top: 5px; }
+.ft-call { display: grid; gap: 4px; justify-items: start; }
+.ft-call > span { color: rgba(247, 239, 227, .72); }
+.ft a.ft-num { display: inline-flex; align-items: center; gap: .3em; min-height: 56px; color: var(--yellow); text-decoration: none; font: 400 clamp(2.3rem, 1.4rem + 3.6vw, 4rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; transition: transform 140ms var(--ease-out), opacity 140ms var(--ease); }
+.ft-num b { font-weight: 400; white-space: nowrap; }
+.ft-num i { display: grid; place-items: center; width: .88em; height: .88em; border-radius: 50%; background: var(--red); color: #fff; flex: none; }
+.ft-num svg { width: 52%; height: 52%; transform-origin: 50% 50%; }
+.ft-num:active { transform: scale(.97); opacity: .8; }
+.ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px 30px; margin-top: 26px; padding-top: 26px; border-top: 1px solid rgba(247, 239, 227, .14); }
+.ft h2 { font: 400 1.8rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 8px; color: #fff; }
+html[lang="ar"] .ft h2 { text-transform: none; letter-spacing: 0; font-size: 1.9rem; line-height: 1.2; }
+/* Each branch in the foot is one row: a red pin with the branch's name and street (it leads to the branch's map on the Branches part) and the Directions button. No map here. */
+.ft-br { display: grid; gap: 12px; align-content: start; justify-items: start; }
+.ft a.ft-where { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 56px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ft-pin { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--red); color: #fff; transition: transform 160ms var(--ease-out); }
+.ft-pin svg { width: 24px; height: 24px; }
+.ft-where > div { min-width: 0; }
+.ft-br h2 { margin-bottom: 4px; }
+.ft-br p { margin: 0; font-size: 1.1rem; color: rgba(247, 239, 227, .86); }
+.ft-br .btn { flex: none; }
+.ft-where:active .ft-pin { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .ft-where:hover .ft-pin { transform: translateY(-3px); } .ft-where:hover h2 { text-decoration: underline 2px var(--yellow); text-underline-offset: 5px; } }
+.ft a.btn-yellow { color: var(--ink); }
+html[dir="rtl"] .ft-br .btn svg { transform: scaleX(-1); }
+.ft-follow h2 { margin-bottom: 14px; }
+.ft .socials { gap: 10px; }
+.ft a.soc { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #B98F00; }
+.ft a.soc:active { box-shadow: 0 1px 0 #B98F00; transform: scale(.97) translateY(2px); }
+.ft .credits { margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(247, 239, 227, .14); color: rgba(247, 239, 227, .82); }
+@media (hover: hover) and (pointer: fine) { .ft-num:hover svg { animation: ringing 1s ease-in-out infinite; } .ft a.soc:hover { background: #FFD43A; box-shadow: 0 6px 0 #B98F00; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-call] svg { animation: none !important; }
+  .btn, .btn svg, .lang, .x, .soc, .sheet-panel, .sheet-back, .brand img, .place, .route i, .tile img { transition-duration: 1ms; }
+  .big-num i svg, .ft-num svg { animation: none !important; }
+}

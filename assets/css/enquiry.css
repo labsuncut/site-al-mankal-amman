@@ -1,0 +1,173 @@
+/* AL MANKAL, the Franchising enquiry (a founder's note of 19 December 2026: "an organized and extremely convenient, presentable way of allowing leads to get in contact";
+   "a form like we did with Beat FM"; "what Al Mankal has to offer as well as calling for action"). Shared by the three templates; each template's own sheet places the parts.
+   Four parts:  .facts  what a partner would carry (true figures that count up when they come on screen),  .graph  the same facts drawn (the menu as bars, the years as a line),
+   .steps  how it goes (a real sequence),  .enq-box  the form.
+   The evening of 19 December 2026 (a founder's notes): "make the numbers move, like when you enter it starts counting, put more numbers up, use graphs if possible",
+   and "match the inquiry box to the aesthetic of the website": the form is now a panel in the brand yellow with ink-lined fields, like the sign over the shop.
+   The script is assets/js/enquiry.js. Where an enquiry goes is set once in assets/js/content.js (ENQUIRY).
+   Phone first: fields are 56 px tall with 16 px text (an iPhone does not zoom into them), labels stand above their fields, the keyboard matches the field.
+   Only transform, opacity and a 2 px blur move. No masks. With Reduce Motion on nothing moves. */
+.facts, .steps, .bars, .since-ticks { list-style: none; margin: 0; padding: 0; }
+.enq-box [hidden], .graph[hidden] { display: none !important; }
+
+/* ---------- what a partner would carry: a figure, what it counts, one line ---------- */
+.facts { margin-top: 14px; }
+.fact { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 18px; padding: 16px 0; }
+.fact + .fact { border-top: 1px solid var(--line); }
+.fact-n { min-width: 2.15ch; font: 400 clamp(3.2rem, 2.3rem + 4.4vw, 5rem)/.9 var(--display); color: var(--red); font-variant-numeric: tabular-nums; }
+.fact .n { margin: 0; font: 400 1.4rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+html[lang="ar"] .fact .n { text-transform: none; letter-spacing: 0; line-height: 1.3; font-size: 1.5rem; }
+.fact .s { margin: 4px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+/* A figure is written twice by the script: .fig-v counts for the eye, .fig-sr holds the finished figure for a screen reader. */
+.fig-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- the graphs: the same facts, drawn. One colour (the brand red), words in the text colours, each figure at its mark. ----------
+   --g-mark: the colour of the marks; --g-rule: the colour of the empty track; --g-soft: the small words. A page on the brand yellow sets them darker. */
+.graph { margin-top: 30px; }
+.g-t { margin: 0; font: 400 1.5rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+html[lang="ar"] .g-t { text-transform: none; letter-spacing: 0; line-height: 1.3; font-size: 1.6rem; }
+.g-s { margin: 4px 0 0; color: var(--g-soft, var(--muted)); font-size: .98rem; line-height: 1.45; }
+/* The menu as bars: a section's name, its bar (18 px thick, square at the start, 4 px round at the tip) and its figure at the tip. A bar slides out from the start of its line. */
+.bars { display: grid; gap: 10px; margin-top: 16px; }
+.mb { display: grid; grid-template-columns: minmax(0, 8.4em) minmax(0, 1fr); align-items: center; column-gap: 12px; }
+.mb-k { font-weight: 500; font-size: .98rem; line-height: 1.2; }
+.mb-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mb-box { flex: 0 0 calc((100% - 2.7em) * var(--k)); height: 18px; overflow: hidden; border-radius: 0 4px 4px 0; }
+html[dir="rtl"] .mb-box { border-radius: 4px 0 0 4px; }
+.mb-box i { display: block; height: 100%; background: var(--g-mark, var(--red)); transform: translateX(-101%); transition: transform 900ms var(--ease-out, ease-out) calc(var(--i) * 55ms), background-color 160ms var(--ease, ease); }
+html[dir="rtl"] .mb-box i { transform: translateX(101%); }
+.bars.drawn .mb-box i { transform: none; }
+.mb-v { min-width: 1.5em; font: 400 1.2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+html[lang="ar"] .mb-v { padding-top: 3px; }
+/* The years as one line: an empty track from 1985 to this year, the line that runs along it to today, an ember at its tip, and a mark every ten years. */
+.since { position: relative; margin-top: 18px; direction: inherit; }
+.since-track { position: relative; height: 26px; overflow: hidden; }
+.since-track::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 2px; background: var(--g-rule, var(--line)); }
+.since-run { position: absolute; inset: 0; transform: translateX(-100%); transition: transform 1500ms var(--ease-out, ease-out) 120ms; }
+html[dir="rtl"] .since-run { transform: translateX(100%); }
+.since.drawn .since-run { transform: none; }
+.since-run::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 2px; background: var(--g-mark, var(--red)); }
+.since-dot { position: absolute; inset-inline-end: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #F5C518 0%, #F5C518 30%, #C8102E 34%, #C8102E 100%); box-shadow: 0 0 0 3px var(--g-ground, var(--cream, #FFFCF4)); }
+.since-ticks { position: relative; height: 2.5em; margin-top: 2px; }
+.since-ticks li { position: absolute; top: 0; inset-inline-start: var(--at); padding-top: 10px; transform: translateX(-50%); font-size: .86rem; line-height: 1.2; color: var(--g-soft, var(--muted)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html[dir="rtl"] .since-ticks li { transform: translateX(50%); }
+.since-ticks li::before { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 6px; background: currentColor; }
+.since-ticks li:first-child, html[dir="rtl"] .since-ticks li:first-child { transform: none; font-weight: 700; color: inherit; }
+.since-ticks li:first-child::before { left: auto; inset-inline-start: 0; }
+.since-ticks li.end, html[dir="rtl"] .since-ticks li.end { inset-inline-start: auto; inset-inline-end: 0; transform: none; font-weight: 700; color: inherit; }
+.since-ticks li.end::before { left: auto; inset-inline-end: 10px; }
+
+/* ---------- how it goes: three steps, numbered because they happen in this order ---------- */
+.steps { counter-reset: st; display: grid; gap: 14px; margin-top: 16px; }
+.steps li { counter-increment: st; display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; column-gap: 14px; font-weight: 500; line-height: 1.4; }
+.steps li::before { content: counter(st); display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: var(--yellow); font: 400 1.3rem/1 var(--display); }
+html[lang="ar"] .steps li::before { content: counter(st, arabic-indic); padding-top: 3px; }
+
+/* The one call to action at the top of the page, and the number under it for those who would sooner talk. */
+.fr-or { margin: 12px 0 0; font-weight: 500; }
+.fr-or a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.btn .down { width: 20px; height: 20px; flex: none; }
+
+/* ---------- the form ----------
+   The panel wears the site's own look: the brand yellow with a hard lower edge (like the yellow buttons), the title in the display face, white fields with an ink line,
+   ink pills, and the red Send button. Its colours are a small set of variables, so a page that is already yellow (template 3) turns the panel to the dark ground of the foot:
+   --bx the panel, --bx-ink its words, --bx-soft its small words, --bx-rule its hairline, --bx-edge its lower edge, --bx-title its title, --e its links and focus,
+   --bx-err a mistake's words, --bx-line a field's line, --on / --on-ink a chosen pill and the finished marks. */
+.enq-box { --bx: var(--yellow, #F5C518); --bx-ink: var(--ink, #241B15); --bx-soft: #3D2F10; --bx-rule: rgba(36, 27, 21, .24); --bx-edge: #A47F06; --bx-title: var(--ink, #241B15); --e: #8A0B20; --bx-err: #8A0B20;
+  --bx-line: var(--ink, #241B15); --on: var(--ink, #241B15); --on-ink: var(--yellow, #F5C518);
+  position: relative; background: var(--bx); color: var(--bx-ink); border-radius: 26px; padding: 24px 18px 18px; box-shadow: 0 6px 0 var(--bx-edge); scroll-margin-top: var(--enq-top, 96px); }
+.enq-box.dark { --bx: var(--char, #1A1410); --bx-ink: #FFFCF4; --bx-soft: rgba(255, 252, 244, .82); --bx-rule: rgba(255, 252, 244, .22); --bx-edge: #000; --bx-title: var(--yellow, #F5C518); --e: var(--yellow, #F5C518); --bx-err: #FFC9BF;
+  --bx-line: #FFFCF4; --on: var(--yellow, #F5C518); --on-ink: var(--ink, #241B15); --on-edge: #A47F06; }
+.enq-t { margin: 0; color: var(--bx-title); font: 400 clamp(1.9rem, 1.4rem + 1.9vw, 2.6rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+html[lang="ar"] .enq-t { text-transform: none; letter-spacing: 0; line-height: 1.25; }
+.enq-p { margin: 6px 0 0; color: var(--bx-soft); }
+/* The box carries Al Mankal's logo beside its title, the way the top bar carries it beside the name (a founder, 19 December 2026: "add a logo on the inquiry of the
+   franchise page"). The same yellow disc with its white ring, on the yellow box and on template 3's dark one. */
+.enq-head { display: flex; align-items: center; gap: 14px; }
+.enq-head-tx { flex: 1; min-width: 0; }
+.enq-logo { flex: none; width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 3px 10px rgba(26, 20, 16, .18), 0 0 0 2px #fff; }
+@media (min-width: 700px) { .enq-head { gap: 18px; } .enq-logo { width: 78px; height: 78px; } }
+.enq { display: grid; gap: 16px; margin-top: 18px; transition: opacity 180ms var(--ease, ease); }
+.enq.leaving { opacity: 0; }
+.enq .f { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.enq label, .enq legend { padding: 0; font-weight: 600; font-size: 1rem; }
+.enq small { margin-inline-start: 6px; font-weight: 400; font-size: .86rem; color: var(--bx-soft); }
+.enq .in { position: relative; display: block; }
+.enq input[type="text"], .enq input[type="tel"], .enq textarea { display: block; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; padding-inline-end: 46px; border: 2px solid var(--bx-line); border-radius: 16px; background: #fff;
+  font: inherit; font-size: max(1rem, 16px); color: var(--ink, #241B15); -webkit-appearance: none; appearance: none; transition: border-color 160ms var(--ease, ease), box-shadow 160ms var(--ease, ease); }
+.enq textarea { min-height: 104px; padding: 14px 16px; line-height: 1.45; resize: vertical; }
+.enq input::placeholder { color: var(--muted, #65584D); opacity: 1; }
+.enq input[type="text"]:focus, .enq input[type="tel"]:focus, .enq textarea:focus { outline: 0; border-color: var(--red, #C8102E); box-shadow: 0 0 0 3px var(--bx), 0 0 0 6px var(--e); }
+/* A phone number is written left to right in both languages; in Arabic it still starts at the right-hand side, where the eye begins, and the tick stands at the left. */
+html[dir="rtl"] .enq input[dir="ltr"] { padding: 0 16px 0 46px; text-align: right; }
+.enq .hint { color: var(--bx-soft); font-size: .88rem; }
+.enq .err { color: var(--bx-err); font-size: .92rem; font-weight: 600; }
+.enq .f.bad input { border-color: var(--red, #C8102E); box-shadow: 0 0 0 2px var(--red, #C8102E); }
+/* The instant tick: the moment an answer is good, a green tick lands at the end of its field. */
+.enq .tick { position: absolute; inset-inline-end: 14px; top: 50%; display: grid; place-items: center; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: var(--open, #1E8A4C); color: #fff; pointer-events: none;
+  opacity: 0; transform: scale(.6); transition: opacity 160ms var(--ease, ease), transform 240ms var(--spring, var(--ease-out, ease-out)); }
+.enq .tick svg { width: 14px; height: 14px; }
+.enq .in.ok .tick { opacity: 1; transform: none; }
+/* Two answers to choose between: pills. The real radio button lies over its pill, so a thumb, a mouse and a keyboard all reach it. */
+.enq .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { position: relative; display: inline-block; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick span { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #fff; color: var(--ink, #241B15); box-shadow: inset 0 0 0 2px var(--bx-line); font-weight: 600; transition: background-color 160ms var(--ease, ease), color 160ms var(--ease, ease), transform 160ms var(--ease-out, ease-out); }
+.pick input:checked + span { background: var(--on); color: var(--on-ink); box-shadow: inset 0 0 0 2px var(--on); }
+.pick input:focus-visible + span { outline: 3px solid var(--e); outline-offset: 3px; }
+.pick:active span { transform: scale(.97); }
+/* A field no person sees or reaches: it stays empty unless a robot fills it. */
+.enq .hp { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Send, Sending, Sent: one button, three words in the same place. The word that leaves lifts and blurs out, the next one rises in. */
+.btn.enq-send { display: grid; width: 100%; min-height: 58px; margin-top: 2px; transition: transform 160ms var(--ease-out, ease-out), box-shadow 160ms var(--ease-out, ease-out), background-color 220ms var(--ease, ease), color 220ms var(--ease, ease); }
+.enq-send .l { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: opacity 180ms var(--ease, ease), transform 240ms var(--ease-out, ease-out), filter 180ms var(--ease, ease); }
+.enq-send .l svg { width: 22px; height: 22px; flex: none; }
+.enq-send .l-busy, .enq-send .l-ok { opacity: 0; transform: translateY(9px); filter: blur(2px); }
+.enq-send[data-state="busy"] .l-idle, .enq-send[data-state="ok"] .l-idle { opacity: 0; transform: translateY(-9px); filter: blur(2px); }
+.enq-send[data-state="busy"] .l-busy, .enq-send[data-state="ok"] .l-ok { opacity: 1; transform: none; filter: none; }
+.enq-send[data-state="ok"] .l-busy { opacity: 0; transform: translateY(-9px); filter: blur(2px); }
+.enq-send[data-state="busy"] { cursor: progress; }
+.btn.enq-send[data-state="ok"] { background: var(--on); color: var(--on-ink); box-shadow: 0 4px 0 var(--on-edge, #000); cursor: default; }
+.enq-send .dots { display: inline-flex; gap: 4px; }
+.enq-send .dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .35; }
+.enq-send[data-state="busy"] .dots i { animation: enq-dot 900ms ease-in-out infinite; }
+.enq-send[data-state="busy"] .dots i:nth-child(2) { animation-delay: 150ms; }
+.enq-send[data-state="busy"] .dots i:nth-child(3) { animation-delay: 300ms; }
+@keyframes enq-dot { 40% { opacity: 1; transform: translateY(-3px); } }
+/* A notice inside the panel (not sent, not switched on): a white slip with ink words, on either ground. */
+.enq-msg { margin: 0; padding: 12px 14px; border-radius: 14px; background: #fff; color: var(--ink, #241B15); font-weight: 500; line-height: 1.45; }
+.enq-msg a { color: #8A0B20; font-weight: 700; text-underline-offset: 3px; }
+.enq-alt a { color: var(--e); font-weight: 700; text-underline-offset: 3px; }
+.enq-fine { margin: 0; font-size: .86rem; color: var(--bx-soft); }
+.enq-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Sent: the form gives its place to one plain confirmation. */
+.enq-done { display: grid; justify-items: center; gap: 6px; padding: 30px 6px 22px; text-align: center; outline: 0; }
+.enq-done .big-tick { display: grid; place-items: center; width: 76px; height: 76px; margin-bottom: 8px; border-radius: 50%; background: var(--on); color: var(--on-ink); animation: enq-pop 460ms var(--spring, var(--ease-out, ease-out)) both; }
+.enq-done .big-tick svg { width: 38px; height: 38px; }
+.enq-done-t { margin: 0; color: var(--bx-title); font: 400 clamp(1.7rem, 1.4rem + 1.2vw, 2.2rem)/1.08 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; animation: enq-in 420ms var(--ease-out, ease-out) 90ms both; }
+html[lang="ar"] .enq-done-t { text-transform: none; letter-spacing: 0; line-height: 1.3; }
+.enq-done p { margin: 0; color: var(--bx-soft); max-width: 34ch; animation: enq-in 420ms var(--ease-out, ease-out) 150ms both; }
+@keyframes enq-pop { from { opacity: 0; transform: scale(.8); } }
+@keyframes enq-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* For those who would sooner talk: the number and Facebook, as words under the form. */
+.enq-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--bx-rule); font-size: .98rem; color: var(--bx-soft); }
+.enq-alt a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 700px) {
+  .enq-box { padding: 30px 28px 22px; }
+  .enq .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pick:hover input:not(:checked) + span { background: #FFF3C4; }
+  .fr-or a:hover, .enq-alt a:hover, .enq-msg a:hover { text-decoration-thickness: 3px; }
+  .mb:hover .mb-box i { background: var(--g-mark-on, #A00C24); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enq, .enq .tick, .pick span, .btn.enq-send, .enq-send .l { transition-duration: 1ms; }
+  .enq-send .l { filter: none !important; transform: none !important; }
+  .enq-send .dots i, .enq-done .big-tick, .enq-done-t, .enq-done p { animation: none !important; }
+  .mb-box i, .since-run { transition-duration: 1ms; transition-delay: 0ms; }
+}

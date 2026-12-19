@@ -8,8 +8,13 @@ const BUSINESS = {
   phone: '+96265540555',
   phoneDisplay: '06 554 0555',
   facebook: 'https://www.facebook.com/ALMANKAL',
-  // CONFIRM: the Instagram handle (the posts exist, the handle was not captured). "Follow" links fall back to Facebook.
-  instagram: '',
+  // Social links (round icons in the top right of every page, and named buttons under "Follow Al Mankal" in every foot): paste the full address of each account Al Mankal confirms,
+  // starting with https:// (WhatsApp: https://wa.me/9627XXXXXXXX). An empty one, or one that is not a full address, is not drawn anywhere on the site.
+  // Instagram: a founder gave the handle "almankal" on 19 December 2026. CONFIRM the other accounts with Al Mankal (TikTok, Snapchat, YouTube, WhatsApp).
+  instagram: 'https://www.instagram.com/almankal/',
+  tiktok: '',
+  snapchat: '',
+  youtube: '',
   whatsapp: '',
   email: '',
   branches: [
@@ -24,8 +29,19 @@ const BUSINESS = {
 // close may pass midnight (e.g. [660, 1500] is 11:00 to 01:00). While null, the branch cards say the hours are to be confirmed.
 const HOURS = { gardens: null, sweifieh: null };
 
-// The restaurant's own photos (assets/img/s, AVIF and WebP at 480 and 960 px), by MakanE dish id: the studio set Saif sent on 10 Dec 2026 ('st-'),
-// then photos cut from its Instagram posts. Food only: promo posters are never dish photos. A dish without a line here uses its store photo, or a logo tile.
+// Franchise enquiries: where the form on the Franchising page delivers. CONFIRM with Al Mankal, then fill in ONE of the two:
+//   whatsapp: the number that should receive enquiries, digits only with the country code (9627XXXXXXXX). The form then opens WhatsApp with the enquiry written
+//             and the visitor presses send there. The number is visible in that link, so it should be a business number.
+//   endpoint: an address on this site that receives the form (for example /api/franchise, a function that keeps the enquiry or forwards it by email).
+//             The form says "Sent" only when that address answers that it has the enquiry.
+// While both are empty, the form checks the answers and then says plainly that it is not switched on yet. It never says Sent for something that was not sent.
+const ENQUIRY = { whatsapp: '', endpoint: '' };
+
+// The menu's photos (assets/img/s, AVIF and WebP at 480 and 960 px), by MakanE dish id. EVERY photo here is from the studio set Saif sent on Google Drive on
+// 10 Dec 2026 (the 'st-' files): a founder's rule of 19 December 2026, "Menu photos strictly use the Google Drive". Photos cut from Instagram posts are never dish
+// photos (they stay in the feed, the photo band and the page pictures). A dish without a line here shows a logo tile.
+// A meal has no studio photo of its own, so it shows the Drive photo of the first dish its description names (a whole chicken for the meals built on chicken tikka
+// pieces, one piece for a one-piece meal). CONFIRM these with Al Mankal, or ask for studio shots of the meals.
 // Studio photos without a matching dish on the store, kept for later: st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
 const PHOTOS = {
   // Studio photos from the restaurant (10 Dec 2026, "st-" files): one per single dish, sauce and salad.
@@ -78,18 +94,25 @@ const PHOTOS = {
   34818932: 'st-chicken-tikka-sandwich',  // Chicken Puri Mix
   34802921: 'st-whole-chicken-tikka',  // Chicken & Fries Combo
   34818916: 'st-whole-chicken-tikka',  // Chicken Biryani Combo
-  23506833: 'tikka-pieces',            // Chicken Carnival Meal
-  // Instagram photos (cut from the restaurant's posts): the meals and spreads, until Saif sends studio shots of them.
-  23503084: 'spread-marble',      // Family Meal
-  34818924: 'chicken-lemon',      // Tikka Master
-  23506487: 'spread-teal',        // Almankal Meal
-  23513825: 'rice-legs',          // Double Meal
-  23506593: 'tray-hands',         // Economic Meal
-  34818917: 'chicken-board',      // Value Meal
-  23598066: 'chicken-board-teal', // Giant Meal
-  34818918: 'tikka-pieces',       // Chicken Carnival
-  23506618: 'plate-rice'          // Employee Meal
+  // The meals: the Drive photo of the first dish each description names (until 19 December 2026 these showed photos cut from Instagram posts).
+  23503084: 'st-whole-chicken-tikka',  // Family Meal (8 pieces, two chickens)
+  23506487: 'st-whole-chicken-tikka',  // Almankal Meal (10 pieces)
+  23505872: 'st-whole-chicken-tikka',  // Super Meal (12 pieces, three chickens)
+  23506593: 'st-whole-chicken-tikka',  // Economic Meal (6 pieces)
+  34818917: 'st-whole-chicken-tikka',  // Value Meal (6 pieces)
+  23513825: 'st-whole-chicken-tikka',  // Double Meal (one chicken, 4 pieces)
+  23598066: 'st-whole-chicken-tikka',  // Giant Meal (a whole chicken, then shish tawook and kebab)
+  34818924: 'st-whole-chicken-tikka',  // Tikka Master (6 pieces)
+  23506608: 'st-chicken-tikka-breast', // Healthy Meal (2 chicken tikka breasts)
+  23506618: 'st-chicken-tikka-breast', // Employee Meal (1 piece)
+  23506833: 'st-chicken-tikka-breast', // Chicken Carnival Meal (1 piece, then shish tawook and kebab)
+  34818918: 'st-chicken-tikka-breast'  // Chicken Carnival (1 piece, then shish tawook and kebab)
 };
+// Eight dishes have no photo in the Drive set and no fitting one to borrow: they show the photo from Al Mankal's own online shop (Chicken Pouri and seven drinks).
+// A shop photo is shown whole on white, so a can or a bottle is never cut. A shop photo that is a photograph of the plate fills its frame like the Drive photos:
+// its dish id is listed here. A founder, 19 December 2026, of the Chicken Pouri card, where the photo sat small between white bars: "this image isnt in the right layout".
+// CONFIRM with the founders whether shop photos may stay at all under the Drive rule above; to show the logo tile instead, take the "img" lines out of menu-data.js.
+const SHOP_FILL = [23508397];   // Chicken Pouri
 // The same dish listed twice under two categories shares one photo.
 const SAME_DISH = { 34818923: 23359340, 23359348: 34818919, 34815875: 34818926 };
 
@@ -100,16 +123,50 @@ const SUFRA = [
   { key: 's3', ids: [23359392, 23359384, 23359377, 23359386, 23359391, 23359382, 23359388, 23359360] }
 ];
 
-// The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id.
-const SIGNATURE = [23503084, 23359335, 23359350, 34818924, 23359364, 34818926];
+// The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id. Six dishes, six different Drive photos
+// (19 December 2026: Shish Tawook took Tikka Master's place, whose photo is now the Family Meal's). CONFIRM the six with Al Mankal.
+const SIGNATURE = [23503084, 23359335, 23359350, 34818919, 23359364, 34818926];
 
-// The reels: the restaurant's own Instagram videos (assets/video). Sound is off until the visitor taps.
+// The reels: the restaurant's own Instagram videos (assets/video); sec is each film's length in seconds. Sound is off until the visitor taps.
 const REELS = [
-  { file: 'reel-1', en: 'The grill', ar: 'المنقل' },
-  { file: 'reel-2', en: 'Out the door', ar: 'من المطعم' },
-  { file: 'reel-3', en: 'A full tray', ar: 'صينية كاملة' },
-  { file: 'reel-4', en: 'The dining room', ar: 'صالة المطعم' },
-  { file: 'reel-5', en: 'On air', ar: 'على الهوا' }
+  { file: 'reel-1', sec: 19, en: 'The grill', ar: 'المنقل' },
+  { file: 'reel-2', sec: 20, en: 'Out the door', ar: 'من المطعم' },
+  { file: 'reel-3', sec: 22, en: 'A full tray', ar: 'صينية كاملة' },
+  { file: 'reel-4', sec: 25, en: 'The dining room', ar: 'صالة المطعم' },
+  { file: 'reel-5', sec: 30, en: 'On air', ar: 'على الهوا' },
+  // Reels 6 to 8: sent by a founder on 19 December 2026 (Instagram reels DhDxNXDxhYY, DgXrxSuxYPg, DH008SJMapP). DRAFT labels, CONFIRM with a founder.
+  { file: 'reel-6', sec: 21, en: 'Ready to take home', ar: 'جاهز للبيت' },
+  { file: 'reel-7', sec: 12, en: 'The table fills up', ar: 'السفرة تكمل' },
+  { file: 'reel-8', sec: 24, en: 'The way in', ar: 'المدخل' }
+];
+
+// The feed: Al Mankal's own Instagram posts and reels, in the order of the moving strip on the home page (a founder's note, 19 December 2026).
+// A post is a photo saved from instagram.com/almankal, shown whole (assets/img/feed/<img>-400.webp and -720.webp, 4:5); code is the post's short code,
+// so a tap opens that post (https://www.instagram.com/p/<code>/). CONFIRM that each link opens the right post: the short codes come from the saved files' names.
+// A reel is one of REELS, by its file name.
+const FEED = [
+  { img: 'ig-01', code: 'DU8rQCaiBow' }, { reel: 'reel-1' }, { img: 'ig-02', code: 'DQzBLzHiMvS' }, { img: 'ig-03', code: 'DaXcKh-O-Rb' },
+  { reel: 'reel-2' }, { img: 'ig-04', code: 'DdQ76Tzxovx' }, { img: 'ig-05', code: 'DVlBc9dCIu4' }, { reel: 'reel-3' },
+  { img: 'ig-06', code: 'DRKpwe6iAQn' }, { img: 'ig-07', code: 'DZm7xM_oPQN' }, { reel: 'reel-4' }, { img: 'ig-08', code: 'DcdTXxOR0Vu' },
+  { img: 'ig-09', code: 'DV_N9u1iDQ6' }, { reel: 'reel-5' }, { img: 'ig-10', code: 'DbdL2qMIQ4Y' }, { img: 'ig-11', code: 'DQjJJmCiLkR' }, { img: 'ig-12', code: 'De1OK8WR32Y' },
+  // ig-13 to ig-31 and reels 6 and 8: a founder's second batch, 19 December 2026, newest post first. reel-7 (the family meal) is not in the strip: it ends on a price,
+  // and Saif asked for a site that shows and does not sell. Its files stay in the repo; a founder may put it back.
+  { img: 'ig-13', code: 'DhIKwFDo65x' }, { img: 'ig-14', code: 'DhA-H8sRnh4' }, { reel: 'reel-6' }, { img: 'ig-15', code: 'Dg8JoZPRoCe' },
+  { img: 'ig-16', code: 'Dg2-f58xuaV' }, { img: 'ig-17', code: 'DgzvpLbxQ4e' }, { img: 'ig-18', code: 'DgaMzQcRydE' },
+  { img: 'ig-19', code: 'DgQANRlRDOr' }, { img: 'ig-20', code: 'DgKiSAVxC0s' }, { img: 'ig-21', code: 'DfMyQ55ROCy' }, { img: 'ig-22', code: 'DfHXa7oRomM' },
+  { img: 'ig-23', code: 'DejEi5aRKBo' }, { img: 'ig-24', code: 'Degne0MxutS' }, { reel: 'reel-8' }, { img: 'ig-25', code: 'DeYp4pQRGca' },
+  { img: 'ig-26', code: 'DeYpvcux2ZI' }, { img: 'ig-27', code: 'DeYpFWfxbVI' }, { img: 'ig-28', code: 'Dd_TyhiR0E4' }, { img: 'ig-29', code: 'Dd6L_mdRvfS' },
+  { img: 'ig-30', code: 'DdrdIBYx4mR' }, { img: 'ig-31', code: 'DcvW73JR-Ut' }
+];
+
+// Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
+// (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
+// A film is one of Al Mankal's two branch tours (its Instagram reels of 30 March 2025; reel-4 was on the site already, reel-8 came from a founder on 19 December 2026):
+// assets/video/<film>.mp4 with its first picture at assets/img/s/<film>.webp, played in the band without sound. Template 1's Branches page shows the two tours in a part of its own
+// ("Take the tour"), so its band leaves the films out (strip.js); template 2's band keeps them. reel-8 is Gardens and reel-4 is Sweifieh (a founder's word, 19 December 2026); say is the name read to screen readers.
+const INSIDE = [
+  { img: 'storefront', w: 720, h: 800 }, { film: 'reel-8', say: 'tour_gardens_a' }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
+  { film: 'reel-4', say: 'tour_sweifieh_a' }, { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }
 ];
 
 const TEXT = {
@@ -126,6 +183,9 @@ const TEXT = {
 
     hero_eyebrow: 'Gardens · Sweifieh · Amman',
     hero_title: 'On the coals since 1985',
+    // The home title on two lines ("|" is the line break) and the words beside the coal bar ({n} = years since 1985, counted by site.js).
+    hero_lines: 'On the coals|since 1985',
+    years_on: '{n} years, still on',
     lead: 'Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.',
 
     see_menu: 'See the menu', call: 'Call',
@@ -141,6 +201,7 @@ const TEXT = {
     sufra_eyebrow: 'The sufra', sufra_title: 'The whole table',
     sufra_lead: 'Chicken off the coals, puri bread and dips, salads and sides.',
     sufra_s1: 'The chicken', sufra_s2: 'Bread and dips', sufra_s3: 'Salads and sides',
+    belt_pause: 'Pause the plates', belt_play: 'Move the plates',
 
     film_eyebrow: 'The mankal', film_title: 'Cooked over charcoal',
     film_1_w: 'Coals', film_1_p: 'In Amman since 1985.',
@@ -151,11 +212,26 @@ const TEXT = {
     reels_eyebrow: 'From the kitchen', reels_title: 'See it before you taste it',
     reels_lead: "The restaurant's own reels: the grill, the trays, the dining room.",
     reels_follow: 'Follow Al Mankal', reels_sound_on: 'Sound on', reels_sound_off: 'Sound off', reels_play: 'Play',
+    reels_aria: 'Reels', reels_prev: 'Previous reel', reels_next: 'Next reel',
+    // The feed strip (home) and the photo strip (Branches). DRAFT words, a founder's yes is needed before the client sees them.
+    feed_on: 'on Instagram', feed_aria: "Posts and reels from Al Mankal's Instagram", feed_post: 'Open this post on Instagram', feed_reel: 'A reel from Al Mankal',
+    feed_pause: 'Stop the photos', feed_play: 'Move the photos', reels_sound: 'Sound', inside_aria: 'Photos of Al Mankal', inside_film: 'A walk through Al Mankal',
+    // What each reel says about Al Mankal while it plays: a big line and a small one, in the order of REELS. {n} = dishes on the menu, counted by site.js.
+    // DRAFT wording from facts already on the site; Al Mankal and the founders approve it before launch.
+    reel_say_1: 'Puri and garlic', reel_note_1: 'Fried puri bread and garlic dip go with the chicken.',
+    reel_say_2: 'Two branches', reel_note_2: 'Gardens and Sweifieh, both in Amman.',
+    reel_say_3: 'Made to share', reel_note_3: 'From one piece of chicken to a meal for the family.',
+    reel_say_4: 'Tikka. Kebab. Tawook.', reel_note_4: 'All three come off the charcoal.',
+    reel_say_5: '{n} dishes', reel_note_5: 'Every one is on the menu, with its price.',
+    soc_instagram: 'Instagram', soc_facebook: 'Facebook', soc_tiktok: 'TikTok', soc_snapchat: 'Snapchat', soc_youtube: 'YouTube', soc_whatsapp: 'WhatsApp',
 
     br_eyebrow: 'Branches', br_title: 'Two grills in Amman',
     br_gardens: 'Gardens', br_gardens_addr: 'Wasfi Al Tal Street',
     br_sweifieh: 'Sweifieh', br_sweifieh_addr: 'Ali Al Sarayreh Street',
     br_dir: 'Directions', br_all: 'All branch details', br_inside: 'Inside Al Mankal',
+    // The branch tours (in each branch's card). Which film is which: a founder's word, 19 December 2026 (DH019FTsqHT is Sweifieh, the other Gardens).
+    tour_chip: 'Tour', tour_play: 'Play the tour', tour_sweifieh_a: 'A tour of the Sweifieh branch', tour_gardens_a: 'A tour of the Gardens branch',
+    br_gardens_full: 'Wasfi Al Tal Street, Amman', br_sweifieh_full: 'Ali Al Sarayreh Street, Sweifieh, Amman',
     hours_tbc: 'Opening hours: to confirm', open_now: 'Open now · until {t}', closed_now: 'Closed now · opens {t}',
 
     st_eyebrow: 'The story', st_title: 'Grilling for Amman',
@@ -182,16 +258,40 @@ const TEXT = {
     bp_lead: 'Two branches in Amman, both on charcoal.',
     bp_map: 'Open in Google Maps',
     bp_map_title: 'Map of the {b} branch',
+    bp_show: 'Show {b} on the map',
+    bp_open: 'Open {b} in Google Maps',
 
     fp_eyebrow: 'Franchising', fp_title: 'Carry the fire',
     fp_lead: 'Charcoal chicken tikka in Amman since 1985. The next grill could be yours.',
-    fp_why_t: 'Why Al Mankal',
-    fp_1_t: 'A name Amman knows', fp_1_p: 'Since 1985, two branches, one reputation built plate by plate.',
-    fp_2_t: 'A simple menu', fp_2_p: 'Chicken tikka, sandwiches, meals and mezze.',
-    fp_3_t: 'Charcoal craft', fp_3_p: 'The grill is the brand, and it travels.',
-    fp_talk_t: "Let's talk", fp_talk_p: "Tell us who you are and where you'd open. Everything else is a conversation.",
-    fp_call: 'Call', fp_fb: 'Message us on Facebook',
+    fp_fb: 'Message us on Facebook',
     fp_note: 'Figures and terms are discussed in person.',
+    // The Franchising page: one call to action, three true figures, three steps, and the enquiry form. DRAFT words: Al Mankal confirms them (above all "gets back to you"
+    // and the line on how the details are used) before the site goes public.
+    fq_cta: 'Send an enquiry', fq_or_call: 'or call',
+    fq_carry_t: 'What you would carry',
+    fq_f1_k: 'years on the coals', fq_f1_p: 'Grilling in Amman since 1985.',
+    fq_f2_k: 'branches today', fq_f2_p: 'Gardens and Sweifieh, with one number for both.',
+    fq_f3_k: 'dishes on one menu', fq_f3_p: 'Tikka, kebab and tawook over charcoal, with puri bread and garlic.',
+    // The fourth figure and the two graphs (19 December 2026). DRAFT words; the figures themselves are counted from the facts by enquiry.js.
+    fq_f4_k: 'sections on the menu', fq_f4_p: 'From meals for the family to dips and drinks.',
+    fq_g_since_t: 'From 1985 to today', fq_g_since_s: 'The years Al Mankal has been on the coals.',
+    fq_g_menu_t: 'The menu, section by section', fq_g_menu_s: 'How many dishes each section holds.',
+    fq_how_t: 'How it goes',
+    fq_s1: 'You tell us who you are and where you would open.',
+    fq_s2: 'Al Mankal reads your enquiry and gets back to you.',
+    fq_form_t: 'Tell us about you', fq_form_p: 'Three short answers, and a message if you like.',
+    fq_name: 'Your name', fq_phone: 'Phone number', fq_phone_hint: 'With the country code if you are outside Jordan.',
+    fq_where: 'Where would you open?', fq_where_ph: 'City and country',
+    fq_exp: 'Have you run a restaurant before?', fq_exp_yes: 'Yes', fq_exp_no: 'Not yet', fq_opt: 'Optional',
+    fq_msg: 'Anything else?',
+    fq_send: 'Send enquiry', fq_sending: 'Sending', fq_sent: 'Sent',
+    fq_e_name: 'Please write your name.', fq_e_phone: 'Please write a phone number we can reach you on.', fq_e_where: 'Please write the city you have in mind.',
+    fq_fail: 'This did not send. Please try again, or call',
+    fq_off: 'This form is not switched on yet, so nothing was sent. For now, please call',
+    fq_privacy: 'Your details are used only to answer this enquiry.',
+    fq_done_t: 'Sent. Thank you.', fq_done_p: 'Al Mankal has your enquiry.',
+    fq_wa_t: 'WhatsApp is open with your enquiry written', fq_wa_p: 'Press send there to deliver it.',
+    fq_alt: 'Prefer to talk?',
 
     nf_title: "This plate isn't on the menu.", nf_home: 'Back to Al Mankal'
   },
@@ -208,6 +308,8 @@ const TEXT = {
 
     hero_eyebrow: 'الجاردنز · الصويفية · عمّان',
     hero_title: 'على الفحم من سنة ١٩٨٥',
+    hero_lines: 'على الفحم|من سنة ١٩٨٥',
+    years_on: '{n} سنة ولسّا مولّع',
     lead: 'تكا وكباب وطاووق على الفحم، مع خبز البوري والمثومة.',
 
     see_menu: 'شوف القائمة', call: 'اتصل',
@@ -225,6 +327,7 @@ const TEXT = {
     sufra_lead: 'دجاج من على الفحم، خبز بوري وصوصات، سلطات ومقبلات.',
 
     sufra_s1: 'الدجاج', sufra_s2: 'الخبز والصوصات', sufra_s3: 'السلطات والمقبلات',
+    belt_pause: 'وقّف الصحون', belt_play: 'حرّك الصحون',
 
     film_eyebrow: 'المنقل', film_title: 'مشوي على الفحم',
     film_1_w: 'فحم', film_1_p: 'في عمّان من سنة ١٩٨٥.',
@@ -235,11 +338,22 @@ const TEXT = {
     reels_eyebrow: 'من المطبخ', reels_title: 'شوفها قبل ما تدوقها',
     reels_lead: 'ريلز المطعم نفسه: المنقل، الصواني، والصالة.',
     reels_follow: 'تابع المنقل', reels_sound_on: 'الصوت شغّال', reels_sound_off: 'الصوت مسكّر', reels_play: 'شغّل',
+    reels_aria: 'الريلز', reels_prev: 'الريل السابق', reels_next: 'الريل التالي',
+    feed_on: 'على انستغرام', feed_aria: 'منشورات وريلز من انستغرام المنقل', feed_post: 'افتح المنشور على انستغرام', feed_reel: 'ريل من المنقل',
+    feed_pause: 'وقّف الصور', feed_play: 'حرّك الصور', reels_sound: 'الصوت', inside_aria: 'صور من المنقل', inside_film: 'جولة داخل المنقل',
+    reel_say_1: 'بوري ومثومة', reel_note_1: 'خبز البوري المقلي والمثومة مع الدجاج.',
+    reel_say_2: 'فرعين', reel_note_2: 'الجاردنز والصويفية، والاثنين في عمّان.',
+    reel_say_3: 'للعيلة كلها', reel_note_3: 'من قطعة دجاج وحدة لوجبة عائلية.',
+    reel_say_4: 'تكا. كباب. طاووق.', reel_note_4: 'الثلاثة من على الفحم.',
+    reel_say_5: '{n} طبق', reel_note_5: 'كلها على القائمة، وكل طبق بسعره.',
+    soc_instagram: 'انستغرام', soc_facebook: 'فيسبوك', soc_tiktok: 'تيك توك', soc_snapchat: 'سناب شات', soc_youtube: 'يوتيوب', soc_whatsapp: 'واتساب',
 
     br_eyebrow: 'الفروع', br_title: 'منقلين في عمّان',
     br_gardens: 'الجاردنز', br_gardens_addr: 'شارع وصفي التل',
     br_sweifieh: 'الصويفية', br_sweifieh_addr: 'شارع علي الصرايرة',
     br_dir: 'الاتجاهات', br_all: 'تفاصيل الفروع', br_inside: 'جوّا المنقل',
+    tour_chip: 'جولة', tour_play: 'شغّل الجولة', tour_sweifieh_a: 'جولة بفرع الصويفية', tour_gardens_a: 'جولة بفرع الجاردنز',
+    br_gardens_full: 'شارع وصفي التل، عمّان', br_sweifieh_full: 'شارع علي الصرايرة، الصويفية، عمّان',
     hours_tbc: 'مواعيد الدوام: قيد التأكيد', open_now: 'مفتوح هلأ · لحد {t}', closed_now: 'مسكّر هلأ · بيفتح {t}',
 
     st_eyebrow: 'القصة', st_title: 'نشوي لأهل عمّان',
@@ -266,16 +380,37 @@ const TEXT = {
     bp_lead: 'فرعين في عمّان، الاثنين على الفحم.',
     bp_map: 'افتح في خرائط جوجل',
     bp_map_title: 'خريطة فرع {b}',
+    bp_show: 'اعرض {b} على الخريطة',
+    bp_open: 'افتح فرع {b} في خرائط جوجل',
 
     fp_eyebrow: 'الامتياز التجاري', fp_title: 'احمل الشعلة',
     fp_lead: 'تشكن تكا على الفحم في عمّان من سنة ١٩٨٥. المنقل الجاي ممكن يكون إلك.',
-    fp_why_t: 'ليش المنقل',
-    fp_1_t: 'اسم عمّان بتعرفه', fp_1_p: 'منذ ١٩٨٥، فرعين، وسمعة انبنت طبق ورا طبق.',
-    fp_2_t: 'قائمة بسيطة', fp_2_p: 'تشكن تكا، ساندويشات، وجبات ومقبلات.',
-    fp_3_t: 'صنعة الفحم', fp_3_p: 'المنقل هو العلامة، وبيسافر.',
-    fp_talk_t: 'خلينا نحكي', fp_talk_p: 'احكيلنا مين إنت ووين بدك تفتح. الباقي حديث بيناتنا.',
-    fp_call: 'اتصل', fp_fb: 'راسلنا على فيسبوك',
+    fp_fb: 'راسلنا على فيسبوك',
     fp_note: 'الأرقام والشروط بتنحكى بالمقابلة.',
+    fq_cta: 'ابعت استفسارك', fq_or_call: 'أو اتصل',
+    fq_carry_t: 'شو بتحمل معك',
+    fq_f1_k: 'سنة على الفحم', fq_f1_p: 'نشوي في عمّان من سنة ١٩٨٥.',
+    fq_f2_k: 'فروعنا اليوم', fq_f2_p: 'الجاردنز والصويفية، ورقم واحد للفرعين.',
+    fq_f3_k: 'طبق على قائمة واحدة', fq_f3_p: 'تكا وكباب وطاووق على الفحم، مع خبز البوري والمثومة.',
+    fq_f4_k: 'أقسام في القائمة', fq_f4_p: 'من وجبات العيلة للمقبلات والمشروبات.',
+    fq_g_since_t: 'من ١٩٨٥ لليوم', fq_g_since_s: 'سنين المنقل على الفحم.',
+    fq_g_menu_t: 'القائمة، قسم قسم', fq_g_menu_s: 'كم طبق في كل قسم.',
+    fq_how_t: 'كيف بتمشي الأمور',
+    fq_s1: 'بتحكيلنا مين إنت ووين بدك تفتح.',
+    fq_s2: 'المنقل بيقرأ استفسارك وبيرجعلك.',
+    fq_form_t: 'احكيلنا عنك', fq_form_p: 'ثلاث إجابات قصيرة، ورسالة إذا بتحب.',
+    fq_name: 'اسمك', fq_phone: 'رقم التلفون', fq_phone_hint: 'مع مفتاح الدولة إذا كنت خارج الأردن.',
+    fq_where: 'وين بدك تفتح؟', fq_where_ph: 'المدينة والدولة',
+    fq_exp: 'شغّلت مطعم قبل هيك؟', fq_exp_yes: 'نعم', fq_exp_no: 'لسّا', fq_opt: 'اختياري',
+    fq_msg: 'في شي تاني؟',
+    fq_send: 'ابعت الاستفسار', fq_sending: 'عم ينبعت', fq_sent: 'انبعت',
+    fq_e_name: 'اكتب اسمك لو سمحت.', fq_e_phone: 'اكتب رقم تلفون نقدر نوصلك عليه.', fq_e_where: 'اكتب المدينة اللي ببالك.',
+    fq_fail: 'ما انبعت. جرّب مرة تانية، أو اتصل على',
+    fq_off: 'هذا النموذج لسّا مش مفعّل، فما انبعت شي. هلأ اتصل على',
+    fq_privacy: 'بياناتك بتنستخدم بس للرد على هذا الاستفسار.',
+    fq_done_t: 'انبعت. شكراً إلك.', fq_done_p: 'استفسارك صار عند المنقل.',
+    fq_wa_t: 'الواتساب انفتح واستفسارك مكتوب', fq_wa_p: 'اكبس إرسال هناك ليوصل.',
+    fq_alt: 'بتفضّل تحكي؟',
 
     nf_title: 'هذا الطبق مش على القائمة.', nf_home: 'ارجع للمنقل'
   }
