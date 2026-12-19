@@ -8,10 +8,13 @@
   <title>Branches | Al Mankal Chicken Tikka</title>
   <meta name="description" content="Al Mankal Chicken Tikka has two branches in Amman: Gardens on Wasfi Al Tal Street and Sweifieh on Ali Al Sarayreh Street. Maps and phone.">
   <meta name="theme-color" content="#F5C518">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <!-- The tab icon is Al Mankal's own logo (a founder, 19 December 2026). PNG, because Safari does not show an SVG one. -->
+  <link rel="icon" href="assets/img/s/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/s/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/img/s/icon-180.png">
   <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=25">
+  <link rel="stylesheet" href="assets/css/site.css?v=26">
   <link rel="stylesheet" href="assets/css/polish.css?v=3">
   <script src="assets/js/lang.js?v=7"></script>
   <!-- Search engines and AI answers: the restaurant, its two branches (each a place of its own with its full address, map and phone) and each branch's tour film.
@@ -152,46 +155,39 @@
           <h1 class="display rise r1" id="bp-title" data-t="bp_title">Find your grill</h1>
           <p class="big-call rise r2"><a class="big-num" dir="ltr" href="tel:+96265540555"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><b>06 554 0555</b></a><span data-t="one_number">One number for both branches</span></p>
         </div>
-        <!-- The second compartment: one card for each branch, Gardens on the left and Sweifieh on the right (stacked on a phone). The card carries the branch's own
-             walk-through film beside its map (Basha, 19 December 2026: "merge it with the google maps box, make it minimal"; Gardens is reel-8, Sweifieh reel-4).
-             The film plays without sound while most of it is on screen; a tap stops it, the speaker turns its sound on. The card also carries the branch's own map (a tap on it opens the branch in Google Maps), its street, its hours
-             and its Directions button, which opens the route in Google Maps. The second map loads when it comes near the screen (site.js). -->
+        <!-- The two branches, each a wide row with no box around it (a founder, 19 December 2026: the cards looked "very robotic"; the model is the Shows page we built
+             for Beat FM). In a row the branch's own walk-through film stands large on one side (Gardens is reel-8, Sweifieh reel-4) and, on the other, its name, street,
+             hours, a smaller map and the Directions button, which opens the route in Google Maps. Gardens has its film at the start and Sweifieh at the end, so the page
+             reads one right, one left. The film plays without sound while most of it is on screen; a tap stops it, the speaker turns its sound on. A tap on a map
+             opens the branch in Google Maps (phones and tablets). The second map loads when it comes near the screen (site.js). -->
         <div class="find-body rise r3">
           <article class="place" id="gardens" data-place="gardens">
-            <div class="place-media">
-              <figure class="tile reel place-tour"><video playsinline muted loop preload="none" poster="assets/img/s/reel-8.webp" data-src="assets/video/reel-8.mp4" width="540" height="960" aria-label="A tour of the Gardens branch" data-t-aria="tour_gardens_a"></video>
-                <span class="tour-chip" data-t="tour_chip">Tour</span><button class="reel-play" type="button" aria-label="Play the tour" data-t-aria="tour_play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button class="reel-sound" type="button" aria-pressed="false" aria-label="Sound" data-t-aria="reels_sound"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button></figure>
-              <div class="place-map">
+            <figure class="tile reel place-tour"><video playsinline muted loop preload="none" poster="assets/img/s/reel-8.webp" data-src="assets/video/reel-8.mp4" width="540" height="960" aria-label="A tour of the Gardens branch" data-t-aria="tour_gardens_a"></video>
+              <span class="tour-chip" data-t="tour_chip">Tour</span><button class="reel-play" type="button" aria-label="Play the tour" data-t-aria="tour_play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button class="reel-sound" type="button" aria-pressed="false" aria-label="Sound" data-t-aria="reels_sound"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button></figure>
+            <div class="place-what">
+              <h2 class="display" data-t="br_gardens">Gardens</h2>
+              <address class="addr" data-t="br_gardens_full">Wasfi Al Tal Street, Amman</address>
+              <p class="hours tbc" data-hours="gardens"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
+            </div>
+            <div class="place-map">
               <iframe title="Map of the Gardens branch" data-map-title="gardens" src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Wasfi+Al+Tal+Street,+Amman&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
               <a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" aria-label="Open Gardens in Google Maps" data-map-open="gardens"></a>
-              </div>
             </div>
-            <div class="place-row">
-              <div class="place-what">
-                <h2 class="display" data-t="br_gardens">Gardens</h2>
-                <address class="addr" data-t="br_gardens_full">Wasfi Al Tal Street, Amman</address>
-                <p class="hours tbc" data-hours="gardens"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
-              </div>
-              <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
-            </div>
+            <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
           </article>
           <article class="place" id="sweifieh" data-place="sweifieh">
-            <div class="place-media">
-              <figure class="tile reel place-tour"><video playsinline muted loop preload="none" poster="assets/img/s/reel-4.webp" data-src="assets/video/reel-4.mp4" width="540" height="960" aria-label="A tour of the Sweifieh branch" data-t-aria="tour_sweifieh_a"></video>
-                <span class="tour-chip" data-t="tour_chip">Tour</span><button class="reel-play" type="button" aria-label="Play the tour" data-t-aria="tour_play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button class="reel-sound" type="button" aria-pressed="false" aria-label="Sound" data-t-aria="reels_sound"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button></figure>
-              <div class="place-map">
+            <figure class="tile reel place-tour"><video playsinline muted loop preload="none" poster="assets/img/s/reel-4.webp" data-src="assets/video/reel-4.mp4" width="540" height="960" aria-label="A tour of the Sweifieh branch" data-t-aria="tour_sweifieh_a"></video>
+              <span class="tour-chip" data-t="tour_chip">Tour</span><button class="reel-play" type="button" aria-label="Play the tour" data-t-aria="tour_play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button class="reel-sound" type="button" aria-pressed="false" aria-label="Sound" data-t-aria="reels_sound"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button></figure>
+            <div class="place-what">
+              <h2 class="display" data-t="br_sweifieh">Sweifieh</h2>
+              <address class="addr" data-t="br_sweifieh_full">Ali Al Sarayreh Street, Sweifieh, Amman</address>
+              <p class="hours tbc" data-hours="sweifieh"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
+            </div>
+            <div class="place-map">
               <iframe title="Map of the Sweifieh branch" data-map-title="sweifieh" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Ali+Al+Sarayreh+Street,+Sweifieh,+Amman&amp;output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>
               <a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" aria-label="Open Sweifieh in Google Maps" data-map-open="sweifieh"></a>
-              </div>
             </div>
-            <div class="place-row">
-              <div class="place-what">
-                <h2 class="display" data-t="br_sweifieh">Sweifieh</h2>
-                <address class="addr" data-t="br_sweifieh_full">Ali Al Sarayreh Street, Sweifieh, Amman</address>
-                <p class="hours tbc" data-hours="sweifieh"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
-              </div>
-              <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
-            </div>
+            <a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
           </article>
         </div>
       </div>
@@ -260,10 +256,10 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=20"></script>
+  <script src="assets/js/content.js?v=21"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/strip.js?v=3"></script>
-  <script src="assets/js/site.js?v=25"></script>
+  <script src="assets/js/strip.js?v=4"></script>
+  <script src="assets/js/site.js?v=26"></script>
   <script src="assets/js/polish.js?v=2"></script>
 </body>
 </html>

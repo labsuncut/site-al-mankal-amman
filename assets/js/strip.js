@@ -4,7 +4,7 @@
 // "Inside Al Mankal" is one joined band: its pictures touch each other, and each one grows a little as it crosses the middle of the window and settles back as it leaves.
 // Two of its pictures are films: Al Mankal's own walks through its branches, without sound.
 // With Reduce Motion on nothing is mounted: the row stays a plain strip that scrolls sideways, and a reel plays when it is tapped.
-// No frameworks, no trackers. Reads FEED, REELS and INSIDE from content.js (loaded before this file). Exposes window.Strip = { fill, mount, reels }.
+// No frameworks, no trackers. Reads FEED, REELS and INSIDE from content.js (loaded before this file). Exposes window.Strip = { fill, mount, reels, says }.
 (function () {
   'use strict';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -193,5 +193,20 @@
     }
   }
 
-  window.Strip = { mount, reels, fill, moves: !reduce };
+  // Draws the guests' reviews (REVIEWS in content.js) as slips of paper: the stars, the review word for word in the language it was written in, the guest's first name
+  // and where the review stands. Returns how many it drew; with none, the page leaves the part hidden.
+  const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.55 1.15 6.45L12 17.55 6.25 20.6l1.15-6.45L2.7 9.6l6.45-.9z"/></svg>';
+  function says(el, t) {
+    const row = el.querySelector('.strip-row'), list = typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS.filter((r) => r && r.text && r.name) : [];
+    if (!row || !list.length) return 0;
+    row.innerHTML = list.map((r, i) => {
+      const n = Math.max(1, Math.min(5, Math.round(+r.stars || 5))), ar = r.lang === 'ar', br = r.branch === 'gardens' || r.branch === 'sweifieh' ? r.branch : '';
+      return `<figure class="say" style="--tilt:${[-1.1, .8, -.5, 1.2, -.9, .6][i % 6]}deg"><div class="slip"><p class="say-stars" role="img" aria-label="${esc(t('stars' + n))}" data-t-aria="stars${n}">${STAR.repeat(n)}</p>`
+        + `<blockquote lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}"><p>${esc(r.text)}</p></blockquote>`
+        + `<figcaption><b dir="auto">${esc(r.name)}</b><span>${r.source ? `<i dir="ltr">${esc(r.source)}</i>` : ''}${br ? `<i data-t="br_${br}">${esc(t('br_' + br))}</i>` : ''}</span></figcaption></div></figure>`;
+    }).join('');
+    return list.length;
+  }
+
+  window.Strip = { mount, reels, fill, says, moves: !reduce };
 })();

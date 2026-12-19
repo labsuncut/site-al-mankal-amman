@@ -230,14 +230,33 @@ body.lit .hero .rise.r1 { animation-delay: 120ms; } body.lit .hero .rise.r2 { an
   }
 }
 @media (min-width: 900px) {
-  .hero { padding: 36px 0 34px; }
-  /* Laptop: the words take the wider column and the film panel is exactly as tall as they are. */
-  .hero-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: stretch; gap: clamp(40px, 5vw, 72px); }
+  .hero { position: relative; padding: 36px 0 34px; }
+  /* Laptop: the words keep the wider column; the second column is left empty for the film, which no longer sits in the grid. */
+  .hero-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: stretch; gap: clamp(40px, 5vw, 72px); min-height: 520px; }
   .hero-text { margin-top: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 10px; }
   .hero-text > * { max-width: 100%; }
-  .hero-photo { display: flex; margin: 0; order: 2; }
-  .mankal .fade { display: none; }
-  .mankal { border-radius: 28px; aspect-ratio: auto; height: 100%; min-height: 520px; max-height: none; width: 100%; }
+  /* The film is not a card on a laptop (a founder, 19 December 2026: "the video does not ooze into the page in the desktop version"). It stands against the
+     window's outer edge, from under the top bar to the foot of the hero, and has no edge of its own: toward the words, toward the top bar and toward the hearth it
+     thins into the page's yellow, the way it does on a phone. Straight gradients of the page's own yellow, no mask (Safari). In Arabic the film stands on the left
+     and thins toward the right. On a very wide window it stops a little outside the page's frame and thins on its outer side too. */
+  .hero-photo { position: absolute; z-index: 0; top: 0; bottom: 0; right: max(0px, (100vw - 1760px) / 2); left: auto; width: min(58vw, 800px); margin: 0; display: block; }
+  html[dir="rtl"] .hero-photo { right: auto; left: max(0px, (100vw - 1760px) / 2); }
+  .mankal { --film-side: 90deg; position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; max-height: none; border-radius: 0; }
+  html[dir="rtl"] .mankal { --film-side: 270deg; }
+  /* The film settles at a hair over its own size, so its outermost pixels are half-covered and a thin line of film could show at an edge that should be pure
+     yellow. Three pixels of the page's yellow lie over those edges (the same trick as the strip under the film on a phone). */
+  .hero-photo::after { content: ''; position: absolute; z-index: 5; inset: -1px; border: 3px solid var(--yellow); border-right-width: 0; pointer-events: none; }
+  html[dir="rtl"] .hero-photo::after { border-right-width: 3px; border-left-width: 0; }
+  .mankal .fade { background:
+    linear-gradient(180deg, #F5C518 0, rgba(245, 197, 24, .9) 12px, rgba(245, 197, 24, .6) 30px, rgba(245, 197, 24, .3) 50px, rgba(245, 197, 24, .1) 70px, rgba(245, 197, 24, 0) 90px) top / 100% 90px no-repeat,
+    linear-gradient(0deg, #F5C518 0, #F5C518 4%, rgba(245, 197, 24, .95) 9%, rgba(245, 197, 24, .8) 15%, rgba(245, 197, 24, .58) 21%, rgba(245, 197, 24, .36) 27%, rgba(245, 197, 24, .18) 32%, rgba(245, 197, 24, .06) 37%, rgba(245, 197, 24, 0) 42%),
+    linear-gradient(var(--film-side), #F5C518 0, #F5C518 5%, rgba(245, 197, 24, .96) 10%, rgba(245, 197, 24, .84) 17%, rgba(245, 197, 24, .64) 24%, rgba(245, 197, 24, .42) 31%, rgba(245, 197, 24, .22) 38%, rgba(245, 197, 24, .08) 44%, rgba(245, 197, 24, 0) 50%); }
+}
+@media (min-width: 1761px) {
+  .hero-photo::after, html[dir="rtl"] .hero-photo::after { border-width: 3px; }
+  .mankal::after { content: ''; position: absolute; z-index: 4; top: 0; bottom: 0; right: 0; width: 22%; pointer-events: none;
+    background: linear-gradient(270deg, #F5C518 0, rgba(245, 197, 24, .9) 14%, rgba(245, 197, 24, .62) 34%, rgba(245, 197, 24, .32) 56%, rgba(245, 197, 24, .1) 78%, rgba(245, 197, 24, 0) 100%); }
+  html[dir="rtl"] .mankal::after { right: auto; left: 0; background: linear-gradient(90deg, #F5C518 0, rgba(245, 197, 24, .9) 14%, rgba(245, 197, 24, .62) 34%, rgba(245, 197, 24, .32) 56%, rgba(245, 197, 24, .1) 78%, rgba(245, 197, 24, 0) 100%); }
 }
 /* Wide laptops: the header and the hero share a wider frame; the rest of the page keeps its measure. */
 @media (min-width: 1440px) {
@@ -621,66 +640,107 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
 .totop svg { width: 20px; height: 20px; }
 @media (min-width: 900px) { .totop { bottom: 24px; inset-inline-end: 24px; } }
 
-/* The Branches page, in three compartments on the brand yellow: 1 the title and the one number; 2 the two branches, each a card of its own that carries its own map,
-   its street, its hours and its Directions button; 3 the restaurant's photos, one unbroken band from edge to edge that moves by itself and closes the yellow. (Until 19 December 2026 the two branches shared one map and a tap
-   chose which one it showed; a founder asked for a map for each branch.) On a phone the cards stack and a tap on a map opens that branch in Google Maps, so a thumb
-   that scrolls the page never gets caught inside a map; under a mouse the map itself can be moved. On a laptop the two cards stand side by side. */
+/* What guests say: real reviews (REVIEWS in content.js) on slips of paper that pass by themselves. A slip is the till's own paper: white, a band of the brand
+   yellow across its head, a torn edge at its foot, and it hangs a hair off level, each one differently, so the row never looks ruled. The stars are the brand red.
+   The review keeps the language and the direction it was written in. */
+.says { padding: clamp(26px, 4vw, 46px) 0 clamp(10px, 2vw, 22px); }
+.says .feed-head { align-items: center; margin-bottom: 4px; }
+.says-strip { padding: 16px 0 30px; }
+.says-strip .strip-row { gap: clamp(14px, 2vw, 22px); align-items: flex-start; }
+.say { flex: none; width: clamp(264px, 76vw, 390px); margin: 0; }
+.slip { position: relative; display: grid; gap: 12px; padding: 24px 22px 18px; background: var(--paper); color: var(--ink); border-top: 7px solid var(--yellow); box-shadow: 0 10px 22px rgba(36, 27, 21, .11); transform: rotate(var(--tilt, 0deg)); }
+.slip::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 9px; background: linear-gradient(135deg, #fff 49.5%, rgba(255, 255, 255, 0) 50.5%) 0 0 / 14px 9px repeat-x, linear-gradient(225deg, #fff 49.5%, rgba(255, 255, 255, 0) 50.5%) 0 0 / 14px 9px repeat-x; }
+.say-stars { display: flex; gap: 3px; margin: 0; color: var(--red); }
+.say-stars svg { width: 19px; height: 19px; }
+.say blockquote { margin: 0; }
+.say blockquote p { margin: 0; font-size: 1.06rem; line-height: 1.55; }
+.say figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-top: 12px; border-top: 2px dashed rgba(36, 27, 21, .16); }
+.say figcaption b { font: 400 1.18rem/1.2 var(--display); letter-spacing: .01em; }
+.say figcaption span { display: inline-flex; gap: 0; font-size: .92rem; color: var(--muted); }
+.say figcaption i { font-style: normal; }
+.say figcaption i + i::before { content: '\00B7'; margin: 0 6px; }
+
+/* The Branches page, in three parts on the brand yellow. 1 The title, with the one number right under it (a founder, 19 December 2026: "place the number in a more
+   convenient spot"; it used to stand in the far corner on a laptop). 2 The two branches, each a wide row with no box around it (the same day: the two white cards looked
+   "very robotic", and the model is the Shows page we built for Beat FM): the branch's own tour film stands large on one side; on the other, its name, street, hours, a
+   smaller map and Directions. Gardens has its film at the start, Sweifieh at the end, so the page reads one right, one left. 3 The restaurant's photos, one unbroken band
+   from edge to edge that moves by itself, between two lines of coals; no rule divides the parts, the space does. On a phone a tap on a map opens that branch in Google
+   Maps, so a thumb that scrolls the page never gets caught inside a map; under a mouse the map itself can be moved. */
 .find { --ith: clamp(270px, 76vw, 360px); background: var(--yellow); padding: 18px 0 0; }
 /* On the Branches page the photo band is the last thing before the melt into the foot: a margin of yellow under it, so the band's edge never sits on the melt. */
 body[data-page="branches"] .find { padding-bottom: clamp(26px, 3.2vw, 40px); }
-.find-head { display: grid; gap: 6px; }
+.find-head { display: grid; gap: 2px; }
 .find-head h1 { font-size: clamp(2.2rem, 1.2rem + 4.4vw, 4.4rem); }
-.find .big-call { margin: 0; color: #3D2F10; }
-.find-body { display: grid; gap: 16px; margin-top: 18px; }
-.place { display: flex; flex-direction: column; min-width: 0; padding: 8px; border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 14px 30px rgba(36, 27, 21, .14); scroll-margin-top: calc(var(--head) + 12px); }
-.place-map { position: relative; flex: 1 1 auto; min-height: clamp(210px, 32svh, 300px); border-radius: 19px; overflow: hidden; background: var(--sand); isolation: isolate; }
+/* The number: second in size after the title, so the two never compete; its line of words follows it. */
+.find .big-call { margin: 0; gap: 0 18px; color: #3D2F10; }
+.find .big-num b { font-size: clamp(2.5rem, 1.7rem + 2.4vw, 3.5rem); }
+.find .big-num i { width: clamp(44px, 4.2vw, 54px); height: clamp(44px, 4.2vw, 54px); }
+.find-body { display: grid; gap: clamp(38px, 6.4vw, 92px); margin-top: clamp(22px, 3.4vw, 46px); }
+/* A row on a phone: the film and the words side by side, the map a strip under both. The even row is the mirror of the odd one. */
+.place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto; grid-template-areas: "tour what" "tour go" "map map"; column-gap: 14px; row-gap: 12px; min-width: 0; color: var(--ink); scroll-margin-top: calc(var(--head) + 16px); }
+.place:nth-child(even) { grid-template-areas: "what tour" "go tour" "map map"; }
+/* The tour film: its own 9:16 shape on a phone, with the solid deep-red edge the buttons have. A small "Tour" tag sits on it. */
+.tile.reel.place-tour { grid-area: tour; align-self: start; width: auto; height: auto; aspect-ratio: 9 / 16; border-radius: 22px; box-shadow: 0 6px 0 var(--teal); }
+.tour-chip { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 11px; border-radius: 999px; background: rgba(26, 20, 16, .62); color: #fff; font-weight: 700; font-size: .82rem; letter-spacing: .02em; pointer-events: none; }
+html[dir="rtl"] .tour-chip { left: auto; right: 10px; }
+html[dir="rtl"] .reel-sound { right: auto; left: 8px; }
+.place-what { grid-area: what; display: grid; align-content: start; gap: 6px; min-width: 0; padding-top: 4px; }
+.place h2 { font-size: clamp(1.75rem, 8.4vw, 2.3rem); line-height: .95; }
+.place .addr { margin: 0; font-size: 1.1rem; line-height: 1.3; font-weight: 500; font-style: normal; }
+.place .hours { font-size: .95rem; margin: 2px 0 0; align-items: flex-start; }
+.place .hours i { margin-top: .32em; }
+.place .hours.tbc { color: #4A3B14; }
+.place .hours.tbc i { border-color: #4A3B14; }
+/* The map: smaller than the film, a framed panel. */
+.place-map { grid-area: map; position: relative; height: clamp(160px, 42vw, 210px); margin-top: 4px; border-radius: 20px; overflow: hidden; background: var(--sand); isolation: isolate; box-shadow: 0 0 0 3px var(--paper), 0 10px 22px rgba(36, 27, 21, .14); }
 .place-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 /* The tap layer (phones and tablets): the whole map is one link to the branch in Google Maps. */
 .map-tap { position: absolute; inset: 0; z-index: 1; -webkit-tap-highlight-color: transparent; }
 .map-tap:focus-visible { outline: 3px solid var(--red); outline-offset: -5px; border-radius: 19px; }
 @media (hover: hover) and (pointer: fine) { .map-tap { display: none; } }
-.place-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 10px 8px 12px; }
-.place-what { display: grid; gap: 4px; min-width: 0; }
-.place h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); line-height: 1; }
-.place .addr { margin: 0; font-size: clamp(1.12rem, 1rem + .5vw, 1.4rem); font-weight: 500; }
-.place .hours { font-size: 1rem; margin: 2px 0 0; }
-.place .hours.tbc { color: var(--muted); }
-.place .hours.tbc i { border-color: var(--muted); }
-/* Directions: a red disc with the turn arrow and the word under it, one for each branch. It opens the route to that branch in Google Maps. */
-.go { display: grid; justify-items: center; gap: 6px; min-width: 88px; padding: 2px 0; text-decoration: none; color: inherit; font-weight: 700; font-size: .95rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.go i { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--teal); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
-.go i svg { width: 26px; height: 26px; }
+/* Directions: the red disc with the turn arrow and the word beside it, one for each branch. It opens the route to that branch in Google Maps. */
+.go { grid-area: go; justify-self: start; display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: inherit; font-weight: 700; font-size: 1.05rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.go i { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--teal); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.go i svg { width: 25px; height: 25px; }
 .go:active i { transform: translateY(3px); box-shadow: 0 1px 0 var(--teal); }
 .go:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 14px; }
 html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .btn svg { transform: scaleX(-1); }
-/* The third compartment: a hairline of the yellow's own shade sets the photos apart from the branches. */
-.find-inside { margin-top: 26px; padding-top: 22px; background: linear-gradient(90deg, rgba(36, 27, 21, 0) 0, rgba(36, 27, 21, .16) 16px, rgba(36, 27, 21, .16) calc(100% - 16px), rgba(36, 27, 21, 0) 100%) top / 100% 2px no-repeat; }
-.inside-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+@media (hover: hover) and (pointer: fine) { .go:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--teal); } }
+/* The third part: the photos. Space sets them apart from the branches (the hairline that used to stand here is gone), and a line of coals runs along each edge of
+   the band (a founder, 19 December 2026). The coals are drawn by tools/coal-line.py: one row of lumps with fire in the gaps, a strip that repeats without a seam. The
+   lumps stand in the band's own top and bottom margin, their flat side on the photos; a second picture, only the fire, lies over each line and breathes. */
+.find-inside { --cl: clamp(24px, 2.7vw, 38px); position: relative; margin-top: clamp(40px, 6.4vw, 88px); }
+.inside-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
 .inside-head h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); }
 .find .strip { --th: var(--ith); }
-/* Each branch card: its walk-through film beside its map, one height, the film's own 9:16 shape fixing its width. A small "Tour" tag sits on the film. */
-.place-media { --mh: clamp(280px, 46svh, 430px); display: flex; gap: 8px; flex: none; height: var(--mh); }
-.place { justify-content: space-between; }
-.place-media .place-map { flex: 1 1 auto; min-height: 0; }
-.tile.reel.place-tour { flex: none; width: calc(var(--mh) * .5625); height: 100%; border-radius: 19px; }
-.tour-chip { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 11px; border-radius: 999px; background: rgba(26, 20, 16, .62); color: #fff; font-weight: 700; font-size: .82rem; letter-spacing: .02em; pointer-events: none; }
-html[dir="rtl"] .tour-chip { left: auto; right: 10px; }
-html[dir="rtl"] .reel-sound { right: auto; left: 8px; }
-.place address.addr { font-style: normal; }
-/* A phone: the film and the map share the card half and half; the film keeps its 9:16 shape and the map takes its height. */
-@media (max-width: 699px) { .place-media { display: grid; grid-template-columns: 1fr 1fr; height: auto; } .tile.reel.place-tour { width: auto; height: auto; aspect-ratio: 9 / 16; } }
-@media (hover: hover) and (pointer: fine) { .go:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--teal); } }
-@media (min-width: 700px) { .find-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
+.find .strip.joined { padding: calc(var(--cl) - 2px) 0; }
+.find .strip.joined::before, .find .strip.joined::after, .find-inside::before, .find-inside::after { content: ''; position: absolute; left: 0; right: 0; height: var(--cl); background: url(../img/s/coal-line.webp) 0 0 / auto 100% repeat-x; pointer-events: none; }
+.find .strip.joined::before, .find .strip.joined::after { z-index: 2; }
+.find .strip.joined::before { top: 0; }
+.find .strip.joined::after { bottom: 0; transform: scaleY(-1); background-position: -340px 0; }
+.find-inside::before, .find-inside::after { z-index: 3; background-image: url(../img/s/coal-glow.webp); opacity: .55; animation: coal-breath 4.6s ease-in-out infinite alternate; }
+.find-inside::after { bottom: 0; transform: scaleY(-1); background-position: -340px 0; animation-delay: -2.9s; }
+.find-inside::before { bottom: calc(var(--ith) + var(--cl) - 4px); }
+.find-inside[hidden]::before, .find-inside[hidden]::after { content: none; }
+@keyframes coal-breath { from { opacity: .2; } to { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .find-inside::before, .find-inside::after { animation: none; } }
+/* From a tablet up: the film stands large (a 3:4 window on the tour) and the words, the smaller map and Directions sit beside it, centred on its height. */
+@media (min-width: 700px) {
+  .place { --fh: clamp(430px, 50vw, 600px); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr); grid-template-areas: "tour ." "tour what" "tour map" "tour go" "tour ."; column-gap: clamp(28px, 5.6vw, 80px); row-gap: 0; }
+  .place:nth-child(even) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: ". tour" "what tour" "map tour" "go tour" ". tour"; }
+  .tile.reel.place-tour { width: calc(var(--fh) * .75); height: var(--fh); aspect-ratio: auto; border-radius: 28px; box-shadow: 0 8px 0 var(--teal); }
+  .tour-chip { top: 14px; left: 14px; font-size: .9rem; padding: 6px 13px; }
+  html[dir="rtl"] .tour-chip { right: 14px; }
+  .place-what { gap: 8px; padding-top: 0; }
+  .place h2 { font-size: clamp(2.6rem, 1.3rem + 3.4vw, 4.4rem); }
+  .place .addr { font-size: clamp(1.2rem, 1rem + .7vw, 1.55rem); }
+  .place .hours { font-size: 1.02rem; }
+  .place-map { width: min(100%, 560px); height: clamp(190px, 21vw, 280px); margin-top: clamp(18px, 2.2vw, 28px); border-radius: 22px; box-shadow: 0 0 0 4px var(--paper), 0 12px 26px rgba(36, 27, 21, .14); }
+  .go { margin-top: 20px; font-size: 1.12rem; }
+  .go i { width: 58px; height: 58px; }
+}
 @media (min-width: 1000px) {
   .find { --ith: clamp(260px, 36svh, 400px); padding-top: 24px; }
-  .find-head { grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
-  .find .big-call { flex-direction: column; align-items: flex-end; gap: 2px; }
-  /* The two cards take what is left of the screen after the header, the title row and the photo strip, so the whole page is one screen on a laptop. */
-  .find-body { gap: 22px; }
-  .place-media { --mh: clamp(320px, 50svh, 500px); }
-  .place { padding: 10px; }
-  .place-map { min-height: 0; }
-  .place-row { padding: 14px 14px 8px 16px; }
 }
 
 /* Franchise page */
@@ -826,4 +886,4 @@ body.modal-open { overflow: hidden; }
   /* The title's upper edge stands on the washed film: a soft yellow light behind the letters keeps them clear on the film's darker shots. */
   .hero h1 { text-shadow: 0 0 10px rgba(245, 197, 24, .8), 0 0 24px rgba(245, 197, 24, .55); }
   .hero-photo::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--yellow); z-index: 5; } }
-@media (min-width: 900px) { .mankal { clip-path: inset(0 round 28px); background: transparent; } .mankal .film { border-radius: 28px; } }
+@media (min-width: 900px) { .mankal { background: transparent; } }

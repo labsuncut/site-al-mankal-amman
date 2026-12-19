@@ -201,6 +201,9 @@
     } catch (e) { const d = new Date(); return { day: d.getDay(), min: d.getHours() * 60 + d.getMinutes() }; }
   }
   const hhmm = (m) => { m %= 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  // 11:30 PM, 11 AM: the way the branches' own listings write their times.
+  const clock = (m) => { m %= 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${t(h < 12 ? 'am' : 'pm')}`; };
+  const sameDaily = (week) => week.every((d) => d && d[0] === week[0][0] && d[1] === week[0][1]);
   function renderHours() {
     $$('[data-hours]').forEach((el) => {
       const week = HOURS[el.dataset.hours], span = $('span', el);
@@ -210,6 +213,8 @@
       if (today && now.min >= today[0] && now.min < today[1]) { open = true; until = today[1]; }
       else if (yest && yest[1] > 1440 && now.min < yest[1] - 1440) { open = true; until = yest[1]; }
       el.className = 'hours ' + (open ? 'open' : 'closed');
+      // The same times every day: say them, so a guest reads the hours and not only whether it is open this minute.
+      if (sameDaily(week)) { span.textContent = t(open ? 'open_daily' : 'closed_daily', { a: clock(week[0][0]), b: clock(week[0][1]) }); return; }
       span.textContent = open ? t('open_now', { t: hhmm(until) }) : t('closed_now', { t: today ? hhmm(today[0]) : '—' });
     });
   }
@@ -220,7 +225,8 @@
   const strips = [];
   function stripUp(el, kind, speed) {
     if (!el || !window.Strip) return;
-    Strip.fill(el, kind, t);
+    // The reviews draw nothing while REVIEWS (content.js) is empty, and then their part stays hidden.
+    if (kind === 'says') { if (!Strip.says || !Strip.says(el, t)) return; } else Strip.fill(el, kind, t);
     const box = el.closest('[data-strip-box]'); if (box) box.hidden = false;
     const s = Strip.mount(el, { speed, way: html.dir === 'rtl' ? -1 : 1 });
     const btn = $(`[data-strip="${el.id}"]`);
@@ -231,11 +237,12 @@
     btn.addEventListener('click', () => {
       s.paused = !s.paused; if (s.paused) s.v = 0;
       btn.setAttribute('aria-pressed', String(s.paused));
-      btn.dataset.tAria = s.paused ? 'feed_play' : 'feed_pause'; btn.setAttribute('aria-label', t(btn.dataset.tAria));
+      btn.dataset.tAria = (kind === 'says' ? 'says' : 'feed') + (s.paused ? '_play' : '_pause'); btn.setAttribute('aria-label', t(btn.dataset.tAria));
     });
   }
   stripUp($('#feed'), 'feed', 34);
   stripUp($('#inside'), 'inside', 26);
+  stripUp($('#reviews'), 'says', 24);   // what guests say: slower, so a review can be read as it passes
 
   // ---------- the tours (Branches page): each branch card's walk-through film. Each plays without sound while most of it is on screen and stops when it leaves;
   // the buttons are the reels' own (strip.js): a tap stops or plays, the speaker turns that film's sound on, one at a time. With Reduce Motion on, or Save-Data, a film waits for a tap. ----------
@@ -476,49 +483,75 @@
       function mankal(R) {
         const lay = () => { const c = document.createElement('canvas'); c.width = Math.ceil(W * dpr); c.height = Math.ceil(H * dpr); const g = c.getContext('2d'); g.scale(dpr, dpr); return [c, g]; };
         const backTop = top - deep * .2, backBot = top + deep * .3, wallTop = top + deep * .76, wallBot = Math.min(H, top + deep * 1.12), lip = Math.max(5, deep * .045);
-        // The back wall: dark steel, lit orange from the coals below it, with its rim along the top.
+        // A hand-built trough is never ruler-straight (a founder, 19 December 2026: "too straight, too uniform, make it look a tad bit more realistic"). It is welded
+        // from lengths of plate, each a shade of its own; its rims have moved a little with years of heat; soot sits over every vent; and no two vents or rods are alike.
+        const seams = []; for (let x = deep * (1.1 + R() * 1.4); x < W - deep * .7; x += deep * (1.9 + R() * 1.6)) seams.push(x);
+        const bend = (x, k) => ((vnoise(x * .0045 + k, k * 1.7) - .5) * .075 + (vnoise(x * .024 + k, 4.2) - .5) * .02) * deep;
+        // Lays a flat drawing down again in narrow upright strips, each stretched so that its top edge follows the bend while its foot stays where it was.
+        // The back wall's rim only ever rises from its old line (lift), so the band's own shadow above it stays covered.
+        const warp = (src, yTop, yFoot, k, amp = 1, lift = 0) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'), s0 = Math.max(0, Math.floor((yTop - lip * 2.4) * dpr)), s1 = Math.min(src.height, Math.ceil(yFoot * dpr)), sw = 4;
+          for (let x = 0; x < src.width; x += sw) { const dy = (bend((x + sw / 2) / dpr, k) * amp - lift * deep) * dpr; g.drawImage(src, x, s0, sw, s1 - s0, x, s0 + dy, sw, s1 - s0 - dy); } return c; };
+        // The back wall: dark steel, lit orange from the coals below it, with its rim along the top, soot in uneven patches and the welds between its lengths.
         const [bc, b] = lay();
         let gr = b.createLinearGradient(0, backTop, 0, backBot);
         gr.addColorStop(0, '#2E2926'); gr.addColorStop(.45, '#3A2A22'); gr.addColorStop(.8, '#7A3416'); gr.addColorStop(1, '#B0481A');
         b.fillStyle = gr; b.fillRect(0, backTop, W, backBot - backTop);
+        b.save(); b.beginPath(); b.rect(0, backTop, W, backBot - backTop); b.clip();
+        for (let x = -deep * R(); x < W + deep; x += deep * (.5 + R() * 1.2)) { const w = deep * (.45 + R() * .9); b.save(); b.translate(x, backTop + lip); b.scale(1, .42); const sg = b.createRadialGradient(0, 0, 0, 0, 0, w); sg.addColorStop(0, `rgba(8,6,5,${(.2 + R() * .3).toFixed(2)})`); sg.addColorStop(1, 'rgba(8,6,5,0)'); b.fillStyle = sg; b.fillRect(-w, -w, w * 2, w * 2); b.restore(); }
+        b.restore();
         gr = b.createLinearGradient(0, backTop - lip * .6, 0, backTop + lip); gr.addColorStop(0, '#9A918A'); gr.addColorStop(.35, '#5A534E'); gr.addColorStop(1, '#2A2522');
         b.fillStyle = gr; b.fillRect(0, backTop - lip * .6, W, lip * 1.6);
-        // The grate: rods across the trough, thin at the back and heavier at the front, dark on top and lit from the fire underneath.
+        seams.forEach((x) => { const sx = x + deep * .2; b.fillStyle = 'rgba(0,0,0,.42)'; b.fillRect(sx, backTop - lip * .6, 1.5, backBot - backTop + lip * .6); b.fillStyle = 'rgba(255,255,255,.09)'; b.fillRect(sx + 1.5, backTop - lip * .6, 1, backBot - backTop + lip * .6); });
+        // The grate: rods across the trough, thin at the back and heavier at the front, dark on top and lit from the fire underneath. They are welded in lengths to cross
+        // bars; each length sags a little under years of skewers and sits a hair higher or lower than the next, and no two rods are the same weight or the same distance apart.
         const [gc, g] = lay();
-        // Many thin rods close together, as on a real grill: further apart and heavier toward the front, where they are nearer.
-        for (let at = .04; at < .72;) {
-          const y = top + deep * at, th = Math.max(2, deep * (.011 + at * .02));
-          const rg = g.createLinearGradient(0, y - th / 2, 0, y + th / 2); rg.addColorStop(0, '#7A726C'); rg.addColorStop(.25, '#2E2926'); rg.addColorStop(.7, '#141110'); rg.addColorStop(1, '#C8581E');
-          g.fillStyle = rg; g.fillRect(0, y - th / 2, W, th);
-          g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, y + th / 2, W, Math.max(1, th * .5));
-          at += .075 + at * .09;
+        const bars = [0].concat(seams.map((x) => x - deep * .12), [W]);
+        for (let at = .05; at < .72;) {
+          const y = top + deep * at, th = Math.max(2, deep * (.011 + at * .02)) * (.82 + R() * .4);
+          for (let i = 0; i < bars.length - 1; i++) {
+            const x0 = bars[i], x1 = bars[i + 1], oy = (R() - .5) * th * 1.4, sag = R() * th * 1.6, tilt = (R() - .5) * th * 1.3;
+            const rod = (dy, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let x = x0; ; x += 22) { const xx = Math.min(x, x1), u = (xx - x0) / (x1 - x0 || 1), yy = y + oy + tilt * (u - .5) + sag * Math.sin(u * Math.PI) + dy; if (x === x0) g.moveTo(xx, yy); else g.lineTo(xx, yy); if (xx >= x1) break; } g.stroke(); };
+            rod(th * .78, 'rgba(0,0,0,.28)', Math.max(1, th * .5)); rod(0, '#1B1715', th); rod(-th * .3, '#7A726C', Math.max(.8, th * .28)); rod(th * .36, '#C8581E', Math.max(.8, th * .24));
+          }
+          at += (.075 + at * .09) * (.78 + R() * .5);
         }
-        // The front wall: a steel plate with a rolled rim, hot along its top edge, darker toward the foot, and a row of vents.
+        bars.slice(1, -1).forEach((x) => { const yA = top + deep * .03, yB = top + deep * .745, wB = Math.max(2.5, deep * .024); g.fillStyle = '#181412'; g.beginPath(); g.moveTo(x - 1.2, yA); g.lineTo(x + 1.2, yA); g.lineTo(x + wB, yB); g.lineTo(x - wB, yB); g.closePath(); g.fill(); g.fillStyle = 'rgba(200,88,30,.45)'; g.fillRect(x + wB * .45, yA + (yB - yA) * .35, 1, (yB - yA) * .65); g.fillStyle = 'rgba(150,140,132,.4)'; g.fillRect(x - wB * .5, yA + (yB - yA) * .35, 1, (yB - yA) * .65); });
+        // The front wall: steel plate with a rolled rim, hot along its top edge, darker toward the foot, and a row of vents.
         const [fc, f] = lay();
         gr = f.createLinearGradient(0, wallTop, 0, wallBot);
         gr.addColorStop(0, '#5B5550'); gr.addColorStop(.06, '#3B3531'); gr.addColorStop(.4, '#2A2522'); gr.addColorStop(1, '#171311');
         f.fillStyle = gr; f.fillRect(0, wallTop, W, wallBot - wallTop);
+        // each welded length of plate is a shade of its own
+        let from = 0; seams.concat([W]).forEach((x) => { f.fillStyle = R() < .5 ? `rgba(255,255,255,${(R() * .05).toFixed(3)})` : `rgba(0,0,0,${(R() * .17).toFixed(3)})`; f.fillRect(from, wallTop, x - from, wallBot - wallTop); from = x; });
         gr = f.createLinearGradient(0, wallTop - lip, 0, wallTop + lip * .8); gr.addColorStop(0, 'rgba(255,150,60,0)'); gr.addColorStop(.45, 'rgba(255,150,60,.55)'); gr.addColorStop(.6, '#A69C94'); gr.addColorStop(1, '#3F3934');
         f.fillStyle = gr; f.fillRect(0, wallTop - lip, W, lip * 1.8);
         // The rolled rim along the foot of the wall.
         gr = f.createLinearGradient(0, wallBot - lip * 1.4, 0, wallBot); gr.addColorStop(0, '#171311'); gr.addColorStop(.4, '#6E6660'); gr.addColorStop(.7, '#3A3430'); gr.addColorStop(1, '#120E0C');
         f.fillStyle = gr; f.fillRect(0, wallBot - lip * 1.4, W, lip * 1.4);
-        // A faint brushed grain on the steel.
+        // A faint brushed grain on the steel, a few scratches and shallow dents.
         for (let i = 0, m = Math.round(W / 3); i < m; i++) { f.fillStyle = `rgba(255,255,255,${(R() * .035).toFixed(3)})`; f.fillRect(R() * W, wallTop + lip + R() * (wallBot - wallTop - lip), 8 + R() * 40, .7); }
-        // The vents: a row of long holes in the wall, each a slot into the fire.
-        const vents = [], vh = (wallBot - wallTop) * .26, vw = Math.max(18, deep * .26), gap = vw * 1.25, vy = wallTop + (wallBot - wallTop) * .4;
-        for (let x = (W % (vw + gap)) / 2 + gap / 2; x + vw < W; x += vw + gap) vents.push({ x, y: vy, w: vw, h: vh, ph: R() * TAU, per: 2.5 + R() * 3 });
+        for (let i = 0, m = Math.round(W / 80); i < m; i++) { const x = R() * W, y = wallTop + lip * 1.6 + R() * (wallBot - wallTop - lip * 3.4), l = 14 + R() * 64, a = (R() - .5) * .22; f.strokeStyle = `rgba(255,255,255,${(.035 + R() * .06).toFixed(3)})`; f.lineWidth = .8; f.beginPath(); f.moveTo(x, y); f.lineTo(x + l, y + l * a); f.stroke(); }
+        for (let i = 0, m = Math.round(W / 240); i < m; i++) { const x = R() * W, y = wallTop + (wallBot - wallTop) * (.3 + R() * .5), r = deep * (.06 + R() * .1), dg = f.createRadialGradient(x - r * .25, y - r * .25, 0, x, y, r); dg.addColorStop(0, 'rgba(0,0,0,.18)'); dg.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = dg; f.beginPath(); f.arc(x, y, r, 0, TAU); f.fill(); }
+        // The welds between the lengths: a dark joint with a bead of lighter metal beside it.
+        seams.forEach((x) => { f.fillStyle = 'rgba(0,0,0,.5)'; f.fillRect(x, wallTop, 1.6, wallBot - wallTop); for (let y = wallTop + lip; y < wallBot - lip; y += 3 + R() * 4) { f.fillStyle = `rgba(190,180,172,${(.1 + R() * .22).toFixed(2)})`; f.fillRect(x + 1.6 + R(), y, 1.4 + R() * 1.6, 1.6 + R() * 2); } });
+        // The vents: long holes in the wall, each a slot into the fire. Cut by hand: no two are the same length or quite on one line, and none crosses a weld.
+        const vents = [], vh = (wallBot - wallTop) * .26, vw = Math.max(18, deep * .26), vy = wallTop + (wallBot - wallTop) * .4;
+        for (let x = vw * (.3 + R() * .8); x + vw < W;) { const w = vw * (.7 + R() * .55), h = vh * (.86 + R() * .26); if (!seams.some((sx) => sx > x - vw * .3 && sx < x + w + vw * .3)) vents.push({ x, y: vy + (R() - .5) * vh * .34, w, h, lv: Math.floor(R() * 3), k: .5 + R() * .5 }); x += w + vw * (.85 + R() * .9); }
         const slot = (c2, v) => { const r = v.h / 2; c2.beginPath(); c2.moveTo(v.x + r, v.y); c2.lineTo(v.x + v.w - r, v.y); c2.arc(v.x + v.w - r, v.y + r, r, -Math.PI / 2, Math.PI / 2); c2.lineTo(v.x + r, v.y + v.h); c2.arc(v.x + r, v.y + r, r, Math.PI / 2, Math.PI * 1.5); c2.closePath(); };
         vents.forEach((v) => {
+          // soot above the hole, where the smoke has licked the plate, and the brown stain of the heat round it
+          const mx = v.x + v.w / 2 + (R() - .5) * v.w * .3, sw = v.w * (.55 + R() * .4), sh = (v.y - wallTop) * (.75 + R() * .5);
+          f.save(); f.beginPath(); f.rect(0, wallTop + lip * .8, W, wallBot - wallTop); f.clip(); f.translate(mx, v.y + v.h * .2); f.scale(1, sh / sw); let sg = f.createRadialGradient(0, 0, 0, 0, 0, sw); sg.addColorStop(0, `rgba(6,4,3,${(.5 + R() * .25).toFixed(2)})`); sg.addColorStop(1, 'rgba(6,4,3,0)'); f.fillStyle = sg; f.fillRect(-sw, -sw, sw * 2, sw); f.restore();
+          sg = f.createRadialGradient(v.x + v.w / 2, v.y + v.h / 2, v.h * .3, v.x + v.w / 2, v.y + v.h / 2, v.w * .8); sg.addColorStop(0, `rgba(150,62,22,${(.16 + v.k * .16).toFixed(2)})`); sg.addColorStop(1, 'rgba(150,62,22,0)'); f.fillStyle = sg; f.fillRect(v.x - v.w * .4, v.y - v.h * 1.4, v.w * 1.8, v.h * 3.8);
           slot(f, v); f.fillStyle = '#3A120A'; f.fill();
           // the hole's lower edge catches the light, its upper edge is in shadow
           f.save(); slot(f, v); f.clip(); f.fillStyle = 'rgba(0,0,0,.55)'; f.fillRect(v.x, v.y, v.w, v.h * .3); f.restore();
           f.strokeStyle = 'rgba(160,150,142,.35)'; f.lineWidth = 1; f.beginPath(); f.moveTo(v.x + v.h * .4, v.y + v.h + .8); f.lineTo(v.x + v.w - v.h * .4, v.y + v.h + .8); f.stroke();
         });
-        // The vents' fire: drawn once, then breathed in each frame.
-        const [vc, vg] = lay();
-        vents.forEach((v) => { vg.save(); slot(vg, v); vg.clip(); const vr = vg.createLinearGradient(0, v.y, 0, v.y + v.h); vr.addColorStop(0, 'rgba(170,40,16,.5)'); vr.addColorStop(.5, 'rgba(255,140,44,1)'); vr.addColorStop(1, 'rgba(255,224,150,1)'); vg.fillStyle = vr; vg.fillRect(v.x, v.y, v.w, v.h); vg.restore(); });
-        return { back: bc, grate: gc, front: fc, vent: vc, vents, wallTop };
+        // The vents' fire: drawn once on three sheets, then breathed in each frame, each sheet at its own pace, so neighbouring vents never pulse together.
+        const sheets = [lay(), lay(), lay()];
+        vents.forEach((v) => { const vg = sheets[v.lv][1]; vg.save(); slot(vg, v); vg.clip(); const vr = vg.createLinearGradient(0, v.y, 0, v.y + v.h); vr.addColorStop(0, `rgba(170,40,16,${(.5 * v.k).toFixed(2)})`); vr.addColorStop(.5, `rgba(255,140,44,${v.k.toFixed(2)})`); vr.addColorStop(1, `rgba(255,224,150,${v.k.toFixed(2)})`); vg.fillStyle = vr; vg.fillRect(v.x, v.y, v.w, v.h); vg.restore(); });
+        return { back: warp(bc, backTop, backBot, 2.3, .6, .03), grate: gc, front: warp(fc, wallTop, wallBot, 7.1), vent: sheets.map((sh) => warp(sh[0], wallTop, wallBot, 7.1)), vents, wallTop };
       }
       // The flame's colours from its root to its tip: white-gold, gold, orange, red. Each is a soft round light, stretched upward when drawn.
       const flameSprites = () => [[255, 244, 200], [255, 196, 80], [255, 128, 34], [214, 58, 18]].map(([r, g, b]) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), rg = x.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -535,10 +568,13 @@
         // The points, back to front. depth d runs from 0 at the back of the bed to 1 at the front: lumps grow with it, and the back ones are seen flatter (squashed more).
         const y0 = top - deep * .2, y1 = Math.min(H, top + deep * 1.1), pts = [];
         const dAt = (y) => Math.max(0, Math.min(1, (y - top) / deep));
+        // The top of the pile is not level: it rises in mounds and dips along the bed (a share of the bed's depth, by how far along the bed).
+        const mound = (x) => (-.05 + .2 * vnoise(x * .0058 + 11, 3.7) + .07 * vnoise(x * .021, 9.1)) * deep;
         for (let y = y0; y < y1 + deep * .3;) {
           const d = dAt(y), sz = deep * (.09 + .3 * Math.pow(d, 1.25));
-          for (let x = -sz * R(); x < W + sz; x += sz * (.66 + R() * .7)) { const k = .62 + R() * .85;
-            pts.push({ x: x + (R() - .5) * sz * .5, y: y + (R() - .5) * sz * .4, s: sz * k, d, sq: 1.75 - .6 * d, ash: .25 + R() * .75, crack: R(), sw: .5 + R() * 1.2, h: [R(), R(), R()], hot: R(), front: y > top + deep * .1 }); }
+          for (let x = -sz * R(); x < W + sz;) { const big = .72 + .62 * vnoise(x * .011 + 5, y * .05), k = (.56 + R() * .95) * big, zone = vnoise(x * .0068 + 3, y * .016 + 9);
+            pts.push({ x: x + (R() - .5) * sz * .5, y: y + (R() - .5) * sz * .4, s: sz * k, d, sq: 1.75 - .6 * d, ash: .25 + R() * .75, crack: R(), sw: .5 + R() * 1.2, h: [R(), R(), R()], hot: Math.max(0, Math.min(1, R() * .62 + zone * .62 - .12)), front: y > top + deep * .1 });
+            x += sz * big * (.66 + R() * .7); }
           y += sz * (.5 + .2 * d);
         }
         gs = deep * .2; gx = Math.ceil(W / gs) + 2; gy = Math.ceil((y1 - y0 + deep * .5) / gs) + 2;
@@ -556,10 +592,10 @@
         for (; py < bh && performance.now() < until; py++) {
           const y = y0 + py / sc, j = Math.floor((y - y0) / gs) + 1, fadeOut = Math.max(0, Math.min(1, (y1 - y) / (deep * .14))), dd = dAt(y);
           for (let px = 0; px < bw; px++) {
-            const x = px / sc, i = Math.floor(x / gs) + 1, o = (py * bw + px) * 4;
+            const x = px / sc, i = Math.floor(x / gs) + 1, o = (py * bw + px) * 4, mt = top + mound(x);
             // The floor of the bed: a glowing mass deep under the lumps, seen only through the hollows between them. Two versions of it, so it can smoulder.
-            if (y > top - deep * .02) {
-              const fl = Math.min(1, Math.max(0, (y - top) / (deep * .12))) * fadeOut;
+            if (y > mt + deep * .03) {
+              const fl = Math.min(1, Math.max(0, (y - mt - deep * .03) / (deep * .12))) * fadeOut;
               for (let v = 0; v < 2; v++) {
                 const n = vnoise(x * .05 + v * 31, y * .09) * .55 + vnoise(x * .16 + v * 17, y * .26) * .3 + vnoise(x * .5, y * .7 + v * 9) * .15, I = Math.max(0, n * 1.25 - .22) * fl;
                 const D = fd[v].data; D[o] = Math.min(255, 120 + 135 * I); D[o + 1] = Math.min(255, 26 + 150 * Math.pow(I, 1.8)); D[o + 2] = Math.min(255, 8 + 90 * Math.pow(I, 3.5)); D[o + 3] = 255 * (v ? Math.min(1, I) : Math.min(1, .55 + .45 * I) * fl);
@@ -574,7 +610,7 @@
             // show the glowing floor under the pile.
             let alpha = fadeOut;
             if (y < c.y) alpha *= Math.max(0, Math.min(1, (rr * (.8 + .14 * c.ash) - f1) / 2));
-            if (c.y < top - deep * .03) alpha = 0;
+            if (c.y < top + mound(c.x)) alpha = 0;
             if (alpha <= 0) continue;
             const edgeK = Math.min(1, e / (s2 * .3)), hgt = Math.sqrt(Math.max(0, 1 - Math.min(1, f1 / rr) ** 2)) * Math.sqrt(edgeK);
             // Its surface turned to the light: nx, ny point out from its middle, nz up out of the bed.
@@ -637,8 +673,7 @@
         if (!steel) return;
         cx.drawImage(steel.front, 0, 0, W, H);
         cx.globalCompositeOperation = 'lighter';
-        cx.globalAlpha = .55 + .35 * (.5 + .5 * Math.sin(t * TAU / 3.1)) * (.8 + .2 * Math.sin(t * 9.7));
-        cx.drawImage(steel.vent, 0, 0, W, H);
+        steel.vent.forEach((sheet, i) => { cx.globalAlpha = .5 + .42 * (.5 + .5 * Math.sin(t * TAU / [3.1, 4.6, 2.5][i] + i * 2.2)) * (.8 + .2 * Math.sin(t * 9.7 + i * 1.3)); cx.drawImage(sheet, 0, 0, W, H); });
         cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
       }
       function paint(t, under) {

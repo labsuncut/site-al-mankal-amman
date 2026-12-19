@@ -118,6 +118,9 @@
     } catch (e) { const d = new Date(); return { day: d.getDay(), min: d.getHours() * 60 + d.getMinutes() }; }
   }
   const hhmm = (m) => { m %= 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  // 11:30 PM, 11 AM: the way the branches' own listings write their times.
+  const clock = (m) => { m %= 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${t(h < 12 ? 'am' : 'pm')}`; };
+  const sameDaily = (week) => week.every((d) => d && d[0] === week[0][0] && d[1] === week[0][1]);
   function hours() {
     $$('[data-hours]').forEach((el) => {
       const week = HOURS[el.dataset.hours];
@@ -127,6 +130,7 @@
       if (today && now.min >= today[0] && now.min < today[1]) { open = true; until = today[1]; }
       else if (yest && yest[1] > 1440 && now.min < yest[1] - 1440) { open = true; until = yest[1]; }
       el.dataset.state = open ? 'open' : 'closed';
+      if (sameDaily(week)) { el.textContent = t(open ? 'open_daily' : 'closed_daily', { a: clock(week[0][0]), b: clock(week[0][1]) }); return; }
       el.textContent = open ? t('open_now', { t: hhmm(until) }) : t('closed_now', { t: today ? hhmm(today[0]) : '' });
     });
   }

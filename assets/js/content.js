@@ -25,9 +25,12 @@ const BUSINESS = {
   ]
 };
 
-// CONFIRM with Al Mankal before launch. Per branch, per weekday (0 = Sunday): [open, close] in minutes after midnight;
-// close may pass midnight (e.g. [660, 1500] is 11:00 to 01:00). While null, the branch cards say the hours are to be confirmed.
-const HOURS = { gardens: null, sweifieh: null };
+// Per branch, per weekday (0 = Sunday): [open, close] in minutes after midnight; close may pass midnight (e.g. [660, 1500] is 11:00 to 01:00).
+// While a branch is null, its line says the hours are to be confirmed.
+// Sweifieh: every day 11:00 to 23:30, as Google's listing for the branch (Ali As-Sarayra St. 13) showed on 19 December 2026 (a founder's screenshot of it).
+// Gardens: Google's listing showed only "Opens 1 PM Sun" in that screenshot, which is not a week of hours, so it stays null until the full times are read.
+// CONFIRM both with Al Mankal before launch.
+const HOURS = { gardens: null, sweifieh: [[660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410]] };
 
 // Franchise enquiries: where the form on the Franchising page delivers. CONFIRM with Al Mankal, then fill in ONE of the two:
 //   whatsapp: the number that should receive enquiries, digits only with the country code (9627XXXXXXXX). The form then opens WhatsApp with the enquiry written
@@ -43,6 +46,13 @@ const ENQUIRY = { whatsapp: '', endpoint: '' };
 // A meal has no studio photo of its own, so it shows the Drive photo of the first dish its description names (a whole chicken for the meals built on chicken tikka
 // pieces, one piece for a one-piece meal). CONFIRM these with Al Mankal, or ask for studio shots of the meals.
 // Studio photos without a matching dish on the store, kept for later: st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
+// What guests say: the reviews that pass by on the home page of every template (a founder, 19 December 2026: "the best reviews ... in a way where it automatically
+// scrolls", as on the site we built for Apollo). ONLY real reviews go here: word for word as the guest wrote them, in the language they wrote them, with the guest's
+// first name and where the review stands (Google, Facebook), so anyone can check it. Never write one, never tidy one up, never translate one.
+// While this list is empty the part does not show at all.
+// One review: { text: 'the review, word for word', name: 'first name', stars: 5, source: 'Google', branch: 'gardens' or 'sweifieh' (or leave out), lang: 'en' or 'ar' }
+const REVIEWS = [];
+
 const PHOTOS = {
   // Studio photos from the restaurant (10 Dec 2026, "st-" files): one per single dish, sauce and salad.
   23359335: 'st-half-chicken-tikka',   // 2 Pieces Chicken Tikka (half chicken)
@@ -215,6 +225,8 @@ const TEXT = {
     reels_aria: 'Reels', reels_prev: 'Previous reel', reels_next: 'Next reel',
     // The feed strip (home) and the photo strip (Branches). DRAFT words, a founder's yes is needed before the client sees them.
     feed_on: 'on Instagram', feed_aria: "Posts and reels from Al Mankal's Instagram", feed_post: 'Open this post on Instagram', feed_reel: 'A reel from Al Mankal',
+    says_title: 'What guests say', says_aria: 'Reviews from guests', says_pause: 'Stop the reviews', says_play: 'Move the reviews',
+    stars5: '5 out of 5 stars', stars4: '4 out of 5 stars', stars3: '3 out of 5 stars', stars2: '2 out of 5 stars', stars1: '1 out of 5 stars',
     feed_pause: 'Stop the photos', feed_play: 'Move the photos', reels_sound: 'Sound', inside_aria: 'Photos of Al Mankal', inside_film: 'A walk through Al Mankal',
     // What each reel says about Al Mankal while it plays: a big line and a small one, in the order of REELS. {n} = dishes on the menu, counted by site.js.
     // DRAFT wording from facts already on the site; Al Mankal and the founders approve it before launch.
@@ -233,6 +245,7 @@ const TEXT = {
     tour_chip: 'Tour', tour_play: 'Play the tour', tour_sweifieh_a: 'A tour of the Sweifieh branch', tour_gardens_a: 'A tour of the Gardens branch',
     br_gardens_full: 'Wasfi Al Tal Street, Amman', br_sweifieh_full: 'Ali Al Sarayreh Street, Sweifieh, Amman',
     hours_tbc: 'Opening hours: to confirm', open_now: 'Open now · until {t}', closed_now: 'Closed now · opens {t}',
+    open_daily: 'Open now · every day {a} to {b}', closed_daily: 'Closed now · every day {a} to {b}', am: 'AM', pm: 'PM',
 
     st_eyebrow: 'The story', st_title: 'Grilling for Amman',
     st_p1: 'Al Mankal has served charcoal-grilled chicken in Amman since 1985.',
@@ -340,6 +353,8 @@ const TEXT = {
     reels_follow: 'تابع المنقل', reels_sound_on: 'الصوت شغّال', reels_sound_off: 'الصوت مسكّر', reels_play: 'شغّل',
     reels_aria: 'الريلز', reels_prev: 'الريل السابق', reels_next: 'الريل التالي',
     feed_on: 'على انستغرام', feed_aria: 'منشورات وريلز من انستغرام المنقل', feed_post: 'افتح المنشور على انستغرام', feed_reel: 'ريل من المنقل',
+    says_title: 'شو بيحكوا ضيوفنا', says_aria: 'آراء الضيوف', says_pause: 'وقّف الآراء', says_play: 'حرّك الآراء',
+    stars5: '5 من 5 نجوم', stars4: '4 من 5 نجوم', stars3: '3 من 5 نجوم', stars2: '2 من 5 نجوم', stars1: 'نجمة من 5 نجوم',
     feed_pause: 'وقّف الصور', feed_play: 'حرّك الصور', reels_sound: 'الصوت', inside_aria: 'صور من المنقل', inside_film: 'جولة داخل المنقل',
     reel_say_1: 'بوري ومثومة', reel_note_1: 'خبز البوري المقلي والمثومة مع الدجاج.',
     reel_say_2: 'فرعين', reel_note_2: 'الجاردنز والصويفية، والاثنين في عمّان.',
@@ -355,6 +370,7 @@ const TEXT = {
     tour_chip: 'جولة', tour_play: 'شغّل الجولة', tour_sweifieh_a: 'جولة بفرع الصويفية', tour_gardens_a: 'جولة بفرع الجاردنز',
     br_gardens_full: 'شارع وصفي التل، عمّان', br_sweifieh_full: 'شارع علي الصرايرة، الصويفية، عمّان',
     hours_tbc: 'مواعيد الدوام: قيد التأكيد', open_now: 'مفتوح هلأ · لحد {t}', closed_now: 'مسكّر هلأ · بيفتح {t}',
+    open_daily: 'مفتوح هلأ · كل يوم من {a} لـ {b}', closed_daily: 'مسكّر هلأ · كل يوم من {a} لـ {b}', am: 'ص', pm: 'م',
 
     st_eyebrow: 'القصة', st_title: 'نشوي لأهل عمّان',
     st_p1: 'يقدّم المنقل الدجاج المشوي على الفحم في عمّان منذ عام ١٩٨٥.',
