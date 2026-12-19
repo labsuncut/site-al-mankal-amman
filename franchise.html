@@ -9,9 +9,9 @@
   <meta name="description" content="Open an Al Mankal Chicken Tikka: forty-one years of charcoal chicken in Amman, a simple menu and a name the city knows. Call to start the conversation.">
   <meta name="theme-color" content="#F5C518">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/barlow-condensed-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=16">
+  <link rel="stylesheet" href="assets/css/site.css?v=17">
   <script src="assets/js/lang.js?v=7"></script>
 </head>
 <body data-page="franchise">
@@ -36,7 +36,6 @@
     <section class="page-hero with-photo" aria-labelledby="fp-title">
       <div class="wrap">
         <div class="ph-text">
-        <p class="eyebrow rise r1" data-t="fp_eyebrow">Franchising</p>
         <h1 class="display rise r2" id="fp-title" data-t="fp_title">Carry the fire</h1>
         <p class="lead rise r3" data-t="fp_lead">Charcoal chicken tikka in Amman since 1985. The next grill could be yours.</p>
         <div class="acts rise r4">
@@ -46,8 +45,9 @@
         </div>
         <div class="photo rise r3"><picture><source type="image/avif" srcset="assets/img/s/chicken-board-teal-480.avif 480w, assets/img/s/chicken-board-teal-960.avif 960w, assets/img/s/chicken-board-teal-1080.avif 1080w" sizes="(min-width: 900px) 46vw, 100vw"><source type="image/webp" srcset="assets/img/s/chicken-board-teal-480.webp 480w, assets/img/s/chicken-board-teal-960.webp 960w, assets/img/s/chicken-board-teal-1080.webp 1080w" sizes="(min-width: 900px) 46vw, 100vw"><img src="assets/img/s/chicken-board-teal-480.webp" alt="" width="1080" height="999" fetchpriority="high"></picture></div>
       </div>
-      <div class="melt to-cream" aria-hidden="true"><i></i><i></i></div>
     </section>
+    <!-- The yellow gives way to the page in one straight, soft gradient (DESIGN.md, "grounds"). -->
+    <div class="melt to-cream" aria-hidden="true"></div>
 
     <section class="sec" aria-labelledby="why-title">
       <div class="wrap">
@@ -73,7 +73,7 @@
     </section>
   </main>
 
-  <div class="melt heat-up to-foot" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="melt heat-up to-foot" aria-hidden="true"></div>
   <footer class="foot">
     <div class="wrap">
       <div class="foot-grid">
@@ -105,8 +105,11 @@
     </div>
   </footer>
 
+  <!-- The phone's bottom bar: the three pages and Call, always within reach of a thumb. -->
   <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
-    <button type="button" id="bar-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></button>
+    <a href="menu.html" id="bar-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
+    <a href="branches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
+    <a href="franchise.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="nav_franchise">Franchising</span></a>
     <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span data-t="call">Call</span></button>
   </nav>
 
@@ -125,8 +128,8 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=11"></script>
+  <script src="assets/js/content.js?v=12"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/site.js?v=15"></script>
+  <script src="assets/js/site.js?v=16"></script>
 </body>
 </html>

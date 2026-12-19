@@ -9,9 +9,9 @@
   <meta name="description" content="Al Mankal Chicken Tikka: chicken tikka, kebab and tawook over charcoal in Amman since 1985. See the menu with prices, and find the Gardens and Sweifieh branches.">
   <meta name="theme-color" content="#F5C518">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/barlow-condensed-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=16">
+  <link rel="stylesheet" href="assets/css/site.css?v=17">
   <script src="assets/js/lang.js?v=7"></script>
   <meta property="og:title" content="Al Mankal Chicken Tikka | On the coals since 1985">
   <meta property="og:description" content="Chicken tikka grilled over charcoal in Amman since 1985. Gardens and Sweifieh.">
@@ -63,30 +63,27 @@
           </div>
         </div>
         <div class="hero-text">
-          <i class="ember-fly" id="ember-fly" aria-hidden="true"></i>
-          <p class="eyebrow rise r1" data-t="hero_eyebrow">Gardens · Sweifieh · Amman</p>
-          <h1 class="display rise r2" id="hero-title" data-t="hero_title">On the coals since 1985</h1>
-          <!-- The fire line: a bed of coals draws from 1985 to today and ends in a live ember; the ember then jumps to the Call button. -->
-          <div class="fireline rise r3" aria-hidden="true"><span class="bed"><i></i></span><i class="tip"></i><b data-t="still_on">still on</b></div>
+          <!-- The title sits on two lines; site.js sizes it so the longer line fills the column. -->
+          <h1 class="display rise r1" id="hero-title"><span class="ln">On the coals</span> <span class="ln">since 1985</span></h1>
+          <!-- The coal bar: a trough of the restaurant's own coals (cut from its posts) that lights from one end to the other, and the years since 1985 beside it. -->
+          <p class="coalbar rise r2"><span class="trough" aria-hidden="true"><i class="cold"></i><i class="hot"></i></span><b id="still-on">Still on</b></p>
           <p class="hero-lead rise r3" data-t="lead">Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.</p>
 
           <div class="hero-go rise r4">
             <a class="btn btn-red" href="#menu" id="hero-menu"><span data-t="see_menu">See the menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
             <button class="btn btn-line" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
           </div>
+          <a class="hero-where rise r4" href="#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="hero_eyebrow">Gardens · Sweifieh · Amman</span></a>
         </div>
       </div>
-      <!-- The melt: the page below rises into the yellow like heat, in two soft veils (see DESIGN.md, "the heat ramp"). -->
-      <div class="melt to-cream" aria-hidden="true"><i></i><i></i></div>
     </section>
+    <!-- The embers: the yellow gives way to the page through a bed of the restaurant's own coals with a low fire over it (site.js draws the fire; without it the coals and their glow stay). -->
+    <div class="embers" id="embers" aria-hidden="true"><i class="bed"></i><i class="glow"></i><canvas></canvas></div>
 
     <section class="menu" id="menu" aria-labelledby="menu-title">
       <div class="wrap">
         <div class="menu-head">
-          <div>
-            <p class="eyebrow" data-t="menu_eyebrow">The menu</p>
-            <h2 class="display title" id="menu-title" data-t="menu_title">What's on the coals today?</h2>
-          </div>
+          <h2 class="display title" id="menu-title" data-t="menu_title">What's on the coals today?</h2>
           <a class="btn btn-line" href="menu.html" data-t="full_menu">Full menu with search</a>
         </div>
         <div class="rail-wrap">
@@ -97,21 +94,24 @@
       </div>
     </section>
 
-    <!-- The sufra: three rows of the restaurant's own plates (studio photos) with names and prices. Showcase only. -->
+    <!-- The whole table: three belts of the restaurant's own plates (studio photos) with names and prices. They drift across the screen, a finger or a mouse can drag them,
+         and under a mouse the plates near the pointer grow. Showcase only. On laptops the table is dark, so the page heats up into it first. -->
+    <div class="melt heat-up wide-only" aria-hidden="true"></div>
     <section class="sufra" id="sufra" aria-labelledby="sufra-title">
-      <div class="melt heat-up" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="wrap">
-        <p class="eyebrow ap" data-t="sufra_eyebrow">The sufra</p>
-        <h2 class="display title ap d1" id="sufra-title" data-t="sufra_title">The whole table</h2>
-        <p class="lead ap d2" data-t="sufra_lead">Chicken off the coals, puri bread and dips, salads and sides.</p>
-        <div class="sufra-steps" id="sufra-steps"></div>
+      <div class="wrap sufra-head">
+        <div>
+          <h2 class="display title ap" id="sufra-title" data-t="sufra_title">The whole table</h2>
+          <p class="lead ap d1" data-t="sufra_lead">Chicken off the coals, puri bread and dips, salads and sides.</p>
+        </div>
+        <button class="x belt-toggle" id="belt-toggle" type="button" aria-pressed="false" aria-label="Pause the plates" data-t-aria="belt_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
+      <div class="sufra-steps" id="sufra-steps"></div>
     </section>
 
     <!-- The mankal: four beats cut from Al Mankal's own film (coals, chicken, puri, sides). Where the page can pin, the scroll walks through them:
          the film, the light behind it and the ember on the coal line follow. A tap on a word picks its beat. Without JavaScript it is a still chapter with all four lines. -->
+    <div class="melt heat-up phone-only" aria-hidden="true"></div>
     <section class="fire" id="fire" aria-labelledby="fire-title">
-      <div class="melt heat-up" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="fire-track">
         <div class="fire-stage">
           <div class="fire-back" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
@@ -126,7 +126,6 @@
               <i class="flare"></i>
             </div>
             <div class="fire-text">
-              <p class="eyebrow" data-t="film_eyebrow">The mankal</p>
               <h2 class="display" id="fire-title" data-t="film_title" data-split>Cooked over charcoal</h2>
               <div class="truths-wrap">
                 <ol class="truths">
@@ -141,39 +140,39 @@
           </div>
         </div>
       </div>
-      <div class="melt heat-down" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </section>
+    <div class="melt heat-down" aria-hidden="true"></div>
 
-    <!-- From the kitchen: the restaurant's own reels on the brand yellow. One reel in focus at a time; the arrows, a swipe or the list pick another. -->
+    <!-- From the kitchen: the restaurant's own reels on the brand yellow, as a deck. Where the page can pin, it stops on each reel while it plays and a line about Al Mankal comes in beside it;
+         the arrows and a sideways swipe turn the deck everywhere. -->
     <section class="reels-sec" id="kitchen" aria-labelledby="reels-title">
-      <div class="wrap reels-grid">
-        <div class="reels-text">
-          <p class="eyebrow ap" data-t="reels_eyebrow">From the kitchen</p>
-          <h2 class="display title ap d1" id="reels-title" data-t="reels_title">See it before you taste it</h2>
-          <p class="lead ap d2" data-t="reels_lead">The restaurant's own reels: the grill, the trays, the dining room.</p>
-          <ol class="reel-list ap d3" id="reel-list"></ol>
-        </div>
-        <div class="reels-stage ap">
-          <div class="reels-view"><div class="reels" id="reels" role="group" aria-label="Reels" data-t-aria="reels_aria"></div></div>
-          <div class="reels-nav">
-            <button class="x" id="reel-prev" type="button" aria-label="Previous reel" data-t-aria="reels_prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <p class="reel-now" id="reel-now" aria-live="polite"><b></b><span dir="ltr"></span></p>
-            <button class="x" id="reel-next" type="button" aria-label="Next reel" data-t-aria="reels_next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="reels-track">
+        <div class="reels-stage">
+          <div class="wrap reels-grid">
+            <div class="reels-text">
+              <h2 class="display title" id="reels-title" data-t="reels_title">See it before you taste it</h2>
+              <p class="reel-says" id="reel-says" aria-live="polite"><b></b><span></span></p>
+              <div class="reels-nav">
+                <button class="x" id="reel-prev" type="button" aria-label="Previous reel" data-t-aria="reels_prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <p class="reel-now" id="reel-now"><b></b><span dir="ltr"></span></p>
+                <button class="x" id="reel-next" type="button" aria-label="Next reel" data-t-aria="reels_next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              </div>
+            </div>
+            <div class="reels-view"><div class="reels" id="reels" role="group" aria-label="Reels" data-t-aria="reels_aria"></div></div>
           </div>
         </div>
-        <div class="follow ap">
-          <p class="follow-h" data-t="reels_follow">Follow Al Mankal</p>
-          <p class="socials" data-socials="named"><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
-        </div>
       </div>
-      <div class="melt to-cream" aria-hidden="true"><i></i><i></i></div>
+      <div class="wrap follow ap">
+        <p class="follow-h" data-t="reels_follow">Follow Al Mankal</p>
+        <p class="socials" data-socials="named"><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
+      </div>
     </section>
+    <div class="melt to-cream" aria-hidden="true"></div>
 
     <section class="branches" id="branches" aria-labelledby="br-title">
       <div class="wrap">
-        <p class="eyebrow ap" data-t="br_eyebrow">Branches</p>
-        <h2 class="display title ap d1" id="br-title" data-t="br_title">Two grills in Amman</h2>
-        <p class="one-number ap d2"><a dir="ltr" href="tel:+96265540555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>06 554 0555</span></a><span class="note" data-t="one_number">One number for both branches</span></p>
+        <h2 class="display title ap" id="br-title" data-t="br_title">Two grills in Amman</h2>
+        <p class="one-number ap d1"><a dir="ltr" href="tel:+96265540555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>06 554 0555</span></a><span class="note" data-t="one_number">One number for both branches</span></p>
         <div class="br-grid">
           <article class="br ap" id="gardens">
             <h3 class="display" data-t="br_gardens">Gardens</h3>
@@ -192,7 +191,7 @@
             </div>
           </article>
         </div>
-        <p class="ap" style="margin-top:16px"><a class="btn btn-line" href="branches.html" data-t="br_all">All branch details</a></p>
+        <p class="ap br-more"><a class="btn btn-line" href="branches.html" data-t="br_all">All branch details</a></p>
       </div>
     </section>
 
@@ -201,8 +200,7 @@
         <div class="story-in">
           <p class="year" aria-hidden="true" data-count="1985">1985</p>
           <div>
-            <p class="eyebrow ap" data-t="st_eyebrow">The story</p>
-            <h2 class="display ap d1" id="st-title" data-t="st_title">Grilling for Amman</h2>
+            <h2 class="display ap" id="st-title" data-t="st_title">Grilling for Amman</h2>
             <p class="ap d2" data-t="st_p1">Al Mankal has served charcoal-grilled chicken in Amman since 1985.</p>
             <p class="ap d3" data-t="st_p2">Today it has two branches, in Gardens and in Sweifieh.</p>
             <span class="draft ap d4" data-t="st_draft">Draft: the full story will be written with Al Mankal.</span>
@@ -214,8 +212,7 @@
     <section class="band" aria-labelledby="fr-title">
       <div class="band-media" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/s/spread-teal-480.avif 480w, assets/img/s/spread-teal-960.avif 960w, assets/img/s/spread-teal-1080.avif 1080w" sizes="100vw"><source type="image/webp" srcset="assets/img/s/spread-teal-480.webp 480w, assets/img/s/spread-teal-960.webp 960w, assets/img/s/spread-teal-1080.webp 1080w" sizes="100vw"><img src="assets/img/s/spread-teal-480.webp" alt="" width="1080" height="999" loading="lazy" decoding="async"></picture></div>
       <div class="wrap">
-        <p class="eyebrow ap" data-t="fr_eyebrow">Franchising</p>
-        <h2 class="display ap d1" id="fr-title" data-t="fr_title">Carry the fire</h2>
+        <h2 class="display ap" id="fr-title" data-t="fr_title">Carry the fire</h2>
         <p class="lead ap d2" data-t="fr_lead">Al Mankal is looking for partners who want to bring charcoal tikka to their own corner of the map.</p>
         <p class="ap d3"><a class="btn btn-red" href="franchise.html" data-t="fr_cta">Talk to us about a franchise</a></p>
       </div>
@@ -253,8 +250,11 @@
     </div>
   </footer>
 
+  <!-- The phone's bottom bar: the three pages and Call, always within reach of a thumb. -->
   <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
-    <button type="button" id="bar-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></button>
+    <a href="menu.html" id="bar-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
+    <a href="branches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
+    <a href="franchise.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="nav_franchise">Franchising</span></a>
     <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span data-t="call">Call</span></button>
   </nav>
 
@@ -273,8 +273,8 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=11"></script>
+  <script src="assets/js/content.js?v=12"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/site.js?v=15"></script>
+  <script src="assets/js/site.js?v=16"></script>
 </body>
 </html>

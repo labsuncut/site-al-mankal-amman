@@ -131,6 +131,9 @@ const TEXT = {
 
     hero_eyebrow: 'Gardens · Sweifieh · Amman',
     hero_title: 'On the coals since 1985',
+    // The home title on two lines ("|" is the line break) and the words beside the coal bar ({n} = years since 1985, counted by site.js).
+    hero_lines: 'On the coals|since 1985',
+    years_on: '{n} years, still on',
     lead: 'Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.',
 
     see_menu: 'See the menu', call: 'Call',
@@ -146,6 +149,7 @@ const TEXT = {
     sufra_eyebrow: 'The sufra', sufra_title: 'The whole table',
     sufra_lead: 'Chicken off the coals, puri bread and dips, salads and sides.',
     sufra_s1: 'The chicken', sufra_s2: 'Bread and dips', sufra_s3: 'Salads and sides',
+    belt_pause: 'Pause the plates', belt_play: 'Move the plates',
 
     film_eyebrow: 'The mankal', film_title: 'Cooked over charcoal',
     film_1_w: 'Coals', film_1_p: 'In Amman since 1985.',
@@ -157,6 +161,13 @@ const TEXT = {
     reels_lead: "The restaurant's own reels: the grill, the trays, the dining room.",
     reels_follow: 'Follow Al Mankal', reels_sound_on: 'Sound on', reels_sound_off: 'Sound off', reels_play: 'Play',
     reels_aria: 'Reels', reels_prev: 'Previous reel', reels_next: 'Next reel',
+    // What each reel says about Al Mankal while it plays: a big line and a small one, in the order of REELS. {n} = dishes on the menu, counted by site.js.
+    // DRAFT wording from facts already on the site; Al Mankal and the founders approve it before launch.
+    reel_say_1: 'Puri and garlic', reel_note_1: 'Fried puri bread and garlic dip go with the chicken.',
+    reel_say_2: 'Two branches', reel_note_2: 'Gardens and Sweifieh, both in Amman.',
+    reel_say_3: 'Made to share', reel_note_3: 'From one piece of chicken to a meal for the family.',
+    reel_say_4: 'Tikka. Kebab. Tawook.', reel_note_4: 'All three come off the charcoal.',
+    reel_say_5: '{n} dishes', reel_note_5: 'Every one is on the menu, with its price.',
     soc_instagram: 'Instagram', soc_facebook: 'Facebook', soc_tiktok: 'TikTok', soc_snapchat: 'Snapchat', soc_youtube: 'YouTube', soc_whatsapp: 'WhatsApp',
 
     br_eyebrow: 'Branches', br_title: 'Two grills in Amman',
@@ -215,6 +226,8 @@ const TEXT = {
 
     hero_eyebrow: 'الجاردنز · الصويفية · عمّان',
     hero_title: 'على الفحم من سنة ١٩٨٥',
+    hero_lines: 'على الفحم|من سنة ١٩٨٥',
+    years_on: '{n} سنة ولسّا مولّع',
     lead: 'تكا وكباب وطاووق على الفحم، مع خبز البوري والمثومة.',
 
     see_menu: 'شوف القائمة', call: 'اتصل',
@@ -232,6 +245,7 @@ const TEXT = {
     sufra_lead: 'دجاج من على الفحم، خبز بوري وصوصات، سلطات ومقبلات.',
 
     sufra_s1: 'الدجاج', sufra_s2: 'الخبز والصوصات', sufra_s3: 'السلطات والمقبلات',
+    belt_pause: 'وقّف الصحون', belt_play: 'حرّك الصحون',
 
     film_eyebrow: 'المنقل', film_title: 'مشوي على الفحم',
     film_1_w: 'فحم', film_1_p: 'في عمّان من سنة ١٩٨٥.',
@@ -243,6 +257,11 @@ const TEXT = {
     reels_lead: 'ريلز المطعم نفسه: المنقل، الصواني، والصالة.',
     reels_follow: 'تابع المنقل', reels_sound_on: 'الصوت شغّال', reels_sound_off: 'الصوت مسكّر', reels_play: 'شغّل',
     reels_aria: 'الريلز', reels_prev: 'الريل السابق', reels_next: 'الريل التالي',
+    reel_say_1: 'بوري ومثومة', reel_note_1: 'خبز البوري المقلي والمثومة مع الدجاج.',
+    reel_say_2: 'فرعين', reel_note_2: 'الجاردنز والصويفية، والاثنين في عمّان.',
+    reel_say_3: 'للعيلة كلها', reel_note_3: 'من قطعة دجاج وحدة لوجبة عائلية.',
+    reel_say_4: 'تكا. كباب. طاووق.', reel_note_4: 'الثلاثة من على الفحم.',
+    reel_say_5: '{n} طبق', reel_note_5: 'كلها على القائمة، وكل طبق بسعره.',
     soc_instagram: 'انستغرام', soc_facebook: 'فيسبوك', soc_tiktok: 'تيك توك', soc_snapchat: 'سناب شات', soc_youtube: 'يوتيوب', soc_whatsapp: 'واتساب',
 
     br_eyebrow: 'الفروع', br_title: 'منقلين في عمّان',

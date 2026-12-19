@@ -1,6 +1,7 @@
-// AL MANKAL "Sufra": a showcase of the restaurant. Language, the hero (the word COALS lit, the restaurant's reel, the ember to Call), the menu rail and cards,
-// the menu page (search, scroll spy), the sufra plates, the branch sheet, opening hours, the mankal scene (four beats of the restaurant's film that follow the scroll, embers),
-// the reels (one in focus), the social links and the scroll reveals.
+// AL MANKAL "Sufra": a showcase of the restaurant. Language, the hero (the title on two lines with the word COALS lit, the coal bar, the restaurant's reel),
+// the embers under the hero (a low fire over the restaurant's coals), the menu rail and cards, the menu page (search, scroll spy), the whole table (belts of plates that drift,
+// drag and magnify), the branch sheet, opening hours, the mankal scene (four beats of the restaurant's film that follow the scroll, embers), the reels (a deck the scroll walks through),
+// the social links, the magnet on buttons, the ringing Call and the scroll reveals.
 // Nothing here takes an order: the site shows the restaurant and its menu, and Call opens the branch numbers. No frameworks, no trackers.
 // Reads TEXT, BUSINESS, HOURS, PHOTOS, SAME_DISH, SIGNATURE, SUFRA and REELS from content.js and MENU from menu-data.js.
 (function () {
@@ -13,6 +14,8 @@
   const page = body.dataset.page || '';
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const hasIO = 'IntersectionObserver' in window;
+  // The pinned scenes are measured in svh; a browser without it gets the still versions.
+  const canPin = !!(window.CSS && CSS.supports && CSS.supports('position', 'sticky') && CSS.supports('height', '1svh'));
   if (!hasIO) body.classList.add('no-io');
 
   // ---------- words ----------
@@ -25,6 +28,9 @@
   }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => n.toFixed(2);
+  // Whole numbers inside sentences are written in the language's own digits.
+  const digits = (n) => (lang === 'ar' ? String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n));
+  const YEARS = new Date().getFullYear() - 1985;
 
   // The store's descriptions, tidied for reading only (spaces after numbers and full stops, no doubled commas). The words stay the restaurant's own.
   function clean(s) {
@@ -42,6 +48,7 @@
   const byId = {}; MENU.forEach((c) => c.items.forEach((i) => { byId[i.id] = i; }));
   const SIG = SIGNATURE.map((id) => byId[id]).filter(Boolean);
   const TABS = [{ key: 'sig', items: SIG }].concat(MENU.map((c) => ({ key: c.key, cat: c, items: c.items })));
+  const DISHES = MENU.reduce((n, c) => n + c.items.length, 0);
   function photoOf(item) {
     const id = SAME_DISH[item.id] && byId[SAME_DISH[item.id]] ? SAME_DISH[item.id] : item.id;
     if (PHOTOS[id]) return { own: PHOTOS[id] };
@@ -65,7 +72,8 @@
   }
 
   const goMenu = () => { const m = $('#menu'); if (!m) { location.href = 'menu.html'; return; } m.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); const first = $('.tab[aria-selected="true"], .tab[aria-current="true"]'); if (first) setTimeout(() => first.focus({ preventScroll: true }), reduce ? 0 : 500); };
-  const bm = $('#bar-menu'); if (bm) bm.addEventListener('click', goMenu);
+  // The bar's Menu: on a page that has the menu it scrolls there; elsewhere the link opens the menu page.
+  const bm = $('#bar-menu'); if (bm) bm.addEventListener('click', (e) => { if (!$('#menu')) return; e.preventDefault(); goMenu(); });
 
   // ---------- home: the rail and the grid ----------
   let tab = 'sig';
@@ -201,62 +209,89 @@
     });
   }
 
-  // ---------- reels: one in focus at a time. The row snaps a reel to the centre; that reel plays while the row is on screen, the others wait at the edges. ----------
-  const reelRow = $('#reels');
-  let reelAt = 0, reelsSeen = false, reelSpy = null, reelT = 0;
-  const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  // ---------- reels: a deck. One reel is on top and plays while the deck is on screen; the others wait behind it. Where the page can pin and motion is welcome (.scene),
+  // the stage sticks under the header and the scroll walks through the reels: the page stops on a reel while it plays, then a line about Al Mankal comes in beside it.
+  // The arrows and a sideways swipe turn the deck everywhere. ----------
+  const reelRow = $('#reels'), reelSec = $('.reels-sec'), reelSays = $('#reel-says');
+  let reelAt = 0, reelsSeen = false, reelT = 0, saysT = 0, saysReady = true, reelScene = false;
+  let reelWhere = () => {}, reelGo = () => {};
   const reelFigs = () => $$('.reel', reelRow);
   const playReel = (v) => { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-  function focusReel(i) {
-    reelAt = i;
+  function reelWords(i) {
+    if (!reelSays) return;
+    $('b', reelSays).textContent = t('reel_say_' + (i + 1), { n: digits(DISHES) });
+    $('span', reelSays).textContent = t('reel_note_' + (i + 1), { n: digits(DISHES) });
+  }
+  // Puts reel i on top. now: set the words at once (first paint, a change of language).
+  function focusReel(i, now) {
+    const changed = i !== reelAt; reelAt = i;
     reelFigs().forEach((f, k) => {
       const v = $('video', f), on = k === i;
-      f.classList.toggle('on', on);
+      f.classList.toggle('on', on); f.classList.toggle('gone', k < i);
+      f.style.setProperty('--d', String(Math.min(3, Math.max(0, k - i))));   // deeper than the fourth card: under it, so the fan stays inside its room
+      f.setAttribute('aria-hidden', String(!on));
       $$('button', f).forEach((b) => { b.tabIndex = on ? 0 : -1; });
       if (on) return;
       v.pause();
       if (f.classList.contains('sound')) { f.classList.remove('sound'); v.muted = true; const sb = $('.reel-sound', f); sb.setAttribute('aria-pressed', 'false'); sb.setAttribute('aria-label', t('reels_sound_off')); }
     });
-    $$('.reel-row').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-    const now = $('#reel-now'); if (now) { $('b', now).textContent = REELS[i][lang]; $('span', now).textContent = `${i + 1} / ${REELS.length}`; }
+    const nowEl = $('#reel-now'); if (nowEl) { $('b', nowEl).textContent = REELS[i][lang]; $('span', nowEl).textContent = `${i + 1} / ${REELS.length}`; }
     const pv = $('#reel-prev'), nx = $('#reel-next');
     if (pv) pv.setAttribute('aria-disabled', String(i === 0)); if (nx) nx.setAttribute('aria-disabled', String(i === REELS.length - 1));
-    // The film starts once the row has settled on this reel, so a long jump does not load every reel it passes.
+    // The film starts once the deck has settled on this reel, so a fast scroll does not load every reel it passes.
     clearTimeout(reelT);
     reelT = setTimeout(() => { const f = reelFigs()[reelAt]; if (f && reelsSeen && !reduce) playReel($('video', f)); }, 260);
-  }
-  function goReel(i, smooth) {
-    const f = reelFigs()[i]; if (!f) return;
-    reelRow.scrollTo({ left: f.offsetLeft - (reelRow.clientWidth - f.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' });
-    if (!hasIO) focusReel(i);
+    // The words: the old line leaves and the new one is set while it is out of sight. In the pinned scene it comes back once the scroll is a little way into the reel's stop;
+    // without the scene it comes back a beat after the reel.
+    if (!reelSays) return;
+    clearTimeout(saysT);
+    if (now || !changed) { reelWords(i); saysReady = true; if (!reelScene) reelSays.classList.add('told'); return; }
+    reelSays.classList.remove('told'); saysReady = false;
+    saysT = setTimeout(() => { reelWords(reelAt); saysReady = true; if (reelScene) reelWhere(); else reelSays.classList.add('told'); }, 240);
   }
   function renderReels() {
     if (!reelRow) return;
-    reelRow.innerHTML = REELS.map((r, i) => `<figure class="reel" data-i="${i}">
+    reelRow.innerHTML = REELS.map((r, i) => `<figure class="reel" data-i="${i}" style="background-image:url('assets/img/s/${r.file}.webp')">
         <video playsinline muted loop preload="none" poster="assets/img/s/${r.file}.webp" data-src="assets/video/${r.file}.mp4" aria-label="${esc(r[lang])}"></video>
         <button class="reel-play" type="button" aria-label="${esc(t('reels_play'))}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
         <button class="reel-sound" type="button" aria-label="${esc(t('reels_sound_off'))}" aria-pressed="false"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button>
       </figure>`).join('');
-    const list = $('#reel-list');
-    if (list) list.innerHTML = REELS.map((r, i) => `<li><button class="reel-row" type="button" data-reel="${i}" aria-current="${i === reelAt}"><span class="n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><b>${esc(r[lang])}</b><span class="t" dir="ltr">${clock(r.sec)}</span></button></li>`).join('');
     reelFigs().forEach((fig) => {
       const v = $('video', fig);
       v.addEventListener('playing', () => fig.classList.add('playing'));
       v.addEventListener('pause', () => fig.classList.remove('playing'));
     });
-    if (reelSpy) reelSpy.disconnect();
-    if (hasIO) {
-      // A reel is in focus when it crosses the centre line of the row.
-      reelSpy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) focusReel(+e.target.dataset.i); }), { root: reelRow, rootMargin: '0px -50% 0px -50%' });
-      reelFigs().forEach((f) => reelSpy.observe(f));
-    }
-    focusReel(reelAt); goReel(reelAt, false);
+    focusReel(reelAt, true);
+    reelWhere();
   }
-  if (reelRow) {
+  if (reelRow && reelSec) {
+    const track = $('.reels-track', reelSec), stage = $('.reels-stage', reelSec);
+    reelScene = !reduce && hasIO && canPin;
+    if (reelScene) { reelSec.classList.add('scene'); track.style.setProperty('--n', String(REELS.length)); }
+    let near = false, tick = false, headH = 72, swiped = false, down = null;
+    const measure = () => { headH = parseInt(getComputedStyle(html).getPropertyValue('--head'), 10) || 72; };
+    // Where the pinned scene is in its scroll: one equal stop per reel. The line about the business shows once the stop is a third of the way through.
+    reelWhere = () => {
+      if (!reelScene || !near || tick) return; tick = true;
+      requestAnimationFrame(() => {
+        tick = false;
+        const r = track.getBoundingClientRect(), span = r.height - stage.offsetHeight; if (span <= 0) return;
+        const p = Math.min(.9999, Math.max(0, (headH - r.top) / span)) * REELS.length, i = Math.floor(p);
+        if (i !== reelAt) { focusReel(i); return; }
+        if (saysReady && reelSays) reelSays.classList.toggle('told', p - i > .3);
+      });
+    };
+    reelGo = (i) => {
+      i = Math.max(0, Math.min(REELS.length - 1, i));
+      if (!reelScene) { focusReel(i); return; }
+      const r = track.getBoundingClientRect(), span = r.height - stage.offsetHeight;
+      scrollTo({ top: scrollY + r.top - headH + span * (i + .6) / REELS.length, behavior: 'smooth' });
+    };
     reelRow.addEventListener('click', (e) => {
+      if (swiped) { swiped = false; return; }
       const fig = e.target.closest('.reel'); if (!fig) return;
       const i = +fig.dataset.i, v = $('video', fig);
-      if (i !== reelAt) { goReel(i, true); return; }
+      if (i !== reelAt) { reelGo(i); return; }
       const sb = e.target.closest('.reel-sound');
       if (sb) {
         const on = !fig.classList.contains('sound');
@@ -266,16 +301,30 @@
       }
       if (e.target.closest('.reel-play')) { if (v.paused) playReel(v); else v.pause(); }
     });
-    const step = (d) => goReel(Math.max(0, Math.min(REELS.length - 1, reelAt + d)), true);
-    $('#reel-prev').addEventListener('click', () => step(-1));
-    $('#reel-next').addEventListener('click', () => step(1));
-    const list = $('#reel-list'); if (list) list.addEventListener('click', (e) => { const b = e.target.closest('.reel-row'); if (b) goReel(+b.dataset.reel, true); });
-    if (hasIO) new IntersectionObserver((es) => es.forEach((e) => {
-      reelsSeen = e.isIntersecting;
-      const f = reelFigs()[reelAt]; if (!f) return;
-      if (reelsSeen && !reduce) playReel($('video', f)); else $('video', f).pause();
-    }), { threshold: .4 }).observe(reelRow);
-    let rrT = 0; addEventListener('resize', () => { clearTimeout(rrT); rrT = setTimeout(() => goReel(reelAt, false), 200); });
+    // A sideways swipe turns the deck: toward the side the top reel flies off to is "next".
+    reelRow.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; swiped = false; });
+    reelRow.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+      if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      swiped = true; setTimeout(() => { swiped = false; }, 350);
+      reelGo(reelAt + ((dx < 0) !== (html.dir === 'rtl') ? 1 : -1));
+    });
+    reelRow.addEventListener('pointercancel', () => { down = null; });
+    $('#reel-prev').addEventListener('click', () => reelGo(reelAt - 1));
+    $('#reel-next').addEventListener('click', () => reelGo(reelAt + 1));
+    if (hasIO) {
+      new IntersectionObserver((es) => es.forEach((e) => {
+        reelsSeen = e.isIntersecting;
+        const f = reelFigs()[reelAt]; if (!f) return;
+        if (reelsSeen && !reduce) playReel($('video', f)); else $('video', f).pause();
+      }), { threshold: .4 }).observe(reelRow);
+      if (reelScene) {
+        new IntersectionObserver((es) => es.forEach((e) => { near = e.isIntersecting; if (near) { measure(); reelWhere(); } }), { rootMargin: '160px 0px' }).observe(reelSec);
+        addEventListener('scroll', reelWhere, { passive: true });
+        addEventListener('resize', () => { measure(); reelWhere(); });
+      }
+    }
   }
 
   // ---------- social links: only the accounts set in BUSINESS (content.js) are drawn: named links beside "Follow", round icons in the footer ----------
@@ -318,39 +367,29 @@
   // A heading marked data-split gets each word in its own span, so they can rise one after another.
   function split(el) { el.innerHTML = el.textContent.split(' ').map((w, i) => `<span class="w ap" data-w="${esc(w)}" style="--i:${i}">${esc(w)}</span>`).join(' '); }
 
-  // ---------- the hero's fire: the word COALS lit from below, the fire line, the ember that lands on Call ----------
+  // ---------- the hero's words: the title on two lines with the word COALS lit from below, sized so the longer line fills its column, and the years beside the coal bar ----------
   function litHero() {
     const h = $('#hero-title'); if (!h) return;
-    const txt = t('hero_title'), word = lang === 'ar' ? 'الفحم' : 'coals';
-    const i = txt.toLowerCase().indexOf(word);
-    if (i < 0) { h.textContent = txt; h.removeAttribute('aria-label'); return; }
-    const w = txt.slice(i, i + word.length);
-    const letters = lang === 'ar' ? `<i data-ch="${esc(w)}" style="--i:0">${esc(w)}</i>` : [...w].map((ch, k) => `<i data-ch="${esc(ch)}" style="--i:${k}">${esc(ch)}</i>`).join('');
-    const sparks = ['14%|0s', '40%|.8s', '63%|1.4s', '86%|.4s'].map((s) => { const [x, d] = s.split('|'); return `<b class="sp" style="--x:${x};--d:${d}"></b>`; }).join('');
-    h.innerHTML = `${esc(txt.slice(0, i))}<span class="lit">${letters}${sparks}</span>${esc(txt.slice(i + word.length))}`;
-    h.setAttribute('aria-label', txt);
+    const lines = t('hero_lines').split('|'), word = lang === 'ar' ? 'الفحم' : 'coals';
+    h.innerHTML = lines.map((ln) => {
+      const i = ln.toLowerCase().indexOf(word);
+      if (i < 0) return `<span class="ln">${esc(ln)}</span>`;
+      const w = ln.slice(i, i + word.length);
+      const letters = lang === 'ar' ? `<i data-ch="${esc(w)}" style="--i:0">${esc(w)}</i>` : [...w].map((ch, k) => `<i data-ch="${esc(ch)}" style="--i:${k}">${esc(ch)}</i>`).join('');
+      return `<span class="ln">${esc(ln.slice(0, i))}<span class="lit">${letters}</span>${esc(ln.slice(i + word.length))}</span>`;
+    }).join(' ');
+    h.setAttribute('aria-label', lines.join(' '));
+    const so = $('#still-on'); if (so) so.textContent = t('years_on', { n: digits(YEARS) });
+    fitHero();
   }
-  function sizeLine() {
-    const line = $('.fireline'); if (!line) return;
-    const w = Math.max(0, line.querySelector('.bed').offsetWidth - 14);
-    line.style.setProperty('--w', (lang === 'ar' ? -w : w) + 'px');
+  // The title's size is the column's width divided by --fit: the width of its longer line measured in ems. Measured again when the fonts arrive.
+  function fitHero() {
+    const h = $('#hero-title'); if (!h) return;
+    const fs = parseFloat(getComputedStyle(h).fontSize); let w = 0;
+    $$('.ln', h).forEach((l) => { w = Math.max(w, l.getBoundingClientRect().width); });
+    if (fs > 0 && w > 0) h.style.setProperty('--fit', (w / fs + .03).toFixed(3));
   }
-  addEventListener('resize', sizeLine);
-  function emberToCall() {
-    const line = $('.fireline'), fly = $('#ember-fly'), call = $('.hero-go [data-call]'), host = $('.hero-text');
-    if (!line || !fly || !call || !host || reduce || !fly.animate) return;
-    const hr = host.getBoundingClientRect(), tr = line.querySelector('.tip').getBoundingClientRect(), cr = call.getBoundingClientRect();
-    if (cr.bottom < 0 || tr.top > innerHeight) return;
-    const x0 = tr.left - hr.left + tr.width / 2 - 5, y0 = tr.top - hr.top + tr.height / 2 - 5;
-    const x1 = cr.left - hr.left + cr.width / 2 - 5, y1 = cr.top - hr.top + cr.height / 2 - 5;
-    const bend = lang === 'ar' ? -36 : 36;
-    const a = fly.animate([
-      { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1 },
-      { transform: `translate(${(x0 + x1) / 2 + bend}px, ${(y0 + y1) / 2 - 10}px) scale(1.4)`, opacity: 1, offset: .55 },
-      { transform: `translate(${x1}px, ${y1}px) scale(.3)`, opacity: 0 },
-    ], { duration: 950, easing: 'cubic-bezier(.45, 0, .55, 1)' });
-    a.onfinish = () => { call.classList.add('ring'); setTimeout(() => call.classList.remove('ring'), 1400); };
-  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
 
   // ---------- language ----------
   function applyLang() {
@@ -365,8 +404,10 @@
     $$('[data-split]').forEach((el) => { split(el); watch(el); });
     const titles = { home: 'title_home', menu: 'title_menu', branches: 'title_branches', franchise: 'title_franchise' };
     if (titles[page]) document.title = t(titles[page]);
-    litHero(); sizeLine();
+    litHero();
     renderRail(); renderGrid(false); renderMenuPage(false); renderHours(); renderReels(); renderSufra(); renderSocials(); fireMark();
+    // Everything that was just drawn again is watched again, so nothing stays hidden after a change of language.
+    watch(document);
   }
   $('#lang').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
 
@@ -375,17 +416,221 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
 
-  // ---------- the sufra: three steps of round plates, each the dish's photo, name and price ----------
-  const sufraSteps = $('#sufra-steps');
-  function plateHtml(id) {
+  // ---------- the whole table: three belts of round plates, each the dish's photo, name and price. Each belt drifts sideways by itself (one way, the next the other way),
+  // a finger or a mouse can drag it and let it glide, and under a mouse it stops and the plates near the pointer grow like a lens. The button beside the title pauses all three.
+  // With Reduce Motion on, a belt is a plain row that scrolls sideways. ----------
+  const sufraSteps = $('#sufra-steps'), beltBtn = $('#belt-toggle');
+  let belts = [], beltsOn = false, beltsSeen = !hasIO, beltsPaused = false, beltLast = 0, beltW = 0;
+  function plateHtml(id, copy) {
     const it = byId[id]; if (!it) return '';
     const p = photoOf(it);
-    const img = p && p.own ? `<img src="assets/img/s/${p.own}-480.webp" srcset="assets/img/s/${p.own}-480.webp 480w, assets/img/s/${p.own}-960.webp 960w" sizes="132px" alt="" width="480" height="444" loading="lazy" decoding="async">` : p && p.store ? `<img class="store" src="${esc(p.store)}" alt="" loading="lazy">` : '';
-    return `<div class="plate" role="listitem"><span class="dish">${img}</span><b>${esc(it[lang])}</b><small>${it.price.toFixed(2)} <span>${t('jd')}</span></small></div>`;
+    const img = p && p.own ? `<img src="assets/img/s/${p.own}-480.webp" srcset="assets/img/s/${p.own}-480.webp 480w, assets/img/s/${p.own}-960.webp 960w" sizes="(min-width: 900px) 240px, 150px" alt="" width="480" height="444" loading="lazy" decoding="async" draggable="false">` : p && p.store ? `<img class="store" src="${esc(p.store)}" alt="" loading="lazy" draggable="false">` : '';
+    return `<div class="plate"${copy ? ' aria-hidden="true"' : ' role="listitem"'}><span class="dish">${img}</span><b>${esc(it[lang])}</b><small>${it.price.toFixed(2)} <span>${t('jd')}</span></small></div>`;
   }
   function renderSufra() {
     if (!sufraSteps) return;
-    sufraSteps.innerHTML = SUFRA.map((st, i) => `<div class="step ap"><div class="num"><b>${i + 1}</b><span>${t('sufra_' + st.key)}</span></div><div class="plates" role="list" tabindex="0" aria-label="${esc(t('sufra_' + st.key))}">${st.ids.map(plateHtml).join('')}</div></div>`).join('');
+    const shown = !!$('.step.in', sufraSteps);
+    sufraSteps.innerHTML = SUFRA.map((st) => `<div class="step ap${shown ? ' in' : ''}"><h3 class="step-name wrap">${esc(t('sufra_' + st.key))}</h3><div class="belt" tabindex="0" role="group" aria-label="${esc(t('sufra_' + st.key))}"><div class="plates" role="list">${st.ids.map((id) => plateHtml(id)).join('')}</div></div></div>`).join('');
+    buildBelts();
+    if (beltBtn) { beltBtn.hidden = !belts.length; beltBtn.setAttribute('aria-pressed', String(beltsPaused)); beltBtn.setAttribute('aria-label', t(beltsPaused ? 'belt_play' : 'belt_pause')); }
+  }
+  function buildBelts() {
+    belts = []; beltW = innerWidth;
+    if (reduce || !sufraSteps) return;
+    $$('.belt', sufraSteps).forEach((el, k) => {
+      const row = $('.plates', el), own = $$('.plate', row), st = SUFRA[k];
+      if (own.length < 2) return;
+      el.classList.add('on');
+      const pitch = own[1].offsetLeft - own[0].offsetLeft, setW = pitch * own.length;
+      if (!(pitch > 0)) { el.classList.remove('on'); return; }
+      // Enough copies of the row that the belt never shows its end.
+      const copies = Math.ceil(el.clientWidth / setW);
+      let more = ''; for (let c = 0; c < copies; c++) more += st.ids.map((id) => plateHtml(id, true)).join('');
+      row.insertAdjacentHTML('beforeend', more);
+      const dishes = $$('.dish', row), base = (innerWidth < 900 ? 20 : 30) * (k % 2 ? -1 : 1);
+      const b = { el, row, dishes, sc: dishes.map(() => 1), pitch, setW, half: dishes[0].offsetWidth / 2, x: k % 2 ? setW * .5 : 0, v: 0, auto: 0, base, hover: false, focus: false, px: null, down: null, drag: false, vel: 0, lx: 0, lt: 0 };
+      belts.push(b);
+      el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; b.down = { x: e.clientX, id: e.pointerId }; b.v = 0; b.vel = 0; });
+      el.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse') b.px = e.clientX - el.getBoundingClientRect().left;
+        if (!b.down || e.pointerId !== b.down.id) return;
+        if (!b.drag) {
+          if (Math.abs(e.clientX - b.down.x) < 6) return;
+          b.drag = true; el.classList.add('drag'); b.lx = e.clientX; b.lt = e.timeStamp;
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+          return;
+        }
+        const step = e.clientX - b.lx, ms = Math.max(1, e.timeStamp - b.lt);
+        b.x -= step; b.vel = b.vel * .55 + (-step / ms * 1000) * .45; b.lx = e.clientX; b.lt = e.timeStamp;
+      });
+      const up = (e) => {
+        if (!b.down) return;
+        if (b.drag) { b.v = e.type === 'pointerup' && e.timeStamp - b.lt < 90 ? Math.max(-2600, Math.min(2600, b.vel)) : 0; el.classList.remove('drag'); }
+        b.down = null; b.drag = false;
+      };
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { b.hover = true; b.px = e.clientX - el.getBoundingClientRect().left; } });
+      el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { b.hover = false; b.px = null; } });
+      el.addEventListener('dragstart', (e) => e.preventDefault());
+      // Keyboard: the belt stops while it has the focus ring, and the arrows move it by one plate.
+      el.addEventListener('focus', () => { b.focus = el.matches(':focus-visible'); });
+      el.addEventListener('blur', () => { b.focus = false; });
+      el.addEventListener('keydown', (e) => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); b.focus = true; b.v += (e.key === 'ArrowRight' ? 1 : -1) * pitch * 3.2; });
+    });
+    beltsGo();
+  }
+  function beltFrame(now) {
+    if (!beltsOn) return;
+    if (!beltsSeen || document.hidden || !belts.length) { beltsOn = false; return; }
+    const dt = Math.min(.05, (now - (beltLast || now)) / 1000); beltLast = now;
+    for (let n = 0; n < belts.length; n++) {
+      const b = belts[n];
+      const want = beltsPaused || b.hover || b.focus || b.drag ? 0 : b.base;
+      b.auto += (want - b.auto) * Math.min(1, dt * (want === 0 ? 9 : 4)); if (want === 0 && Math.abs(b.auto) < .6) b.auto = 0;   // it stops quickly and starts gently
+      if (!b.drag) { b.x += (b.auto + b.v) * dt; b.v *= Math.exp(-dt * 3.2); if (Math.abs(b.v) < 3) b.v = 0; }
+      b.x = ((b.x % b.setW) + b.setW) % b.setW;
+      b.row.style.transform = `translate3d(${(-b.x).toFixed(2)}px,0,0)`;
+      // The lens: each plate's size follows how near the pointer is to its centre, and eases toward it.
+      if (!fine) continue;
+      const reach = b.pitch * .82;
+      for (let i = 0; i < b.dishes.length; i++) {
+        let goal = 1;
+        if (b.px != null && !b.drag) { const d = (i * b.pitch + b.half - b.x - b.px) / reach; goal = 1 + .3 * Math.exp(-d * d); }
+        const cur = b.sc[i]; if (cur === goal) continue;
+        let next = cur + (goal - cur) * Math.min(1, dt * 12); if (Math.abs(goal - next) < .003) next = goal;
+        b.sc[i] = next; b.dishes[i].style.transform = next === 1 ? '' : `scale(${next.toFixed(4)})`;
+      }
+    }
+    requestAnimationFrame(beltFrame);
+  }
+  function beltsGo() { if (beltsOn || reduce || !belts.length || !beltsSeen || document.hidden) return; beltsOn = true; beltLast = 0; requestAnimationFrame(beltFrame); }
+  if (sufraSteps) {
+    if (hasIO) new IntersectionObserver((es) => es.forEach((e) => { beltsSeen = e.isIntersecting; if (beltsSeen) beltsGo(); }), { rootMargin: '80px 0px' }).observe(sufraSteps);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) beltsGo(); });
+    if (beltBtn) beltBtn.addEventListener('click', () => { beltsPaused = !beltsPaused; if (beltsPaused) belts.forEach((b) => { b.v = 0; }); beltBtn.setAttribute('aria-pressed', String(beltsPaused)); beltBtn.setAttribute('aria-label', t(beltsPaused ? 'belt_play' : 'belt_pause')); });
+    // A new window width means new plate sizes: the belts are laid out again.
+    let bT = 0; addEventListener('resize', () => { clearTimeout(bT); bT = setTimeout(() => { if (innerWidth !== beltW) { renderSufra(); watch(sufraSteps); } }, 220); });
+  }
+
+  // ---------- the embers under the hero: a low fire over the bed of coals. One small canvas, one shader: the flame is continuous noise that rises and thins (no drawn shapes).
+  // It is drawn at half size, about thirty times a second, and only while the band is on screen and the tab is in front. With Reduce Motion on it is one still frame.
+  // Without WebGL the coals and their glow stay as they are. ----------
+  const embers = $('#embers');
+  if (embers) {
+    const cv = $('canvas', embers);
+    let gl = null;
+    try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+    const VS = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
+    const FS = `precision mediump float;
+uniform vec2 r; uniform float t;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + vec2(17., 9.); a *= .5; } return s; }
+void main(){
+  vec2 uv = gl_FragCoord.xy / r;
+  float x = uv.x * r.x / r.y;                         // across the bed, measured in canvas heights
+  float base = .42;                                   // where the coals' surface sits in the canvas (from its foot)
+  float h = (uv.y - base) / (1. - base);              // height above the coals: 0 at their surface, 1 at the top of the canvas
+  float sway = sin(t * .5 + uv.y * 5. + x * 1.3) * .06;
+  float n = fbm(vec2(x * 2.6 + sway, uv.y * 1.3 - t * .8));
+  float n2 = fbm(vec2(x * 5.2 - 7. - sway * 2., uv.y * 2.4 - t * 1.3));
+  float amp = smoothstep(.28, .7, fbm(vec2(x * .7 + 3., t * .09)));   // where along the bed the fire is up now: tongues and gaps that wander
+  float f = (n * .65 + n2 * .35) * (.55 + .75 * amp) - max(h, 0.) * .9 - .12;
+  float a = smoothstep(0., .16, f);
+  a *= smoothstep(-.72, .1, h) * smoothstep(1., .8, uv.y);            // rooted in the coals, nothing at the canvas edges
+  vec3 col = mix(vec3(.86, .16, .06), vec3(1., .5, .08), smoothstep(0., .18, f));
+  col = mix(col, vec3(1., .8, .32), smoothstep(.22, .5, f));
+  a *= .8;
+  // Low down the fire adds its light to the coals (they glow through it); higher up it covers the ground behind it.
+  gl_FragColor = vec4(col * a, a * mix(.5, 1., smoothstep(-.1, .45, h)));
+}`;
+    let prog = null, uR = null, uT = null, seen = !hasIO, run = false, skip = false, t0 = 0;
+    function init() {
+      const mk = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null; };
+      const vs = mk(gl.VERTEX_SHADER, VS), fs = mk(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return false;
+      prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      uR = gl.getUniformLocation(prog, 'r'); uT = gl.getUniformLocation(prog, 't');
+      gl.clearColor(0, 0, 0, 0);
+      return true;
+    }
+    function size() {
+      const w = Math.max(2, Math.round(cv.clientWidth / 2)), h = Math.max(2, Math.round(cv.clientHeight / 2));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      gl.viewport(0, 0, w, h);
+    }
+    function draw(sec) { gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, sec); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    function frame(now) {
+      if (!run) return;
+      if (!seen || document.hidden) { run = false; return; }
+      skip = !skip; if (!skip) draw((now - t0) / 1000);
+      requestAnimationFrame(frame);
+    }
+    const go = () => { if (run || reduce || !prog || !seen || document.hidden) return; run = true; requestAnimationFrame(frame); };
+    if (gl && init()) {
+      embers.classList.add('fx');
+      t0 = performance.now() - 40000;
+      size(); draw(40);
+      cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); run = false; prog = null; embers.classList.remove('fx'); });
+      if (hasIO) new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; if (seen) { size(); go(); } }), { rootMargin: '60px 0px' }).observe(embers);
+      else go();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
+      let eT = 0; addEventListener('resize', () => { clearTimeout(eT); eT = setTimeout(() => { if (!prog) return; size(); if (!run) draw(40); }, 200); });
+    } else if (cv) cv.hidden = true;
+  }
+
+  // ---------- the magnet: under a mouse, a button or a link in the top bar leans toward the pointer and springs back when it leaves. One element at a time, eased every frame. ----------
+  if (fine && !reduce) {
+    const SEL = '.btn, .head-nav a, .lang, .soc, .x, .tab, .brand img';
+    const live = new Set(); let on = false, cur = null, cx = 0, cy = 0, pull = .28, cap = 12;
+    const tickM = () => {
+      live.forEach((m) => {
+        m.x += (m.tx - m.x) * .2; m.y += (m.ty - m.y) * .2;
+        if (m.el !== cur && Math.abs(m.x) < .05 && Math.abs(m.y) < .05) { m.el.style.translate = ''; live.delete(m); m.el._mag = null; return; }
+        m.el.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`;
+      });
+      if (live.size) requestAnimationFrame(tickM); else on = false;
+    };
+    const wake = () => { if (!on) { on = true; requestAnimationFrame(tickM); } };
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const el = e.target.closest ? e.target.closest(SEL) : null;
+      if (!el || el === cur) return;
+      if (cur && cur._mag) { cur._mag.tx = 0; cur._mag.ty = 0; }
+      cur = el;
+      const m = el._mag || (el._mag = { el, x: 0, y: 0, tx: 0, ty: 0 });
+      const r = el.getBoundingClientRect(); cx = r.left + r.width / 2 - m.x; cy = r.top + r.height / 2 - m.y;
+      pull = el.classList.contains('tab') ? .16 : .28; cap = el.classList.contains('tab') ? 6 : 12;
+      live.add(m); wake();
+    });
+    document.addEventListener('pointermove', (e) => {
+      if (!cur || !cur._mag) return;
+      const m = cur._mag;
+      m.tx = Math.max(-cap, Math.min(cap, (e.clientX - cx) * pull)); m.ty = Math.max(-cap, Math.min(cap, (e.clientY - cy) * pull));
+      wake();
+    }, { passive: true });
+    const let_go = (e) => { if (!cur) return; if (e.type === 'pointerout' && e.relatedTarget && cur.contains(e.relatedTarget)) return; if (cur._mag) { cur._mag.tx = 0; cur._mag.ty = 0; } cur = null; wake(); };
+    document.addEventListener('pointerout', let_go);
+    addEventListener('scroll', () => { if (cur) let_go({ type: 'scroll' }); }, { passive: true });
+  }
+
+  // ---------- Call rings: the handset shakes twice each time a Call button scrolls into view; on phones, when the hero's Call has scrolled away, the Call in the bottom bar takes it up.
+  // (Under a mouse it also rings while the pointer is on it: that part is CSS.) ----------
+  if (!reduce) {
+    const ringIt = (b) => { if (!b || b.offsetParent === null) return; b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); };
+    document.addEventListener('animationend', (e) => { if (e.animationName === 'ringing' && e.target.closest) { const b = e.target.closest('[data-call]'); if (b) b.classList.remove('ring'); } });
+    if (hasIO) {
+      const born = performance.now(), barCall = $('.bar [data-call]');
+      const ro = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) setTimeout(() => ringIt(e.target), performance.now() - born < 1500 ? 1700 : 120);
+        else if (e.boundingClientRect.top < 0 && performance.now() - born > 1500) ringIt(barCall);
+      }), { threshold: .9 });
+      $$('[data-call]').forEach((b) => { if (!b.closest('.bar') && !b.closest('.sheet')) ro.observe(b); });
+    }
   }
 
   // ---------- the hero film: the restaurant's own reel, from start to end and then again from the start (no sound). It plays only while the panel is on screen,
@@ -418,7 +663,7 @@
     const mp4 = vids[0].canPlayType('video/mp4; codecs="avc1.4d401e"');
     const load = (v) => { if (!v.src) v.src = `assets/video/${v.dataset.film}.${mp4 ? 'mp4' : 'webm'}`; };
     const playV = (v) => { if (reduce || !v) return; load(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-    const pin = !reduce && hasIO && !!(window.CSS && CSS.supports && CSS.supports('position', 'sticky') && CSS.supports('overflow', 'clip'));
+    const pin = !reduce && hasIO && canPin && CSS.supports('overflow', 'clip');
     fire.classList.add('fx'); if (pin) fire.classList.add('scene');
     fire.dataset.beat = '0';
     let beat = 0, near = false, swapT = 0, fanT = 0, headH = 72, tick = false;
@@ -515,8 +760,8 @@
     } else fire.classList.add('lit');
   }
 
-  // The page lights once it is ready: the hero's film starts and, on the home page, an ember jumps from the coal line to Call.
-  requestAnimationFrame(() => { body.classList.add('lit'); wakeMankal(); if (page === 'home') setTimeout(emberToCall, 3450); });
+  // The page lights once it is ready: the hero assembles, its film starts and the coal bar lights from end to end.
+  requestAnimationFrame(() => { body.classList.add('lit'); wakeMankal(); });
 
   applyLang();
   watch(document);
