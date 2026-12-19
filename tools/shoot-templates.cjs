@@ -217,7 +217,7 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           await strip('#inside', 11);
           // The band: joined (no gaps), with the two branch tours among the photos.
           const band = await page.evaluate(() => { const el = document.querySelector('#inside'); return { joined: el.classList.contains('joined'), gap: getComputedStyle(el.querySelector('.strip-row')).columnGap, films: Array.from(el.querySelectorAll('.tile:not([data-copy]) video')).map((v) => (v.dataset.src || '').replace(/^.*\//, '')), tall: Math.round(el.querySelector('.tile').getBoundingClientRect().height) }; });
-          if (!band.joined || parseFloat(band.gap) !== 0 || band.films.join() !== 'tour-1.mp4,tour-2.mp4' || band.tall < 250) bad(`the photo band ${JSON.stringify(band)}`);
+          if (!band.joined || parseFloat(band.gap) !== 0 || band.films.join() !== 'reel-8.mp4,reel-4.mp4' || band.tall < 250) bad(`the photo band ${JSON.stringify(band)}`);
         }
         if (p === 't2/franchise.html' || p === 't3/index.html') {
           // Franchising: four figures that count up to the facts once they are on screen, two graphs drawn from the same facts (nine bars that add up to the dishes, the years from 1985),

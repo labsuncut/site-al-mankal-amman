@@ -144,9 +144,10 @@ const FEED = [
   { reel: 'reel-2' }, { img: 'ig-04', code: 'DdQ76Tzxovx' }, { img: 'ig-05', code: 'DVlBc9dCIu4' }, { reel: 'reel-3' },
   { img: 'ig-06', code: 'DRKpwe6iAQn' }, { img: 'ig-07', code: 'DZm7xM_oPQN' }, { reel: 'reel-4' }, { img: 'ig-08', code: 'DcdTXxOR0Vu' },
   { img: 'ig-09', code: 'DV_N9u1iDQ6' }, { reel: 'reel-5' }, { img: 'ig-10', code: 'DbdL2qMIQ4Y' }, { img: 'ig-11', code: 'DQjJJmCiLkR' }, { img: 'ig-12', code: 'De1OK8WR32Y' },
-  // ig-13 to ig-31 and reels 6 to 8: a founder's second batch, 19 December 2026, newest post first.
+  // ig-13 to ig-31 and reels 6 and 8: a founder's second batch, 19 December 2026, newest post first. reel-7 (the family meal) is not in the strip: it ends on a price,
+  // and Saif asked for a site that shows and does not sell. Its files stay in the repo; a founder may put it back.
   { img: 'ig-13', code: 'DhIKwFDo65x' }, { img: 'ig-14', code: 'DhA-H8sRnh4' }, { reel: 'reel-6' }, { img: 'ig-15', code: 'Dg8JoZPRoCe' },
-  { img: 'ig-16', code: 'Dg2-f58xuaV' }, { img: 'ig-17', code: 'DgzvpLbxQ4e' }, { img: 'ig-18', code: 'DgaMzQcRydE' }, { reel: 'reel-7' },
+  { img: 'ig-16', code: 'Dg2-f58xuaV' }, { img: 'ig-17', code: 'DgzvpLbxQ4e' }, { img: 'ig-18', code: 'DgaMzQcRydE' },
   { img: 'ig-19', code: 'DgQANRlRDOr' }, { img: 'ig-20', code: 'DgKiSAVxC0s' }, { img: 'ig-21', code: 'DfMyQ55ROCy' }, { img: 'ig-22', code: 'DfHXa7oRomM' },
   { img: 'ig-23', code: 'DejEi5aRKBo' }, { img: 'ig-24', code: 'Degne0MxutS' }, { reel: 'reel-8' }, { img: 'ig-25', code: 'DeYp4pQRGca' },
   { img: 'ig-26', code: 'DeYpvcux2ZI' }, { img: 'ig-27', code: 'DeYpFWfxbVI' }, { img: 'ig-28', code: 'Dd_TyhiR0E4' }, { img: 'ig-29', code: 'Dd6L_mdRvfS' },
@@ -155,8 +156,9 @@ const FEED = [
 
 // Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
 // (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
-// A film is one of Al Mankal's two branch tours (its Instagram reels of 30 March 2025, sent by a founder on 19 December 2026), whole and without sound:
-// assets/video/<film>.mp4 with its first picture at assets/img/s/<film>.webp. CONFIRM with Al Mankal which tour shows Gardens and which shows Sweifieh; until then neither is named.
+// A film is one of Al Mankal's two branch tours (its Instagram reels of 30 March 2025; reel-4 was on the site already, reel-8 came from a founder on 19 December 2026):
+// assets/video/<film>.mp4 with its first picture at assets/img/s/<film>.webp, played in the band without sound. Template 1's Branches page shows the two tours in a part of its own
+// ("Take the tour"), so its band leaves the films out (strip.js); template 2's band keeps them. CONFIRM with Al Mankal which tour shows Gardens and which shows Sweifieh; until then neither is named.
 const INSIDE = [
   { img: 'storefront', w: 720, h: 800 }, { film: 'reel-8' }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
   { film: 'reel-4' }, { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }

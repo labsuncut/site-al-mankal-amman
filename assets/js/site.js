@@ -253,7 +253,7 @@
     }
   }
 
-  // ---------- maps: every branch has its own map (the Branches page's two cards, and the foot of every page). A map that waits (data-src) is fetched when it comes near
+  // ---------- maps: every branch has its own map on the Branches page's two cards (the foot has none). A map that waits (data-src) is fetched when it comes near
   // the screen, so a page never loads a map nobody scrolls to. Without this script the first map on the Branches page still loads and every Directions button works. ----------
   const lazyMaps = $$('iframe[data-src]');
   if (lazyMaps.length) {

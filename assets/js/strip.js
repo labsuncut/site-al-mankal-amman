@@ -178,8 +178,10 @@
       reels(el);
     } else if (kind === 'inside' && typeof INSIDE !== 'undefined') {
       el.classList.add('joined');
-      row.innerHTML = INSIDE.map((f) => {
-        // A walk through a branch (the restaurant's own film, saved without sound): it plays while most of it is on screen, and a tap stops or starts it.
+      // A page that shows the two tours in a part of their own (.tour-films, template 1's Branches page) keeps them out of the band, so no film is on one page twice.
+      const list = document.querySelector('.tour-films') ? INSIDE.filter((f) => !f.film) : INSIDE;
+      row.innerHTML = list.map((f) => {
+        // A walk through a branch (the restaurant's own film, played here without sound): it plays while most of it is on screen, and a tap stops or starts it.
         if (f.film) {
           return `<figure class="tile reel" style="background-image:url('${BASE}img/s/${f.film}.webp')"><video playsinline muted loop preload="none" poster="${BASE}img/s/${f.film}.webp" data-src="${BASE}video/${f.film}.mp4" ${label('inside_film')}></video>`
             + `<button class="reel-play" type="button" tabindex="-1" ${label('reels_play')}>${PLAY}</button></figure>`;
