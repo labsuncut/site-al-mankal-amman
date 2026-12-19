@@ -237,9 +237,9 @@
   stripUp($('#feed'), 'feed', 34);
   stripUp($('#inside'), 'inside', 26);
 
-  // ---------- the tour (Branches page): Al Mankal's two walk-through films. Each plays without sound while most of it is on screen and stops when it leaves;
+  // ---------- the tours (Branches page): each branch card's walk-through film. Each plays without sound while most of it is on screen and stops when it leaves;
   // the buttons are the reels' own (strip.js): a tap stops or plays, the speaker turns that film's sound on, one at a time. With Reduce Motion on, or Save-Data, a film waits for a tap. ----------
-  const tour = $('.tour-films');
+  const tour = $('.find-body');
   if (tour && window.Strip) {
     Strip.reels(tour);
     const calm = reduce || !!(navigator.connection && navigator.connection.saveData);
@@ -249,7 +249,7 @@
         if (e.intersectionRatio >= .6) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.muted = !fig.classList.contains('sound'); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
         else if (e.intersectionRatio < .15 && !v.paused) { v.pause(); if (fig.classList.contains('sound')) { fig.classList.remove('sound'); v.muted = true; const sb = fig.querySelector('.reel-sound'); if (sb) sb.setAttribute('aria-pressed', 'false'); } }
       }), { threshold: [0, .15, .6, 1] });
-      $$('.tour-film', tour).forEach((f) => io.observe(f));
+      $$('.place-tour', tour).forEach((f) => io.observe(f));
     }
   }
 
@@ -469,7 +469,7 @@
       const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
       const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
         const a = hash(xi, yi), b2 = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b2 - a) * u + (c - a) * v + (a - b2 - c + d) * u * v; };
-      let job = 0, floors = [], flares = [], spark = null, tongues = [], fires = [], flames = [], heatAir = [];
+      let job = 0, floors = [], flares = [], spark = null, tongues = [], fires = [], flames = [], heatAir = [], tongues2 = [], fcv = null, fcx = null;
       // ---- The mankal itself: the coals lie in a steel trough. Its back wall stands behind them, its front wall hides the foot of the pile, with a row of air vents
       // that glow with the fire inside, and a grate of rods runs across the top for the skewers. All drawn once; only the vents' glow changes from frame to frame.
       let steel = null;
@@ -485,12 +485,14 @@
         b.fillStyle = gr; b.fillRect(0, backTop - lip * .6, W, lip * 1.6);
         // The grate: rods across the trough, thin at the back and heavier at the front, dark on top and lit from the fire underneath.
         const [gc, g] = lay();
-        [.1, .34, .6].forEach((at) => {
-          const y = top + deep * at, th = Math.max(3, deep * (.018 + at * .035));
-          let rg = g.createLinearGradient(0, y - th / 2, 0, y + th / 2); rg.addColorStop(0, '#9C938C'); rg.addColorStop(.25, '#4A433E'); rg.addColorStop(.6, '#231E1B'); rg.addColorStop(1, '#D4642A');
+        // Many thin rods close together, as on a real grill: further apart and heavier toward the front, where they are nearer.
+        for (let at = .04; at < .72;) {
+          const y = top + deep * at, th = Math.max(2, deep * (.011 + at * .02));
+          const rg = g.createLinearGradient(0, y - th / 2, 0, y + th / 2); rg.addColorStop(0, '#7A726C'); rg.addColorStop(.25, '#2E2926'); rg.addColorStop(.7, '#141110'); rg.addColorStop(1, '#C8581E');
           g.fillStyle = rg; g.fillRect(0, y - th / 2, W, th);
-          g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y + th / 2, W, Math.max(1, th * .35));   // its shadow on the coals
-        });
+          g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, y + th / 2, W, Math.max(1, th * .5));
+          at += .075 + at * .09;
+        }
         // The front wall: a steel plate with a rolled rim, hot along its top edge, darker toward the foot, and a row of vents.
         const [fc, f] = lay();
         gr = f.createLinearGradient(0, wallTop, 0, wallBot);
@@ -536,7 +538,7 @@
         for (let y = y0; y < y1 + deep * .3;) {
           const d = dAt(y), sz = deep * (.09 + .3 * Math.pow(d, 1.25));
           for (let x = -sz * R(); x < W + sz; x += sz * (.66 + R() * .7)) { const k = .62 + R() * .85;
-            pts.push({ x: x + (R() - .5) * sz * .5, y: y + (R() - .5) * sz * .4, s: sz * k, d, sq: 1.75 - .6 * d, ash: .25 + R() * .75, crack: R(), sw: .5 + R() * 1.2, h: [R(), R(), R()], front: y > top + deep * .1 }); }
+            pts.push({ x: x + (R() - .5) * sz * .5, y: y + (R() - .5) * sz * .4, s: sz * k, d, sq: 1.75 - .6 * d, ash: .25 + R() * .75, crack: R(), sw: .5 + R() * 1.2, h: [R(), R(), R()], hot: R(), front: y > top + deep * .1 }); }
           y += sz * (.5 + .2 * d);
         }
         gs = deep * .2; gx = Math.ceil(W / gs) + 2; gy = Math.ceil((y1 - y0 + deep * .5) / gs) + 2;
@@ -583,9 +585,18 @@
             const nn = vnoise(x * .2, y * .2 * c.sq) * .6 + vnoise(x * .6, y * .6 * c.sq) * .4;
             const scale = Math.abs(vnoise(x * .28 + c.x, y * .28 * c.sq + c.y) - .5), scaleLine = scale < .045 ? 1 - scale / .045 : 0;
             const ash = Math.max(0, nn - .42) * 2.4 * c.ash * sky;
-            let k = Math.min(1, sky * .62 * ao + ash * .85) * (1 - scaleLine * .55);
-            let r = 22 + 120 * k, g = 17 + 111 * k, bl = 14 + 104 * k;
+            let k = Math.min(1, sky * .7 * ao + ash * 1.1) * (1 - scaleLine * .55);
+            let r = 22 + 150 * k, g = 17 + 140 * k, bl = 14 + 132 * k;
             r *= ao; g *= ao; bl *= ao;
+            // Most lumps burn right through (as on a real mankal): orange to gold at their heart, deep red at their edges, veined with grey-white ash where the skin
+            // has cracked; the rest are cooler, grey and white with ash.
+            if (c.hot > .5) {
+              const ht = Math.min(1, (c.hot - .5) / .4), I = Math.max(0, Math.min(1, (.3 + .9 * hgt) * (.6 + .5 * ht) * (.55 + .5 * nn) * (1 - scaleLine * .6)));
+              let er = 150 + 105 * Math.min(1, I * 1.6), eg = 26 + 196 * Math.pow(I, 2.1), eb = 6 + 90 * Math.pow(I, 4.5);
+              const veil = Math.min(1, ash * .35 + scaleLine * .55) * (1 - I * .6);
+              er = er * (1 - veil) + 150 * veil; eg = eg * (1 - veil) + 136 * veil; eb = eb * (1 - veil) + 126 * veil;
+              const m = Math.pow(edgeK, .6) * ht; r = r * (1 - m) + er * m * ao; g = g * (1 - m) + eg * m * ao; bl = bl * (1 - m) + eb * m * ao;
+            }
             // The back of the bed is seen through the heat: darker, redder, softer.
             const haze = Math.pow(1 - c.d, 1.6) * .62;
             r = r * (1 - haze) + 96 * haze; g = g * (1 - haze) + 28 * haze; bl = bl * (1 - haze) + 14 * haze;
@@ -594,7 +605,7 @@
             const seam = Math.exp(-Math.pow(e / (s2 * .05 * c.sw), 2)) * (.55 + .45 * Math.min(1, Math.max(0, ny + .6)));
             const under = fire * (1 - hgt * .6) * Math.max(0, Math.min(1, ny * 1.4 + .2));
             const cr = c.crack > .5 && hgt > .3 ? Math.max(0, 1 - Math.abs(vnoise(x * .08 + c.x, y * .08 * c.sq + c.y) - .5) / .03) * (c.crack - .5) * 2 : 0;
-            const glowBase = seam * .85 + under * .7 + cr * .7 + scaleLine * fire * .5;
+            const glowBase = seam * .85 + under * .7 + cr * .7 + scaleLine * fire * .5 + (c.hot > .5 ? hgt * .55 * Math.min(1, (c.hot - .5) / .4) : 0);
             for (let v = 0; v < 3; v++) {
               const I = Math.min(1, glowBase * (.06 + 1.1 * c.h[v] * c.h[v]) * (1 - haze * .4)) * alpha;
               if (I < .01) continue;
@@ -608,8 +619,14 @@
         base = { c: bc, y: y0, h: y1 - y0 }; heats = hc.map((c, v) => ({ c, per: [5.3, 7.1, 6.2][v], ph: [0, 2.4, 4.1][v] })); floors = fc;
         lumps = pts.filter((p) => p.front); spark = spark || glowSprite(); tongues = tongues.length ? tongues : flameSprites();
         steel = mankal(R);
-        // The fires: a few small ones along the bed (one for about every 1.7 bed-depths of width), each where a seam runs hot, burning up and down at its own pace.
-        fires = []; for (let i = 0, m = Math.max(2, Math.round(W / (deep * 1.7))); i < m; i++) fires.push({ x: (i + .25 + R() * .5) * W / m, y: top + deep * (.22 + R() * .2), w: deep * (.2 + R() * .16), h: deep * (.75 + R() * .55), per: 2.6 + R() * 3.4, ph: R() * TAU, per2: 7 + R() * 8, ph2: R() * TAU, acc: 0 });
+        // The fire: low and calm, spread over the whole bed (Basha, 19 December 2026: "make the fire spread, not like a candle, low calm nice animated fire").
+        // Many small sources at every depth of the bed, close enough that their flames run together into one low sheet; smaller and dimmer toward the back.
+        fires = [];
+        for (let i = 0, m = Math.max(5, Math.round(W / (deep * .3))); i < m; i++) {
+          const d = R(), y = top + deep * (.18 + d * .5), sz = .55 + d * .6;
+          fires.push({ x: (i + R()) * W / m, y, d, w: deep * (.09 + R() * .06) * sz, h: deep * (.2 + R() * .14) * sz, per: 4 + R() * 5, ph: R() * TAU, per2: 9 + R() * 9, ph2: R() * TAU, acc: R() });
+        }
+        fires.sort((p, q) => p.y - q.y);
         flames = [];
         if (done) done();
         };
@@ -667,22 +684,37 @@
         wind += (windTo - wind) * dt / 1.8;
         // The small fires: tongues of light born in the coals that rise, lean with the air, narrow and cool from white-gold to red before they vanish.
         // Each fire breathes (two slow waves), so one dies down while another catches. Drawn as added light, so where they overlap they burn brighter.
+        // The fire: low, calm, spread over the whole bed. Each flame is a ribbon of light born in the coals that rises, sways, curls at its tip and fades;
+        // it is wide and gold at its root and thin and red at its tip, and see-through, so where flames cross they burn brighter. They come from every depth of the
+        // bed and the grate's rods are drawn over them, as the flames come up through the grill.
         fires.forEach((f) => {
-          const life = Math.max(0, .5 + .5 * Math.sin(t0 * TAU / f.per + f.ph)) * (.55 + .45 * Math.sin(t0 * TAU / f.per2 + f.ph2)), k = .25 + .75 * life;
-          f.k = k; f.acc += dt * 95 * k;
-          while (f.acc >= 1) { f.acc -= 1; const sp = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-            flames.push({ f, x: f.x + sp * f.w, y: f.y + rnd(-2, 4), dx: -sp * f.w * .9, life: 0, max: rnd(.5, .95) * (.7 + .3 * k), s: f.w * rnd(.6, 1) * (1 - Math.abs(sp) * .35), ph: rnd(0, TAU), up: f.h * k * rnd(.75, 1.2) }); }
+          f.acc += dt * (.7 + .45 * Math.sin(t0 * TAU / f.per + f.ph));
+          while (f.acc >= 1) { f.acc -= 1; tongues2.push({ x: f.x + rnd(-f.w, f.w), y: f.y + rnd(0, deep * .04), w: f.w * rnd(.6, 1), h: f.h * rnd(1.2, 2), life: 0, max: rnd(1.6, 2.8), ph: rnd(0, TAU), lean: rnd(-.35, .35), d: f.d }); }
         });
-        cx.globalCompositeOperation = 'lighter';
-        for (let i = flames.length - 1; i >= 0; i--) {
-          const p = flames[i]; p.life += dt;
-          const u = p.life / p.max; if (u >= 1) { flames.splice(i, 1); continue; }
-          const ease = 1 - (1 - u) * (1 - u), x = p.x + p.dx * ease + Math.sin(now * .006 + p.ph + u * 5) * p.s * .18 * u + wind * u * .5, y = p.y - p.up * ease;
-          const sz = p.s * (1 - u * .78), col = u < .06 ? 0 : u < .3 ? 1 : u < .62 ? 2 : 3, a = (u < .1 ? u / .1 : 1 - (u - .1) / .9) * (col ? .42 : .3);
-          cx.globalAlpha = a; cx.drawImage(tongues[col], x - sz * .6, y - sz * 1.5, sz * 1.2, sz * 3);
+        // The flames are drawn on a canvas a third the size and then laid over the bed at full size: the scaling softens their edges the way real flame is soft.
+        if (!fcv) { fcv = document.createElement('canvas'); fcx = fcv.getContext('2d'); }
+        const FS = 3, fw = Math.ceil(W / FS), fh = Math.ceil(H / FS);
+        if (fcv.width !== fw || fcv.height !== fh) { fcv.width = fw; fcv.height = fh; }
+        fcx.setTransform(1 / FS, 0, 0, 1 / FS, 0, 0); fcx.clearRect(0, 0, W, H); fcx.globalCompositeOperation = 'lighter';
+        for (let i = tongues2.length - 1; i >= 0; i--) {
+          const q = tongues2[i]; q.life += dt; const u = q.life / q.max; if (u >= 1) { tongues2.splice(i, 1); continue; }
+          const grow = Math.sin(Math.min(1, u * 1.6) * Math.PI / 2), fade = u < .7 ? 1 : 1 - (u - .7) / .3, H2 = q.h * grow, N = 12, L = [], Rr = [];
+          for (let k2 = 0; k2 <= N; k2++) {
+            const sN = k2 / N, cxp = q.x + (Math.sin(sN * 2.6 + t0 * 1.4 + q.ph) * q.w * .55 * sN * sN + q.lean * H2 * sN + wind * sN * .4), cyp = q.y - H2 * sN;
+            // A teardrop: round at the root, fullest a quarter of the way up, drawn to a point at the tip.
+            const wd = q.w * Math.pow(Math.sin(Math.PI * Math.min(1, sN * .9 + .1)), .7) * Math.pow(1 - sN, .45);
+            L.push([cxp - wd, cyp]); Rr.push([cxp + wd, cyp]);
+          }
+          fcx.beginPath(); fcx.moveTo(L[0][0], L[0][1]); for (let k2 = 1; k2 <= N; k2++) fcx.lineTo(L[k2][0], L[k2][1]); for (let k2 = N; k2 >= 0; k2--) fcx.lineTo(Rr[k2][0], Rr[k2][1]); fcx.closePath();
+          const gr = fcx.createLinearGradient(0, q.y, 0, q.y - H2), al = .72 * fade * (.65 + .35 * q.d);
+          gr.addColorStop(0, `rgba(255,206,96,${al})`); gr.addColorStop(.3, `rgba(255,150,40,${al})`); gr.addColorStop(.65, `rgba(238,84,22,${al * .7})`); gr.addColorStop(1, 'rgba(190,40,12,0)');
+          fcx.fillStyle = gr; fcx.fill();
+          fcx.globalAlpha = .25 * fade * grow; fcx.drawImage(spark, q.x - q.w * 2.4, q.y - H2 * .6 - q.w, q.w * 4.8, H2 * .6 + q.w * 2); fcx.globalAlpha = 1;   // its glow
         }
+        cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = 1; cx.drawImage(fcv, 0, 0, W, H);
+        if (steel) { cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1; cx.drawImage(steel.grate, 0, 0, W, H); cx.globalCompositeOperation = 'lighter'; }
         // The heat off the fires: warm air rising and spreading above each one, faint, the way the air shivers over a grill.
-        fires.forEach((f) => { if (Math.random() < dt * 1.6 * f.k) heatAir.push({ x: f.x + rnd(-f.w, f.w), y: f.y - f.h * .5, r: f.w * rnd(1.4, 2.2), life: 0, max: rnd(1.6, 2.6), ph: rnd(0, TAU) }); });
+        fires.forEach((f) => { if (Math.random() < dt * .35 * f.k) heatAir.push({ x: f.x + rnd(-f.w, f.w), y: f.y - f.h * .5, r: f.w * rnd(1.4, 2.2), life: 0, max: rnd(1.6, 2.6), ph: rnd(0, TAU) }); });
         for (let i = heatAir.length - 1; i >= 0; i--) {
           const h = heatAir[i]; h.life += dt; const u = h.life / h.max; if (u >= 1) { heatAir.splice(i, 1); continue; }
           const r = h.r * (1 + u * .7), hy = h.y - u * deep * .3, over = Math.max(0, Math.min(1, (hy - (top - deep * .35)) / (deep * .35)));

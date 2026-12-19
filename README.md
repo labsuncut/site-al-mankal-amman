@@ -48,4 +48,4 @@ Saif asked for three templates to choose from (a founder's note of 18 December 2
 
 ## At launch
 
-Remove the `noindex` meta tags, the `X-Robots-Tag` line in `_headers` and the `Disallow` in `robots.txt`; point `sitemap.xml` and `robots.txt` at `almankal.com`; redirect the old store addresses (the legacy URL inventory in the project files); add `og:image`; fill `HOURS`; replace the hero and dish photos with the restaurant's own where they are still missing.
+Remove the `noindex` meta tags, the `X-Robots-Tag` line in `_headers` and the `Disallow` in `robots.txt`; point `sitemap.xml` and `robots.txt` at `almankal.com`; redirect the old store addresses (the legacy URL inventory in the project files); add `og:image`; the structured data on `branches.html` (the two branches and their tour films) already uses `https://almankal.com`, so keep that domain or change it there; fill `HOURS`; replace the hero and dish photos with the restaurant's own where they are still missing.

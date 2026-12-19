@@ -178,8 +178,8 @@
       reels(el);
     } else if (kind === 'inside' && typeof INSIDE !== 'undefined') {
       el.classList.add('joined');
-      // A page that shows the two tours in a part of their own (.tour-films, template 1's Branches page) keeps them out of the band, so no film is on one page twice.
-      const list = document.querySelector('.tour-films') ? INSIDE.filter((f) => !f.film) : INSIDE;
+      // A page that already shows the two tours (template 1's Branches page, in each branch's card: .place-tour) keeps them out of the band, so no film is on one page twice.
+      const list = document.querySelector('.place-tour') ? INSIDE.filter((f) => !f.film) : INSIDE;
       row.innerHTML = list.map((f) => {
         // A walk through a branch (the restaurant's own film, played here without sound): it plays while most of it is on screen, and a tap stops or starts it.
         if (f.film) {

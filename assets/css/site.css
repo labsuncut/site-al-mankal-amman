@@ -623,6 +623,8 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
    chose which one it showed; a founder asked for a map for each branch.) On a phone the cards stack and a tap on a map opens that branch in Google Maps, so a thumb
    that scrolls the page never gets caught inside a map; under a mouse the map itself can be moved. On a laptop the two cards stand side by side. */
 .find { --ith: clamp(270px, 76vw, 360px); background: var(--yellow); padding: 18px 0 0; }
+/* On the Branches page the photo band is the last thing before the melt into the foot: a margin of yellow under it, so the band's edge never sits on the melt. */
+body[data-page="branches"] .find { padding-bottom: clamp(26px, 3.2vw, 40px); }
 .find-head { display: grid; gap: 6px; }
 .find-head h1 { font-size: clamp(2.2rem, 1.2rem + 4.4vw, 4.4rem); }
 .find .big-call { margin: 0; color: #3D2F10; }
@@ -653,30 +655,26 @@ html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .b
 .inside-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
 .inside-head h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); }
 .find .strip { --th: var(--ith); }
-/* The fourth compartment: the tour. Two walk-through films side by side, each a tall frame with its caption under it (the reel controls are the feed's own). */
-.find-tour { margin-top: 26px; padding-top: 22px; background: linear-gradient(90deg, rgba(36, 27, 21, 0) 0, rgba(36, 27, 21, .16) 16px, rgba(36, 27, 21, .16) calc(100% - 16px), rgba(36, 27, 21, 0) 100%) top / 100% 2px no-repeat; }
-.tour-grid { display: grid; gap: 14px; }
-.tour-head h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); }
-.tour-head p { margin: 6px 0 0; max-width: 34ch; font-size: clamp(1.02rem, .96rem + .3vw, 1.18rem); }
-.tour-films { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tile.reel.tour-film { width: auto; height: auto; margin: 0; overflow: visible; border-radius: 0; background: none; }
-.tour-frame { position: relative; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: var(--char) 50% / cover no-repeat; }
-.tour-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tour-film figcaption { margin-top: 8px; line-height: 1.25; }
-.tour-film figcaption b { display: block; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.25rem, 1.05rem + .8vw, 1.7rem); line-height: 1.05; }
-.tour-film figcaption span { display: block; margin-top: 3px; font-weight: 500; font-size: clamp(.95rem, .9rem + .25vw, 1.06rem); }
-@media (min-width: 760px) {
-  .tour-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px; }
-  .tour-films { grid-template-columns: repeat(2, clamp(200px, 21vw, 300px)); gap: 20px; }
-}
+/* Each branch card: its walk-through film beside its map, one height, the film's own 9:16 shape fixing its width. A small "Tour" tag sits on the film. */
+.place-media { --mh: clamp(280px, 46svh, 430px); display: flex; gap: 8px; flex: none; height: var(--mh); }
+.place { justify-content: space-between; }
+.place-media .place-map { flex: 1 1 auto; min-height: 0; }
+.tile.reel.place-tour { flex: none; width: calc(var(--mh) * .5625); height: 100%; border-radius: 19px; }
+.tour-chip { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 11px; border-radius: 999px; background: rgba(26, 20, 16, .62); color: #fff; font-weight: 700; font-size: .82rem; letter-spacing: .02em; pointer-events: none; }
+html[dir="rtl"] .tour-chip { left: auto; right: 10px; }
+html[dir="rtl"] .reel-sound { right: auto; left: 8px; }
+.place address.addr { font-style: normal; }
+/* A phone: the film and the map share the card half and half; the film keeps its 9:16 shape and the map takes its height. */
+@media (max-width: 699px) { .place-media { display: grid; grid-template-columns: 1fr 1fr; height: auto; } .tile.reel.place-tour { width: auto; height: auto; aspect-ratio: 9 / 16; } }
 @media (hover: hover) and (pointer: fine) { .go:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--teal); } }
 @media (min-width: 700px) { .find-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
 @media (min-width: 1000px) {
   .find { --ith: clamp(260px, 36svh, 400px); padding-top: 24px; }
   .find-head { grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
   .find .big-call { flex-direction: column; align-items: flex-end; gap: 2px; }
-  /* The two cards and the title fill the first screen; the band of photos starts at its foot and carries on below. */
-  .find-body { gap: 22px; min-height: clamp(376px, calc(100svh - var(--head) - 24px - 7rem - 18px - 26px - 22px - 3.2rem - 120px), 560px); }
+  /* The two cards take what is left of the screen after the header, the title row and the photo strip, so the whole page is one screen on a laptop. */
+  .find-body { gap: 22px; }
+  .place-media { --mh: clamp(320px, 50svh, 500px); }
   .place { padding: 10px; }
   .place-map { min-height: 0; }
   .place-row { padding: 14px 14px 8px 16px; }

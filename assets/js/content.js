@@ -224,10 +224,9 @@ const TEXT = {
     br_gardens: 'Gardens', br_gardens_addr: 'Wasfi Al Tal Street',
     br_sweifieh: 'Sweifieh', br_sweifieh_addr: 'Ali Al Sarayreh Street',
     br_dir: 'Directions', br_all: 'All branch details', br_inside: 'Inside Al Mankal',
-    // The branch tour (Branches page): Al Mankal's own two walk-through films. Which is which: a founder's word, 19 December 2026 (DH019FTsqHT is Sweifieh, the other Gardens). DRAFT words.
-    br_tour: 'Take the tour', br_tour_lead: 'Walk through Al Mankal before you come: the door, the hall, the tables.', br_tour_aria: 'Tours of the two branches',
-    tour_sweifieh: 'Two floors and a spiral stair', tour_gardens: 'One long, bright hall', tour_play: 'Play the tour',
-    tour_sweifieh_a: 'A tour of the Sweifieh branch', tour_gardens_a: 'A tour of the Gardens branch',
+    // The branch tours (in each branch's card). Which film is which: a founder's word, 19 December 2026 (DH019FTsqHT is Sweifieh, the other Gardens).
+    tour_chip: 'Tour', tour_play: 'Play the tour', tour_sweifieh_a: 'A tour of the Sweifieh branch', tour_gardens_a: 'A tour of the Gardens branch',
+    br_gardens_full: 'Wasfi Al Tal Street, Amman', br_sweifieh_full: 'Ali Al Sarayreh Street, Sweifieh, Amman',
     hours_tbc: 'Opening hours: to confirm', open_now: 'Open now · until {t}', closed_now: 'Closed now · opens {t}',
 
     st_eyebrow: 'The story', st_title: 'Grilling for Amman',
@@ -348,9 +347,8 @@ const TEXT = {
     br_gardens: 'الجاردنز', br_gardens_addr: 'شارع وصفي التل',
     br_sweifieh: 'الصويفية', br_sweifieh_addr: 'شارع علي الصرايرة',
     br_dir: 'الاتجاهات', br_all: 'تفاصيل الفروع', br_inside: 'جوّا المنقل',
-    br_tour: 'خذ جولة', br_tour_lead: 'تجوّل بالمنقل قبل ما تيجي: الباب، الصالة، والطاولات.', br_tour_aria: 'جولة بالفرعين',
-    tour_sweifieh: 'طابقين ودرج حلزوني', tour_gardens: 'صالة وحدة طويلة ومنوّرة', tour_play: 'شغّل الجولة',
-    tour_sweifieh_a: 'جولة بفرع الصويفية', tour_gardens_a: 'جولة بفرع الجاردنز',
+    tour_chip: 'جولة', tour_play: 'شغّل الجولة', tour_sweifieh_a: 'جولة بفرع الصويفية', tour_gardens_a: 'جولة بفرع الجاردنز',
+    br_gardens_full: 'شارع وصفي التل، عمّان', br_sweifieh_full: 'شارع علي الصرايرة، الصويفية، عمّان',
     hours_tbc: 'مواعيد الدوام: قيد التأكيد', open_now: 'مفتوح هلأ · لحد {t}', closed_now: 'مسكّر هلأ · بيفتح {t}',
 
     st_eyebrow: 'القصة', st_title: 'نشوي لأهل عمّان',
