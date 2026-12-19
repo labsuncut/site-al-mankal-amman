@@ -469,7 +469,10 @@
       const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
       const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
         const a = hash(xi, yi), b2 = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b2 - a) * u + (c - a) * v + (a - b2 - c + d) * u * v; };
-      let job = 0, floors = [], flares = [], spark = null;
+      let job = 0, floors = [], flares = [], spark = null, tongues = [], fires = [], flames = [], heatAir = [];
+      // The flame's colours from its root to its tip: white-gold, gold, orange, red. Each is a soft round light, stretched upward when drawn.
+      const flameSprites = () => [[255, 244, 200], [255, 196, 80], [255, 128, 34], [214, 58, 18]].map(([r, g, b]) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), rg = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        rg.addColorStop(0, `rgba(${r},${g},${b},1)`); rg.addColorStop(.4, `rgba(${r},${g},${b},.55)`); rg.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = rg; x.fillRect(0, 0, 64, 64); return c; });
       // A soft round glow, drawn once and reused for the flare-ups and the heat over the bed.
       const glowSprite = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
         rg.addColorStop(0, 'rgba(255,214,130,.95)'); rg.addColorStop(.25, 'rgba(255,140,44,.6)'); rg.addColorStop(.6, 'rgba(220,70,24,.18)'); rg.addColorStop(1, 'rgba(200,60,20,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128); return c; };
@@ -555,7 +558,10 @@
         if (py < bh) { requestAnimationFrame(rows); return; }
         bc.getContext('2d').putImageData(bd, 0, 0); hc.forEach((c, v) => c.getContext('2d').putImageData(hd[v], 0, 0)); fc.forEach((c, v) => c.getContext('2d').putImageData(fd[v], 0, 0));
         base = { c: bc, y: y0, h: y1 - y0 }; heats = hc.map((c, v) => ({ c, per: [5.3, 7.1, 6.2][v], ph: [0, 2.4, 4.1][v] })); floors = fc;
-        lumps = pts.filter((p) => p.front); spark = spark || glowSprite();
+        lumps = pts.filter((p) => p.front); spark = spark || glowSprite(); tongues = tongues.length ? tongues : flameSprites();
+        // The fires: a few small ones along the bed (one for about every 1.7 bed-depths of width), each where a seam runs hot, burning up and down at its own pace.
+        fires = []; for (let i = 0, m = Math.max(2, Math.round(W / (deep * 1.7))); i < m; i++) fires.push({ x: (i + .25 + R() * .5) * W / m, y: top + deep * (.22 + R() * .2), w: deep * (.2 + R() * .16), h: deep * (.75 + R() * .55), per: 2.6 + R() * 3.4, ph: R() * TAU, per2: 7 + R() * 8, ph2: R() * TAU, acc: 0 });
+        flames = [];
         if (done) done();
         };
         rows();
@@ -598,6 +604,31 @@
         paint(t0);
         if (Math.random() < dt / 2.6) windTo = rnd(-14, 14);
         wind += (windTo - wind) * dt / 1.8;
+        // The small fires: tongues of light born in the coals that rise, lean with the air, narrow and cool from white-gold to red before they vanish.
+        // Each fire breathes (two slow waves), so one dies down while another catches. Drawn as added light, so where they overlap they burn brighter.
+        fires.forEach((f) => {
+          const life = Math.max(0, .5 + .5 * Math.sin(t0 * TAU / f.per + f.ph)) * (.55 + .45 * Math.sin(t0 * TAU / f.per2 + f.ph2)), k = .25 + .75 * life;
+          f.k = k; f.acc += dt * 95 * k;
+          while (f.acc >= 1) { f.acc -= 1; const sp = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+            flames.push({ f, x: f.x + sp * f.w, y: f.y + rnd(-2, 4), dx: -sp * f.w * .9, life: 0, max: rnd(.5, .95) * (.7 + .3 * k), s: f.w * rnd(.6, 1) * (1 - Math.abs(sp) * .35), ph: rnd(0, TAU), up: f.h * k * rnd(.75, 1.2) }); }
+        });
+        cx.globalCompositeOperation = 'lighter';
+        for (let i = flames.length - 1; i >= 0; i--) {
+          const p = flames[i]; p.life += dt;
+          const u = p.life / p.max; if (u >= 1) { flames.splice(i, 1); continue; }
+          const ease = 1 - (1 - u) * (1 - u), x = p.x + p.dx * ease + Math.sin(now * .006 + p.ph + u * 5) * p.s * .18 * u + wind * u * .5, y = p.y - p.up * ease;
+          const sz = p.s * (1 - u * .78), col = u < .06 ? 0 : u < .3 ? 1 : u < .62 ? 2 : 3, a = (u < .1 ? u / .1 : 1 - (u - .1) / .9) * (col ? .42 : .3);
+          cx.globalAlpha = a; cx.drawImage(tongues[col], x - sz * .6, y - sz * 1.5, sz * 1.2, sz * 3);
+        }
+        // The heat off the fires: warm air rising and spreading above each one, faint, the way the air shivers over a grill.
+        fires.forEach((f) => { if (Math.random() < dt * 1.6 * f.k) heatAir.push({ x: f.x + rnd(-f.w, f.w), y: f.y - f.h * .5, r: f.w * rnd(1.4, 2.2), life: 0, max: rnd(1.6, 2.6), ph: rnd(0, TAU) }); });
+        for (let i = heatAir.length - 1; i >= 0; i--) {
+          const h = heatAir[i]; h.life += dt; const u = h.life / h.max; if (u >= 1) { heatAir.splice(i, 1); continue; }
+          const r = h.r * (1 + u * .7), hy = h.y - u * deep * .3, over = Math.max(0, Math.min(1, (hy - (top - deep * .35)) / (deep * .35)));
+          cx.globalAlpha = Math.sin(u * Math.PI) * .16 * over;   // it fades before it reaches the yellow, so it never stains it
+          cx.drawImage(spark, h.x + Math.sin(now * .002 + h.ph) * r * .2 - r, hy - r * .45, r * 2, r * .9);
+        }
+        cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
         let n = W / 190 * dt; while (n > 0) { if (n >= 1 || Math.random() < n) sparks.push(born()); n -= 1; }
         for (let i = sparks.length - 1; i >= 0; i--) {
           const e = sparks[i]; e.life += dt;
