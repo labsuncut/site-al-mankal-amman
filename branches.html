@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=20">
+  <link rel="stylesheet" href="assets/css/site.css?v=21">
   <link rel="stylesheet" href="assets/css/polish.css?v=1">
   <script src="assets/js/lang.js?v=7"></script>
 </head>
@@ -87,6 +87,29 @@
         </div>
         <div class="strip" id="inside" tabindex="0" role="group" aria-label="Photos of Al Mankal" data-t-aria="inside_aria"><div class="strip-row"></div></div>
       </div>
+      <!-- The tour: Al Mankal's own two walk-through films (assets/video/reel-4 and reel-8), one for each branch. Each plays without sound while most of it is on screen
+           and stops when it leaves; a tap stops or plays it, the speaker turns its sound on (one at a time). With Reduce Motion on, or Save-Data, a film plays only when tapped.
+           CONFIRM which film is which branch; until then the captions say what each shows, not where it is. -->
+      <div class="find-tour" id="tour">
+        <div class="wrap tour-grid">
+          <div class="tour-head">
+            <h2 class="display" data-t="br_tour">Take the tour</h2>
+            <p data-t="br_tour_lead">Walk through Al Mankal before you come: the door, the hall, the tables.</p>
+          </div>
+          <div class="tour-films" role="group" aria-label="Tours of the two branches" data-t-aria="br_tour_aria">
+          <figure class="tile reel tour-film">
+            <div class="tour-frame" style="background-image:url('assets/img/s/reel-4.webp')"><video playsinline muted loop preload="none" poster="assets/img/s/reel-4.webp" data-src="assets/video/reel-4.mp4" width="540" height="960" aria-label="Two floors and a spiral stair" data-t-aria="tour_1"></video>
+            <button class="reel-play" type="button" aria-label="Play the tour" data-t-aria="tour_play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button class="reel-sound" type="button" aria-pressed="false" aria-label="Sound" data-t-aria="reels_sound"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button></div>
+            <figcaption data-t="tour_1">Two floors and a spiral stair</figcaption>
+          </figure>
+          <figure class="tile reel tour-film">
+            <div class="tour-frame" style="background-image:url('assets/img/s/reel-8.webp')"><video playsinline muted loop preload="none" poster="assets/img/s/reel-8.webp" data-src="assets/video/reel-8.mp4" width="540" height="960" aria-label="One long, bright hall" data-t-aria="tour_2"></video>
+            <button class="reel-play" type="button" aria-label="Play the tour" data-t-aria="tour_play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button class="reel-sound" type="button" aria-pressed="false" aria-label="Sound" data-t-aria="reels_sound"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></button></div>
+            <figcaption data-t="tour_2">One long, bright hall</figcaption>
+          </figure>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -150,10 +173,10 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=15"></script>
+  <script src="assets/js/content.js?v=16"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
   <script src="assets/js/strip.js?v=1"></script>
-  <script src="assets/js/site.js?v=18"></script>
+  <script src="assets/js/site.js?v=19"></script>
   <script src="assets/js/polish.js?v=1"></script>
 </body>
 </html>
