@@ -3,13 +3,14 @@
    Under the hero the yellow heats up into a bed of the restaurant's own coals, with sparks rising from them, and cools into the menu.
    Nothing on the site takes an order.
    Colour: the logo's own yellow and red lead, on a warm white page, with the char of the grill for the dark bands. No colour that is not in the logo.
-   Type: matched to the logo's heavy, round, hand-cut capitals: Lilita One (Latin titles) and Lalezar (Arabic titles, its companion), Rubik for text in both scripts. All SIL OFL, self-hosted.
+   Type: matched to the logo's heavy, round, hand-cut capitals: Lilita One (Latin titles) and Rubik at its heaviest (Arabic titles: heavy, even strokes and round corners, like the Arabic on the shop sign), Rubik for text in both scripts. All SIL OFL, self-hosted.
    Size: the whole scale grows on laptops (root 17px from 1100px, 18px from 1500px) and Arabic is set about 8% larger than Latin.
    Motion: transform and opacity only, 150-250 ms for feedback, one orchestrated moment per section. Reduce Motion gets a calm version.
    Grounds: a change of ground is one straight, soft gradient along the heat ramp (char, red, ember, yellow, warm white). No masks, no shapes, no hard line. See DESIGN.md. */
 
 @font-face { font-family: 'Lilita One'; font-weight: 400; font-display: swap; src: url('../fonts/lilita-one-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Lalezar'; font-weight: 400; font-display: swap; src: url('../fonts/lalezar-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+/* Arabic titles: Rubik at its heaviest. The face names weight 900 alone, so a title asked for at 400 (what Lilita One needs) is still drawn at 900. */
+@font-face { font-family: 'Rubik Black AR'; font-weight: 900; font-display: swap; src: url('../fonts/rubik-arabic-var.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
 /* Rubik is one variable file per script (weights 300 to 900). */
 @font-face { font-family: 'Rubik'; font-weight: 300 900; font-display: swap; src: url('../fonts/rubik-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Rubik'; font-weight: 300 900; font-display: swap; src: url('../fonts/rubik-arabic-var.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
@@ -31,7 +32,7 @@
   --blaze: #E8501C;  /* between the red and the ember on the heat ramp */
   --open: #1E8A4C;
 
-  --display: 'Lilita One', 'Lalezar', Impact, sans-serif;
+  --display: 'Lilita One', 'Rubik Black AR', Impact, sans-serif;
   --text: 'Rubik', system-ui, sans-serif;
   --gutter: 16px;
   --max: 1200px;
@@ -44,7 +45,7 @@
   --shadow: 0 1px 2px rgba(36, 27, 21, .06), 0 6px 18px rgba(36, 27, 21, .06);
   --shadow-up: 0 2px 4px rgba(36, 27, 21, .06), 0 14px 32px rgba(36, 27, 21, .12);
 }
-html[lang="ar"] { --display: 'Lalezar', 'Lilita One', sans-serif; }
+html[lang="ar"] { --display: 'Rubik Black AR', 'Lilita One', sans-serif; }
 @media (min-width: 700px) { :root { --gutter: 28px; --head: 84px; } }
 /* The type scale: everything is set in rem, so the root sets the size. Laptops get a bigger scale; Arabic is always a step larger than Latin. */
 html { font-size: 100%; }
@@ -527,6 +528,11 @@ html[dir="rtl"] .coal .lit { transform-origin: 100% 50%; }
 .tile img { transition: transform 500ms var(--ease-out); }
 .tile.post:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 @media (hover: hover) and (pointer: fine) { .strip:not(.drag) .tile:hover img { transform: scale(1.045); } }
+/* The band ("Inside Al Mankal"): the photos touch, square where they meet, so the row reads as one unbroken piece of film; strip.js sets each photo's size as it slides. */
+.strip.joined { padding: 0; }
+.joined .strip-row { gap: 0; }
+.joined .tile { border-radius: 0; }
+.joined .tile img { transition: none; }
 .reel-play, .reel-sound { position: absolute; border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
 .reel-play { inset: 0; width: 100%; height: 100%; background: transparent; }
 .reel-play svg { width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: rgba(26, 20, 16, .55); transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
@@ -603,10 +609,13 @@ html[dir="rtl"] .band-media::after { background: linear-gradient(270deg, rgba(26
 .page-hero h1 { font-size: clamp(2.8rem, 2rem + 4vw, 5.6rem); }
 .page-hero .photo { position: relative; overflow: hidden; border-radius: 22px; margin-top: 20px; }
 .page-hero .photo img { display: block; width: 100%; height: auto; transform: scale(1.001); }
+/* The Franchising page opens on a film (both shopfronts and both rooms, from Al Mankal's own branch tours): the box keeps the film's shape and shows its first picture until it plays. */
+.page-hero .photo.shopfilm { aspect-ratio: 720 / 780; background: var(--sand) center / cover no-repeat; }
+.page-hero .photo.shopfilm video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .page-hero .photo.wide img { height: clamp(240px, 44svh, 480px); object-fit: cover; object-position: 50% 42%; }
 .page-hero.with-photo .wrap { display: grid; gap: 22px; }
 .page-hero.with-photo .photo { margin-top: 0; }
-@media (min-width: 900px) { .page-hero.with-photo .wrap { grid-template-columns: 1.05fr .95fr; align-items: center; gap: 48px; } .page-hero.with-photo { padding: 44px 0 36px; } }
+@media (min-width: 900px) { .page-hero.with-photo .wrap { grid-template-columns: 1.05fr .95fr; align-items: center; gap: 48px; } .page-hero.with-photo { padding: 44px 0 36px; } .page-hero .photo.shopfilm { width: min(100%, 470px); justify-self: end; } }
 body.lit .page-hero .photo img { animation: settle-photo 1100ms var(--ease) forwards; }
 .page-hero .tools { display: grid; gap: 10px; margin-top: 18px; max-width: 640px; }
 .search { position: relative; display: flex; align-items: center; }
@@ -628,10 +637,10 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
 @media (min-width: 900px) { .totop { bottom: 24px; inset-inline-end: 24px; } }
 
 /* The Branches page, in three compartments on the brand yellow: 1 the title and the one number; 2 the two branches, each a card of its own that carries its own map,
-   its street, its hours and its Directions button; 3 the restaurant's photos, moving by themselves. (Until 19 December 2026 the two branches shared one map and a tap
+   its street, its hours and its Directions button; 3 the restaurant's photos, one unbroken band from edge to edge that moves by itself and closes the yellow. (Until 19 December 2026 the two branches shared one map and a tap
    chose which one it showed; a founder asked for a map for each branch.) On a phone the cards stack and a tap on a map opens that branch in Google Maps, so a thumb
-   that scrolls the page never gets caught inside a map; under a mouse the map itself can be moved. On a laptop the two cards stand side by side and the page is one screen. */
-.find { --ith: clamp(190px, 26vw, 250px); background: var(--yellow); padding: 18px 0 clamp(26px, 4vw, 44px); }
+   that scrolls the page never gets caught inside a map; under a mouse the map itself can be moved. On a laptop the two cards stand side by side. */
+.find { --ith: clamp(270px, 76vw, 360px); background: var(--yellow); padding: 18px 0 0; }
 .find-head { display: grid; gap: 6px; }
 .find-head h1 { font-size: clamp(2.2rem, 1.2rem + 4.4vw, 4.4rem); }
 .find .big-call { margin: 0; color: #3D2F10; }
@@ -658,18 +667,18 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
 .go:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 14px; }
 html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .btn svg { transform: scaleX(-1); }
 /* The third compartment: a hairline of the yellow's own shade sets the photos apart from the branches. */
-.find-inside { margin-top: 26px; padding-top: 22px; background: linear-gradient(90deg, rgba(36, 27, 21, 0) 0, rgba(36, 27, 21, .16) 16px, rgba(36, 27, 21, .16) calc(100% - 16px), rgba(36, 27, 21, 0) 100%) top / 100% 2px no-repeat; }
+.find-inside { margin-top: 26px; padding: 22px 0 clamp(24px, 4vw, 40px); background: linear-gradient(90deg, rgba(36, 27, 21, 0) 0, rgba(36, 27, 21, .16) 16px, rgba(36, 27, 21, .16) calc(100% - 16px), rgba(36, 27, 21, 0) 100%) top / 100% 2px no-repeat; }
 .inside-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
 .inside-head h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); }
 .find .strip { --th: var(--ith); }
 @media (hover: hover) and (pointer: fine) { .go:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--teal); } }
 @media (min-width: 700px) { .find-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
 @media (min-width: 1000px) {
-  .find { --ith: clamp(170px, 23svh, 240px); padding-top: 24px; }
+  .find { --ith: clamp(260px, 36svh, 400px); padding-top: 24px; }
   .find-head { grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
   .find .big-call { flex-direction: column; align-items: flex-end; gap: 2px; }
-  /* The two cards take what is left of the screen after the header, the title row and the photo strip, so the whole page is one screen on a laptop. */
-  .find-body { gap: 22px; min-height: clamp(376px, calc(100svh - var(--head) - 24px - 7rem - 18px - 26px - 22px - 3.2rem - var(--ith) - 30px), 560px); }
+  /* The two cards and the title fill the first screen; the band of photos starts at its foot and carries on below. */
+  .find-body { gap: 22px; min-height: clamp(376px, calc(100svh - var(--head) - 24px - 7rem - 18px - 26px - 22px - 3.2rem - 120px), 560px); }
   .place { padding: 10px; }
   .place-map { min-height: 0; }
   .place-row { padding: 14px 14px 8px 16px; }
@@ -679,18 +688,24 @@ html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .b
 /* Franchise page: what a partner would carry, how it goes, and the enquiry form (the shared parts are in enquiry.css).
    Phones: one column. Laptops: the figures stand beside the shopfront, and the steps beside the form. */
 .fr-carry { padding: 34px 0 12px; }
-.fr-carry .facts { margin-top: 12px; max-width: 640px; }
-.carry-ph { display: none; }
-.fr-enq { --box: var(--sand); --field: var(--paper); --enq-top: calc(var(--head) + 14px); padding: 30px 0 48px; }
+/* The figures stand as a board: two by two on a phone, four in a row on a laptop, each under one ink rule with its figure large above its words. The two graphs follow. */
+.fr-carry .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 18px; margin-top: 16px; }
+.fr-carry .fact, .fr-carry .fact + .fact { display: block; padding: 12px 0 0; border-top: 3px solid var(--ink); }
+.fr-carry .fact-n { display: block; min-width: 0; }
+.fr-carry .fact .n { margin-top: 10px; font-size: 1.22rem; }
+html[lang="ar"] .fr-carry .fact .n { font-size: 1.34rem; }
+.fr-carry .fact .s { font-size: .95rem; }
+.graphs { display: grid; gap: 4px; }
+.fr-enq { --enq-top: calc(var(--head) + 14px); padding: 34px 0 52px; }
 .enq-grid { display: grid; gap: 24px; }
 .page-hero .acts { margin-top: 20px; }
 .page-hero .acts .btn { gap: 12px; }
 @media (min-width: 900px) {
   .fr-carry { padding: 48px 0 20px; }
-  .carry-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; align-items: center; }
-  .carry-ph { display: block; justify-self: end; width: min(100%, 400px); border-radius: 22px; overflow: hidden; }
-  .carry-ph img { display: block; width: 100%; height: auto; }
-  .fr-enq { padding: 48px 0 70px; }
+  .fr-carry .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 22px; }
+  .fr-carry .fact, .fr-carry .fact + .fact { padding-top: 16px; }
+  .graphs { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 72px; align-items: start; margin-top: 12px; }
+  .fr-enq { padding: 52px 0 74px; }
   .enq-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
   .fr-enq .how { position: sticky; top: calc(var(--head) + 24px); }
 }
@@ -703,7 +718,7 @@ html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .b
 
 /* ---------- footer ---------- */
 /* The foot of every page, on the char the heat ramp ends in: the sign again (logo and name), the one number large in the brand yellow with a red handset,
-   both branches each with its own small map and a yellow Directions button, and Al Mankal's accounts as yellow buttons. Nothing here is small grey text. */
+   both branches (a red pin that leads to the branch's map on the Branches page, the street, a yellow Directions button), and Al Mankal's accounts as yellow buttons. Nothing here is small grey text. */
 .foot { background: var(--char); color: rgba(247, 239, 227, .86); padding: 28px 0 120px; font-size: 1rem; }
 .foot a { color: #fff; }
 .foot-top { display: grid; gap: 22px; align-items: center; }
@@ -722,15 +737,17 @@ html[lang="ar"] .foot .brand b { font-size: 2.2rem; }
 .foot-grid { display: grid; gap: 28px; margin-top: 30px; padding-top: 30px; border-top: 1px solid rgba(247, 239, 227, .14); }
 .foot h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.8rem; line-height: 1; margin: 0 0 8px; color: #fff; letter-spacing: .02em; }
 html[lang="ar"] .foot h2 { text-transform: none; letter-spacing: 0; font-size: 1.9rem; }
-/* Each branch in the foot: its own small map (a window of light on the dark ground), then its name and street with the Directions button at the end of the row. */
-.ft-br { display: grid; gap: 14px; align-content: start; }
-.ft-map { position: relative; height: clamp(160px, 44vw, 190px); border-radius: 18px; overflow: hidden; background: #2E2620; isolation: isolate; }
-.ft-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.ft-br-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ft-br-row > div { min-width: 0; }
+/* Each branch in the foot is one row: a red pin (the same disc as the handset beside the number) with the branch's name and street, which leads to the branch's card
+   and its map on the Branches page, and the Directions button at the end of the row. No map here: the maps live where the branches are shown. */
+.ft-br { display: grid; gap: 12px; align-content: start; justify-items: start; }
+.ft-where { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 56px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ft-pin { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--red); color: #fff; transition: transform 160ms var(--ease-out); }
+.ft-pin svg { width: 24px; height: 24px; }
+.ft-where > div { min-width: 0; }
 .ft-br h2 { margin-bottom: 4px; }
-.ft-br p { margin: 0; font-size: 1.1rem; }
+.ft-br p { margin: 0; font-size: 1.1rem; color: rgba(247, 239, 227, .86); }
 .ft-br .btn { flex: none; }
+.ft-where:active .ft-pin { transform: scale(.94); }
 .foot .btn-yellow { color: var(--ink); }
 .ft-follow h2 { margin-bottom: 14px; }
 .foot .socials { gap: 10px; }
@@ -741,11 +758,11 @@ html[lang="ar"] .foot h2 { text-transform: none; letter-spacing: 0; font-size: 1
   .foot-top { grid-template-columns: 1fr auto; }
   .ft-call { justify-items: end; text-align: end; }
   .foot-grid { grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
-  .ft-map { height: clamp(150px, 15vw, 200px); }
-  .ft-br-row { flex-wrap: wrap; }
 }
 @media (hover: hover) and (pointer: fine) {
   .ft-num:hover svg { animation: ringing 1s ease-in-out infinite; }
+  .ft-where:hover .ft-pin { transform: translateY(-3px); }
+  .ft-where:hover h2 { text-decoration: underline 2px var(--yellow); text-underline-offset: 5px; }
   .foot .soc:hover { background: #FFD43B; box-shadow: 0 6px 0 #A47F06; }
 }
 .foot-bottom { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; margin-top: 34px; padding-top: 18px; border-top: 1px solid rgba(247, 239, 227, .14); font-size: .9rem; }

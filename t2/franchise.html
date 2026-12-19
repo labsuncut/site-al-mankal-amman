@@ -12,10 +12,10 @@
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=3">
-  <link rel="stylesheet" href="t2.css?v=4">
+  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=4">
+  <link rel="stylesheet" href="t2.css?v=5">
   <link rel="stylesheet" href="../assets/css/polish.css?v=1">
-  <link rel="stylesheet" href="../assets/css/enquiry.css?v=1">
+  <link rel="stylesheet" href="../assets/css/enquiry.css?v=2">
   <script src="../assets/js/lang.js?v=7"></script>
 </head>
 <body class="t2" data-page="franchise" data-root="../">
@@ -50,21 +50,34 @@
         <button class="lang" type="button" data-lang data-t="lang_btn">عربي</button>
       </nav>
       <main id="main">
-        <header class="open" data-shot="img:tray-hands-960:1.0787" data-cap="hero_title" data-cap-s="hero_eyebrow">
+        <!-- The page opens on a short film: both shopfronts and both rooms, cut from Al Mankal's own two branch tours, without sound. -->
+        <header class="open" data-shot="film:shop:0.9231" data-cap="hero_title" data-cap-s="hero_eyebrow">
           <h1 class="d" data-t="fp_title">Carry the fire</h1>
           <p class="lead" data-t="fp_lead">Charcoal chicken tikka in Amman since 1985. The next grill could be yours.</p>
           <!-- One call to action: it goes down to the form. The number stands under it as words. -->
           <p class="more"><a class="btn btn-red" href="#enquire"><span data-t="fq_cta">Send an enquiry</span><svg class="down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></p>
           <p class="fr-or"><span data-t="fq_or_call">or call</span> <a dir="ltr" href="tel:+96265540555">06 554 0555</a></p>
         </header>
-        <!-- What a partner would carry: three true figures (counted by enquiry.js). On a laptop the stage shows a picture for the one being read. -->
+        <!-- What a partner would carry: four true figures that count up when they come on screen, and the same facts drawn as two graphs (enquiry.js counts and draws them from the facts).
+             On a laptop the stage shows a picture for the one being read. -->
         <section class="blk" aria-labelledby="h-why">
           <h2 class="d" id="h-why" data-t="fq_carry_t">What you would carry</h2>
           <ul class="facts">
             <li class="fact" data-shot="film:fire-coals:0.9275" tabindex="-1"><b class="fact-n" data-fig="years">41</b><div><h3 class="n" data-t="fq_f1_k">years on the coals</h3><p class="s" data-t="fq_f1_p">Grilling in Amman since 1985.</p></div></li>
             <li class="fact" data-shot="img:storefront-960:0.9" tabindex="-1"><b class="fact-n" data-fig="2">2</b><div><h3 class="n" data-t="fq_f2_k">branches today</h3><p class="s" data-t="fq_f2_p">Gardens and Sweifieh, with one number for both.</p></div></li>
             <li class="fact" data-shot="img:spread-marble-1080:1.081" tabindex="-1"><b class="fact-n" data-fig="dishes">73</b><div><h3 class="n" data-t="fq_f3_k">dishes on one menu</h3><p class="s" data-t="fq_f3_p">Tikka, kebab and tawook over charcoal, with puri bread and garlic.</p></div></li>
+            <li class="fact" data-shot="img:spread-teal-1080:1.081" tabindex="-1"><b class="fact-n" data-fig="sections">9</b><div><h3 class="n" data-t="fq_f4_k">sections on the menu</h3><p class="s" data-t="fq_f4_p">From meals for the family to dips and drinks.</p></div></li>
           </ul>
+          <div class="graph g-since" data-shot="film:shop:0.9231" data-cap="fq_g_since_t" hidden>
+            <h3 class="g-t" data-t="fq_g_since_t">From 1985 to today</h3>
+            <p class="g-s" data-t="fq_g_since_s">The years Al Mankal has been on the coals.</p>
+            <div class="since" data-since aria-hidden="true"></div>
+          </div>
+          <div class="graph g-menu" data-shot="img:spread-marble-1080:1.081" data-cap="fq_g_menu_t" hidden>
+            <h3 class="g-t" data-t="fq_g_menu_t">The menu, section by section</h3>
+            <p class="g-s" data-t="fq_g_menu_s">How many dishes each section holds.</p>
+            <ol class="bars" data-bars></ol>
+          </div>
         </section>
         <!-- How it goes: three steps, in the order they happen. -->
         <section class="blk" aria-labelledby="h-how" data-shot="img:tray-hands-960:1.0787">
@@ -142,12 +155,12 @@
     <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
   </nav>
 
-  <script src="../assets/js/content.js?v=14"></script>
+  <script src="../assets/js/content.js?v=16"></script>
   <script src="../assets/js/menu-data.js?v=8"></script>
-  <script src="../assets/js/strip.js?v=1"></script>
-  <script src="../assets/js/tpl-core.js?v=4"></script>
+  <script src="../assets/js/strip.js?v=2"></script>
+  <script src="../assets/js/tpl-core.js?v=5"></script>
   <script src="t2.js?v=4"></script>
-  <script src="../assets/js/enquiry.js?v=1"></script>
+  <script src="../assets/js/enquiry.js?v=2"></script>
   <script src="../assets/js/polish.js?v=1"></script>
 </body>
 </html>

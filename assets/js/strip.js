@@ -1,6 +1,8 @@
 // AL MANKAL: a strip of pictures that moves by itself. It carries the Instagram feed on the home page and "Inside Al Mankal" on the Branches page, in all three templates.
 // The row drifts sideways without an end (a tile that leaves one edge comes back at the other), stops under a mouse and under keyboard focus, and a finger or a mouse can drag it
 // and let it glide. A reel in the row plays without sound while most of it is on screen; its speaker button turns the sound on and holds the strip still while it plays.
+// "Inside Al Mankal" is one joined band: its pictures touch each other, and each one grows a little as it crosses the middle of the window and settles back as it leaves.
+// Two of its pictures are films: Al Mankal's own walks through its branches, without sound.
 // With Reduce Motion on nothing is mounted: the row stays a plain strip that scrolls sideways, and a reel plays when it is tapped.
 // No frameworks, no trackers. Reads FEED, REELS and INSIDE from content.js (loaded before this file). Exposes window.Strip = { fill, mount, reels }.
 (function () {
@@ -38,7 +40,7 @@
       Array.from(k.querySelectorAll('a, button')).forEach((x) => { x.tabIndex = -1; });
       row.appendChild(k);
     });
-    s.tiles = Array.from(row.children).map((n) => ({ n, o: n.offsetLeft - first, w: n.offsetWidth, sh: 0, vid: n.querySelector('video'), seen: false }));
+    s.tiles = Array.from(row.children).map((n) => ({ n, o: n.offsetLeft - first, w: n.offsetWidth, sh: 0, vid: n.querySelector('video'), seen: false, img: s.zoom ? n.querySelector('img, video') : null, z: 1 }));
     s.W = setW * (copies + 1);
   }
 
@@ -47,6 +49,11 @@
     for (let i = 0; i < s.tiles.length; i++) {
       const t = s.tiles[i], sh = t.o + t.w - s.x < -2 ? s.W : 0;
       if (sh !== t.sh) { t.sh = sh; t.n.style.transform = sh ? 'translate3d(' + sh + 'px,0,0)' : ''; }
+      if (t.img) {
+        // The band: how near the photo's middle is to the window's middle (1 at the middle, 0 once it has left), eased, sets its size. The photo grows inside its own frame.
+        const k = 1 - Math.min(1, Math.abs(t.o + sh - s.x + t.w / 2 - s.view / 2) / (s.view / 2 + t.w / 2)), z = 1 + s.zoom * k * k * (3 - 2 * k);
+        if (Math.abs(z - t.z) > .0012) { t.z = z; t.img.style.transform = 'scale(' + z.toFixed(4) + ')'; }
+      }
       if (!t.vid) continue;
       const l = t.o + sh - s.x, vis = (Math.min(s.view, l + t.w) - Math.max(0, l)) / t.w;
       if (vis > .62 && !t.seen) { t.seen = true; if (!saver) { t.vid.muted = !t.n.classList.contains('sound'); playV(t.vid); } }
@@ -80,7 +87,7 @@
     opt = opt || {};
     const row = el.querySelector('.strip-row');
     if (!row || reduce || el._strip) return el._strip || null;
-    const s = { el, row, tiles: [], W: 0, view: 0, x: 0, v: 0, auto: 0, speed: opt.speed || 32, way: opt.way === -1 ? -1 : 1, paused: false, hover: false, focus: false, hold: false, seen: !hasIO, down: null, drag: false, moved: false, vel: 0, lx: 0, lt: 0 };
+    const s = { el, row, tiles: [], W: 0, view: 0, x: 0, v: 0, auto: 0, speed: opt.speed || 32, way: opt.way === -1 ? -1 : 1, zoom: el.classList.contains('joined') ? .09 : 0, paused: false, hover: false, focus: false, hold: false, seen: !hasIO, down: null, drag: false, moved: false, vel: 0, lx: 0, lt: 0 };
     el.classList.add('on');
     measure(s);
     if (!s.W) { el.classList.remove('on'); return null; }
@@ -170,10 +177,17 @@
       }).join('');
       reels(el);
     } else if (kind === 'inside' && typeof INSIDE !== 'undefined') {
+      el.classList.add('joined');
       row.innerHTML = INSIDE.map((f) => {
-        const b = `${BASE}img/s/${f.img}`, sizes = '(min-width: 900px) 320px, 240px';
+        // A walk through a branch (the restaurant's own film, saved without sound): it plays while most of it is on screen, and a tap stops or starts it.
+        if (f.film) {
+          return `<figure class="tile reel" style="background-image:url('${BASE}img/s/${f.film}.webp')"><video playsinline muted loop preload="none" poster="${BASE}img/s/${f.film}.webp" data-src="${BASE}video/${f.film}.mp4" ${label('inside_film')}></video>`
+            + `<button class="reel-play" type="button" tabindex="-1" ${label('reels_play')}>${PLAY}</button></figure>`;
+        }
+        const b = `${BASE}img/s/${f.img}`, sizes = '(min-width: 900px) 440px, 330px';
         return `<figure class="tile pic" style="--ar:${(f.w / f.h).toFixed(3)}"><picture><source type="image/avif" srcset="${b}-480.avif 480w, ${b}-960.avif 960w" sizes="${sizes}"><source type="image/webp" srcset="${b}-480.webp 480w, ${b}-960.webp 960w" sizes="${sizes}"><img src="${b}-480.webp" alt="" width="${f.w}" height="${f.h}" loading="lazy" decoding="async" draggable="false"></picture></figure>`;
       }).join('');
+      reels(el);
     }
   }
 

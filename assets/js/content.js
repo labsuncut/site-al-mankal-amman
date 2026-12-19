@@ -37,8 +37,11 @@ const HOURS = { gardens: null, sweifieh: null };
 // While both are empty, the form checks the answers and then says plainly that it is not switched on yet. It never says Sent for something that was not sent.
 const ENQUIRY = { whatsapp: '', endpoint: '' };
 
-// The restaurant's own photos (assets/img/s, AVIF and WebP at 480 and 960 px), by MakanE dish id: the studio set Saif sent on 10 Dec 2026 ('st-'),
-// then photos cut from its Instagram posts. Food only: promo posters are never dish photos. A dish without a line here uses its store photo, or a logo tile.
+// The menu's photos (assets/img/s, AVIF and WebP at 480 and 960 px), by MakanE dish id. EVERY photo here is from the studio set Saif sent on Google Drive on
+// 10 Dec 2026 (the 'st-' files): a founder's rule of 19 December 2026, "Menu photos strictly use the Google Drive". Photos cut from Instagram posts are never dish
+// photos (they stay in the feed, the photo band and the page pictures). A dish without a line here shows a logo tile.
+// A meal has no studio photo of its own, so it shows the Drive photo of the first dish its description names (a whole chicken for the meals built on chicken tikka
+// pieces, one piece for a one-piece meal). CONFIRM these with Al Mankal, or ask for studio shots of the meals.
 // Studio photos without a matching dish on the store, kept for later: st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
 const PHOTOS = {
   // Studio photos from the restaurant (10 Dec 2026, "st-" files): one per single dish, sauce and salad.
@@ -91,17 +94,19 @@ const PHOTOS = {
   34818932: 'st-chicken-tikka-sandwich',  // Chicken Puri Mix
   34802921: 'st-whole-chicken-tikka',  // Chicken & Fries Combo
   34818916: 'st-whole-chicken-tikka',  // Chicken Biryani Combo
-  23506833: 'tikka-pieces',            // Chicken Carnival Meal
-  // Instagram photos (cut from the restaurant's posts): the meals and spreads, until Saif sends studio shots of them.
-  23503084: 'spread-marble',      // Family Meal
-  34818924: 'chicken-lemon',      // Tikka Master
-  23506487: 'spread-teal',        // Almankal Meal
-  23513825: 'rice-legs',          // Double Meal
-  23506593: 'tray-hands',         // Economic Meal
-  34818917: 'chicken-board',      // Value Meal
-  23598066: 'chicken-board-teal', // Giant Meal
-  34818918: 'tikka-pieces',       // Chicken Carnival
-  23506618: 'plate-rice'          // Employee Meal
+  // The meals: the Drive photo of the first dish each description names (until 19 December 2026 these showed photos cut from Instagram posts).
+  23503084: 'st-whole-chicken-tikka',  // Family Meal (8 pieces, two chickens)
+  23506487: 'st-whole-chicken-tikka',  // Almankal Meal (10 pieces)
+  23505872: 'st-whole-chicken-tikka',  // Super Meal (12 pieces, three chickens)
+  23506593: 'st-whole-chicken-tikka',  // Economic Meal (6 pieces)
+  34818917: 'st-whole-chicken-tikka',  // Value Meal (6 pieces)
+  23513825: 'st-whole-chicken-tikka',  // Double Meal (one chicken, 4 pieces)
+  23598066: 'st-whole-chicken-tikka',  // Giant Meal (a whole chicken, then shish tawook and kebab)
+  34818924: 'st-whole-chicken-tikka',  // Tikka Master (6 pieces)
+  23506608: 'st-chicken-tikka-breast', // Healthy Meal (2 chicken tikka breasts)
+  23506618: 'st-chicken-tikka-breast', // Employee Meal (1 piece)
+  23506833: 'st-chicken-tikka-breast', // Chicken Carnival Meal (1 piece, then shish tawook and kebab)
+  34818918: 'st-chicken-tikka-breast'  // Chicken Carnival (1 piece, then shish tawook and kebab)
 };
 // The same dish listed twice under two categories shares one photo.
 const SAME_DISH = { 34818923: 23359340, 23359348: 34818919, 34815875: 34818926 };
@@ -113,8 +118,9 @@ const SUFRA = [
   { key: 's3', ids: [23359392, 23359384, 23359377, 23359386, 23359391, 23359382, 23359388, 23359360] }
 ];
 
-// The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id.
-const SIGNATURE = [23503084, 23359335, 23359350, 34818924, 23359364, 34818926];
+// The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id. Six dishes, six different Drive photos
+// (19 December 2026: Shish Tawook took Tikka Master's place, whose photo is now the Family Meal's). CONFIRM the six with Al Mankal.
+const SIGNATURE = [23503084, 23359335, 23359350, 34818919, 23359364, 34818926];
 
 // The reels: the restaurant's own Instagram videos (assets/video); sec is each film's length in seconds. Sound is off until the visitor taps.
 const REELS = [
@@ -138,9 +144,11 @@ const FEED = [
 
 // Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
 // (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
+// A film is one of Al Mankal's two branch tours (its Instagram reels of 30 March 2025, sent by a founder on 19 December 2026), whole and without sound:
+// assets/video/<film>.mp4 with its first picture at assets/img/s/<film>.webp. CONFIRM with Al Mankal which tour shows Gardens and which shows Sweifieh; until then neither is named.
 const INSIDE = [
-  { img: 'storefront', w: 720, h: 800 }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
-  { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }
+  { img: 'storefront', w: 720, h: 800 }, { film: 'reel-8' }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
+  { film: 'reel-4' }, { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }
 ];
 
 const TEXT = {
@@ -189,7 +197,7 @@ const TEXT = {
     reels_aria: 'Reels', reels_prev: 'Previous reel', reels_next: 'Next reel',
     // The feed strip (home) and the photo strip (Branches). DRAFT words, a founder's yes is needed before the client sees them.
     feed_on: 'on Instagram', feed_aria: "Posts and reels from Al Mankal's Instagram", feed_post: 'Open this post on Instagram', feed_reel: 'A reel from Al Mankal',
-    feed_pause: 'Stop the photos', feed_play: 'Move the photos', reels_sound: 'Sound', inside_aria: 'Photos of Al Mankal',
+    feed_pause: 'Stop the photos', feed_play: 'Move the photos', reels_sound: 'Sound', inside_aria: 'Photos of Al Mankal', inside_film: 'A walk through Al Mankal',
     // What each reel says about Al Mankal while it plays: a big line and a small one, in the order of REELS. {n} = dishes on the menu, counted by site.js.
     // DRAFT wording from facts already on the site; Al Mankal and the founders approve it before launch.
     reel_say_1: 'Puri and garlic', reel_note_1: 'Fried puri bread and garlic dip go with the chicken.',
@@ -243,6 +251,10 @@ const TEXT = {
     fq_f1_k: 'years on the coals', fq_f1_p: 'Grilling in Amman since 1985.',
     fq_f2_k: 'branches today', fq_f2_p: 'Gardens and Sweifieh, with one number for both.',
     fq_f3_k: 'dishes on one menu', fq_f3_p: 'Tikka, kebab and tawook over charcoal, with puri bread and garlic.',
+    // The fourth figure and the two graphs (19 December 2026). DRAFT words; the figures themselves are counted from the facts by enquiry.js.
+    fq_f4_k: 'sections on the menu', fq_f4_p: 'From meals for the family to dips and drinks.',
+    fq_g_since_t: 'From 1985 to today', fq_g_since_s: 'The years Al Mankal has been on the coals.',
+    fq_g_menu_t: 'The menu, section by section', fq_g_menu_s: 'How many dishes each section holds.',
     fq_how_t: 'How it goes',
     fq_s1: 'You tell us who you are and where you would open.',
     fq_s2: 'Al Mankal reads your enquiry and gets back to you.',
@@ -307,7 +319,7 @@ const TEXT = {
     reels_follow: 'تابع المنقل', reels_sound_on: 'الصوت شغّال', reels_sound_off: 'الصوت مسكّر', reels_play: 'شغّل',
     reels_aria: 'الريلز', reels_prev: 'الريل السابق', reels_next: 'الريل التالي',
     feed_on: 'على انستغرام', feed_aria: 'منشورات وريلز من انستغرام المنقل', feed_post: 'افتح المنشور على انستغرام', feed_reel: 'ريل من المنقل',
-    feed_pause: 'وقّف الصور', feed_play: 'حرّك الصور', reels_sound: 'الصوت', inside_aria: 'صور من المنقل',
+    feed_pause: 'وقّف الصور', feed_play: 'حرّك الصور', reels_sound: 'الصوت', inside_aria: 'صور من المنقل', inside_film: 'جولة داخل المنقل',
     reel_say_1: 'بوري ومثومة', reel_note_1: 'خبز البوري المقلي والمثومة مع الدجاج.',
     reel_say_2: 'فرعين', reel_note_2: 'الجاردنز والصويفية، والاثنين في عمّان.',
     reel_say_3: 'للعيلة كلها', reel_note_3: 'من قطعة دجاج وحدة لوجبة عائلية.',
@@ -357,6 +369,9 @@ const TEXT = {
     fq_f1_k: 'سنة على الفحم', fq_f1_p: 'نشوي في عمّان من سنة ١٩٨٥.',
     fq_f2_k: 'فروعنا اليوم', fq_f2_p: 'الجاردنز والصويفية، ورقم واحد للفرعين.',
     fq_f3_k: 'طبق على قائمة واحدة', fq_f3_p: 'تكا وكباب وطاووق على الفحم، مع خبز البوري والمثومة.',
+    fq_f4_k: 'أقسام في القائمة', fq_f4_p: 'من وجبات العيلة للمقبلات والمشروبات.',
+    fq_g_since_t: 'من ١٩٨٥ لليوم', fq_g_since_s: 'سنين المنقل على الفحم.',
+    fq_g_menu_t: 'القائمة، قسم قسم', fq_g_menu_s: 'كم طبق في كل قسم.',
     fq_how_t: 'كيف بتمشي الأمور',
     fq_s1: 'بتحكيلنا مين إنت ووين بدك تفتح.',
     fq_s2: 'المنقل بيقرأ استفسارك وبيرجعلك.',

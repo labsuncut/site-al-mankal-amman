@@ -188,13 +188,14 @@
     maps.forEach((m) => io.observe(m));
   }
 
-  // ---------- the foot of every page: the sign again, the one number, both branches with a small map and Directions, the accounts, and the preview notes ----------
+  // ---------- the foot of every page: the sign again, the one number, both branches (a pin that leads to the branch's map on the Branches part, the street, Directions),
+  // the accounts, and the preview notes. No map here: the maps live where the branches are shown. ----------
   const footHtml = (n) => `<div class="ft-top">
       <a class="brand" href="index.html"><img src="${ROOT}assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand"></b><small data-t="brand_sub"></small></span></a>
       <p class="ft-call"><span data-t="one_number"></span><a class="ft-num" dir="ltr" href="tel:${BUSINESS.phone}"><i>${ICON.phone}</i><b>${BUSINESS.phoneDisplay}</b></a></p>
     </div>
     <div class="ft-grid">${BUSINESS.branches.map((b) => `
-      <div class="ft-br">${mapHtml(b, 'ft-map')}<div class="ft-br-row"><div><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p></div><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div></div>`).join('')}
+      <div class="ft-br"><a class="ft-where" href="${n === '3' ? 'index.html#branches' : 'branches.html#' + esc(b.key)}"><i class="ft-pin">${ICON.pin}</i><div><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p></div></a><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div>`).join('')}
       <div class="ft-follow"><h2 data-t="reels_follow"></h2><div class="socials" data-socials></div></div>
     </div>
     <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span><span data-t="tpl_of" data-n="${esc(n)}"></span><a href="${ROOT}templates.html" data-t="tpl_all"></a></p>`;

@@ -11,9 +11,9 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=20">
+  <link rel="stylesheet" href="assets/css/site.css?v=21">
   <link rel="stylesheet" href="assets/css/polish.css?v=1">
-  <link rel="stylesheet" href="assets/css/enquiry.css?v=1">
+  <link rel="stylesheet" href="assets/css/enquiry.css?v=2">
   <script src="assets/js/lang.js?v=7"></script>
 </head>
 <body data-page="franchise">
@@ -50,24 +50,37 @@
         </div>
         <p class="fr-or rise r4"><span data-t="fq_or_call">or call</span> <a dir="ltr" href="tel:+96265540555">06 554 0555</a></p>
         </div>
-        <div class="photo rise r3"><picture><source type="image/avif" srcset="assets/img/s/chicken-board-teal-480.avif 480w, assets/img/s/chicken-board-teal-960.avif 960w, assets/img/s/chicken-board-teal-1080.avif 1080w" sizes="(min-width: 900px) 46vw, 100vw"><source type="image/webp" srcset="assets/img/s/chicken-board-teal-480.webp 480w, assets/img/s/chicken-board-teal-960.webp 960w, assets/img/s/chicken-board-teal-1080.webp 1080w" sizes="(min-width: 900px) 46vw, 100vw"><img src="assets/img/s/chicken-board-teal-480.webp" alt="" width="1080" height="999" fetchpriority="high"></picture></div>
+        <!-- The opening picture is a short film: both shopfronts and both rooms, cut from Al Mankal's own two branch tours, without sound. enquiry.js plays it while it is on screen;
+             its first picture stands in until then, and stays with Reduce Motion on. It is a picture of the place, so it is hidden from screen readers. -->
+        <div class="photo shopfilm rise r3" style="background-image: url(assets/img/s/shop.webp)"><video class="fr-film" muted loop playsinline preload="none" poster="assets/img/s/shop.webp" width="720" height="780" data-film="shop" tabindex="-1" aria-hidden="true"></video></div>
       </div>
     </section>
     <!-- The yellow gives way to the page in one straight, soft gradient (DESIGN.md, "grounds"). -->
     <div class="melt to-cream" aria-hidden="true"></div>
 
-    <!-- What a partner would carry: three true figures, counted from the facts by enquiry.js (the years since 1985, the two branches, the dishes on the menu). On a laptop the shopfront stands beside them. -->
+    <!-- What a partner would carry: four true figures that count up from nought when they come on screen, and the same facts drawn as two graphs (the years as one line,
+         the menu as bars). enquiry.js counts everything from the facts: the years since 1985, the two branches, the dishes and the sections in menu-data.js. Nothing is an estimate. -->
     <section class="sec fr-carry" aria-labelledby="carry-title">
-      <div class="wrap carry-grid">
-        <div>
-          <h2 class="display title ap" id="carry-title" data-t="fq_carry_t">What you would carry</h2>
-          <ul class="facts ap d1">
-            <li class="fact"><b class="fact-n" data-fig="years">41</b><div><h3 class="n" data-t="fq_f1_k">years on the coals</h3><p class="s" data-t="fq_f1_p">Grilling in Amman since 1985.</p></div></li>
-            <li class="fact"><b class="fact-n" data-fig="2">2</b><div><h3 class="n" data-t="fq_f2_k">branches today</h3><p class="s" data-t="fq_f2_p">Gardens and Sweifieh, with one number for both.</p></div></li>
-            <li class="fact"><b class="fact-n" data-fig="dishes">73</b><div><h3 class="n" data-t="fq_f3_k">dishes on one menu</h3><p class="s" data-t="fq_f3_p">Tikka, kebab and tawook over charcoal, with puri bread and garlic.</p></div></li>
-          </ul>
+      <div class="wrap">
+        <h2 class="display title ap" id="carry-title" data-t="fq_carry_t">What you would carry</h2>
+        <ul class="facts ap d1">
+          <li class="fact"><b class="fact-n" data-fig="years">41</b><div><h3 class="n" data-t="fq_f1_k">years on the coals</h3><p class="s" data-t="fq_f1_p">Grilling in Amman since 1985.</p></div></li>
+          <li class="fact"><b class="fact-n" data-fig="2">2</b><div><h3 class="n" data-t="fq_f2_k">branches today</h3><p class="s" data-t="fq_f2_p">Gardens and Sweifieh, with one number for both.</p></div></li>
+          <li class="fact"><b class="fact-n" data-fig="dishes">73</b><div><h3 class="n" data-t="fq_f3_k">dishes on one menu</h3><p class="s" data-t="fq_f3_p">Tikka, kebab and tawook over charcoal, with puri bread and garlic.</p></div></li>
+          <li class="fact"><b class="fact-n" data-fig="sections">9</b><div><h3 class="n" data-t="fq_f4_k">sections on the menu</h3><p class="s" data-t="fq_f4_p">From meals for the family to dips and drinks.</p></div></li>
+        </ul>
+        <div class="graphs">
+          <div class="graph g-since" hidden>
+            <h3 class="g-t" data-t="fq_g_since_t">From 1985 to today</h3>
+            <p class="g-s" data-t="fq_g_since_s">The years Al Mankal has been on the coals.</p>
+            <div class="since" data-since aria-hidden="true"></div>
+          </div>
+          <div class="graph g-menu" hidden>
+            <h3 class="g-t" data-t="fq_g_menu_t">The menu, section by section</h3>
+            <p class="g-s" data-t="fq_g_menu_s">How many dishes each section holds.</p>
+            <ol class="bars" data-bars></ol>
+          </div>
         </div>
-        <div class="carry-ph ap d2"><picture><source type="image/avif" srcset="assets/img/s/storefront-480.avif 480w, assets/img/s/storefront-960.avif 720w" sizes="420px"><source type="image/webp" srcset="assets/img/s/storefront-480.webp 480w, assets/img/s/storefront-960.webp 720w" sizes="420px"><img src="assets/img/s/storefront-480.webp" alt="" width="720" height="800" loading="lazy" decoding="async"></picture></div>
       </div>
     </section>
 
@@ -138,8 +151,8 @@
   </main>
 
   <div class="melt heat-up to-foot" aria-hidden="true"></div>
-  <!-- The foot of every page: the sign again (logo and name), the one number in the brand yellow, both branches each with its own small map and a Directions button,
-       and Al Mankal's accounts. The two maps are fetched only when the foot comes near the screen (site.js); a tap on a map opens that branch in Google Maps. -->
+  <!-- The foot of every page: the sign again (logo and name), the one number in the brand yellow, both branches (a pin that leads to the branch's card and its map
+       on the Branches page, the street, and a Directions button), and Al Mankal's accounts. There is no map here: the maps live on the Branches page. -->
   <footer class="foot">
     <div class="wrap">
       <div class="foot-top">
@@ -148,18 +161,12 @@
       </div>
       <div class="foot-grid">
         <div class="ft-br">
-          <div class="ft-map"><iframe title="Map of the Gardens branch" data-map-title="gardens" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Wasfi+Al+Tal+Street,+Amman&amp;output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" aria-label="Open Gardens in Google Maps" data-map-open="gardens"></a></div>
-          <div class="ft-br-row">
-            <div><h2 data-t="br_gardens">Gardens</h2><p data-t="br_gardens_addr">Wasfi Al Tal Street</p></div>
-            <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
-          </div>
+          <a class="ft-where" href="branches.html#gardens"><i class="ft-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.900-7 11-7 11z"/><circle cx="12" cy="10" r="2.600"/></svg></i><div><h2 data-t="br_gardens">Gardens</h2><p data-t="br_gardens_addr">Wasfi Al Tal Street</p></div></a>
+          <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
         </div>
         <div class="ft-br">
-          <div class="ft-map"><iframe title="Map of the Sweifieh branch" data-map-title="sweifieh" data-src="https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Ali+Al+Sarayreh+Street,+Sweifieh,+Amman&amp;output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="map-tap" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" aria-label="Open Sweifieh in Google Maps" data-map-open="sweifieh"></a></div>
-          <div class="ft-br-row">
-            <div><h2 data-t="br_sweifieh">Sweifieh</h2><p data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p></div>
-            <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
-          </div>
+          <a class="ft-where" href="branches.html#sweifieh"><i class="ft-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.900-7 11-7 11z"/><circle cx="12" cy="10" r="2.600"/></svg></i><div><h2 data-t="br_sweifieh">Sweifieh</h2><p data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p></div></a>
+          <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
         </div>
         <div class="ft-follow">
           <h2 data-t="reels_follow">Follow Al Mankal</h2>
@@ -197,10 +204,10 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=14"></script>
+  <script src="assets/js/content.js?v=16"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/site.js?v=18"></script>
-  <script src="assets/js/enquiry.js?v=1"></script>
+  <script src="assets/js/site.js?v=19"></script>
+  <script src="assets/js/enquiry.js?v=2"></script>
   <script src="assets/js/polish.js?v=1"></script>
 </body>
 </html>

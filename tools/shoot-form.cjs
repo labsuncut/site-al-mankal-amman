@@ -48,7 +48,7 @@ const ok = (c, m) => { if (!c) problems.push(m); };
       off: !document.getElementById('enq-off').hidden, fail: !document.getElementById('enq-fail').hidden, done: !document.getElementById('enq-done').hidden, wa: !document.getElementById('enq-wa').hidden,
       ticks: Array.from(document.querySelectorAll('.enq .in')).map((x) => x.classList.contains('ok') && getComputedStyle(x.querySelector('.tick')).opacity === '1'),
       errs: Array.from(document.querySelectorAll('.enq .err')).map((x) => !x.hidden), focus: document.activeElement ? document.activeElement.id : '',
-      fig: Array.from(document.querySelectorAll('[data-fig]')).map((x) => x.textContent), over: document.documentElement.scrollWidth - innerWidth,
+      fig: Array.from(document.querySelectorAll('.facts [data-fig] .fig-sr')).map((x) => x.textContent), over: document.documentElement.scrollWidth - innerWidth,
       fs: Array.from(document.querySelectorAll('.enq input[type=text], .enq input[type=tel], .enq textarea')).map((x) => parseFloat(getComputedStyle(x).fontSize)),
       hs: Array.from(document.querySelectorAll('.enq input[type=text], .enq input[type=tel], .enq-send, .pick span')).map((x) => Math.round(x.getBoundingClientRect().height)),
       named: Array.from(document.querySelectorAll('.enq input:not([type=radio]):not(.hp input), .enq textarea')).filter((x) => x.id !== 'enq-web').every((x) => !!document.querySelector(`label[for="${x.id}"]`))

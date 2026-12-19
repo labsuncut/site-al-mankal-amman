@@ -134,6 +134,9 @@ html[lang="ar"] .story-tx .year { line-height: .86; }
 .frc .facts { margin-top: 14px; }
 .frc .fact + .fact { border-top-color: rgba(36, 27, 21, .2); }
 .frc .fact-n { color: var(--edge); }
+/* On the brand yellow the graphs draw in the darker red, on a darker track, with dark small words; the form is the dark panel of the foot (enquiry.css: .enq-box.dark). */
+.frc { --g-mark: var(--edge); --g-mark-on: #6E0819; --g-rule: rgba(36, 27, 21, .22); --g-soft: #3D2F10; --g-ground: var(--yellow); }
+.frc .graph { margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(36, 27, 21, .2); }
 .frc .fact .s { color: #3D2F10; }
 .frc .steps { margin-top: 6px; padding-top: 20px; border-top: 1px solid rgba(36, 27, 21, .2); }
 /* ---------- the foot of the page: the brand's dark ground (the shared .ft), after one straight band of fire ---------- */

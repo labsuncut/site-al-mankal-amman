@@ -95,6 +95,7 @@
 .sigc:active { transform: scale(.98); }
 /* The Instagram row and the photo row: a window with round corners in the page; the tiles move inside it. */
 .t2 .feedstrip { --th: clamp(230px, 62vw, 300px); }
+.t2 .feedstrip.joined { --th: clamp(270px, 76vw, 360px); }
 .blk .big-call, .find .big-call { margin-top: 10px; }
 .places { margin-top: 16px; }
 .find-places { margin-top: 18px; }
@@ -124,7 +125,7 @@ html[lang="ar"] .row.big .n, html[lang="ar"] .row.sec .n { text-transform: none;
 .t2 .fact { padding: 16px 10px; border-radius: 16px; }
 .t2 .fact + .fact { border-top: 0; }
 .t2 .fact + .fact::before { content: ''; position: absolute; left: 10px; right: 10px; top: -1px; height: 1px; background: var(--line); }
-.enq-blk { --box: var(--sand); --field: var(--paper); --enq-top: 86px; }
+.enq-blk { --enq-top: 86px; }
 
 .story { display: grid; gap: 10px; }
 .story .year { font-size: clamp(4.4rem, 2.6rem + 9vw, 8rem); line-height: .86; color: var(--red); font-variant-numeric: tabular-nums; }
@@ -198,6 +199,7 @@ html[lang="ar"] .msec h2 { text-transform: none; letter-spacing: 0; line-height:
   .intro .more { margin-top: 24px; }
   .intro .where { display: none; }
   .t2 .feedstrip { --th: clamp(220px, 21vw, 320px); }
+  .t2 .feedstrip.joined { --th: clamp(300px, 30vw, 440px); }
   .t2 .ft { margin: 56px 0 0; padding: 30px 28px 22px; border-radius: 28px; }
   .t2 .ft a.ft-num { font-size: clamp(2.1rem, .9rem + 2.5vw, 3.6rem); }
   /* On the menu page the row of tabs sits right under the page links, so the links stand on a full ground and the tabs carry the fade. */

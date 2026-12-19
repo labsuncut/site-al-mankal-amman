@@ -1,6 +1,9 @@
 // AL MANKAL, the Franchising enquiry form (franchise.html, t2/franchise.html and template 3's Franchising chapter). The styles are in assets/css/enquiry.css.
 // What it does:
-//   1. The three figures on the page (years on the coals, dishes on the menu) are counted from the facts, in the language's own digits.
+//   0. The opening film (the two shopfronts and rooms, cut from Al Mankal's own branch tours) plays without sound while it is on screen.
+//   1. The figures on the page (years on the coals, branches, dishes, menu sections) are counted from the facts, in the language's own digits. Each one counts up
+//      from nought the first time it comes on screen (a founder's note, 19 December 2026). Two graphs are drawn from the same facts: the dishes in each section
+//      of the menu as bars, and the years since 1985 as one line. With Reduce Motion on the figures and graphs stand finished, and nothing counts or grows.
 //   2. The instant tick: the moment an answer is good, a tick lands at the end of its field. A mistake is only pointed out after the visitor leaves a field or presses Send.
 //   3. Send, Sending, Sent: the button says what is happening, and a sent enquiry gives the form's place to one plain confirmation.
 // Where an enquiry goes is set once in assets/js/content.js (ENQUIRY), by ONE of two routes:
@@ -18,17 +21,89 @@
   const latin = (s) => String(s).replace(/[\u0660-\u0669]/g, (c) => c.charCodeAt(0) - 0x0660).replace(/[\u06F0-\u06F9]/g, (c) => c.charCodeAt(0) - 0x06F0);
   const arDigits = (n) => String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
 
-  // ---------- 1. the figures ----------
-  const YEARS = new Date().getFullYear() - 1985;
-  const DISHES = typeof MENU === 'undefined' ? 0 : MENU.reduce((n, c) => n + c.items.length, 0);
-  function figures() {
-    $$('[data-fig]').forEach((el) => {
-      const k = el.dataset.fig, n = k === 'years' ? YEARS : k === 'dishes' ? DISHES : +k;
-      if (n > 0) el.textContent = html.lang === 'ar' ? arDigits(n) : String(n);
-    });
+  // ---------- 0. the opening film ----------
+  const BASE = ((d.currentScript && d.currentScript.src) || '').replace(/js\/enquiry\.js.*$/, '') || 'assets/';
+  const hasIO = 'IntersectionObserver' in window;
+  $$('video.fr-film').forEach((v) => {
+    if (reduce || !hasIO) return;   // it rests on its first picture
+    const name = BASE + 'video/' + v.dataset.film;
+    const src = v.canPlayType('video/mp4; codecs="avc1.4d401e"') ? name + (innerWidth < 700 ? '-sm' : '') + '.mp4' : name + '.webm';
+    let seen = false;
+    const go = () => { if (!seen || d.hidden) { v.pause(); return; } if (!v.src) v.src = src; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; go(); }), { threshold: .2 }).observe(v);
+    d.addEventListener('visibilitychange', go);
+  });
+
+  // ---------- 1. the figures and the graphs ----------
+  const NOW = new Date().getFullYear(), SINCE = 1985, YEARS = NOW - SINCE;
+  const SECTIONS = typeof MENU === 'undefined' ? [] : MENU.map((c) => ({ en: c.en, ar: c.ar, n: c.items.length }));
+  const DISHES = SECTIONS.reduce((n, c) => n + c.n, 0);
+  const ar = () => html.lang === 'ar';
+  const num = (n) => (ar() ? arDigits(n) : String(n));
+  const figOf = (k) => (k === 'years' ? YEARS : k === 'dishes' ? DISHES : k === 'sections' ? SECTIONS.length : +k);
+
+  // A figure is drawn twice: the one that counts is for the eye, the finished one is for a screen reader.
+  const figs = [];
+  function figure(el) {
+    const n = figOf(el.dataset.fig); if (!(n > 0)) return null;
+    el.textContent = '';
+    const v = d.createElement('span'), sr = d.createElement('span');
+    v.className = 'fig-v'; v.setAttribute('aria-hidden', 'true'); sr.className = 'fig-sr';
+    el.appendChild(v); el.appendChild(sr);
+    const f = { el, v, sr, n, at: reduce || !hasIO ? n : 0, run: 0 };   // where it will count, it waits at nought
+    figs.push(f); return f;
   }
-  figures();
-  new MutationObserver(figures).observe(html, { attributes: true, attributeFilter: ['lang'] });
+  const paint = (f) => { f.v.textContent = num(f.at); f.sr.textContent = num(f.n); };
+  // Counts from nought to the figure, fast at first and gently at the end; a bigger figure takes a little longer. after: a wait in ms before it starts.
+  function count(f, after) {
+    if (f.run) return; f.run = 1;
+    if (reduce) return;
+    f.at = 0; paint(f);
+    const ms = Math.min(1700, 800 + f.n * 14); let t0 = 0;
+    const step = (now) => {
+      if (!t0) t0 = now + (after || 0);
+      const k = Math.max(0, Math.min(1, (now - t0) / ms)), at = Math.round(f.n * (1 - Math.pow(1 - k, 3)));
+      if (at !== f.at) { f.at = at; f.v.textContent = num(at); }
+      if (k < 1) requestAnimationFrame(step); else { f.at = f.n; paint(f); }
+    };
+    requestAnimationFrame(step);
+  }
+  const seenOnce = (el, fn, part) => {
+    if (reduce || !hasIO) { fn(); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.disconnect(); fn(); } }), { threshold: part || .5, rootMargin: '0px 0px -70px 0px' });   // clear of the phone's bottom bar
+    io.observe(el);
+  };
+  $$('[data-fig]').forEach((el) => { const f = figure(el); if (!f) return; paint(f); seenOnce(el, () => count(f), .6); });
+
+  // The menu as bars: one row for each section, longest first, each as long as its share of the longest. The figure at a bar's tip counts with it.
+  const charts = $$('[data-bars]').map((ol) => {
+    const rows = SECTIONS.slice().sort((x, y) => y.n - x.n), max = rows.length ? rows[0].n : 0;
+    if (!max) return null;
+    ol.innerHTML = rows.map((r, i) => `<li class="mb" style="--k:${(r.n / max).toFixed(4)};--i:${i}"><span class="mb-k"></span><span class="mb-line"><span class="mb-box"><i></i></span><b class="mb-v" data-fig="${r.n}"></b></span></li>`).join('');
+    const names = $$('.mb-k', ol), vals = $$('.mb-v', ol).map((el) => figure(el));
+    const box = ol.closest('.graph'); if (box) box.hidden = false;
+    seenOnce(ol, () => { ol.classList.add('drawn'); vals.forEach((f, i) => count(f, i * 55)); }, .35);
+    return { rows, names };
+  }).filter(Boolean);
+
+  // The years as one line: from 1985 to this year, a mark every ten years; the line runs to today when it comes on screen.
+  const lines = $$('[data-since]').map((box) => {
+    const marks = []; for (let y = SINCE; y < NOW - 3; y += 10) marks.push(y); marks.push(NOW);
+    box.innerHTML = '<div class="since-track"><i class="since-run"><b class="since-dot"></b></i></div><ol class="since-ticks">'
+      + marks.map((y, i) => `<li${i === marks.length - 1 ? ' class="end"' : ''} style="--at:${((y - SINCE) / YEARS * 100).toFixed(2)}%"></li>`).join('') + '</ol>';
+    const g = box.closest('.graph'); if (g) g.hidden = false;
+    seenOnce(box, () => box.classList.add('drawn'), .6);
+    return { marks, ticks: $$('.since-ticks li', box) };
+  });
+
+  // Everything that is written in a language: on a change of language the figures, the sections' names and the years are written again.
+  function words() {
+    figs.forEach(paint);
+    charts.forEach((c) => c.names.forEach((el, i) => { el.textContent = c.rows[i][ar() ? 'ar' : 'en']; }));
+    lines.forEach((l) => l.ticks.forEach((el, i) => { el.textContent = num(l.marks[i]); }));
+  }
+  words();
+  new MutationObserver(words).observe(html, { attributes: true, attributeFilter: ['lang'] });
 
   const form = d.getElementById('enq'); if (!form) return;
   const cfg = typeof ENQUIRY === 'object' && ENQUIRY ? ENQUIRY : {};
