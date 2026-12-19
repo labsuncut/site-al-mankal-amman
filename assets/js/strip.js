@@ -203,7 +203,7 @@
     row.innerHTML = list.map((r, i) => {
       const n = Math.max(1, Math.min(5, Math.round(+r.stars || 5))), ar = r.lang === 'ar', br = r.branch === 'gardens' || r.branch === 'sweifieh' ? r.branch : '';
       return `<figure class="say" style="--tilt:${[-1.1, .8, -.5, 1.2, -.9, .6][i % 6]}deg"><div class="slip"><p class="say-stars" role="img" aria-label="${esc(t('stars' + n))}" data-t-aria="stars${n}">${STAR.repeat(n)}</p>`
-        + `<blockquote lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}"><p>${esc(r.text)}${r.more ? ' \u2026' : ''}</p></blockquote>`
+        + `<blockquote lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}"><p>${esc(r.text)}${r.more ? '\u00A0\u2026' : ''}</p></blockquote>`
         + `<figcaption><b dir="auto">${esc(r.name)}</b><span>${r.source ? `<i dir="ltr">${esc(r.source)}</i>` : ''}${br ? `<i data-t="br_${br}">${esc(t('br_' + br))}</i>` : ''}</span></figcaption></div></figure>`;
     }).join('');
     return list.length;
