@@ -32,7 +32,7 @@
     if (sp.k === 'dish') {
       const item = M.byId[sp.a], p = item && M.photoOf(item);
       if (p && p.own) { r = 480 / 444; inner = `<span class="ph">${M.pic(p.own, '(min-width: 900px) 42vw, 92vw', eager)}</span>`; }
-      else if (p && p.store) { r = 1; inner = `<span class="ph"><img class="store" src="${esc(p.store)}" alt="" width="640" height="640" decoding="async"></span>`; }
+      else if (p && p.store) { r = 1; inner = `<span class="ph"><img class="store${p.fill ? ' fill' : ''}" src="${esc(p.store)}" alt="" width="640" height="640" decoding="async"></span>`; }
       else { r = 1; inner = M.logoTile(); }
     } else if (sp.k === 'img') {
       inner = `<span class="ph"><img src="${M.ROOT}assets/img/s/${esc(sp.a)}.webp" alt="" decoding="async"></span>`;

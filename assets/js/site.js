@@ -53,7 +53,7 @@
     const id = SAME_DISH[item.id] && byId[SAME_DISH[item.id]] ? SAME_DISH[item.id] : item.id;
     if (PHOTOS[id]) return { own: PHOTOS[id] };
     const src = byId[id].img || item.img;
-    return src ? { store: src } : null;
+    return src ? { store: src, fill: typeof SHOP_FILL !== 'undefined' && SHOP_FILL.indexOf(+id) >= 0 } : null;
   }
   function picture(name, sizes, eager, w, h) {
     const b = `assets/img/s/${name}`;
@@ -65,7 +65,7 @@
     if (!p) return noPhoto();
     const chip = item.spicy ? `<span class="chip chip-hot" role="img" aria-label="${t('mn_spicy')}" title="${t('mn_spicy')}"><svg viewBox="0 0 24 24" ><path d="M12.2 5.9c.2-1.9 1.4-3.3 3.3-3.9.6-.2 1.1.5.7 1-1 1.1-1.5 2-1.7 3.1" fill="none" stroke="#3b8f3b" stroke-width="1.9" stroke-linecap="round"/><path d="M14.3 5.6c-2.5 3.6-3.4 8.5-7.4 11.2-1.8 1.2-3.9 1.6-5.7 1.3-.6-.1-.9.6-.4 1 2.6 2.1 6.4 2.6 9.8 1.2 4.3-1.8 7.3-6 7.6-10.7.1-1.8-.4-3.3-1.4-4.3-.8-.8-2-.6-2.5.3Z" fill="#d7262d"/><path d="M15.8 7.3c-.5 3.4-2.6 6.9-6 9.1" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2" stroke-linecap="round"/></svg></span>` : '';
     if (p.own) return `<div class="card-ph">${picture(p.own, '(min-width: 1100px) 280px, (min-width: 700px) 31vw, 46vw', eager)}${chip}</div>`;
-    return `<div class="card-ph"><img class="store" src="${esc(p.store)}" alt="" width="640" height="640" loading="lazy" decoding="async">${chip}</div>`;
+    return `<div class="card-ph"><img class="store${p.fill ? ' fill' : ''}" src="${esc(p.store)}" alt="" width="640" height="640" loading="lazy" decoding="async">${chip}</div>`;
   }
   function guard(root) {
     $$('img', root).forEach((img) => { const fail = () => { const ph = img.closest('.card-ph'); if (ph) ph.outerHTML = noPhoto(); }; if (img.complete && img.naturalWidth === 0 && img.currentSrc) fail(); else img.addEventListener('error', fail, { once: true }); });
@@ -361,7 +361,7 @@
   function plateHtml(id, copy) {
     const it = byId[id]; if (!it) return '';
     const p = photoOf(it);
-    const img = p && p.own ? `<img src="assets/img/s/${p.own}-480.webp" srcset="assets/img/s/${p.own}-480.webp 480w, assets/img/s/${p.own}-960.webp 960w" sizes="(min-width: 900px) 240px, 150px" alt="" width="480" height="444" loading="lazy" decoding="async" draggable="false">` : p && p.store ? `<img class="store" src="${esc(p.store)}" alt="" loading="lazy" draggable="false">` : '';
+    const img = p && p.own ? `<img src="assets/img/s/${p.own}-480.webp" srcset="assets/img/s/${p.own}-480.webp 480w, assets/img/s/${p.own}-960.webp 960w" sizes="(min-width: 900px) 240px, 150px" alt="" width="480" height="444" loading="lazy" decoding="async" draggable="false">` : p && p.store ? `<img class="store${p.fill ? ' fill' : ''}" src="${esc(p.store)}" alt="" loading="lazy" draggable="false">` : '';
     return `<div class="plate"${copy ? ' aria-hidden="true"' : ' role="listitem"'}><span class="dish">${img}</span><b>${esc(it[lang])}</b><small>${it.price.toFixed(2)} <span>${t('jd')}</span></small></div>`;
   }
   function renderSufra() {

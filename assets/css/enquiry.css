@@ -81,6 +81,12 @@ html[lang="ar"] .steps li::before { content: counter(st, arabic-indic); padding-
 .enq-t { margin: 0; color: var(--bx-title); font: 400 clamp(1.9rem, 1.4rem + 1.9vw, 2.6rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
 html[lang="ar"] .enq-t { text-transform: none; letter-spacing: 0; line-height: 1.25; }
 .enq-p { margin: 6px 0 0; color: var(--bx-soft); }
+/* The box carries Al Mankal's logo beside its title, the way the top bar carries it beside the name (a founder, 19 December 2026: "add a logo on the inquiry of the
+   franchise page"). The same yellow disc with its white ring, on the yellow box and on template 3's dark one. */
+.enq-head { display: flex; align-items: center; gap: 14px; }
+.enq-head-tx { flex: 1; min-width: 0; }
+.enq-logo { flex: none; width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 3px 10px rgba(26, 20, 16, .18), 0 0 0 2px #fff; }
+@media (min-width: 700px) { .enq-head { gap: 18px; } .enq-logo { width: 78px; height: 78px; } }
 .enq { display: grid; gap: 16px; margin-top: 18px; transition: opacity 180ms var(--ease, ease); }
 .enq.leaving { opacity: 0; }
 .enq .f { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }

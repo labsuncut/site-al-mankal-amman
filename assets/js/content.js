@@ -108,6 +108,11 @@ const PHOTOS = {
   23506833: 'st-chicken-tikka-breast', // Chicken Carnival Meal (1 piece, then shish tawook and kebab)
   34818918: 'st-chicken-tikka-breast'  // Chicken Carnival (1 piece, then shish tawook and kebab)
 };
+// Eight dishes have no photo in the Drive set and no fitting one to borrow: they show the photo from Al Mankal's own online shop (Chicken Pouri and seven drinks).
+// A shop photo is shown whole on white, so a can or a bottle is never cut. A shop photo that is a photograph of the plate fills its frame like the Drive photos:
+// its dish id is listed here. A founder, 19 December 2026, of the Chicken Pouri card, where the photo sat small between white bars: "this image isnt in the right layout".
+// CONFIRM with the founders whether shop photos may stay at all under the Drive rule above; to show the logo tile instead, take the "img" lines out of menu-data.js.
+const SHOP_FILL = [23508397];   // Chicken Pouri
 // The same dish listed twice under two categories shares one photo.
 const SAME_DISH = { 34818923: 23359340, 23359348: 34818919, 34815875: 34818926 };
 

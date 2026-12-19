@@ -49,7 +49,7 @@
     const id = SAME_DISH[item.id] && byId[SAME_DISH[item.id]] ? SAME_DISH[item.id] : item.id;
     if (PHOTOS[id]) return { own: PHOTOS[id] };
     const src = byId[id].img || item.img;
-    return src ? { store: src } : null;
+    return src ? { store: src, fill: typeof SHOP_FILL !== 'undefined' && SHOP_FILL.indexOf(+id) >= 0 } : null;
   }
   function pic(name, sizes, eager) {
     const b = `${ROOT}assets/img/s/${name}`;
@@ -61,7 +61,7 @@
     const p = photoOf(item);
     if (!p) return logoTile();
     if (p.own) return `<span class="ph">${pic(p.own, sizes, eager)}</span>`;
-    return `<span class="ph"><img class="store" src="${esc(p.store)}" alt="" width="640" height="640" loading="lazy" decoding="async"></span>`;
+    return `<span class="ph"><img class="store${p.fill ? ' fill' : ''}" src="${esc(p.store)}" alt="" width="640" height="640" loading="lazy" decoding="async"></span>`;
   }
   // A photo that fails to load (a store photo, mostly) gives way to the logo tile.
   function guard(root) {

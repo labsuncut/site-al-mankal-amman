@@ -75,10 +75,16 @@ img.ld-in { animation: pic-in 360ms ease-out both; }
    to the link that is pressed. The links stop painting their own grounds, so only the pill moves. */
 .head-nav.gl { position: relative; isolation: isolate; }
 .head-nav.gl a, .head-nav.gl a[aria-current="page"] { background: transparent; transition: color 200ms var(--ease), transform 140ms var(--ease-out); }
-.head-nav.gl .g-pill b { background: rgba(255, 255, 255, .6); transition: transform 320ms var(--ease-out), background-color 220ms var(--ease); }
+/* The resting pill is see-through as ONE shape: its three pieces are solid white and the whole pill carries the .6, so the round ends and the middle never show
+   where they lie over each other (a founder, 19 December 2026, of the pill painted in three see-through pieces: "it looks crooked"). */
+.head-nav.gl .g-pill b { background: #fff; transition: transform 320ms var(--ease-out), background-color 220ms var(--ease); }
+.head-nav.gl .glider.is { opacity: .6; transition: opacity 220ms var(--ease); }
+.head-nav.gl .glider.snap { transition: none; }
+.head-nav.gl.roam .glider.is { opacity: 1; }
 .head-nav.gl.roam .g-pill b { background: var(--ink); }
 .head-nav.gl.roam a.glide-to { color: var(--yellow); }
-@media (hover: hover) and (pointer: fine) { .head-nav.gl a:hover { background: transparent; } }
+/* Under the mouse a word turns yellow only when the dark pill is under it. On this page's own link the pill stays light, so the word stays dark. */
+@media (hover: hover) and (pointer: fine) { .head-nav.gl a:hover { background: transparent; color: inherit; } }
 .bar.gl { isolation: isolate; }
 .bar.gl a, .bar.gl a[aria-current="page"], .bar.gl a:active { background: transparent; }
 .bar.gl .g-pill b { background: var(--sand); }
@@ -89,6 +95,6 @@ a.pressing { transform: scale(.94); transition: transform 110ms var(--ease-out);
 /* The next page fades in where the browser can carry it over (no flash of white between pages). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } a.pressing, .btn.pressing { transform: none; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } a.pressing, .btn.pressing { transform: none; } .head-nav.gl .glider.is { transition: none; } }
 /* While the pill visits another item, this page's word lets go of its colour, so only one item reads as chosen. */
 .bar.gl:has(.glide-to) a[aria-current="page"]:not(.glide-to) { color: var(--ink); }

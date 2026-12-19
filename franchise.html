@@ -11,9 +11,9 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=24">
-  <link rel="stylesheet" href="assets/css/polish.css?v=2">
-  <link rel="stylesheet" href="assets/css/enquiry.css?v=2">
+  <link rel="stylesheet" href="assets/css/site.css?v=25">
+  <link rel="stylesheet" href="assets/css/polish.css?v=3">
+  <link rel="stylesheet" href="assets/css/enquiry.css?v=3">
   <script src="assets/js/lang.js?v=7"></script>
 </head>
 <body data-page="franchise">
@@ -96,8 +96,13 @@
           </ol>
         </div>
         <div class="enq-box" id="enquire">
-          <h2 class="enq-t" id="enq-title" data-t="fq_form_t">Tell us about you</h2>
-          <p class="enq-p" data-t="fq_form_p">Three short answers, and a message if you like.</p>
+          <div class="enq-head">
+            <img class="enq-logo" src="assets/img/s/logo-380.webp" alt="" width="380" height="380" loading="lazy" decoding="async">
+            <div class="enq-head-tx">
+              <h2 class="enq-t" id="enq-title" data-t="fq_form_t">Tell us about you</h2>
+              <p class="enq-p" data-t="fq_form_p">Three short answers, and a message if you like.</p>
+            </div>
+          </div>
           <!-- The form is shown by assets/js/enquiry.js, which checks each answer as it is written and sends it. Where it sends is set in assets/js/content.js (ENQUIRY). -->
           <form class="enq" id="enq" aria-labelledby="enq-title" novalidate hidden>
             <p class="f">
@@ -204,9 +209,9 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=19"></script>
+  <script src="assets/js/content.js?v=20"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/site.js?v=24"></script>
+  <script src="assets/js/site.js?v=25"></script>
   <script src="assets/js/enquiry.js?v=2"></script>
   <script src="assets/js/polish.js?v=2"></script>
 </body>
