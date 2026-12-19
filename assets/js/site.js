@@ -102,9 +102,14 @@
     g.classList.remove('swap'); if (animate && !reduce) { void g.offsetWidth; g.classList.add('swap'); }
     guard(g);
   }
+  // A new choice only re-marks the tabs that are there (the rail is not drawn again), so the red pill can travel from the old tab to the new one (polish.js).
+  function markRail() {
+    $$('#rail .tab').forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    $('#grid').setAttribute('aria-labelledby', 'tab-' + tab);
+  }
   function selectTab(key, focus) {
     if (key === tab) return;
-    tab = key; renderRail(); renderGrid(true);
+    tab = key; markRail(); renderGrid(true);
     const b = $(`.tab[data-tab="${CSS.escape(key)}"]`);
     if (b) { if (focus) b.focus(); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' }); }
     const top = $('#grid').getBoundingClientRect().top, rb = $('.rail-wrap').getBoundingClientRect().bottom;
@@ -485,8 +490,11 @@
   if (fine && !reduce) {
     const SEL = '.btn, .head-nav a, .lang, .soc, .x, .tab, .brand img';
     const live = new Set(); let on = false, cur = null, cx = 0, cy = 0, pull = .28, cap = 12;
+    // The chosen tab stands still: its red pill is a shape of its own behind the row (polish.js), and a name that leaned would slide off it.
+    const chosen = (el) => el.matches('.tab[aria-selected="true"], .tab[aria-current="true"]');
     const tickM = () => {
       live.forEach((m) => {
+        if (m.el === cur && chosen(m.el)) { m.tx = 0; m.ty = 0; }
         m.x += (m.tx - m.x) * .2; m.y += (m.ty - m.y) * .2;
         if (m.el !== cur && Math.abs(m.x) < .05 && Math.abs(m.y) < .05) { m.el.style.translate = ''; live.delete(m); m.el._mag = null; return; }
         m.el.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`;
@@ -508,7 +516,8 @@
     document.addEventListener('pointermove', (e) => {
       if (!cur || !cur._mag) return;
       const m = cur._mag;
-      m.tx = Math.max(-cap, Math.min(cap, (e.clientX - cx) * pull)); m.ty = Math.max(-cap, Math.min(cap, (e.clientY - cy) * pull));
+      if (chosen(cur)) { m.tx = 0; m.ty = 0; }
+      else { m.tx = Math.max(-cap, Math.min(cap, (e.clientX - cx) * pull)); m.ty = Math.max(-cap, Math.min(cap, (e.clientY - cy) * pull)); }
       wake();
     }, { passive: true });
     const let_go = (e) => { if (!cur) return; if (e.type === 'pointerout' && e.relatedTarget && cur.contains(e.relatedTarget)) return; if (cur._mag) { cur._mag.tx = 0; cur._mag.ty = 0; } cur = null; wake(); };
@@ -527,7 +536,7 @@
         if (e.isIntersecting) setTimeout(() => ringIt(e.target), performance.now() - born < 1500 ? 1700 : 120);
         else if (e.boundingClientRect.top < 0 && performance.now() - born > 1500) ringIt(barCall);
       }), { threshold: .9 });
-      $$('[data-call]').forEach((b) => { if (!b.closest('.bar') && !b.closest('.sheet')) ro.observe(b); });
+      $$('[data-call]').forEach((b) => { if (!b.closest('.bar') && !b.closest('.sheet') && !b.closest('.head')) ro.observe(b); });
     }
   }
 

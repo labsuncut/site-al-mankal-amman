@@ -1,0 +1,66 @@
+/* AL MANKAL, the small details all three templates share (the script is assets/js/polish.js). This sheet is linked after each template's own.
+   Everything here is off until the script switches it on with a class, so without the script a page looks as it did.
+   Only transform and opacity move. No masks; a see-through stop in a gradient is written rgba(..., 0), never the word transparent (Safari). */
+
+/* ---------- 1. the highlight glides ----------
+   A row that glides (.gl) gives the chosen item's own ground to one shape (.glider) that sits behind the row's words and slides to the next item.
+   The pill is three pieces: two round ends and a middle that stretches between them, so the ends stay round while the width changes. */
+.gl { position: relative; isolation: isolate; }
+.glider { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; opacity: 0; }
+.glider.is { opacity: 1; }
+.g-pill b { position: absolute; left: 0; top: 0; height: 100%; background: var(--red); transition: transform 320ms var(--ease-out); }
+.g-pill b:nth-child(1), .g-pill b:nth-child(3) { width: var(--h, 46px); border-radius: 50%; }
+.g-pill b:nth-child(2) { width: 100px; transform-origin: 0 50%; }
+.g-line { top: auto; bottom: 10px; width: 100px; height: 3px; border-radius: 2px; background: var(--red); transform-origin: 0 50%; transition: transform 320ms var(--ease-out); }
+.g-box { border-radius: 22px; background: var(--ink); transition: transform 340ms var(--ease-out); }
+.g-ring { z-index: 1; border-radius: 12px; box-shadow: 0 0 0 3px var(--yellow), 0 0 0 6px var(--red); transition: transform 300ms var(--ease-out); }
+.glider.snap, .glider.snap b { transition: none; }
+
+/* Template 1: the menu's categories. The tabs let the pill show through. The tab the pill leaves turns dark at once; the tab it arrives at turns white a beat later,
+   so no name is left light on the page's own ground. (A transition written on a state is the one used on the way INTO that state.) */
+.rail.gl .tab { background: transparent; transition: color 120ms var(--ease), border-color 200ms var(--ease), transform 160ms var(--ease); }
+.rail.gl .tab small { transition: color 120ms var(--ease); }
+.rail.gl .tab[aria-selected="true"], .rail.gl .tab[aria-current="true"] { background: transparent; border-color: transparent; transition: color 170ms var(--ease) 90ms, border-color 200ms var(--ease), transform 160ms var(--ease); }
+.rail.gl .tab[aria-selected="true"] small, .rail.gl .tab[aria-current="true"] small { transition: color 170ms var(--ease) 90ms; }
+/* Template 2: the menu page's sections. The pill is the dark one, the chosen name yellow. */
+.chips.gl .g-pill b { background: var(--ink); }
+.chips.gl .chip { background: transparent; transition: color 120ms var(--ease), border-color 200ms var(--ease), transform 160ms var(--ease-out); }
+.chips.gl .chip[aria-current] { background: transparent; border-color: transparent; transition: color 170ms var(--ease) 90ms, border-color 200ms var(--ease), transform 160ms var(--ease-out); }
+/* Template 3: the menu page's sections on a phone. One red line travels under the names, in place of a line that grew under each. */
+.tabs.gl a::after { display: none; }
+/* The two branches, in all three templates: the dark ground travels from one branch to the other. */
+.gl > .place { transition: color 140ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out); }
+.gl > .place.on { background: transparent; border-color: transparent; transition: color 200ms var(--ease) 90ms, border-color 220ms var(--ease), transform 160ms var(--ease-out); }
+/* The six small signature plates (templates 2 and 3): the red ring travels from plate to plate. Under a mouse the ring follows the pointer, so a plate no longer swells as well. */
+.gl > .thumb[aria-pressed="true"] { box-shadow: none; }
+#thumbs .g-ring { box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--red); border-radius: 13px; }
+@media (min-width: 900px) { #thumbs .g-ring { box-shadow: 0 0 0 3px var(--sand), 0 0 0 6px var(--red); border-radius: 12px; } }
+@media (hover: hover) and (pointer: fine) { .gl > .thumb:hover { transform: none; } }
+
+/* ---------- 2. pictures sweep in ----------
+   A frame whose picture is still on its way (.ld) carries one light band that crosses it; the picture itself waits (img.ld-w) and fades in when it lands (img.ld-in).
+   Every frame this is used on already clips its picture and is its own positioned box; the Franchising page's cards are given that here. */
+.why-card picture.ld { position: relative; overflow: hidden; }
+img.ld-w { opacity: 0; }
+.ld::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; transform: translateX(-100%); animation: sweep 1.3s cubic-bezier(.4, 0, .2, 1) infinite;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .62) 50%, rgba(255, 255, 255, 0) 70%); }
+html[dir="rtl"] .ld::after { transform: translateX(100%); animation-name: sweep-back; background: linear-gradient(260deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .62) 50%, rgba(255, 255, 255, 0) 70%); }
+@keyframes sweep { to { transform: translateX(100%); } }
+@keyframes sweep-back { to { transform: translateX(-100%); } }
+img.ld-in { animation: pic-in 360ms ease-out both; }
+@keyframes pic-in { from { opacity: 0; } }
+
+/* ---------- 4. a section's title rises once as it scrolls into view (templates 2 and 3) ---------- */
+.rz { opacity: 0; transform: translateY(16px); }
+.rz.rz-in { opacity: 1; transform: none; transition: opacity 600ms var(--ease), transform 700ms var(--ease); }
+.rz.rz-2.rz-in { transition-delay: 90ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glider, .glider b { transition: none; }
+  .rail.gl .tab, .rail.gl .tab small, .rail.gl .tab[aria-selected="true"], .rail.gl .tab[aria-current="true"], .rail.gl .tab[aria-selected="true"] small, .rail.gl .tab[aria-current="true"] small,
+  .chips.gl .chip, .chips.gl .chip[aria-current], .gl > .place, .gl > .place.on { transition-duration: 1ms; transition-delay: 0ms; }
+  .ld::after { animation: none; }
+  img.ld-w { opacity: 1; }
+  img.ld-in { animation: none; }
+  .rz { opacity: 1; transform: none; }
+}

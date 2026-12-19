@@ -127,7 +127,8 @@ html[lang="ar"] .brand b { font-size: 1.55rem; }
 html[lang="ar"] .brand small { text-transform: none; letter-spacing: 0; font-size: .8rem; }
 /* The links in the top bar: big enough to hit, and they answer the pointer (they fill, and lean toward it: the magnet in site.js). */
 .head-nav { display: none; gap: 6px; }
-.head-nav a { position: relative; text-decoration: none; padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 1.05rem; transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+.head-nav a { position: relative; text-decoration: none; padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 1.05rem; transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 140ms var(--ease-out); }
+.head-nav a:active { transform: scale(.96); }
 .head-nav a[aria-current="page"] { background: rgba(255, 255, 255, .6); }
 .lang { min-height: 46px; padding: 0 18px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .6); cursor: pointer; font-weight: 600; font-size: 1.02rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 140ms var(--ease-out); }
 .lang:active { transform: scale(.96); }
@@ -152,6 +153,19 @@ html[lang="ar"] .brand small { text-transform: none; letter-spacing: 0; font-siz
 @media (max-width: 374px) { .head .brand span { display: none; } }
 @media (hover: hover) and (pointer: fine) { .head-nav a:hover, .lang:hover, .head-soc a:hover, .head-soc .soc:hover { background: var(--ink); color: var(--yellow); } }
 @media (min-width: 900px) { .head-nav { display: flex; } }
+/* Call within reach on a laptop: one small red Call in the top bar's free space. polish.js shows it (.show) only while no other Call button and no phone number is on screen,
+   so the same button never stands twice in view. It keeps its place whether it shows or not, so nothing in the bar moves. Phones carry Call in the bottom bar.
+   On a narrow laptop it is the red disc alone, and the links stand a little closer so it fits. */
+.head-call { display: none; }
+@media (min-width: 900px) {
+  .head-call:not([hidden]) { display: inline-flex; }
+  .head-call { opacity: 0; visibility: hidden; transform: scale(.9); transition: opacity 200ms var(--ease), transform 220ms var(--ease-out), visibility 0s linear 200ms, background-color 180ms var(--ease), box-shadow 180ms var(--ease); }
+  .head-call.show { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .head-call.show:active { transform: scale(.97) translateY(2px); }
+}
+@media (min-width: 900px) and (max-width: 1099.98px) { .head-call { flex: none; width: 48px; padding: 0; } .head-call span { display: none; } }
+@media (min-width: 900px) and (max-width: 999.98px) { .head-nav a { padding-inline: 11px; } }
+@media (min-width: 900px) and (max-width: 959.98px) { .head-row { gap: 8px; } .head-nav { gap: 2px; } .head-nav a { padding-inline: 9px; } }
 
 /* ---------- home hero: the restaurant's own reel, the title in two lines, the years in plain type, and the two ways in: See the menu and Call. It assembles when the page lights. ---------- */
 .hero { padding: 0 0 28px; overflow: hidden; overflow: clip; background: var(--yellow); }
@@ -278,11 +292,11 @@ body.lit .hero .rise.r1 { animation-delay: 120ms; } body.lit .hero .rise.r2 { an
 .legend .chilli { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(26, 20, 16, .14); }
 /* The one phone number in large type (home branches, Branches page): the handset in a red disc, the digits in the display face. The handset rings under a mouse. */
 .big-call { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin: 10px 0 0; font-size: 1.12rem; font-weight: 500; color: var(--muted); }
-.big-num { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.big-num { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: var(--ink); -webkit-tap-highlight-color: transparent; transition: transform 140ms var(--ease-out), opacity 140ms var(--ease); }
 .big-num i { display: grid; place-items: center; flex: none; width: clamp(46px, 5vw, 62px); height: clamp(46px, 5vw, 62px); border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--teal); }
 .big-num i svg { width: 52%; height: 52%; transform-origin: 50% 60%; }
 .big-num b { font: 400 clamp(2.5rem, 1.5rem + 4.4vw, 4.6rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-.big-num:active { opacity: .6; }
+.big-num:active { transform: scale(.97); opacity: .8; }
 @media (hover: hover) and (pointer: fine) { .big-num:hover i svg { animation: ringing 1s ease-in-out infinite; } }
 .card-b { display: flex; flex-direction: column; gap: 6px; padding: 12px; flex: 1; }
 .card h3 { font: 700 1rem/1.25 var(--text); margin: 0; }
@@ -588,6 +602,7 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
 .menu-note { text-align: center; margin-top: 18px; }
 .totop { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); inset-inline-end: 14px; z-index: 35; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--char); color: #fff; display: grid; place-items: center; cursor: pointer; opacity: 0; transform: translateY(10px); transition: opacity 200ms var(--ease), transform 200ms var(--ease); pointer-events: none; box-shadow: var(--shadow-up); }
 .totop.show { opacity: 1; transform: none; pointer-events: auto; }
+.totop.show:active { transform: scale(.92); }
 .totop svg { width: 20px; height: 20px; }
 @media (min-width: 900px) { .totop { bottom: 24px; inset-inline-end: 24px; } }
 
@@ -600,8 +615,9 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
 .find .big-call { margin: 0; color: #3D2F10; }
 .find-body { display: grid; gap: 14px; margin-top: 16px; }
 .find-list { display: grid; gap: 10px; }
-.place { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; border: 3px solid rgba(36, 27, 21, .3); cursor: pointer; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease); }
+.place { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; border: 3px solid rgba(36, 27, 21, .3); cursor: pointer; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out); }
 .place.on { background: var(--ink); border-color: var(--ink); color: #FFF6E2; cursor: default; }
+.place:not(.on):active { transform: scale(.99); }
 .place-what { display: grid; gap: 4px; min-width: 0; }
 .place h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); line-height: 1; }
 .place-pick { all: unset; cursor: pointer; display: inline-block; }
@@ -669,11 +685,11 @@ html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .b
 html[lang="ar"] .foot .brand b { font-size: 2.2rem; }
 .ft-call { margin: 0; display: grid; gap: 4px; justify-items: start; }
 .ft-call > span { font-size: 1rem; color: rgba(247, 239, 227, .72); }
-.ft-num { display: inline-flex; align-items: center; gap: .3em; min-height: 56px; color: var(--yellow) !important; text-decoration: none; font: 400 clamp(2.5rem, 1.5rem + 4.4vw, 4.4rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+.ft-num { display: inline-flex; align-items: center; gap: .3em; min-height: 56px; color: var(--yellow) !important; text-decoration: none; font: 400 clamp(2.5rem, 1.5rem + 4.4vw, 4.4rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; transition: transform 140ms var(--ease-out), opacity 140ms var(--ease); }
 .ft-num b { font-weight: 400; }
 .ft-num i { display: grid; place-items: center; width: .88em; height: .88em; border-radius: 50%; background: var(--red); color: #fff; flex: none; }
 .ft-num svg { width: 52%; height: 52%; transform-origin: 50% 50%; }
-.ft-num:active { opacity: .7; }
+.ft-num:active { transform: scale(.97); opacity: .8; }
 .foot-grid { display: grid; gap: 28px; margin-top: 30px; padding-top: 30px; border-top: 1px solid rgba(247, 239, 227, .14); }
 .foot h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.8rem; line-height: 1; margin: 0 0 8px; color: #fff; letter-spacing: .02em; }
 html[lang="ar"] .foot h2 { text-transform: none; letter-spacing: 0; font-size: 1.9rem; }

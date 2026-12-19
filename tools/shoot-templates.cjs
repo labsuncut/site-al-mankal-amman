@@ -272,7 +272,37 @@ const DISHES = 73;
         // ----- the full page, with every lazy image loaded -----
         await page.evaluate(async () => { const h = document.documentElement.scrollHeight; for (let y = 0; y < h; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 70)); } scrollTo(0, 0); });
         await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(900);
+        // The small details (assets/js/polish.js): after a walk down the page no title is left waiting to rise, the year reads 1985, no picture is held back behind its sweep,
+        // and each gliding highlight (the two branches, the six plates, the menu page's sections) sits exactly on its chosen item.
+        if (t2 || t3) {
+          // The walk above is faster than a heavy page paints, so a title it flew past is still waiting: each one is visited the way a reader would meet it, and must then rise.
+          for (let i = 0; i < 12; i++) {
+            const more = await page.evaluate(() => { const e = document.querySelector('h2.rz:not(.rz-in)'); if (!e) return false; scrollTo(0, Math.max(0, e.getBoundingClientRect().top + scrollY - innerHeight * .4)); return true; });
+            if (!more) break;
+            await page.waitForTimeout(450);
+          }
+          await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
+          const det = await page.evaluate(() => ({ held: Array.from(document.querySelectorAll('.rz')).filter((e) => !e.classList.contains('rz-in') || +getComputedStyle(e).opacity < .99).map((e) => e.textContent.trim().slice(0, 24)), year: (document.querySelector('[data-countup]') || { textContent: '1985' }).textContent.trim(), waiting: document.querySelectorAll('.ld, img.ld-w').length }));
+          if (det.held.length) bad(`titles never rose: ${det.held.join(' | ')}`);
+          if (det.year !== '1985') bad(`the year reads ${det.year}`);
+          if (det.waiting) bad(`${det.waiting} pictures are still held back behind their sweep`);
+          const gl = await page.evaluate(() => {
+            const ON = '[aria-selected="true"], [aria-current="true"], [aria-pressed="true"], .on', off = [];
+            const rows = Array.from(document.querySelectorAll('.gl'));
+            rows.forEach((row) => {
+              const g = row.querySelector(':scope > .glider'), el = Array.from(row.children).find((x) => x !== g && x.matches(ON) && x.offsetParent !== null);
+              if (!g) { off.push((row.id || row.className) + ' has no shape'); return; }
+              if (!el) return;
+              const r = el.getBoundingClientRect(), pill = g.classList.contains('g-pill'), a = (pill ? g.children[0] : g).getBoundingClientRect(), z = (pill ? g.children[2] : g).getBoundingClientRect();
+              const d = g.classList.contains('g-line') ? Math.max(r.left - a.left, z.right - r.right, r.top - a.top, z.bottom - r.bottom, 12 - (z.right - a.left)) : Math.max(Math.abs(a.left - r.left), Math.abs(z.right - r.right), Math.abs(a.top - r.top), Math.abs(z.bottom - r.bottom));
+              if (!g.classList.contains('is') || d > 1.5) off.push((row.id || row.className.replace(/\s*gl\b/, '')) + ' is ' + d.toFixed(1) + 'px off its chosen item');
+            });
+            return { rows: rows.length, off };
+          });
+          if (!gl.rows && p !== 't3/menu.html') bad('the gliding highlight did not start');
+          gl.off.forEach((m) => bad(`the highlight of ${m}`));
+        }
         const broken = await page.evaluate(() => Array.from(document.images).filter((i) => i.currentSrc && i.complete && !i.naturalWidth && i.currentSrc.startsWith(location.origin)).map((i) => i.currentSrc.split('/').pop()));
         if (broken.length) bad(`broken images ${broken.join(' ')}`);
         if (errors.length) bad(`console: ${errors.slice(0, 3).join(' | ')}`);

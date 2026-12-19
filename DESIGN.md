@@ -87,7 +87,8 @@ The logo's lettering is heavy, rounded, hand-cut capitals; the shop sign's Arabi
 
 - **One orchestrated moment per screen.** The home page has one scene the scroll walks through: the charcoal scene. Everything else stays quiet: chapters rise once, plates and the Instagram strip drift by themselves, buttons answer a press. (The reels were a second pinned scene until Basha's note of 19 December 2026: "don't make it via scroll".)
 - Transform and opacity only. Never `transition: all`. Feedback runs 150 to 250 ms with `--ease-out`; longer times belong to the scene and the hero.
-- Hover effects sit behind `@media (hover: hover) and (pointer: fine)`, so nothing stays stuck after a tap on a phone. Every control has a press state (`:active`) instead.
+- Hover effects sit behind `@media (hover: hover) and (pointer: fine)`, so nothing stays stuck after a tap on a phone. Every control has a press state (`:active`) instead. A press is a short squeeze (transform), not only a fade.
+- A chosen item's highlight is one shape that slides to the next choice (section 11). It never jumps, and it never travels when the row itself is drawn again.
 - Anything that follows the pointer (the magnet on buttons, the lens on the plates) moves through an easing step, never glued to the pointer, and only for a mouse.
 - Films play only while on screen and only one at a time per section. A film of the restaurant plays forward at its own speed. The one place that plays forward and back is the charcoal scene, whose four shots are under a second long each in the source and are slowed to hold a beat.
 - Reduce Motion: nothing pins, nothing drifts, the plates become rows that scroll sideways, the fire is one still frame, films rest on their posters, and everything stays reachable by tap or keyboard.
@@ -99,7 +100,7 @@ The logo's lettering is heavy, rounded, hand-cut capitals; the shop sign's Arabi
 
 **Buttons.** Big (56 px tall), pill shaped, the main one red with a solid deep-red edge under it that it presses into. With a mouse, buttons, the top bar's links, the language switch and the round controls lean a few pixels toward the pointer and fill with ink (Basha, 19 December: "more magnetic, bigger"). The same button never appears twice on one screen.
 
-**Call.** Every Call control opens the sheet with the one number. Its handset rings (a short left and right shake) while a mouse is on it, and once each time it comes into view on a phone; when the hero's Call scrolls away, the Call in the phone bar rings once (Basha, 19 December).
+**Call.** Every Call control opens the sheet with the one number. Its handset rings (a short left and right shake) while a mouse is on it, and once each time it comes into view on a phone; when the hero's Call scrolls away, the Call in the phone bar rings once (Basha, 19 December). On a laptop, template 1's top bar holds one small Call that shows only while no other Call button or phone number is on screen (section 11).
 
 **The hero** (`.hero`). The title on two lines; under it the years since 1985 in plain bold type ("41 years, still on" in 2026: a draft line, client-facing words need the founders' yes). Then one sentence, the two ways in (See the menu, Call) and where the restaurant is. On a phone the first screen is one piece: the film takes what is left between the header and the bar at the foot, so the title and both buttons show without a scroll. **No decorative photo bar under a title**: a trough of coals stood there in round 2 and Basha rejected it ("I don't like it at all", 19 December 2026).
 
@@ -184,3 +185,26 @@ Template 3, the side list: each name takes the colour that reads on the ground b
 The names "The story", "The counter", "The chapters" and the lines on `templates.html` are drafts until all three founders approve them.
 
 Kept in the repo, unused, until a founder says they may be deleted: the fonts of the first build (Young Serif, Markazi Text, Archivo, Rakkas; Figtree is still used by `templates.html`), the coal-bar and first embers pictures (`coalbar-*.webp`, `embers-*.webp`), and the reel-deck words (`reel_say_*`, `reel_note_*`).
+
+## 11. The small details (19 December 2026)
+
+A founder sent a reel, "10 small details that make a website feel expensive", with the words "Apply these where u seefit, not saying u must apply all but definitely use them and save them for future projects". The recording was read as still pictures only (no sound). The ten are kept in the project's notes for every later site. They sit under the rules above: one orchestrated moment per screen, transform and opacity only, hovers only for a mouse, nothing that sells.
+
+What each one became here, in all three templates. The code is `assets/js/polish.js` and `assets/css/polish.css`, linked last on every page; without the script every page looks and works as it did before.
+
+| # | The detail | On this site |
+| --- | --- | --- |
+| 1 | Button squeeze | Already on every button, tab, round control and bar item. Added where a press only faded: the big phone number, the top bar's links, template 2's section chips, template 3's section names and side list, the back-to-top disc, the sheets' close button, an unchosen branch row. |
+| 2 | Loading shimmer | A frame whose picture is still on its way after a moment carries one light sweep, and the picture fades in when it lands. A picture the browser already has shows at once. After twelve seconds the sweep gives up, so no picture is ever left hidden. |
+| 3 | Basket fly | Not used. The site is a showcase and nothing is bought on it (Saif). Kept for a site that sells. |
+| 4 | Sticky Book bar | Phones already carry Call in the bottom bar, template 2 in its stage, template 3 in its side list. Template 1 on a laptop had Call only in the hero: now one small red Call stands in the top bar's free space and shows only while no other Call button or phone number is on screen, so the same button never stands twice in view. It keeps its place whether it shows or not, so the bar never shifts. Under 1100 px it is the red disc alone. |
+| 5 | Instant form tick | Not used. The site has no form (the menu search already answers as you type). Kept for a site with a form. |
+| 6 | Sliding tabs | One shape sits behind the chosen item and slides to the next: the red pill of the menu's categories (template 1, home and menu page), the dark pill of template 2's sections, the red line under template 3's section names on a phone, the dark ground of the chosen branch (all three), the red ring on the six signature plates (templates 2 and 3). The pill is three pieces, two round ends and a middle that stretches, so only transform moves and the ends stay round. A row that is drawn again (a search, the other language) does not travel: the shape is simply there. Under a mouse the chosen tab no longer leans, so its name stays on its pill. |
+| 7 | Count-up numbers | The year 1985 in the story counts up once as it comes into view, now in templates 2 and 3 as it already did in template 1. One number per page, never a row of counters. Mahmoud's rule of October 2026 (drop a count-up when the fact is said elsewhere) is the founders' to apply here. |
+| 8 | Scroll reveal | Template 1's chapters already rise once. In templates 2 and 3 only a section's title and its first line rise once, and only those that start below the first screen. Not every element fades in: that is on the anti-generic list. |
+| 9 | Send to sent | Not used. Nothing is sent from the site. Kept for a site with a form or an order. |
+| 10 | Filling heart | Not used. Nothing is liked or saved on the site. Kept for a site with favourites. |
+
+With Reduce Motion on nothing travels and nothing sweeps: the highlight is where it belongs, pictures appear, the year is the year and titles are simply there.
+
+`tools/shoot.cjs` and `tools/shoot-templates.cjs` measure these on every run: each highlight sits on its chosen item, the top bar's Call shows only while no other Call is in view and stands clear of the name and the links, no title is left waiting to rise, the year reads 1985, and no picture is left behind its sweep.

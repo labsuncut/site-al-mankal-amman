@@ -29,7 +29,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   const sizes = { phone: { width: 375, height: 740 }, desktop: { width: 1280, height: 800 } };
   const problems = [];
   // A stylesheet with one closing brace too many silently loses the rule that follows it (on 19 December 2026 the Franchising page's three cards lost their grid that way).
-  for (const f of ['assets/css/site.css', 'assets/css/tpl-base.css', 'assets/css/templates.css', 't2/t2.css', 't3/t3.css']) {
+  for (const f of ['assets/css/site.css', 'assets/css/polish.css', 'assets/css/tpl-base.css', 'assets/css/templates.css', 't2/t2.css', 't3/t3.css']) {
     const css = readFileSync(join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '');
     let depth = 0, low = false;
     for (const c of css) { if (c === '{') depth++; else if (c === '}') { depth--; if (depth < 0) { low = true; depth = 0; } } }
@@ -216,6 +216,38 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           await page.screenshot({ path: join(out, `menu-search-${l}-${sz}.png`) });
           await page.fill('#q', ''); await page.waitForTimeout(500);
         }
+        // The small details (assets/js/polish.js). The gliding highlight sits exactly on the chosen tab or branch. On a laptop the top bar's Call shows only while no other
+        // Call button or phone number is on screen, and stands clear of the name and the links; on a phone it is not drawn (the bottom bar has Call).
+        await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
+        {
+          const gl = await page.evaluate(() => {
+            const ON = '[aria-selected="true"], [aria-current="true"], [aria-pressed="true"], .on', off = [];
+            const rows = Array.from(document.querySelectorAll('.gl'));
+            rows.forEach((row) => {
+              const g = row.querySelector(':scope > .glider'), el = Array.from(row.children).find((x) => x !== g && x.matches(ON) && x.offsetParent !== null);
+              if (!g) { off.push((row.id || row.className) + ' has no shape'); return; }
+              if (!el) return;
+              const r = el.getBoundingClientRect(), pill = g.classList.contains('g-pill'), a = (pill ? g.children[0] : g).getBoundingClientRect(), z = (pill ? g.children[2] : g).getBoundingClientRect();
+              const d = g.classList.contains('g-line') ? Math.max(r.left - a.left, z.right - r.right, r.top - a.top, z.bottom - r.bottom, 12 - (z.right - a.left)) : Math.max(Math.abs(a.left - r.left), Math.abs(z.right - r.right), Math.abs(a.top - r.top), Math.abs(z.bottom - r.bottom));
+              if (!g.classList.contains('is') || d > 1.5) off.push((row.id || row.className.replace(/\s*gl\b/, '')) + ' is ' + d.toFixed(1) + 'px off its chosen item');
+            });
+            return { rows: rows.length, off };
+          });
+          if (['index.html', 'menu.html', 'branches.html'].includes(p) && !gl.rows) problems.push(`${l} ${sz} ${p}: the gliding highlight did not start`);
+          gl.off.forEach((m) => problems.push(`${l} ${sz} ${p}: the highlight of ${m}`));
+          const hc = await page.evaluate(() => {
+            const h = document.querySelector('.head-call'); if (!h) return null;
+            const cs = getComputedStyle(h), rtl = document.documentElement.dir === 'rtl', r = h.getBoundingClientRect(), nav = document.querySelector('.head-nav').getBoundingClientRect();
+            const ext = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+            const words = [ext(document.querySelector('.head .brand b')), ext(document.querySelector('.head .brand small'))];
+            const nameEnd = rtl ? Math.min(words[0].left, words[1].left) : Math.max(words[0].right, words[1].right);
+            const others = Array.from(document.querySelectorAll('[data-call], a[href^="tel:"]')).filter((e) => e !== h && !e.closest('.bar, .sheet, .head')).filter((e) => { const q = e.getBoundingClientRect(); const mid = (q.top + q.bottom) / 2; return q.height > 0 && mid > 90 && mid < innerHeight; }).length;
+            return { drawn: cs.display !== 'none', shown: cs.visibility === 'visible' && +cs.opacity > .9, others, name: Math.round(rtl ? nameEnd - r.right : r.left - nameEnd), links: Math.round(rtl ? r.left - nav.right : nav.left - r.right), named: (h.getAttribute('aria-label') || '').trim().length > 0 };
+          });
+          if (!hc) problems.push(`${l} ${sz} ${p}: no Call in the top bar's markup`);
+          else if (sz === 'phone') { if (hc.drawn) problems.push(`${l} ${sz} ${p}: the top bar's Call is drawn on a phone`); }
+          else if (!hc.drawn || !hc.named || hc.shown !== (hc.others === 0) || (hc.shown && (hc.name < 8 || hc.links < 6))) problems.push(`${l} ${sz} ${p}: the top bar's Call ${JSON.stringify(hc)}`);
+        }
         // A full-page capture never scrolls, so the chapters would stay unrevealed: show them as a visitor would see them.
         // The pinned charcoal scene is laid out still (its stops are captured above).
         await page.evaluate(() => {
@@ -228,6 +260,9 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
         await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
         await page.evaluate(async () => { const h = document.documentElement.scrollHeight; for (let y = 0; y < h; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
         await page.waitForTimeout(1200);
+        // No picture is left waiting behind its sweep once every picture has arrived.
+        const waiting = await page.evaluate(() => document.querySelectorAll('.ld, img.ld-w').length);
+        if (waiting) problems.push(`${l} ${sz} ${p}: ${waiting} pictures are still held back behind their sweep`);
         await page.screenshot({ path: join(out, `${p.replace('.html', '')}-${l}-${sz}.png`), fullPage: true });
         await page.close();
       }
