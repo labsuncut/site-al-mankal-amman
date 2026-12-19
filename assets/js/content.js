@@ -158,10 +158,10 @@ const FEED = [
 // (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
 // A film is one of Al Mankal's two branch tours (its Instagram reels of 30 March 2025; reel-4 was on the site already, reel-8 came from a founder on 19 December 2026):
 // assets/video/<film>.mp4 with its first picture at assets/img/s/<film>.webp, played in the band without sound. Template 1's Branches page shows the two tours in a part of its own
-// ("Take the tour"), so its band leaves the films out (strip.js); template 2's band keeps them. CONFIRM with Al Mankal which tour shows Gardens and which shows Sweifieh; until then neither is named.
+// ("Take the tour"), so its band leaves the films out (strip.js); template 2's band keeps them. reel-8 is Gardens and reel-4 is Sweifieh (a founder's word, 19 December 2026); say is the name read to screen readers.
 const INSIDE = [
-  { img: 'storefront', w: 720, h: 800 }, { film: 'reel-8' }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
-  { film: 'reel-4' }, { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }
+  { img: 'storefront', w: 720, h: 800 }, { film: 'reel-8', say: 'tour_gardens_a' }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
+  { film: 'reel-4', say: 'tour_sweifieh_a' }, { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }
 ];
 
 const TEXT = {

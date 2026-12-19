@@ -256,8 +256,10 @@ A founder sent nine more notes from the phone that evening, with videos and phot
 
 **Names to avoid in new parts.** `.band`, `.bar`, `.film` and `.in` already mean something on these pages (the home photo band, the phone's bottom bar, the hero film, a reveal). The new parts are `.joined`, `.mb*`, `.shopfilm` and `.drawn`.
 
-**Words that are drafts** (a founder approves them before Saif reads them): the two graph titles and their lines, "sections on the menu" and its line, "A walk through Al Mankal", "Take the tour" and its line, the two tour captions ("Two floors and a spiral stair", "One long, bright hall"), and the labels of reels 6 to 8.
+**Words that are drafts** (a founder approves them before Saif reads them): the two graph titles and their lines, "sections on the menu" and its line, "A walk through Al Mankal", "Take the tour" and its line, the two tour captions ("One long, bright hall" for Gardens, "Two floors and a spiral stair" for Sweifieh), and the labels of reels 6 to 8.
 
-**Open questions.** Which tour shows Gardens and which shows Sweifieh (neither film is named on the site until a founder says). Whether Al Mankal offers franchises at all, and on what terms (Saif).
+**The tours are named.** `reel-8` (one long, bright hall) is Gardens and `reel-4` (two floors and a spiral stair) is Sweifieh: a founder's word of 19 December 2026, given in the other session. "Take the tour" shows Gardens first with each branch's name; template 2's band reads the names to screen readers.
+
+**Open question.** Whether Al Mankal offers franchises at all, and on what terms (Saif).
 
 **Not verifiable from the build machine:** the look in Safari on an iPhone (the drawn coals and the counting figures most of all), Google's map tiles, and the films as moving pictures with sound (they were checked as still frames).
