@@ -638,7 +638,6 @@ html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .b
   .place { padding: 12px 24px; }
   .find-map { min-height: 0; }
 }
-}
 
 /* Franchise page */
 .why { display: grid; gap: 14px; margin-top: 22px; }

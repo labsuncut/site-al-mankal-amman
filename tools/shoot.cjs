@@ -28,6 +28,13 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   const pages = ['index.html', 'menu.html', 'branches.html', 'franchise.html', '404.html'];
   const sizes = { phone: { width: 375, height: 740 }, desktop: { width: 1280, height: 800 } };
   const problems = [];
+  // A stylesheet with one closing brace too many silently loses the rule that follows it (on 19 December 2026 the Franchising page's three cards lost their grid that way).
+  for (const f of ['assets/css/site.css', 'assets/css/tpl-base.css', 'assets/css/templates.css', 't2/t2.css', 't3/t3.css']) {
+    const css = readFileSync(join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '');
+    let depth = 0, low = false;
+    for (const c of css) { if (c === '{') depth++; else if (c === '}') { depth--; if (depth < 0) { low = true; depth = 0; } } }
+    if (low || depth !== 0) problems.push(`${f}: the braces do not balance (${low ? 'one closing brace too many' : depth + ' left open'})`);
+  }
   const innerWidthLess = (vp) => vp.width < 900;
   // A change of ground must not show a line: the rows of pixels just above and just below each edge of a melt, the ember bed and the photo band
   // are compared (average colour of the row). A step of more than 6 in any channel between two neighbouring rows is a visible line.
