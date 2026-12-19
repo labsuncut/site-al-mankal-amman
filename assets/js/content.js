@@ -224,9 +224,10 @@ const TEXT = {
     br_gardens: 'Gardens', br_gardens_addr: 'Wasfi Al Tal Street',
     br_sweifieh: 'Sweifieh', br_sweifieh_addr: 'Ali Al Sarayreh Street',
     br_dir: 'Directions', br_all: 'All branch details', br_inside: 'Inside Al Mankal',
-    // The branch tour (Branches page): Al Mankal's own two walk-through films. DRAFT words; CONFIRM which film is which branch, then name them.
+    // The branch tour (Branches page): Al Mankal's own two walk-through films. Which is which: a founder's word, 19 December 2026 (DH019FTsqHT is Sweifieh, the other Gardens). DRAFT words.
     br_tour: 'Take the tour', br_tour_lead: 'Walk through Al Mankal before you come: the door, the hall, the tables.', br_tour_aria: 'Tours of the two branches',
-    tour_1: 'Two floors and a spiral stair', tour_2: 'One long, bright hall', tour_play: 'Play the tour',
+    tour_sweifieh: 'Two floors and a spiral stair', tour_gardens: 'One long, bright hall', tour_play: 'Play the tour',
+    tour_sweifieh_a: 'A tour of the Sweifieh branch', tour_gardens_a: 'A tour of the Gardens branch',
     hours_tbc: 'Opening hours: to confirm', open_now: 'Open now · until {t}', closed_now: 'Closed now · opens {t}',
 
     st_eyebrow: 'The story', st_title: 'Grilling for Amman',
@@ -348,7 +349,8 @@ const TEXT = {
     br_sweifieh: 'الصويفية', br_sweifieh_addr: 'شارع علي الصرايرة',
     br_dir: 'الاتجاهات', br_all: 'تفاصيل الفروع', br_inside: 'جوّا المنقل',
     br_tour: 'خذ جولة', br_tour_lead: 'تجوّل بالمنقل قبل ما تيجي: الباب، الصالة، والطاولات.', br_tour_aria: 'جولة بالفرعين',
-    tour_1: 'طابقين ودرج حلزوني', tour_2: 'صالة وحدة طويلة ومنوّرة', tour_play: 'شغّل الجولة',
+    tour_sweifieh: 'طابقين ودرج حلزوني', tour_gardens: 'صالة وحدة طويلة ومنوّرة', tour_play: 'شغّل الجولة',
+    tour_sweifieh_a: 'جولة بفرع الصويفية', tour_gardens_a: 'جولة بفرع الجاردنز',
     hours_tbc: 'مواعيد الدوام: قيد التأكيد', open_now: 'مفتوح هلأ · لحد {t}', closed_now: 'مسكّر هلأ · بيفتح {t}',
 
     st_eyebrow: 'القصة', st_title: 'نشوي لأهل عمّان',
