@@ -15,10 +15,10 @@
   <link rel="apple-touch-icon" href="../assets/img/s/icon-180.png">
   <link rel="preload" href="../assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=5">
-  <link rel="stylesheet" href="t3.css?v=5">
+  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=6">
+  <link rel="stylesheet" href="t3.css?v=6">
   <link rel="stylesheet" href="../assets/css/polish.css?v=3">
-  <link rel="stylesheet" href="../assets/css/enquiry.css?v=3">
+  <link rel="stylesheet" href="../assets/css/enquiry.css?v=4">
   <script src="../assets/js/lang.js?v=7"></script>
 </head>
 <body class="t3" data-page="home" data-root="../">
@@ -102,35 +102,43 @@
         <button class="x strip-toggle" type="button" data-strip="feed" aria-pressed="false" aria-label="Stop the photos" data-t-aria="feed_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
       </div>
       <div class="feedstrip" id="feed" tabindex="0" role="group" aria-label="Posts and reels from Al Mankal's Instagram" data-t-aria="feed_aria"><div class="strip-row"></div></div>
+      <!-- What guests say: real reviews only (REVIEWS in content.js), word for word, on paper slips that pass by themselves (a founder, 19 December 2026).
+           The part stays hidden while that list is empty; nothing here is ever made up. -->
+      <div class="says" data-strip-box hidden>
+        <div class="feed-head">
+          <h3 class="d says-t" data-t="says_title">What guests say</h3>
+          <button class="x strip-toggle" type="button" data-strip="reviews" aria-pressed="false" aria-label="Stop the reviews" data-t-aria="says_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
+        </div>
+        <div class="feedstrip says-strip" id="reviews" tabindex="0" role="group" aria-label="Reviews from guests" data-t-aria="says_aria"><div class="strip-row"></div></div>
+      </div>
     </section>
 
-    <!-- Chapter 5, the two branches: the one number, large; each branch with Directions; the map of the chosen branch beside them. -->
+    <!-- Chapter 5, the two branches, without boxes (a founder, 19 December 2026: "one right one left"): the title and the one number, then each branch as a row: its
+         walk-through film, large, on one side; its name, street and hours, its own smaller map and Directions on the other. The second row is the mirror of the first.
+         The film and the map of each row are drawn by tpl-core.js. -->
     <section class="ch brc" id="branches" aria-labelledby="h-br">
-      <div class="br-tx">
+      <div class="br-head">
         <h2 class="d t" id="h-br" data-t="br_title">Two grills in Amman</h2>
         <p class="big-call"><a class="big-num" dir="ltr" href="tel:+96265540555"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><b>06 554 0555</b></a><span data-t="one_number">One number for both branches</span></p>
-        <div class="places">
-          <article class="place on" data-place="gardens">
-            <button class="place-pick" type="button" data-show="gardens" aria-pressed="true" aria-label="Show Gardens on the map"></button>
-            <div class="place-what">
-              <h3 class="d" data-t="br_gardens">Gardens</h3>
-              <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street</p>
-              <p data-hours="gardens"></p>
-            </div>
-            <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
-          </article>
-          <article class="place" data-place="sweifieh">
-            <button class="place-pick" type="button" data-show="sweifieh" aria-pressed="false" aria-label="Show Sweifieh on the map"></button>
-            <div class="place-what">
-              <h3 class="d" data-t="br_sweifieh">Sweifieh</h3>
-              <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
-              <p data-hours="sweifieh"></p>
-            </div>
-            <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
-          </article>
-        </div>
       </div>
-      <div class="br-map"><div class="mapwin" id="map"></div></div>
+      <div class="places">
+        <article class="place" id="gardens" data-place="gardens">
+          <div class="place-what">
+            <h3 class="d" data-t="br_gardens">Gardens</h3>
+            <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street</p>
+            <p data-hours="gardens"></p>
+          </div>
+          <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
+        </article>
+        <article class="place" id="sweifieh" data-place="sweifieh">
+          <div class="place-what">
+            <h3 class="d" data-t="br_sweifieh">Sweifieh</h3>
+            <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
+            <p data-hours="sweifieh"></p>
+          </div>
+          <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
+        </article>
+      </div>
     </section>
 
     <!-- Chapter 6, the story: the year, the two facts, and three photos of the restaurant, each shown whole. -->
@@ -171,10 +179,10 @@
             <p class="g-s" data-t="fq_g_since_s">The years Al Mankal has been on the coals.</p>
             <div class="since" data-since aria-hidden="true"></div>
           </div>
-          <div class="graph g-menu" hidden>
-            <h3 class="g-t" data-t="fq_g_menu_t">The menu, section by section</h3>
-            <p class="g-s" data-t="fq_g_menu_s">How many dishes each section holds.</p>
-            <ol class="bars" data-bars></ol>
+          <div class="graph g-rated" hidden>
+            <h3 class="g-t" data-t="fq_g_rated_t">Rated by guests on Google</h3>
+            <p class="g-s" data-t="fq_g_rated_s">Each branch on its own Google listing, out of 5. Read on 19 December 2026.</p>
+            <ol class="rated" data-rated></ol>
           </div>
           <ol class="steps">
             <li data-t="fq_s1">You tell us who you are and where you would open.</li>
@@ -253,12 +261,12 @@
     <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
   </nav>
 
-  <script src="../assets/js/content.js?v=21"></script>
+  <script src="../assets/js/content.js?v=22"></script>
   <script src="../assets/js/menu-data.js?v=8"></script>
   <script src="../assets/js/strip.js?v=4"></script>
-  <script src="../assets/js/tpl-core.js?v=7"></script>
-  <script src="t3.js?v=4"></script>
-  <script src="../assets/js/enquiry.js?v=2"></script>
-  <script src="../assets/js/polish.js?v=2"></script>
+  <script src="../assets/js/tpl-core.js?v=8"></script>
+  <script src="t3.js?v=5"></script>
+  <script src="../assets/js/enquiry.js?v=3"></script>
+  <script src="../assets/js/polish.js?v=3"></script>
 </body>
 </html>

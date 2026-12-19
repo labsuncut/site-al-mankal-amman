@@ -88,15 +88,7 @@
     $('#wall').innerHTML = MENU.map((c) => `<a href="menu.html#${esc(c.key)}"><span>${esc(c[M.lang])}</span><i aria-hidden="true"></i><small>${esc(M.count(c.items.length))}</small></a>`).join('');
   }
 
-  // ---------- chapter 5: the two branches. Laptops: the chosen branch is the dark row and its map shows beside it. Phones: each branch carries its own map (tpl-core.js). ----------
-  let brKey = 'gardens';
-  function showBranch(key) {
-    const b = BUSINESS.branches.find((x) => x.key === key); if (!b) return;
-    brKey = key;
-    if (!wide.matches) return;
-    $$('.place').forEach((pl) => { const on = pl.dataset.place === key; pl.classList.toggle('on', on); const pb = $('.place-pick', pl); if (pb) pb.setAttribute('aria-pressed', String(on)); });
-    $('#map').innerHTML = `<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc(b.embed)}" data-map-title="${esc(b.key)}" title="${esc(t('bp_map_title', { b: t('br_' + b.key) }))}"></iframe>`;
-  }
+  // Chapter 5, the two branches: each row's film and map are drawn by tpl-core.js; nothing is chosen here.
 
   // ---------- the menu page ----------
   let q = '';
@@ -142,14 +134,11 @@
   });
 
   if (M.page === 'home') {
-    showBranch(brKey);
-    wide.addEventListener('change', () => { if (wide.matches && !$('#map iframe')) showBranch(brKey); });
     // Al Mankal's Instagram: the row that moves by itself.
     M.stripUp($('#feed'), 'feed', 32);
+    M.stripUp($('#reviews'), 'says', 24);   // what guests say: slower, so a review can be read as it passes
     M.applyLang();
     sigEvents();
-    // Laptops: a press on a branch (not on its Directions) puts that branch on the map.
-    document.addEventListener('click', (e) => { const pl = e.target.closest('.place'); if (pl && wide.matches && !e.target.closest('a') && pl.dataset.place !== brKey) showBranch(pl.dataset.place); });
     // The introduction's reel and the four grill films play, silent, while they are on screen; with Reduce Motion on they rest on their pictures.
     $$('video[data-film]').forEach((v) => M.playSeen(v, M.film(v.dataset.film), .3));
     // On phones the four films sit in a row that slides sideways: the keyboard can reach that row, and only while it slides.

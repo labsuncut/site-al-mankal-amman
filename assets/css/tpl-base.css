@@ -185,48 +185,78 @@ html[lang="ar"] .still { text-transform: none; letter-spacing: 0; line-height: 1
 .big-num b { font: 400 clamp(2.4rem, 1.5rem + 3.4vw, 4.2rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .big-num:active { transform: scale(.97); opacity: .8; }
 @media (hover: hover) and (pointer: fine) { .big-num:hover i svg { animation: ringing 1s ease-in-out infinite; } }
-/* A branch: its name large, its street, its hours, and Directions as a red disc with the turn arrow.
-   Phones (a founder's note of 19 December 2026: "I want the map to show for each branch"): each branch is a card that carries its own map (.place-map, drawn by
-   tpl-core.js), then its name, street and hours with Directions beside them. Nothing is chosen, so nothing has to be pressed to see a map.
-   Laptops: the two branches are rows and the branch that is on the big map is the dark row; a button laid over the row chooses it (.place-pick), Directions stays above it. */
-.places { display: grid; gap: 16px; }
-.place { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 12px; padding: 8px 8px 14px; border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 28px rgba(36, 27, 21, .12); }
-.place-map { grid-column: 1 / -1; position: relative; height: clamp(190px, 30vh, 270px); height: clamp(190px, 30svh, 270px); border-radius: 19px; overflow: hidden; background: var(--sand); isolation: isolate; }
+/* A branch, without a box (a founder, 19 December 2026, after the Shows page we built for Beat FM: the two cards looked "very robotic"; "make the location a bit smaller
+   compared with the reel ... one right one left"). Each branch is a row on the page's own ground: its walk-through film, large, on one side (Al Mankal's own film; drawn
+   by tpl-core.js), and on the other its name, street and hours, its own smaller map, and Directions as a red disc with the turn arrow and its word. The second row is the
+   mirror of the first. Nothing is chosen, so nothing has to be pressed to see a map or a film. */
+.places { display: grid; gap: clamp(34px, 6vw, 76px); }
+.place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto; grid-template-areas: "tour what" "tour go" "map map"; column-gap: 14px; row-gap: 12px; min-width: 0; color: var(--ink); scroll-margin-top: 96px; }
+.place:nth-child(even) { grid-template-areas: "what tour" "go tour" "map map"; }
+.tile.reel.place-tour { grid-area: tour; align-self: start; width: auto; height: auto; aspect-ratio: 9 / 16; border-radius: 22px; box-shadow: 0 6px 0 var(--edge); }
+.tour-chip { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 11px; border-radius: 999px; background: rgba(26, 20, 16, .62); color: #fff; font-weight: 700; font-size: .82rem; letter-spacing: .02em; pointer-events: none; }
+html[dir="rtl"] .tour-chip { left: auto; right: 10px; }
+.place-what { grid-area: what; display: grid; align-content: start; gap: 6px; min-width: 0; padding-top: 4px; }
+.place h3 { font-size: clamp(1.75rem, 8.4vw, 2.3rem); line-height: .95; }
+html[lang="ar"] .place h3 { line-height: 1.15; }
+.place .addr { font-size: 1.1rem; line-height: 1.3; font-weight: 500; }
+.place [data-hours] { font-size: .95rem; }
+.place-map { grid-area: map; position: relative; height: clamp(160px, 42vw, 210px); margin-top: 4px; border-radius: 20px; overflow: hidden; background: var(--sand); isolation: isolate; box-shadow: 0 0 0 3px var(--paper), 0 10px 22px rgba(36, 27, 21, .14); }
 .place-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 /* On a touch screen a press anywhere on a small map opens the branch in Google Maps; under a mouse the map itself can be moved. */
 .map-tap { position: absolute; inset: 0; z-index: 1; -webkit-tap-highlight-color: transparent; }
 .map-tap:focus-visible { outline: 3px solid var(--red); outline-offset: -5px; border-radius: 18px; }
 @media (hover: hover) and (pointer: fine) { .map-tap { display: none; } }
-.place-what { display: grid; gap: 3px; min-width: 0; padding-inline-start: 10px; }
-.place h3 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.8rem); }
-.place .addr { font-size: 1.12rem; font-weight: 500; }
-.place [data-hours] { font-size: .98rem; }
-.place-pick { display: none; }
-.route { display: grid; justify-items: center; gap: 6px; min-width: 84px; padding: 2px 0; text-decoration: none; color: inherit; font-weight: 700; font-size: .95rem; }
-.route i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
-.route i svg { width: 26px; height: 26px; }
+.route { grid-area: go; justify-self: start; display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: inherit; font-weight: 700; font-size: 1.05rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.route i { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.route i svg { width: 25px; height: 25px; }
 .route:active i { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 .route:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 14px; }
 html[dir="rtl"] .route svg { transform: scaleX(-1); }
 @media (hover: hover) and (pointer: fine) { .route:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); } }
-@media (min-width: 900px) {
-  .places { gap: 10px; }
-  .place { gap: 12px; padding: 14px 16px; border-radius: 22px; border: 3px solid rgba(36, 27, 21, .22); background: none; box-shadow: none; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out); }
-  .place.on { background: var(--ink); border-color: var(--ink); color: #FFF6E2; }
-  .place:not(.on):active { transform: scale(.99); }
-  .place-map { display: none; }
-  .place-what { padding-inline-start: 0; }
-  .place.on h3 { color: var(--yellow); }
-  .place-pick { display: block; position: absolute; inset: -3px; z-index: 0; margin: 0; padding: 0; border: 0; border-radius: 22px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .place.on .place-pick { cursor: default; }
-  .place-pick:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .place .route { position: relative; z-index: 1; }
-  .place.on [data-hours][data-state="tbc"] { color: rgba(255, 246, 226, .8); }
-  .place.on [data-hours][data-state="open"] { color: #7FE0A6; }
+/* Wider screens: the film stands at one side at its full height; the words, the small map and Directions sit beside its middle. */
+@media (min-width: 700px) {
+  .place { --fh: clamp(430px, 50vw, 600px); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr); grid-template-areas: "tour ." "tour what" "tour map" "tour go" "tour ."; column-gap: clamp(28px, 5.6vw, 80px); row-gap: 0; }
+  .place:nth-child(even) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: ". tour" "what tour" "map tour" "go tour" ". tour"; }
+  .tile.reel.place-tour { width: calc(var(--fh) * .75); height: var(--fh); aspect-ratio: auto; border-radius: 28px; box-shadow: 0 8px 0 var(--edge); }
+  .tour-chip { top: 14px; left: 14px; font-size: .9rem; padding: 6px 13px; }
+  html[dir="rtl"] .tour-chip { right: 14px; }
+  .place-what { gap: 8px; padding-top: 0; }
+  .place h3 { font-size: clamp(2.6rem, 1.3rem + 3.4vw, 4.4rem); }
+  .place .addr { font-size: clamp(1.2rem, 1rem + .7vw, 1.55rem); }
+  .place [data-hours] { font-size: 1.02rem; }
+  .place-map { width: min(100%, 560px); height: clamp(190px, 21vw, 280px); margin-top: clamp(18px, 2.2vw, 28px); border-radius: 22px; box-shadow: 0 0 0 4px var(--paper), 0 12px 26px rgba(36, 27, 21, .14); }
+  .route { margin-top: 20px; font-size: 1.12rem; }
+  .route i { width: 58px; height: 58px; }
 }
-@media (min-width: 900px) and (hover: hover) and (pointer: fine) { .place:not(.on):hover { border-color: var(--ink); } }
-.mapwin { position: relative; border-radius: 22px; overflow: hidden; background: var(--sand); border: 3px solid var(--ink); }
-.mapwin iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+/* The fire line along each edge of the band of photos (a founder, 20 December 2026: "make this line like the coal line u had that was orignially under the title").
+   A thin bed of coals, dark pieces with fire between them, that flickers. When the band comes on screen the line is drawn from one end to the other with a live ember at its
+   tip: along the top, then back along the bottom, where the ember rests and glows. Without the script, or with Reduce Motion on, both lines simply stand lit. Only transform
+   and opacity move. Each line sits on the photos' edge in a box of its own that clips sideways, so nothing sticks out of the page in either language. */
+.band { position: relative; margin-top: 8px; }
+.band .feedstrip { border-radius: 0; }
+.emberline { --lh: 5px; --from: -1; position: relative; z-index: 2; height: 44px; margin: -22px 0; overflow: hidden; pointer-events: none; }
+.emberline.back { --from: 1; }
+html[dir="rtl"] .emberline { --from: 1; }
+html[dir="rtl"] .emberline.back { --from: -1; }
+.emberline .bed { position: absolute; left: 0; right: 0; top: calc(50% - var(--lh) / 2); height: var(--lh); overflow: hidden; transform-origin: calc(50% + var(--from) * 50%) 50%; box-shadow: 0 0 0 1px rgba(26, 20, 16, .42), 0 0 14px 2px rgba(255, 122, 26, .4);
+  background: repeating-linear-gradient(90deg, #3a1d10 0, #c23b12 53px, #FF8A2A 88px, #4a2213 132px, #ff6a1a 194px, #3a1d10 229px, #ffb347 264px, #7a2a12 308px, #ff7a26 352px, #3a1d10 405px, #c23b12 440px, #3a1d10 480px); }
+.emberline .bed i { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: repeating-linear-gradient(90deg, rgba(26, 20, 16, .55) 0, rgba(26, 20, 16, .55) 14px, rgba(26, 20, 16, 0) 14px, rgba(26, 20, 16, 0) 31px, rgba(26, 20, 16, .35) 31px, rgba(26, 20, 16, .35) 40px, rgba(26, 20, 16, 0) 40px, rgba(26, 20, 16, 0) 57px); opacity: .9; animation: ember-flick 1.3s steps(3, jump-none) infinite alternate; }
+.emberline .tip { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+.emberline .tip::before, .emberline .tip::after { content: ''; position: absolute; top: 50%; border-radius: 50%; }
+.emberline .tip::after { left: calc(50% - var(--from) * (50% - 27px) - 7px); width: 14px; height: 14px; margin-top: -7px; background: radial-gradient(circle at 40% 35%, #ffd37a, #FF8A2A 55%, #c23b12); }
+.emberline .tip::before { left: calc(50% - var(--from) * (50% - 27px) - 20px); width: 40px; height: 40px; margin-top: -20px; background: radial-gradient(circle, rgba(255, 138, 42, .8), rgba(255, 138, 42, .3) 42%, rgba(255, 138, 42, 0) 70%); animation: ember-glow 1.5s ease-in-out infinite alternate; }
+.emberline.wait .bed { transform: scaleX(0); }
+.emberline.wait .tip { transform: translateX(calc(var(--from) * 100%)); }
+.emberline.on .bed { animation: ember-draw 2200ms cubic-bezier(.3, 0, .2, 1) both; }
+.emberline.on .tip { animation: ember-run 2200ms cubic-bezier(.3, 0, .2, 1) both; }
+.emberline.back.on .bed, .emberline.back.on .tip { animation-delay: 2000ms; }
+@keyframes ember-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ember-run { from { transform: translateX(calc(var(--from) * 100%)); } to { transform: translateX(0); } }
+@keyframes ember-flick { from { opacity: .35; } to { opacity: .95; } }
+@keyframes ember-glow { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
+@media (min-width: 900px) { .emberline { --lh: 6px; } }
+@media (prefers-reduced-motion: reduce) { .emberline .bed i, .emberline .tip::before { animation: none; } }
 
 /* The moving strips (assets/js/strip.js): Al Mankal's Instagram feed, and "Inside Al Mankal". One row of tiles of the same height (--th) inside a window with round corners.
    The script moves it; without the script, or with Reduce Motion on, it is a plain row that scrolls sideways. The row is laid out left to right in both languages; in Arabic it moves the other way. */
@@ -259,6 +289,26 @@ html[dir="rtl"] .route svg { transform: scaleX(-1); }
 .strip-toggle .play, .strip-toggle[aria-pressed="true"] .pause { display: none; }
 .strip-toggle[aria-pressed="true"] .play { display: block; }
 .feed-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+
+/* What guests say (real reviews only: REVIEWS in content.js; the part stays hidden while that list is empty): each review on a paper slip, word for word, with its stars, the
+   guest's first name and where the review stands. The slips pass by themselves, like the photos. Same slips as template 1 (assets/css/site.css). */
+.says { margin-top: clamp(26px, 4vw, 44px); }
+.says .feed-head { align-items: center; margin-bottom: 4px; }
+.says-t { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); }
+.feedstrip.says-strip { border-radius: 0; padding: 16px 0 30px; }
+.says-strip .strip-row { gap: clamp(14px, 2vw, 22px); align-items: flex-start; }
+.say { flex: none; width: clamp(264px, 76vw, 390px); margin: 0; }
+.slip { position: relative; display: grid; gap: 12px; padding: 24px 22px 18px; background: #fff; color: var(--ink); border-top: 7px solid var(--yellow); box-shadow: 0 10px 22px rgba(36, 27, 21, .11); transform: rotate(var(--tilt, 0deg)); }
+.slip::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 9px; background: linear-gradient(135deg, #fff 49.5%, rgba(255, 255, 255, 0) 50.5%) 0 0 / 14px 9px repeat-x, linear-gradient(225deg, #fff 49.5%, rgba(255, 255, 255, 0) 50.5%) 0 0 / 14px 9px repeat-x; }
+.say-stars { display: flex; gap: 3px; margin: 0; color: var(--red); }
+.say-stars svg { width: 19px; height: 19px; }
+.say blockquote { margin: 0; }
+.say blockquote p { margin: 0; font-size: 1.06rem; line-height: 1.55; }
+.say figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-top: 12px; border-top: 2px dashed rgba(36, 27, 21, .16); }
+.say figcaption b { font: 400 1.18rem/1.2 var(--display); letter-spacing: .01em; }
+.say figcaption span { display: inline-flex; gap: 0; font-size: .92rem; color: #65584D; }
+.say figcaption i { font-style: normal; }
+.say figcaption i + i::before { content: '\00B7'; margin: 0 6px; }
 .feed-at { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; font-size: 1.08rem; color: var(--muted); }
 .feed-at a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--red-d); font-weight: 700; text-decoration: none; }
 .feed-at a svg { width: 24px; height: 24px; flex: none; }

@@ -52,6 +52,10 @@ const ENQUIRY = { whatsapp: '', endpoint: '' };
 // While this list is empty the part does not show at all.
 // One review: { text: 'the review, word for word', name: 'first name', stars: 5, source: 'Google', branch: 'gardens' or 'sweifieh' (or leave out), lang: 'en' or 'ar' }
 const REVIEWS = [];
+// How guests rate each branch on Google: what the branch's own Google listing showed on 19 December 2026 (a founder's screenshot of Google that day; Google wrote the
+// counts as "1K" and "3K", so they are "about"). These move with time: read them again and CONFIRM with Al Mankal before launch, and change the date in the words
+// (fq_g_rated_s) with them. Drawn on the Franchising part of every template. A branch left out of this list is not drawn; an empty list hides the graph.
+const RATED = { by: 'Google', on: '2026-12-19', branches: [{ key: 'sweifieh', stars: 4.3, about: 1000 }, { key: 'gardens', stars: 4.1, about: 3000 }] };
 
 const PHOTOS = {
   // Studio photos from the restaurant (10 Dec 2026, "st-" files): one per single dish, sauce and salad.
@@ -288,7 +292,7 @@ const TEXT = {
     // The fourth figure and the two graphs (19 December 2026). DRAFT words; the figures themselves are counted from the facts by enquiry.js.
     fq_f4_k: 'sections on the menu', fq_f4_p: 'From meals for the family to dips and drinks.',
     fq_g_since_t: 'From 1985 to today', fq_g_since_s: 'The years Al Mankal has been on the coals.',
-    fq_g_menu_t: 'The menu, section by section', fq_g_menu_s: 'How many dishes each section holds.',
+    fq_g_rated_t: 'Rated by guests on Google', fq_g_rated_s: 'Each branch on its own Google listing, out of 5. Read on 19 December 2026.', fq_rated_n: 'about {n} reviews', fq_rated_a: '{v} out of 5',
     fq_how_t: 'How it goes',
     fq_s1: 'You tell us who you are and where you would open.',
     fq_s2: 'Al Mankal reads your enquiry and gets back to you.',
@@ -410,7 +414,7 @@ const TEXT = {
     fq_f3_k: 'طبق على قائمة واحدة', fq_f3_p: 'تكا وكباب وطاووق على الفحم، مع خبز البوري والمثومة.',
     fq_f4_k: 'أقسام في القائمة', fq_f4_p: 'من وجبات العيلة للمقبلات والمشروبات.',
     fq_g_since_t: 'من ١٩٨٥ لليوم', fq_g_since_s: 'سنين المنقل على الفحم.',
-    fq_g_menu_t: 'القائمة، قسم قسم', fq_g_menu_s: 'كم طبق في كل قسم.',
+    fq_g_rated_t: 'تقييم الضيوف على جوجل', fq_g_rated_s: 'كل فرع على صفحته في جوجل، من ٥. بتاريخ ١٩ كانون الأول ٢٠٢٦.', fq_rated_n: 'حوالي {n} تقييم', fq_rated_a: '{v} من ٥',
     fq_how_t: 'كيف بتمشي الأمور',
     fq_s1: 'بتحكيلنا مين إنت ووين بدك تفتح.',
     fq_s2: 'المنقل بيقرأ استفسارك وبيرجعلك.',

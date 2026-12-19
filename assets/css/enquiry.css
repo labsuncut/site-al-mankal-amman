@@ -1,13 +1,13 @@
 /* AL MANKAL, the Franchising enquiry (a founder's note of 19 December 2026: "an organized and extremely convenient, presentable way of allowing leads to get in contact";
    "a form like we did with Beat FM"; "what Al Mankal has to offer as well as calling for action"). Shared by the three templates; each template's own sheet places the parts.
-   Four parts:  .facts  what a partner would carry (true figures that count up when they come on screen),  .graph  the same facts drawn (the menu as bars, the years as a line),
+   Four parts:  .facts  what a partner would carry (true figures that count up when they come on screen),  .graph  two graphs (the years as a line, each branch's Google rating as stars),
    .steps  how it goes (a real sequence),  .enq-box  the form.
    The evening of 19 December 2026 (a founder's notes): "make the numbers move, like when you enter it starts counting, put more numbers up, use graphs if possible",
    and "match the inquiry box to the aesthetic of the website": the form is now a panel in the brand yellow with ink-lined fields, like the sign over the shop.
    The script is assets/js/enquiry.js. Where an enquiry goes is set once in assets/js/content.js (ENQUIRY).
    Phone first: fields are 56 px tall with 16 px text (an iPhone does not zoom into them), labels stand above their fields, the keyboard matches the field.
    Only transform, opacity and a 2 px blur move. No masks. With Reduce Motion on nothing moves. */
-.facts, .steps, .bars, .since-ticks { list-style: none; margin: 0; padding: 0; }
+.facts, .steps, .rated, .since-ticks { list-style: none; margin: 0; padding: 0; }
 .enq-box [hidden], .graph[hidden] { display: none !important; }
 
 /* ---------- what a partner would carry: a figure, what it counts, one line ---------- */
@@ -27,18 +27,23 @@ html[lang="ar"] .fact .n { text-transform: none; letter-spacing: 0; line-height:
 .g-t { margin: 0; font: 400 1.5rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
 html[lang="ar"] .g-t { text-transform: none; letter-spacing: 0; line-height: 1.3; font-size: 1.6rem; }
 .g-s { margin: 4px 0 0; color: var(--g-soft, var(--muted)); font-size: .98rem; line-height: 1.45; }
-/* The menu as bars: a section's name, its bar (18 px thick, square at the start, 4 px round at the tip) and its figure at the tip. A bar slides out from the start of its line. */
-.bars { display: grid; gap: 10px; margin-top: 16px; }
-.mb { display: grid; grid-template-columns: minmax(0, 8.4em) minmax(0, 1fr); align-items: center; column-gap: 12px; }
-.mb-k { font-weight: 500; font-size: .98rem; line-height: 1.2; }
-.mb-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.mb-box { flex: 0 0 calc((100% - 2.7em) * var(--k)); height: 18px; overflow: hidden; border-radius: 0 4px 4px 0; }
-html[dir="rtl"] .mb-box { border-radius: 4px 0 0 4px; }
-.mb-box i { display: block; height: 100%; background: var(--g-mark, var(--red)); transform: translateX(-101%); transition: transform 900ms var(--ease-out, ease-out) calc(var(--i) * 55ms), background-color 160ms var(--ease, ease); }
-html[dir="rtl"] .mb-box i { transform: translateX(101%); }
-.bars.drawn .mb-box i { transform: none; }
-.mb-v { min-width: 1.5em; font: 400 1.2rem/1 var(--display); font-variant-numeric: tabular-nums; }
-html[lang="ar"] .mb-v { padding-top: 3px; }
+/* How guests rate each branch on Google: a row for each branch: its name, five stars (pale; the red ones light one after another, the last only as far as the
+   rating goes), the rating, and under them about how many reviews it stands on. */
+.rated { display: grid; gap: 16px; margin-top: 16px; }
+.rt { display: grid; grid-template-columns: minmax(5.2em, auto) minmax(0, 1fr); align-items: center; column-gap: 16px; row-gap: 2px; }
+.rt-k { font: 400 1.4rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+html[lang="ar"] .rt-k { text-transform: none; letter-spacing: 0; line-height: 1.3; }
+.rt-line { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rt-stars { display: flex; gap: 3px; }
+.st { position: relative; flex: none; display: block; width: 26px; height: 26px; }
+.st svg { display: block; width: 26px; height: 26px; fill: var(--g-rule, var(--line)); }
+.st-on { position: absolute; inset-inline-start: 0; top: 0; height: 100%; overflow: hidden; opacity: 0; transform: scale(.55); transition: opacity 300ms var(--ease-out, ease-out), transform 460ms var(--ease-out, ease-out); transition-delay: calc(var(--i) * 160ms + var(--n) * 90ms); }
+.st-on svg { position: absolute; inset-inline-start: 0; top: 0; fill: var(--g-mark, var(--red)); }
+.rated.drawn .st-on { opacity: 1; transform: none; }
+.rt-v { font: 400 1.75rem/1 var(--display); font-variant-numeric: tabular-nums; }
+html[lang="ar"] .rt-v { padding-top: 3px; }
+.rt-n { grid-column: 2; color: var(--g-soft, var(--muted)); font-size: .95rem; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .st-on { transition-duration: 1ms; transition-delay: 0ms; } }
 /* The years as one line: an empty track from 1985 to this year, the line that runs along it to today, an ember at its tip, and a mark every ten years. */
 .since { position: relative; margin-top: 18px; direction: inherit; }
 .since-track { position: relative; height: 26px; overflow: hidden; }
@@ -81,12 +86,18 @@ html[lang="ar"] .steps li::before { content: counter(st, arabic-indic); padding-
 .enq-t { margin: 0; color: var(--bx-title); font: 400 clamp(1.9rem, 1.4rem + 1.9vw, 2.6rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
 html[lang="ar"] .enq-t { text-transform: none; letter-spacing: 0; line-height: 1.25; }
 .enq-p { margin: 6px 0 0; color: var(--bx-soft); }
-/* The box carries Al Mankal's logo beside its title, the way the top bar carries it beside the name (a founder, 19 December 2026: "add a logo on the inquiry of the
-   franchise page"). The same yellow disc with its white ring, on the yellow box and on template 3's dark one. */
-.enq-head { display: flex; align-items: center; gap: 14px; }
-.enq-head-tx { flex: 1; min-width: 0; }
-.enq-logo { flex: none; width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 3px 10px rgba(26, 20, 16, .18), 0 0 0 2px #fff; }
-@media (min-width: 700px) { .enq-head { gap: 18px; } .enq-logo { width: 78px; height: 78px; } }
+/* The box carries Al Mankal's logo as a stamp (a founder, 20 December 2026: "make this logo bigger and like on teh corner ... a stamp like"): large, on the box's
+   top corner at the end of the title's line, half over the edge and a little turned, the way a rubber stamp lands on a form. A paper-white ring and a red line round
+   it set the yellow disc off the yellow box; its shadow is the same solid step the buttons stand on. The title keeps clear of it. */
+.enq-head { display: block; padding-inline-end: 96px; min-height: 58px; }
+.enq-head-tx { min-width: 0; }
+.enq-logo { position: absolute; z-index: 2; top: -34px; inset-inline-end: 12px; width: 104px; height: 104px; border-radius: 50%; transform: rotate(-9deg); box-shadow: 0 0 0 5px #FFFCF4, 0 0 0 7px var(--red, #C8102E), 0 5px 0 7px var(--e, #8A0B20); }
+html[dir="rtl"] .enq-logo { transform: rotate(9deg); }
+.enq-box.dark .enq-logo { box-shadow: 0 0 0 5px #FFFCF4, 0 0 0 7px var(--red, #C8102E), 0 5px 0 7px #6E0A1B; }
+/* Room above the box for the stamp, wherever the box follows other things in one column. */
+@media (max-width: 899px) { .enq-box { margin-top: 30px; } }
+@media (min-width: 700px) and (max-width: 899px) { .enq-box { margin-top: 44px; } }
+@media (min-width: 700px) { .enq-head { padding-inline-end: 132px; min-height: 76px; } .enq-logo { top: -46px; inset-inline-end: 22px; width: 136px; height: 136px; box-shadow: 0 0 0 6px #FFFCF4, 0 0 0 9px var(--red, #C8102E), 0 6px 0 9px var(--e, #8A0B20); } .enq-box.dark .enq-logo { box-shadow: 0 0 0 6px #FFFCF4, 0 0 0 9px var(--red, #C8102E), 0 6px 0 9px #6E0A1B; } }
 .enq { display: grid; gap: 16px; margin-top: 18px; transition: opacity 180ms var(--ease, ease); }
 .enq.leaving { opacity: 0; }
 .enq .f { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -163,11 +174,10 @@ html[lang="ar"] .enq-done-t { text-transform: none; letter-spacing: 0; line-heig
 @media (hover: hover) and (pointer: fine) {
   .pick:hover input:not(:checked) + span { background: #FFF3C4; }
   .fr-or a:hover, .enq-alt a:hover, .enq-msg a:hover { text-decoration-thickness: 3px; }
-  .mb:hover .mb-box i { background: var(--g-mark-on, #A00C24); }
 }
 @media (prefers-reduced-motion: reduce) {
   .enq, .enq .tick, .pick span, .btn.enq-send, .enq-send .l { transition-duration: 1ms; }
   .enq-send .l { filter: none !important; transform: none !important; }
   .enq-send .dots i, .enq-done .big-tick, .enq-done-t, .enq-done p { animation: none !important; }
-  .mb-box i, .since-run { transition-duration: 1ms; transition-delay: 0ms; }
+  .since-run { transition-duration: 1ms; transition-delay: 0ms; }
 }

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/img/s/icon-180.png">
   <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=26">
+  <link rel="stylesheet" href="assets/css/site.css?v=27">
   <link rel="stylesheet" href="assets/css/polish.css?v=3">
   <script src="assets/js/lang.js?v=7"></script>
   <!-- Search engines and AI answers: the restaurant, its two branches (each a place of its own with its full address, map and phone) and each branch's tour film.
@@ -191,13 +191,15 @@
           </article>
         </div>
       </div>
-      <!-- Inside Al Mankal: the restaurant's own photos as one strip that moves by itself (strip.js draws them from INSIDE in content.js). -->
+      <!-- Inside Al Mankal: the restaurant's own photos as one strip that moves by itself (strip.js draws them from INSIDE in content.js). A fire line runs along each edge of the band. -->
       <div class="find-inside" data-strip-box hidden>
         <div class="wrap inside-head">
           <h2 class="display" data-t="br_inside">Inside Al Mankal</h2>
           <button class="x strip-toggle" type="button" data-strip="inside" aria-pressed="false" aria-label="Stop the photos" data-t-aria="feed_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
         </div>
+        <div class="emberline" aria-hidden="true"><span class="bed"><i></i></span><i class="tip"></i></div>
         <div class="strip" id="inside" tabindex="0" role="group" aria-label="Photos of Al Mankal" data-t-aria="inside_aria"><div class="strip-row"></div></div>
+        <div class="emberline back" aria-hidden="true"><span class="bed"><i></i></span><i class="tip"></i></div>
       </div>
     </section>
   </main>
@@ -256,10 +258,10 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=21"></script>
+  <script src="assets/js/content.js?v=22"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
   <script src="assets/js/strip.js?v=4"></script>
-  <script src="assets/js/site.js?v=26"></script>
-  <script src="assets/js/polish.js?v=2"></script>
+  <script src="assets/js/site.js?v=27"></script>
+  <script src="assets/js/polish.js?v=3"></script>
 </body>
 </html>

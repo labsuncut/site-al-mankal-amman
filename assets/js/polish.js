@@ -1,5 +1,5 @@
 // AL MANKAL, the small details all three templates share. Each one answers something the visitor does or waits for:
-//   1. The highlight glides: one shape sits behind the chosen tab, the chosen branch or the chosen signature plate, and slides to the next one. It does not jump.
+//   1. The highlight glides: one shape sits behind the chosen tab or the chosen signature plate, and slides to the next one. It does not jump.
 //   2. Pictures sweep in: a frame whose picture is still on its way carries a light sweep, and the picture fades in when it lands. Only while it is really loading.
 //   3. The year counts up into view, once (templates 2 and 3; template 1 does its own in site.js).
 //   4. A section's title rises once as it scrolls into view (templates 2 and 3; template 1 marks its own with .ap).
@@ -68,7 +68,6 @@
     ['div#rail', '.tab', 'pill'],               // template 1: the menu's categories (home and menu page); template 3's side rail is a nav and is left alone
     ['#chips', '.chip', 'pill'],                // template 2: the menu page's sections
     ['#tabs', 'a', 'line', 10],                 // template 3: the menu page's sections on a phone
-    ['.places', '.place', 'box'],               // the two branches on a laptop (templates 2 and 3)
     ['#counter, #thumbs', '.thumb', 'ring'],    // the six small signature plates (templates 2 and 3)
     ['.head-nav', 'a', 'pill'],                 // the top bar's pages (laptops): the pill rests on this page and glides to the link under the mouse (Basha, 19 Dec: "tab pill glides")
     ['.bar', 'a, button', 'pill']               // the phone's bottom bar: the pill rests on this page and glides to the one tapped

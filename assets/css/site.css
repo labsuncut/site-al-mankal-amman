@@ -706,24 +706,37 @@ html[dir="rtl"] .reel-sound { right: auto; left: 8px; }
 .go:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 14px; }
 html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .btn svg { transform: scaleX(-1); }
 @media (hover: hover) and (pointer: fine) { .go:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--teal); } }
-/* The third part: the photos. Space sets them apart from the branches (the hairline that used to stand here is gone), and a line of coals runs along each edge of
-   the band (a founder, 19 December 2026). The coals are drawn by tools/coal-line.py: one row of lumps with fire in the gaps, a strip that repeats without a seam. The
-   lumps stand in the band's own top and bottom margin, their flat side on the photos; a second picture, only the fire, lies over each line and breathes. */
-.find-inside { --cl: clamp(24px, 2.7vw, 38px); position: relative; margin-top: clamp(40px, 6.4vw, 88px); }
-.inside-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+/* The third part: the photos. Space sets them apart from the branches (the hairline that used to stand here is gone), and a fire line runs along each edge of the band. */
+.find-inside { position: relative; margin-top: clamp(40px, 6.4vw, 88px); }
+.inside-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .inside-head h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); }
 .find .strip { --th: var(--ith); }
-.find .strip.joined { padding: calc(var(--cl) - 2px) 0; }
-.find .strip.joined::before, .find .strip.joined::after, .find-inside::before, .find-inside::after { content: ''; position: absolute; left: 0; right: 0; height: var(--cl); background: url(../img/s/coal-line.webp) 0 0 / auto 100% repeat-x; pointer-events: none; }
-.find .strip.joined::before, .find .strip.joined::after { z-index: 2; }
-.find .strip.joined::before { top: 0; }
-.find .strip.joined::after { bottom: 0; transform: scaleY(-1); background-position: -340px 0; }
-.find-inside::before, .find-inside::after { z-index: 3; background-image: url(../img/s/coal-glow.webp); opacity: .55; animation: coal-breath 4.6s ease-in-out infinite alternate; }
-.find-inside::after { bottom: 0; transform: scaleY(-1); background-position: -340px 0; animation-delay: -2.9s; }
-.find-inside::before { bottom: calc(var(--ith) + var(--cl) - 4px); }
-.find-inside[hidden]::before, .find-inside[hidden]::after { content: none; }
-@keyframes coal-breath { from { opacity: .2; } to { opacity: .95; } }
-@media (prefers-reduced-motion: reduce) { .find-inside::before, .find-inside::after { animation: none; } }
+/* The fire line (a founder, 20 December 2026: "make this line like the coal line u had that was orignially under the title"; it stands in for the row of coal lumps).
+   A thin bed of coals, dark pieces with fire between them, that flickers. When the band comes on screen the line is drawn from one end to the other with a live ember at its
+   tip: along the top, then back along the bottom, where the ember rests and glows. Without the script, or with Reduce Motion on, both lines simply stand lit. Only transform
+   and opacity move. Each line sits on the photos' edge in a box of its own that clips sideways, so nothing sticks out of the page in either language. */
+.emberline { --lh: 5px; --from: -1; position: relative; z-index: 2; height: 44px; margin: -22px 0; overflow: hidden; pointer-events: none; }
+.emberline.back { --from: 1; }
+html[dir="rtl"] .emberline { --from: 1; }
+html[dir="rtl"] .emberline.back { --from: -1; }
+.emberline .bed { position: absolute; left: 0; right: 0; top: calc(50% - var(--lh) / 2); height: var(--lh); overflow: hidden; transform-origin: calc(50% + var(--from) * 50%) 50%; box-shadow: 0 0 0 1px rgba(26, 20, 16, .42), 0 0 14px 2px rgba(255, 122, 26, .4);
+  background: repeating-linear-gradient(90deg, #3a1d10 0, #c23b12 53px, #FF8A2A 88px, #4a2213 132px, #ff6a1a 194px, #3a1d10 229px, #ffb347 264px, #7a2a12 308px, #ff7a26 352px, #3a1d10 405px, #c23b12 440px, #3a1d10 480px); }
+.emberline .bed i { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: repeating-linear-gradient(90deg, rgba(26, 20, 16, .55) 0, rgba(26, 20, 16, .55) 14px, rgba(26, 20, 16, 0) 14px, rgba(26, 20, 16, 0) 31px, rgba(26, 20, 16, .35) 31px, rgba(26, 20, 16, .35) 40px, rgba(26, 20, 16, 0) 40px, rgba(26, 20, 16, 0) 57px); opacity: .9; animation: ember-flick 1.3s steps(3, jump-none) infinite alternate; }
+.emberline .tip { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+.emberline .tip::before, .emberline .tip::after { content: ''; position: absolute; top: 50%; border-radius: 50%; }
+.emberline .tip::after { left: calc(50% - var(--from) * (50% - 27px) - 7px); width: 14px; height: 14px; margin-top: -7px; background: radial-gradient(circle at 40% 35%, #ffd37a, #FF8A2A 55%, #c23b12); }
+.emberline .tip::before { left: calc(50% - var(--from) * (50% - 27px) - 20px); width: 40px; height: 40px; margin-top: -20px; background: radial-gradient(circle, rgba(255, 138, 42, .8), rgba(255, 138, 42, .3) 42%, rgba(255, 138, 42, 0) 70%); animation: ember-glow 1.5s ease-in-out infinite alternate; }
+.emberline.wait .bed { transform: scaleX(0); }
+.emberline.wait .tip { transform: translateX(calc(var(--from) * 100%)); }
+.emberline.on .bed { animation: ember-draw 2200ms cubic-bezier(.3, 0, .2, 1) both; }
+.emberline.on .tip { animation: ember-run 2200ms cubic-bezier(.3, 0, .2, 1) both; }
+.emberline.back.on .bed, .emberline.back.on .tip { animation-delay: 2000ms; }
+@keyframes ember-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ember-run { from { transform: translateX(calc(var(--from) * 100%)); } to { transform: translateX(0); } }
+@keyframes ember-flick { from { opacity: .35; } to { opacity: .95; } }
+@keyframes ember-glow { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
+@media (min-width: 900px) { .emberline { --lh: 6px; } }
+@media (prefers-reduced-motion: reduce) { .emberline .bed i, .emberline .tip::before { animation: none; } }
 /* From a tablet up: the film stands large (a 3:4 window on the tour) and the words, the smaller map and Directions sit beside it, centred on its height. */
 @media (min-width: 700px) {
   .place { --fh: clamp(430px, 50vw, 600px); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr); grid-template-areas: "tour ." "tour what" "tour map" "tour go" "tour ."; column-gap: clamp(28px, 5.6vw, 80px); row-gap: 0; }

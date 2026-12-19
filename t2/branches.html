@@ -15,8 +15,8 @@
   <link rel="apple-touch-icon" href="../assets/img/s/icon-180.png">
   <link rel="preload" href="../assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=5">
-  <link rel="stylesheet" href="t2.css?v=5">
+  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=6">
+  <link rel="stylesheet" href="t2.css?v=6">
   <link rel="stylesheet" href="../assets/css/polish.css?v=3">
   <script src="../assets/js/lang.js?v=7"></script>
 </head>
@@ -38,7 +38,6 @@
       <div class="stage-foot">
         <button class="btn btn-red" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
         <button class="x snd" id="snd" type="button" aria-pressed="false" aria-label="Sound on" data-t-aria="reels_sound_on" hidden><svg class="s-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/></svg><svg class="s-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg></button>
-        <div class="counter" id="counter" role="group" aria-label="Signature" data-t-aria="sig" hidden></div>
       </div>
     </aside>
 
@@ -52,16 +51,16 @@
         <button class="lang" type="button" data-lang data-t="lang_btn">عربي</button>
       </nav>
       <main id="main">
-        <!-- The whole page in one screen: the title and the one number, the two branches with Directions, the map of the chosen branch on the stage (on a phone the shopfront opens the page and each branch carries its own map, drawn by tpl-core.js),
-             and the restaurant's photos moving by themselves along the foot. -->
+        <!-- The title and the one number; the two branches as rows without boxes, the second the mirror of the first (a founder, 19 December 2026); then the restaurant's photos
+             moving by themselves between two lines of coals. Phones: each row is the branch's walk-through film, large, with its name, street and hours beside it, its own
+             smaller map and Directions (the film and the map are drawn by tpl-core.js). Laptops: the stage plays the film of the branch being read. -->
         <header class="open find" data-shot="img:storefront-960:0.9" data-cap="hero_eyebrow">
           <h1 class="d" data-t="bp_title">Find your grill</h1>
           <p class="big-call"><a class="big-num" dir="ltr" href="tel:+96265540555"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><b>06 554 0555</b></a><span data-t="one_number">One number for both branches</span></p>
         </header>
         <section class="find-places" aria-label="Branches" data-t-aria="nav_branches">
           <div class="places">
-            <article class="place on" id="gardens" data-place="gardens" data-shot="map:gardens:0.9">
-              <button class="place-pick" type="button" data-show="gardens" aria-pressed="true" aria-label="Show Gardens on the map"></button>
+            <article class="place" id="gardens" data-place="gardens" data-shot="film:reel-8:0.75:sound" data-cap="br_gardens" data-cap-s="br_gardens_addr">
               <div class="place-what">
                 <h3 class="d" data-t="br_gardens">Gardens</h3>
                 <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street</p>
@@ -69,8 +68,7 @@
               </div>
               <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
             </article>
-            <article class="place" id="sweifieh" data-place="sweifieh" data-shot="map:sweifieh:0.9">
-              <button class="place-pick" type="button" data-show="sweifieh" aria-pressed="false" aria-label="Show Sweifieh on the map"></button>
+            <article class="place" id="sweifieh" data-place="sweifieh" data-shot="film:reel-4:0.75:sound" data-cap="br_sweifieh" data-cap-s="br_sweifieh_addr">
               <div class="place-what">
                 <h3 class="d" data-t="br_sweifieh">Sweifieh</h3>
                 <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
@@ -87,7 +85,11 @@
             </div>
             <button class="x strip-toggle" type="button" data-strip="inside" aria-pressed="false" aria-label="Stop the photos" data-t-aria="feed_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
           </div>
-          <div class="feedstrip" id="inside" tabindex="0" role="group" aria-label="Photos of Al Mankal" data-t-aria="inside_aria"><div class="strip-row"></div></div>
+          <div class="band">
+            <div class="emberline" aria-hidden="true"><span class="bed"><i></i></span><i class="tip"></i></div>
+            <div class="feedstrip" id="inside" tabindex="0" role="group" aria-label="Photos of Al Mankal" data-t-aria="inside_aria"><div class="strip-row"></div></div>
+            <div class="emberline back" aria-hidden="true"><span class="bed"><i></i></span><i class="tip"></i></div>
+          </div>
         </section>
       </main>
       <footer class="ft" data-foot="2"></footer>
@@ -102,11 +104,11 @@
     <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
   </nav>
 
-  <script src="../assets/js/content.js?v=21"></script>
+  <script src="../assets/js/content.js?v=22"></script>
   <script src="../assets/js/menu-data.js?v=8"></script>
   <script src="../assets/js/strip.js?v=4"></script>
-  <script src="../assets/js/tpl-core.js?v=7"></script>
-  <script src="t2.js?v=5"></script>
-  <script src="../assets/js/polish.js?v=2"></script>
+  <script src="../assets/js/tpl-core.js?v=8"></script>
+  <script src="t2.js?v=6"></script>
+  <script src="../assets/js/polish.js?v=3"></script>
 </body>
 </html>

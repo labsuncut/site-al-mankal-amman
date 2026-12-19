@@ -3,8 +3,8 @@
 // Serves the repo on a local port, blocks every outside request (maps and store photos stay empty), and for every page, phone (375) and
 // laptop (1280), English and Arabic: logs console errors, sideways overflow, empty or broken words, broken local images and dead local links,
 // checks noindex, the phone number, that nothing takes an order, that each menu page holds every dish, then presses what can be pressed.
-// Template 2 (the counter): the stage that holds one picture for the part being read, the signature counter beside the menu, the Instagram strip that moves by itself,
-// the two branches with Directions and their map (laptops: the chosen branch takes the stage's map; phones: each branch is a card with its own map),
+// Template 2 (the counter): the stage that holds one picture for the part being read, the menu eased into with its signature counter after its sections, the Instagram strip that moves by itself,
+// the two branches with Directions (each a row with its own tour film and its own smaller map, the two rows mirrored; template 2 on a laptop plays the tour on its stage),
 // the large picture a phone opens, the search, the call sheet, and the Franchising page (a call to action, four figures that count up, two graphs, three steps, the form on show).
 // Template 3 (the chapters): the introduction with Al Mankal's reel, the menu as a contents page with the signature counter at its side, the four grill films,
 // the Instagram strip, the branch map, the list of chapters down the side, the dish sheet, the search, the call sheet.
@@ -150,25 +150,32 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           if (Math.abs(c2.x - c1.x) > 1.5 || (await page.getAttribute(btn, 'aria-pressed')) !== 'true') bad(`${id} strip does not stop`);
           await press(btn); await page.waitForTimeout(200);
         };
-        // The two branches: both there, Directions that open a route, the one number. Laptops: the second branch takes the map when it is pressed.
-        // Phones: nothing is chosen; each branch is a card that carries its own map (fetched as it comes near) under a layer that opens the branch in Google Maps.
-        const places = async (mapSel) => {
+        // The two branches: both there, Directions that open a route, the one number. Each branch is a row that carries its own tour film (Gardens first: reel-8, then
+        // Sweifieh: reel-4) and its own smaller map, fetched as it comes near; nothing is chosen and no branch is "on" (a founder, 19 December 2026: "make the location a bit
+        // smaller compared with the reel ... one right one left"). Phones: a layer over the map opens the branch in Google Maps.
+        // stage (template 2 on a laptop): the tour plays on the stage beside the list, not in the row, and the branch under the pointer takes the stage.
+        const places = async (stage) => {
           const pl = await page.evaluate(() => ({ n: document.querySelectorAll('.place').length, dirs: Array.from(document.querySelectorAll('.place .route')).map((a) => a.getAttribute('href')), num: (document.querySelector('.big-num') || { getAttribute() { return ''; } }).getAttribute('href') }));
           if (pl.n !== 2 || pl.dirs.length !== 2 || !pl.dirs.every((h) => /\/maps\/dir\/\?api=1&destination=/.test(h)) || pl.dirs[0] === pl.dirs[1]) bad(`branches ${JSON.stringify(pl)}`);
           if (pl.num !== TEL) bad(`the large number is ${pl.num}`);
           await page.evaluate(() => document.querySelector('.place').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(600);
-          if (phone) {
-            await page.evaluate(() => document.querySelector('.place:nth-of-type(2)').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(800);
-            const maps = await page.evaluate(() => Array.from(document.querySelectorAll('.place')).map((x) => { const f = x.querySelector('.place-map iframe'), t = x.querySelector('.place-map .map-tap'), b = x.querySelector('.place-pick'), r = f ? f.getBoundingClientRect() : { width: 0, height: 0 }; return { k: x.dataset.place, src: f ? f.getAttribute('src') || '' : '', title: f ? f.getAttribute('title') || '' : '', w: Math.round(r.width), h: Math.round(r.height), tap: t ? t.getAttribute('href') || '' : '', named: t ? (t.getAttribute('aria-label') || '').trim().length > 0 : false, layer: t ? getComputedStyle(t).display !== 'none' : false, pick: b ? getComputedStyle(b).display : 'none' }; }));
-            if (maps.length !== 2 || maps[0].src === maps[1].src) bad(`branch maps ${JSON.stringify(maps.map((m) => m.src.slice(-40)))}`);
-            maps.forEach((m) => { if (!/^https:\/\/www\.google\.com\/maps\?q=.+output=embed$/.test(m.src) || !m.title || m.w < 240 || m.h < 150 || !/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(m.tap) || !m.named || !m.layer || m.pick !== 'none') bad(`the map of ${m.k} ${JSON.stringify(m)}`); });
-            return;
+          await page.evaluate(() => document.querySelector('.place:nth-of-type(2)').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(900);
+          const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.place')).map((x) => { const f = x.querySelector('.place-map iframe'), t = x.querySelector('.place-map .map-tap'), tr = x.querySelector('.place-tour'), v = tr ? tr.querySelector('video') : null, r = f ? f.getBoundingClientRect() : { width: 0, height: 0 }, q = tr ? tr.getBoundingClientRect() : { left: 0, width: 0, height: 0 }, w = x.querySelector('.place-what').getBoundingClientRect(); return { k: x.dataset.place, src: f ? f.getAttribute('src') || '' : '', title: f ? f.getAttribute('title') || '' : '', w: Math.round(r.width), h: Math.round(r.height), tap: t ? t.getAttribute('href') || '' : '', named: t ? (t.getAttribute('aria-label') || '').trim().length > 0 : false, layer: t ? getComputedStyle(t).display !== 'none' : false, film: v ? (v.dataset.src || v.getAttribute('src') || '').replace(/^.*\//, '') : '', fw: Math.round(q.width), fh: Math.round(q.height), side: Math.sign(Math.round(q.left - w.left)), pick: !!x.querySelector('.place-pick'), on: x.classList.contains('on') }; }));
+          if (rows.length !== 2 || rows[0].src === rows[1].src) bad(`branch maps ${JSON.stringify(rows.map((m) => m.src.slice(-40)))}`);
+          rows.forEach((m, i) => {
+            if (!/^https:\/\/www\.google\.com\/maps\?q=.+output=embed$/.test(m.src) || !m.title || m.w < (phone ? 240 : 160) || m.h < 150 || !/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(m.tap) || !m.named || m.layer !== phone) bad(`the map of ${m.k} ${JSON.stringify(m)}`);
+            if (m.film !== ['reel-8.mp4', 'reel-4.mp4'][i] || m.pick || m.on) bad(`the tour of ${m.k} ${JSON.stringify(m)}`);
+            if (stage ? m.fw !== 0 : (m.fw < 140 || m.fh < 250 || m.fh <= m.h)) bad(`the tour of ${m.k} is not the larger part ${JSON.stringify(m)}`);
+          });
+          // one right, one left: the two rows mirror each other
+          if (!stage && (!rows[0].side || rows[0].side === rows[1].side)) bad(`the two branches do not mirror each other ${JSON.stringify(rows.map((m) => m.side))}`);
+          if (stage) {
+            for (const [i, f] of [[1, 'reel-4'], [0, 'reel-8']]) {
+              await page.locator('.place').nth(i).hover(); await page.waitForTimeout(650);
+              const on = await page.evaluate(() => { const v = document.querySelector('#screen .shot.on video'); return v ? v.dataset.file : ''; });
+              if (on !== f) bad(`branch ${i + 1} does not take the stage with its tour (${on})`);
+            }
           }
-          const src = () => page.evaluate((q) => { const f = document.querySelector(q); return f ? f.getAttribute('src') : ''; }, mapSel);
-          const m0 = await src();
-          await press('.place:nth-of-type(2) .place-pick'); await page.waitForTimeout(700);
-          const m1 = await src(); const on = await page.evaluate(() => Array.from(document.querySelectorAll('.place')).map((x) => x.classList.contains('on')).join());
-          if (!m1 || m0 === m1 || on !== 'false,true') bad(`second branch does not take the map ${JSON.stringify({ m0: m0.slice(-40), m1: m1.slice(-40), on })}`);
         };
         // A phone's first screen: the introduction's button sits fully above the bottom bar, at the tool's size and on a short phone (667 high).
         if (phone && (p === 't2/index.html' || p === 't3/index.html')) {
@@ -185,19 +192,29 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           if (order !== 'intro,menu,charcoal,instagram,branches,story,franchise') bad(`order is ${order}`);
           if (await n('#index .row') !== 9) bad('menu index is not 9 sections');
           if (await n('#fire .row') !== 4) bad('not 4 charcoal films');
+          // The menu comes before its signatures (a founder, 19 Dec 2026): the six signature plates stand after the nine sections, and the old counter in the stage is gone.
+          const sigOrder = await page.evaluate(() => { const a = document.querySelector('#index'), b = document.querySelector('#sigrow'); return { after: !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), top: b.getBoundingClientRect().top > a.getBoundingClientRect().bottom, n: document.querySelectorAll('#sigrow .sigc').length, old: document.querySelectorAll('#counter, [data-shot="sig"]').length }; });
+          if (!sigOrder.after || !sigOrder.top || sigOrder.n !== 6 || sigOrder.old) bad(`signature counter is not after the menu ${JSON.stringify(sigOrder)}`);
           if (!phone) {
             // The introduction's stage is Al Mankal's reel, playing forward without sound.
             const reel = await page.evaluate(async () => { const v = document.querySelector('#screen .shot.on video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
             if (!reel || !/^hero-reel/.test(reel.src) || !reel.muted || reel.paused || !(reel.moved > 0)) bad(`introduction reel ${JSON.stringify(reel)}`);
-            // Beside the menu the stage is the signature counter: six small plates, and the one pressed is the plate with its price.
-            await page.evaluate(() => document.querySelector('#menu').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(900);
-            const c0 = await page.evaluate(() => ({ hidden: document.querySelector('#counter').hidden, n: document.querySelectorAll('#counter .thumb').length, cap: document.querySelector('#cap-n').textContent.trim() }));
-            if (c0.hidden || c0.n !== 6) bad(`signature counter ${JSON.stringify(c0)}`);
-            await page.locator('#counter .thumb').nth(3).click(); await page.waitForTimeout(450);
-            const c1 = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim(), pressed: document.querySelectorAll('#counter .thumb')[3].getAttribute('aria-pressed') }));
-            if (!c1.cap || c1.cap === c0.cap || !/\d/.test(c1.price) || c1.pressed !== 'true') bad(`signature counter does not choose ${JSON.stringify(c1)}`);
+            // The menu is eased into: beside its title the stage shows the whole table under the menu's own name, with no signature word and no price.
+            await page.evaluate(() => { const r = document.querySelector('.menu-head').getBoundingClientRect(); scrollTo({ top: scrollY + r.top - innerHeight * .42 + 12, behavior: 'instant' }); }); await page.waitForTimeout(900);
+            const m0 = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), k: document.querySelector('#cap-k').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim(), title: document.querySelector('#h-menu').textContent.trim(), img: ((document.querySelector('#screen .shot.on img') || {}).getAttribute ? document.querySelector('#screen .shot.on img').getAttribute('src') : '') }));
+            if (m0.cap !== m0.title || m0.k || m0.price || !/spread-/.test(m0.img)) bad(`the menu does not open on its own picture ${JSON.stringify(m0)}`);
+            // A section of the menu under the pointer is the one on the stage: its name, no price.
+            await page.locator('#index .row').nth(2).hover(); await page.waitForTimeout(450);
+            const m1 = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim(), name: document.querySelectorAll('#index .row .n')[2].textContent.trim(), shot: document.querySelectorAll('#screen .shot.on').length }));
+            if (m1.cap !== m1.name || m1.price || m1.shot !== 1) bad(`a menu section is not on the stage ${JSON.stringify(m1)}`);
+            // After the sections stands the small signature counter: the plate under the pointer is on the stage with the word Signature and its price.
+            await page.evaluate(() => document.querySelector('#sigrow').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(700);
+            await page.locator('#sigrow .sigc').nth(3).hover(); await page.waitForTimeout(450);
+            const c1 = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), k: document.querySelector('#cap-k').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim(), name: document.querySelectorAll('#sigrow .sigc .n')[3].textContent.trim(), box: (() => { const r = document.querySelectorAll('#sigrow .sigc')[3].getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })() }));
+            if (c1.cap !== c1.name || !c1.k || !/\d/.test(c1.price)) bad(`signature counter does not show its plate ${JSON.stringify(c1)}`);
+            if (c1.box[1] > 96) bad(`a signature plate is not small (${c1.box.join(' x ')})`);
             await strip('#feed', FEED_N);
-            await places('#screen .shot.on iframe');
+            await places(true);
           } else {
             // On a phone the signature dishes are a small row; a press opens one large with its name and price.
             if (await n('#sigrow .sigc') !== 6) bad('signature row is not 6 dishes');
@@ -209,26 +226,31 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
             await page.keyboard.press('Escape'); await page.waitForTimeout(450);
             if (!(await shut('#shot-sheet'))) bad('large dish did not close');
             await strip('#feed', FEED_N);
-            await places('');
+            await places(false);
           }
         }
         if (p === 't2/branches.html') {
-          await places('#screen .shot.on iframe');
-          await strip('#inside', 11);
-          // The band: joined (no gaps), with the two branch tours among the photos.
+          await places(!phone);
+          await strip('#inside', 9);
+          // The band: joined (no gaps), nine photos and no film (each tour is in its branch's row, so no film is on the page twice).
           const band = await page.evaluate(() => { const el = document.querySelector('#inside'); return { joined: el.classList.contains('joined'), gap: getComputedStyle(el.querySelector('.strip-row')).columnGap, films: Array.from(el.querySelectorAll('.tile:not([data-copy]) video')).map((v) => (v.dataset.src || '').replace(/^.*\//, '')), tall: Math.round(el.querySelector('.tile').getBoundingClientRect().height) }; });
-          if (!band.joined || parseFloat(band.gap) !== 0 || band.films.join() !== 'reel-8.mp4,reel-4.mp4' || band.tall < 250) bad(`the photo band ${JSON.stringify(band)}`);
+          if (!band.joined || parseFloat(band.gap) !== 0 || band.films.length !== 0 || band.tall < 250) bad(`the photo band ${JSON.stringify(band)}`);
+          // The fire line along each edge of the band (a founder, 20 December 2026): two lines, each drawn from end to end once the band is on screen, each on its edge of the
+          // photos, thin, its ember at rest, and nothing sticking out of the page sideways.
+          await page.evaluate(() => document.querySelector('#inside').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(5200);
+          const fl = await page.evaluate((box) => { const s = document.querySelector('#inside').getBoundingClientRect(); return { over: document.documentElement.scrollWidth - document.documentElement.clientWidth, lines: Array.from(document.querySelectorAll(box + ' .emberline')).map((ln, i) => { const r = ln.querySelector('.bed').getBoundingClientRect(), tip = getComputedStyle(ln.querySelector('.tip')).transform; return { lit: !ln.classList.contains('wait'), full: Math.round(r.width) >= Math.round(s.width) - 1, off: Math.round(Math.abs(r.top + r.height / 2 - (i ? s.bottom : s.top))), h: Math.round(r.height), tip: tip === 'none' || tip === 'matrix(1, 0, 0, 1, 0, 0)' }; }) }; }, '.band');
+          if (fl.over > 0 || fl.lines.length !== 2 || fl.lines.some((x) => !x.lit || !x.full || x.off > 2 || x.h < 4 || x.h > 8 || !x.tip)) bad(`the fire lines ${JSON.stringify(fl)}`);
         }
         if (p === 't2/franchise.html' || p === 't3/index.html') {
-          // Franchising: four figures that count up to the facts once they are on screen, two graphs drawn from the same facts (nine bars that add up to the dishes, the years from 1985),
+          // Franchising: four figures that count up to the facts once they are on screen, two graphs (the years from 1985; each branch's Google rating as five stars, lit as far as the rating in content.js),
           // three steps, the form on show (a yellow panel in template 2, a dark one on template 3's yellow chapter), and a call to action that leads to it. Template 3 shows that button on phones
           // only (on a laptop the form stands beside the words); template 2 shows it at the top of the page on both.
           await page.evaluate(() => document.querySelector('.facts').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2300);
-          await page.evaluate(() => document.querySelector('[data-bars]').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2300);
+          await page.evaluate(() => document.querySelector('[data-rated]').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2300);
           const fr = await page.evaluate((three) => { const box = three ? document.querySelector('#franchise') : document.querySelector('main'); const cta = Array.from(box.querySelectorAll('a.btn[href="#enquire"]')); const f = document.querySelector('#enq'), lat = (x) => +String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
-            return { cta: cta.length, shown: cta.filter((a) => a.getClientRects().length > 0).length, figs: Array.from(box.querySelectorAll('.facts .fact-n')).map((x) => [lat((x.querySelector('.fig-v') || x).textContent), lat((x.querySelector('.fig-sr') || x).textContent)]), bars: Array.from(box.querySelectorAll('[data-bars] .mb')).map((b) => ({ k: b.querySelector('.mb-k').textContent.trim().length > 1, n: lat(b.querySelector('.fig-v').textContent), w: Math.round(b.querySelector('.mb-box i').getBoundingClientRect().width) })), drawn: !!box.querySelector('[data-bars].drawn'), years: Array.from(box.querySelectorAll('[data-since] .since-ticks li')).map((x) => lat(x.textContent)), ran: !!box.querySelector('[data-since].drawn'), hidden: box.querySelectorAll('.graph[hidden]').length, panel: getComputedStyle(document.querySelector('#enquire')).backgroundColor, steps: box.querySelectorAll('.steps li').length, form: !!f && !f.hidden && box.contains(f) && f.getBoundingClientRect().height > 300, tel: Array.from(box.querySelectorAll('.enq-box a[href^="tel:"]')).length }; }, p === 't3/index.html');
-            const yrs = new Date().getFullYear() - 1985, sum = fr.bars.reduce((n, b) => n + b.n, 0);
-          if (fr.cta !== 1 || fr.shown !== (p === 't3/index.html' && !phone ? 0 : 1) || fr.figs.length !== 4 || fr.figs.some((x) => !(x[0] > 0) || x[0] !== x[1]) || fr.figs[0][0] !== yrs || fr.figs[1][0] !== 2 || fr.figs[2][0] !== sum || fr.figs[3][0] !== fr.bars.length || fr.bars.length !== 9 || fr.bars.some((b, i) => !b.k || !(b.n > 0) || b.w < 6 || (i && b.n > fr.bars[i - 1].n) || (i && b.w > fr.bars[i - 1].w + 1)) || !fr.drawn || fr.years[0] !== 1985 || fr.years[fr.years.length - 1] !== 1985 + yrs || !fr.ran || fr.hidden || fr.panel !== (p === 't3/index.html' ? 'rgb(26, 20, 16)' : 'rgb(245, 197, 24)') || fr.steps !== 3 || !fr.form || !fr.tel) bad(`franchising ${JSON.stringify(fr)}`);
+            return { cta: cta.length, shown: cta.filter((a) => a.getClientRects().length > 0).length, figs: Array.from(box.querySelectorAll('.facts .fact-n')).map((x) => [lat((x.querySelector('.fig-v') || x).textContent), lat((x.querySelector('.fig-sr') || x).textContent)]), menu: [MENU.reduce((n, c) => n + c.items.length, 0), MENU.length], rated: Array.from(box.querySelectorAll('[data-rated] .rt')).map((b, i) => ({ k: b.querySelector('.rt-k').textContent.trim().length > 1, v: +b.querySelector('.rt-v').textContent.replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x0660).replace('٫', '.'), want: RATED.branches[i].stars, lit: +Array.from(b.querySelectorAll('.st-on')).reduce((n, s) => n + s.getBoundingClientRect().width / s.parentNode.getBoundingClientRect().width, 0).toFixed(2), seen: Array.from(b.querySelectorAll('.st-on')).every((s) => getComputedStyle(s).opacity === '1'), say: (b.querySelector('.rt-stars').getAttribute('aria-label') || '').length > 3, n: b.querySelector('.rt-n').textContent.trim().length > 3 })), drawn: !!box.querySelector('[data-rated].drawn'), years: Array.from(box.querySelectorAll('[data-since] .since-ticks li')).map((x) => lat(x.textContent)), ran: !!box.querySelector('[data-since].drawn'), hidden: box.querySelectorAll('.graph[hidden]').length, panel: getComputedStyle(document.querySelector('#enquire')).backgroundColor, steps: box.querySelectorAll('.steps li').length, form: !!f && !f.hidden && box.contains(f) && f.getBoundingClientRect().height > 300, tel: Array.from(box.querySelectorAll('.enq-box a[href^="tel:"]')).length }; }, p === 't3/index.html');
+            const yrs = new Date().getFullYear() - 1985, sum = fr.menu[0];
+          if (fr.cta !== 1 || fr.shown !== (p === 't3/index.html' && !phone ? 0 : 1) || fr.figs.length !== 4 || fr.figs.some((x) => !(x[0] > 0) || x[0] !== x[1]) || fr.figs[0][0] !== yrs || fr.figs[1][0] !== 2 || fr.figs[2][0] !== sum || fr.figs[3][0] !== fr.menu[1] || fr.menu[1] !== 9 || fr.rated.length !== 2 || fr.rated.some((b) => !b.k || b.v !== b.want || Math.abs(b.lit - b.want) > .06 || !b.seen || !b.say || !b.n) || !fr.drawn || fr.years[0] !== 1985 || fr.years[fr.years.length - 1] !== 1985 + yrs || !fr.ran || fr.hidden || fr.panel !== (p === 't3/index.html' ? 'rgb(26, 20, 16)' : 'rgb(245, 197, 24)') || fr.steps !== 3 || !fr.form || !fr.tel) bad(`franchising ${JSON.stringify(fr)}`);
           // Back to the top, where the page stood before this walk (films that are off screen rest, and the checks below look at the first screen).
           await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
         }
@@ -259,7 +281,7 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           const wall = await page.evaluate(() => Array.from(document.querySelectorAll('#wall a')).map((a) => [a.getAttribute('href'), (a.querySelector('small') || { textContent: '' }).textContent.trim()]));
           if (!wall.every((w) => /^menu\.html#[\w-]+$/.test(w[0]) && /[\d\u0660-\u0669]/.test(w[1]))) bad(`menu contents ${JSON.stringify(wall)}`);
           await strip('#feed', FEED_N);
-          await places('#map iframe');
+          await places(false);
           if (!phone) {
             // The list down the side: seven names and the socials, and the chapter being read is marked.
             await page.evaluate(() => document.querySelector('#story').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(500);
@@ -310,7 +332,7 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
         await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(900);
         // The small details (assets/js/polish.js): after a walk down the page no title is left waiting to rise, the year reads 1985, no picture is held back behind its sweep,
-        // and each gliding highlight (the two branches on a laptop, the six plates, the menu page's sections) sits exactly on its chosen item.
+        // and each gliding highlight (the six plates, the menu page's sections, the top bar's pages) sits exactly on its chosen item.
         if (t2 || t3) {
           // The walk above is faster than a heavy page paints, so a title it flew past is still waiting: each one is visited the way a reader would meet it, and must then rise.
           for (let i = 0; i < 12; i++) {

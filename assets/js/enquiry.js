@@ -2,8 +2,9 @@
 // What it does:
 //   0. The opening film (the two shopfronts and rooms, cut from Al Mankal's own branch tours) plays without sound while it is on screen.
 //   1. The figures on the page (years on the coals, branches, dishes, menu sections) are counted from the facts, in the language's own digits. Each one counts up
-//      from nought the first time it comes on screen (a founder's note, 19 December 2026). Two graphs are drawn from the same facts: the dishes in each section
-//      of the menu as bars, and the years since 1985 as one line. With Reduce Motion on the figures and graphs stand finished, and nothing counts or grows.
+//      from nought the first time it comes on screen (a founder's note, 19 December 2026). Two graphs stand under them: the years since 1985 as one line, and how
+//      guests rate each branch on Google as five stars (RATED in content.js: the source and the day it was read). With Reduce Motion on the figures and graphs stand
+//      finished, and nothing counts or grows.
 //   2. The instant tick: the moment an answer is good, a tick lands at the end of its field. A mistake is only pointed out after the visitor leaves a field or presses Send.
 //   3. Send, Sending, Sent: the button says what is happening, and a sent enquiry gives the form's place to one plain confirmation.
 // Where an enquiry goes is set once in assets/js/content.js (ENQUIRY), by ONE of two routes:
@@ -75,15 +76,18 @@
   };
   $$('[data-fig]').forEach((el) => { const f = figure(el); if (!f) return; paint(f); seenOnce(el, () => count(f), .6); });
 
-  // The menu as bars: one row for each section, longest first, each as long as its share of the longest. The figure at a bar's tip counts with it.
-  const charts = $$('[data-bars]').map((ol) => {
-    const rows = SECTIONS.slice().sort((x, y) => y.n - x.n), max = rows.length ? rows[0].n : 0;
-    if (!max) return null;
-    ol.innerHTML = rows.map((r, i) => `<li class="mb" style="--k:${(r.n / max).toFixed(4)};--i:${i}"><span class="mb-k"></span><span class="mb-line"><span class="mb-box"><i></i></span><b class="mb-v" data-fig="${r.n}"></b></span></li>`).join('');
-    const names = $$('.mb-k', ol), vals = $$('.mb-v', ol).map((el) => figure(el));
+  // How guests rate each branch on Google: one row for each branch: its name, five stars that light one after another (the last only as far as the rating goes),
+  // the rating, and about how many reviews it stands on. The facts are RATED in content.js; this script only draws them.
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.55 1.15 6.45L12 17.55 6.25 20.6l1.15-6.45L2.7 9.6l6.45-.9z"/></svg>';
+  const RATES = typeof RATED === 'object' && RATED && Array.isArray(RATED.branches) ? RATED.branches.filter((r) => r && r.key && r.stars > 0 && r.stars <= 5) : [];
+  const rated = $$('[data-rated]').map((ol) => {
+    if (!RATES.length) return null;
+    ol.innerHTML = RATES.map((r, i) => `<li class="rt" style="--i:${i}"><span class="rt-k"></span><span class="rt-line"><span class="rt-stars" role="img">`
+      + [0, 1, 2, 3, 4].map((n) => `<span class="st" style="--n:${n}">${STAR}<span class="st-on" style="width:${Math.round(Math.max(0, Math.min(1, r.stars - n)) * 100)}%">${STAR}</span></span>`).join('')
+      + '</span><b class="rt-v" aria-hidden="true"></b></span><span class="rt-n"></span></li>').join('');
     const box = ol.closest('.graph'); if (box) box.hidden = false;
-    seenOnce(ol, () => { ol.classList.add('drawn'); vals.forEach((f, i) => count(f, i * 55)); }, .35);
-    return { rows, names };
+    seenOnce(ol, () => ol.classList.add('drawn'), .5);
+    return { rows: $$('.rt', ol) };
   }).filter(Boolean);
 
   // The years as one line: from 1985 to this year, a mark every ten years; the line runs to today when it comes on screen.
@@ -96,10 +100,16 @@
     return { marks, ticks: $$('.since-ticks li', box) };
   });
 
-  // Everything that is written in a language: on a change of language the figures, the sections' names and the years are written again.
+  // Everything that is written in a language: on a change of language the figures, the ratings and the years are written again.
   function words() {
     figs.forEach(paint);
-    charts.forEach((c) => c.names.forEach((el, i) => { el.textContent = c.rows[i][ar() ? 'ar' : 'en']; }));
+    const W = (typeof TEXT === 'object' && TEXT && TEXT[ar() ? 'ar' : 'en']) || {}, say = (k, key, v) => String(W[k] || '').replace('{' + key + '}', v);
+    const dec = (v) => (ar() ? arDigits(v.toFixed(1)).replace('.', '\u066B') : v.toFixed(1)), big = (n) => (ar() ? arDigits(n.toLocaleString('en-US')).replace(/,/g, '\u066C') : n.toLocaleString('en-US'));
+    rated.forEach((g) => g.rows.forEach((li, i) => {
+      const r = RATES[i];
+      $('.rt-k', li).textContent = W['br_' + r.key] || ''; $('.rt-v', li).textContent = dec(r.stars);
+      $('.rt-stars', li).setAttribute('aria-label', say('fq_rated_a', 'v', dec(r.stars))); $('.rt-n', li).textContent = r.about > 0 ? say('fq_rated_n', 'n', big(r.about)) : '';
+    }));
     lines.forEach((l) => l.ticks.forEach((el, i) => { el.textContent = num(l.marks[i]); }));
   }
   words();

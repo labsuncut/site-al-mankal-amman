@@ -14,9 +14,9 @@
   <link rel="apple-touch-icon" href="assets/img/s/icon-180.png">
   <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=26">
+  <link rel="stylesheet" href="assets/css/site.css?v=27">
   <link rel="stylesheet" href="assets/css/polish.css?v=3">
-  <link rel="stylesheet" href="assets/css/enquiry.css?v=3">
+  <link rel="stylesheet" href="assets/css/enquiry.css?v=4">
   <script src="assets/js/lang.js?v=7"></script>
 </head>
 <body data-page="franchise">
@@ -61,8 +61,10 @@
     <!-- The yellow gives way to the page in one straight, soft gradient (DESIGN.md, "grounds"). -->
     <div class="melt to-cream" aria-hidden="true"></div>
 
-    <!-- What a partner would carry: four true figures that count up from nought when they come on screen, and the same facts drawn as two graphs (the years as one line,
-         the menu as bars). enquiry.js counts everything from the facts: the years since 1985, the two branches, the dishes and the sections in menu-data.js. Nothing is an estimate. -->
+    <!-- What a partner would carry: four true figures that count up from nought when they come on screen, and two graphs: the years as one line, and how guests
+         rate each branch on Google as stars (a founder, 20 December 2026, on the menu drawn as bars: "very cool idea, but unneccsary, try looking for different statustuc").
+         enquiry.js counts the figures from the facts (the years since 1985, the two branches, the dishes and the sections in menu-data.js) and draws the ratings from
+         RATED in content.js, which names its source and its date. Nothing is an estimate. -->
     <section class="sec fr-carry" aria-labelledby="carry-title">
       <div class="wrap">
         <h2 class="display title ap" id="carry-title" data-t="fq_carry_t">What you would carry</h2>
@@ -78,10 +80,10 @@
             <p class="g-s" data-t="fq_g_since_s">The years Al Mankal has been on the coals.</p>
             <div class="since" data-since aria-hidden="true"></div>
           </div>
-          <div class="graph g-menu" hidden>
-            <h3 class="g-t" data-t="fq_g_menu_t">The menu, section by section</h3>
-            <p class="g-s" data-t="fq_g_menu_s">How many dishes each section holds.</p>
-            <ol class="bars" data-bars></ol>
+          <div class="graph g-rated" hidden>
+            <h3 class="g-t" data-t="fq_g_rated_t">Rated by guests on Google</h3>
+            <p class="g-s" data-t="fq_g_rated_s">Each branch on its own Google listing, out of 5. Read on 19 December 2026.</p>
+            <ol class="rated" data-rated></ol>
           </div>
         </div>
       </div>
@@ -212,10 +214,10 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=21"></script>
+  <script src="assets/js/content.js?v=22"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/site.js?v=26"></script>
-  <script src="assets/js/enquiry.js?v=2"></script>
-  <script src="assets/js/polish.js?v=2"></script>
+  <script src="assets/js/site.js?v=27"></script>
+  <script src="assets/js/enquiry.js?v=3"></script>
+  <script src="assets/js/polish.js?v=3"></script>
 </body>
 </html>

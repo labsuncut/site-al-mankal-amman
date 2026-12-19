@@ -183,8 +183,35 @@
   // ---------- a branch's own map: a small window. It loads when it comes near the screen. On a touch screen a press anywhere on it opens the branch in Google Maps
   // (a map that moves under the finger would catch the page's scroll); under a mouse the map itself can be moved. ----------
   const mapHtml = (b, cls) => `<div class="${cls}"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="${esc(b.embed)}" data-map-title="${esc(b.key)}" title=""></iframe><a class="map-tap" href="${esc(b.map)}" target="_blank" rel="noopener" data-map-open="${esc(b.key)}"></a></div>`;
-  // Phones: each branch row carries its own map above its name (tpl-base.css: .place-map shows under 900 px only, and a map that is not shown is never loaded).
-  $$('.place[data-place]').forEach((pl) => { const b = BUSINESS.branches.find((x) => x.key === pl.dataset.place); if (b) pl.insertAdjacentHTML('afterbegin', mapHtml(b, 'place-map')); });
+  // Every branch row carries its walk-through film at its start (Al Mankal's own film of that branch, large) and its own smaller map before Directions.
+  // The film's buttons are the reels' own (strip.js): a tap stops or plays, the speaker turns that film's sound on, one at a time.
+  const TOUR = { gardens: 'reel-8', sweifieh: 'reel-4' };
+  const SPEAKER = '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>';
+  const tourHtml = (b) => {
+    const img = `${ROOT}assets/img/s/${TOUR[b.key]}.webp`;
+    return `<figure class="tile reel place-tour" style="background-image:url('${img}')"><video playsinline muted loop preload="none" poster="${img}" data-src="${ROOT}assets/video/${TOUR[b.key]}.mp4" width="540" height="960" data-t-aria="tour_${esc(b.key)}_a"></video>`
+      + `<span class="tour-chip" data-t="tour_chip"></span><button class="reel-play" type="button" data-t-aria="tour_play">${ICON.play}</button><button class="reel-sound" type="button" aria-pressed="false" data-t-aria="reels_sound">${SPEAKER}</button></figure>`;
+  };
+  $$('.place[data-place]').forEach((pl) => {
+    const b = BUSINESS.branches.find((x) => x.key === pl.dataset.place); if (!b) return;
+    if (TOUR[b.key]) pl.insertAdjacentHTML('afterbegin', tourHtml(b));
+    const go = $('.route', pl);
+    if (go) go.insertAdjacentHTML('beforebegin', mapHtml(b, 'place-map')); else pl.insertAdjacentHTML('beforeend', mapHtml(b, 'place-map'));
+  });
+  // A tour plays without sound while most of it is on screen and stops when it leaves. With Reduce Motion on, or Save-Data, it waits for a tap.
+  // (Template 2 on a laptop does not show the film in the row: its stage plays it, large.)
+  function tours() {
+    const figs = $$('.place-tour'); if (!figs.length || !window.Strip) return;
+    $$('.places').forEach((box) => window.Strip.reels(box));
+    const calm = reduce || !!(navigator.connection && navigator.connection.saveData);
+    if (calm || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const fig = e.target, v = fig.querySelector('video');
+      if (e.intersectionRatio >= .6) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.muted = !fig.classList.contains('sound'); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else if (e.intersectionRatio < .15 && !v.paused) { v.pause(); if (fig.classList.contains('sound')) { fig.classList.remove('sound'); v.muted = true; const sb = fig.querySelector('.reel-sound'); if (sb) sb.setAttribute('aria-pressed', 'false'); } }
+    }), { threshold: [0, .15, .6, 1] });
+    figs.forEach((f) => io.observe(f));
+  }
   function lazyMaps() {
     const maps = $$('iframe[data-src]');
     if (!('IntersectionObserver' in window)) { maps.forEach((m) => { if (m.offsetParent !== null) { m.src = m.dataset.src; m.removeAttribute('data-src'); } }); return; }
@@ -204,13 +231,26 @@
     </div>
     <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span><span data-t="tpl_of" data-n="${esc(n)}"></span><a href="${ROOT}templates.html" data-t="tpl_all"></a></p>`;
   $$('[data-foot]').forEach((el) => { el.innerHTML = footHtml(el.dataset.foot); });
-  lazyMaps();
+  // The fire line along the edges of a band of photos: drawn once, when the band comes on screen (along the top, then back along the bottom).
+  // Without this, or with Reduce Motion on, the two lines simply stand lit.
+  function fireLines() {
+    const lines = $$('.emberline');
+    if (!lines.length || reduce || !('IntersectionObserver' in window)) return;
+    lines.forEach((l) => l.classList.add('wait'));
+    new IntersectionObserver((es, o) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      o.disconnect(); lines.forEach((l) => { l.classList.remove('wait'); l.classList.add('on'); });
+    }), { threshold: .4 }).observe(lines[0].parentElement);
+  }
+  lazyMaps(); tours(); fireLines();
 
-  // ---------- the moving strips (strip.js): the Instagram feed and "Inside Al Mankal". The button beside a strip's title stops it and starts it again. ----------
+  // ---------- the moving strips (strip.js): the Instagram feed, "Inside Al Mankal" and what guests say. The button beside a strip's title stops it and starts it again.
+  // The reviews (kind 'says') draw nothing while REVIEWS in content.js is empty, and then their part of the page stays hidden. ----------
   const strips = [];
   function stripUp(el, kind, speed) {
     if (!el || !window.Strip) return null;
-    window.Strip.fill(el, kind, t);
+    if (kind === 'says') { if (!window.Strip.says || !window.Strip.says(el, t)) return null; } else window.Strip.fill(el, kind, t);
+    const box = el.closest('[data-strip-box]'); if (box) box.hidden = false;
     const st = window.Strip.mount(el, { speed, way: html.dir === 'rtl' ? -1 : 1 });
     const btn = $(`[data-strip="${el.id}"]`);
     if (!st) { if (btn) btn.hidden = true; return null; }
@@ -219,7 +259,7 @@
       btn.hidden = false;
       btn.addEventListener('click', () => {
         st.paused = !st.paused; btn.setAttribute('aria-pressed', String(st.paused));
-        btn.dataset.tAria = st.paused ? 'feed_play' : 'feed_pause'; btn.setAttribute('aria-label', t(btn.dataset.tAria));
+        btn.dataset.tAria = (kind === 'says' ? 'says' : 'feed') + (st.paused ? '_play' : '_pause'); btn.setAttribute('aria-label', t(btn.dataset.tAria));
       });
     }
     return st;
@@ -239,7 +279,6 @@
     $$('[data-map-title]').forEach((el) => { el.title = t('bp_map_title', { b: t('br_' + el.dataset.mapTitle) }); });
     $$('[data-map-open]').forEach((el) => { el.setAttribute('aria-label', t('bp_open', { b: t('br_' + el.dataset.mapOpen) })); });
     $$('[data-years]').forEach((el) => { el.textContent = t('years_on', { n: lang === 'ar' ? arDigits(YEARS) : YEARS }); });
-    $$('.place-pick[data-show]').forEach((el) => { el.setAttribute('aria-label', t('bp_show', { b: t('br_' + el.dataset.show) })); });
     strips.forEach((st) => { st.way = html.dir === 'rtl' ? -1 : 1; });
     const titles = { home: 'title_home', menu: 'title_menu', branches: 'title_branches', franchise: 'title_franchise' };
     if (titles[page]) document.title = t(titles[page]);
