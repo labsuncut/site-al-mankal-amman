@@ -4,6 +4,7 @@
 //   3. The year counts up into view, once (templates 2 and 3; template 1 does its own in site.js).
 //   4. A section's title rises once as it scrolls into view (templates 2 and 3; template 1 marks its own with .ap).
 //   5. Call stays within reach on a laptop (template 1's top bar): it shows whenever no other Call button or number is on screen.
+//   6. Films wake: a film the phone would not start by itself starts at the visitor's first touch.
 // Only transform and opacity move. With Reduce Motion on nothing travels: the highlight is simply where it belongs, pictures appear, the year is the year.
 // Without this script every page works and looks as it did: the chosen tab carries its own ground. The styles are in assets/css/polish.css.
 // No frameworks, no trackers. Nothing here takes an order.
@@ -194,4 +195,16 @@
     others.forEach((el) => io.observe(el));
     if (!others.length) set();
   }
+
+  // ---------- 6. Films wake ----------
+  // A phone in Low Power Mode, or an app's own browser, may refuse to start a film by itself. Every film that was refused waits for "filmwake" and then asks again
+  // (site.js, tpl-core.js, strip.js, enquiry.js, t2.js). The wake goes out at the visitor's touch, click or key, because inside it the phone allows a film to start;
+  // twice shortly after the page opens; and when the page comes back to the front. A touch on a reel, which has its own play and sound buttons, is left to those buttons.
+  // While no film is waiting, nobody listens and nothing happens.
+  const wake = () => d.dispatchEvent(new Event('filmwake'));
+  const touched = (e) => { const el = e.target; if (el && el.closest && el.closest('.reel')) return; wake(); };
+  ['touchend', 'click', 'keydown'].forEach((type) => addEventListener(type, touched, { capture: true, passive: true }));
+  addEventListener('pageshow', wake);
+  d.addEventListener('visibilitychange', () => { if (!d.hidden) wake(); });
+  [1200, 4000].forEach((ms) => setTimeout(wake, ms));
 })();

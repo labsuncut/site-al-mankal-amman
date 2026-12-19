@@ -102,6 +102,9 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           // The hero film is the restaurant's whole reel, set to start again from the start when it ends, and it runs forward.
           const hf = await page.evaluate(async () => { const f = document.querySelector('#mankal-film'); const a = f.currentTime; await new Promise((r) => setTimeout(r, 600)); return { src: (f.currentSrc || '').split('/').pop(), dur: Math.round(f.duration || 0), loop: f.loop, muted: f.muted, a, b: f.currentTime }; });
           if (!/^hero-reel/.test(hf.src) || hf.dur < 15 || !hf.loop || !hf.muted || !(hf.b > hf.a)) problems.push(`${l} ${sz} index.html: hero film ${JSON.stringify(hf)}`);
+          // A film the phone stops by itself starts again (a founder, 20 December 2026: on the phone the reel "does play but not all the time").
+          const back = await page.evaluate(async () => { const f = document.querySelector('#mankal-film'); if (f.paused) return null; f.pause(); await new Promise((r) => setTimeout(r, 1100)); return !f.paused; });
+          if (back !== true) problems.push(`${l} ${sz} index.html: the hero film did not start again after a stop (${back})`);
           // The hero title: two lines, each on one row and inside its column; the line under it says how many years.
           const ht = await page.evaluate(() => { const h = document.querySelector('#hero-title'), box = h.parentElement.getBoundingClientRect(), ln = Array.from(h.querySelectorAll('.ln')); return { lines: ln.length, rows: ln.map((x) => x.getClientRects().length), fits: ln.every((x) => { const r = x.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1; }), still: document.querySelector('#still-on').innerText.trim() }; });
           if (ht.lines !== 2 || ht.rows.some((r) => r !== 1) || !ht.fits || !/\d|[٠-٩]/.test(ht.still)) problems.push(`${l} ${sz} index.html: hero title ${JSON.stringify(ht)}`);
@@ -203,6 +206,9 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           });
           if (sy.missing || (sy.want ? sy.hidden || sy.slips !== sy.want || sy.said !== sy.want || sy.cut || sy.moved < 4 || sy.over > 0 : !sy.hidden)) problems.push(`${l} ${sz} index.html: the reviews ${JSON.stringify(sy)}`);
           if (sy.want) await page.screenshot({ path: join(out, `says-${l}-${sz}.png`) });
+          // The reviews stand right under the whole table, whose last row is "Salads and sides" (a founder, 20 December 2026), and before the charcoal scene.
+          const sayAt = await page.evaluate(() => { const s = document.querySelector('#says'), a = s && s.previousElementSibling, f = document.querySelector('#fire'); return { after: a ? a.id : '', beforeFire: !!(s && f && (s.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
+          if (sayAt.after !== 'sufra' || !sayAt.beforeFire) problems.push(`${l} ${sz} index.html: the reviews do not stand right under the whole table ${JSON.stringify(sayAt)}`);
           // The franchise band's photo fills the band down to the footer (on a phone it once stopped short and left a grey strip).
           const band = await page.evaluate(() => { const b = document.querySelector('.band'), i = b && b.querySelector('.band-media img'); return b && i ? Math.round(b.getBoundingClientRect().bottom - i.getBoundingClientRect().bottom) : null; });
           if (band === null || band > 1) problems.push(`${l} ${sz} index.html: the band photo stops ${band}px above the band's foot`);

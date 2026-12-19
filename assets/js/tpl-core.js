@@ -12,6 +12,19 @@
   const ROOT = body.dataset.root || '../';
   const page = body.dataset.page || '';
 
+  // ---------- films that the phone would not start ----------
+  // A phone in Low Power Mode, or an app's own browser, may refuse to start a film by itself, and a phone may stop one. A film that was refused waits for "filmwake" and
+  // asks again: polish.js sends it at the visitor's touch, click or key (inside it the phone allows a film to start), twice shortly after the page opens, and when the
+  // page comes back to the front. One wait per film at a time.
+  const waits = new WeakSet();
+  const again = (v, fn) => { if (waits.has(v)) return; waits.add(v); document.addEventListener('filmwake', () => { waits.delete(v); fn(); }, { once: true }); };
+  const mostlySeen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height >= .6; };
+  // A branch's tour starts without sound. One that was refused asks again while most of it is still on screen and it has never played.
+  const tourPlay = (fig, v) => {
+    if (!v.src && v.dataset.src) v.src = v.dataset.src; v.muted = !fig.classList.contains('sound');
+    const pr = v.play(); if (pr && pr.catch) pr.catch(() => again(v, () => { if (v.paused && !v.played.length && mostlySeen(fig)) tourPlay(fig, v); }));
+  };
+
   // ---------- words ----------
   // The few words the templates need that the main site does not have.
   const EXTRA = {
@@ -170,15 +183,27 @@
       <button class="sheet-x" type="button" data-close data-t-aria="close">${ICON.close}</button>
     </div>`;
 
-  // ---------- films: a film plays only while it is on screen and the tab is in front; with Reduce Motion on it rests on its poster ----------
+  // ---------- films: a film plays only while it is on screen and the tab is in front; with Reduce Motion on it rests on its poster.
+  // A film the phone refused, stopped by itself or lost on a weak connection starts again (see "films that the phone would not start" above). ----------
   function playSeen(video, src, threshold) {
     if (reduce || !('IntersectionObserver' in window)) return;
-    let seen = false;
-    const go = () => { if (!seen || document.hidden) { video.pause(); return; } if (!video.src) video.src = src; const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+    let seen = false, asked = false, auto = 0, errs = 0;
+    const go = () => {
+      if (!seen || document.hidden) { asked = false; if (!video.paused) video.pause(); return; }
+      if (!video.src) video.src = src;
+      asked = true; if (!video.paused) return;
+      const p = video.play(); if (p && p.catch) p.catch(() => again(video, go));
+    };
     new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; go(); }), { threshold: threshold || .25 }).observe(video);
     document.addEventListener('visibilitychange', go);
+    addEventListener('pageshow', go);
+    // The phone stopped it by itself: it starts again, four times at most by itself, after that at the next touch. A film that broke off is fetched again, twice at most.
+    video.addEventListener('pause', () => setTimeout(() => { if (!asked || !video.paused) return; if (auto++ < 4) go(); else again(video, go); }, 350));
+    video.addEventListener('error', () => { if (errs++ < 2) setTimeout(() => { video.src = src; video.load(); go(); }, 900); });
   }
-  const film = (name) => { const v = document.createElement('video'); return `${ROOT}assets/video/${name}.${v.canPlayType('video/mp4; codecs="avc1.4d401e"') ? 'mp4' : 'webm'}`; };
+  // A film's file. The opening reel and the shop film have a lighter cut for phones, as on the main site.
+  const SMALL = { 'hero-reel': 1, shop: 1 };
+  const film = (name) => { const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}`; };
 
   // ---------- a branch's own map: a small window. It loads when it comes near the screen. On a touch screen a press anywhere on it opens the branch in Google Maps
   // (a map that moves under the finger would catch the page's scroll); under a mouse the map itself can be moved. ----------
@@ -207,7 +232,7 @@
     if (calm || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       const fig = e.target, v = fig.querySelector('video');
-      if (e.intersectionRatio >= .6) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.muted = !fig.classList.contains('sound'); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      if (e.intersectionRatio >= .6) tourPlay(fig, v);
       else if (e.intersectionRatio < .15 && !v.paused) { v.pause(); if (fig.classList.contains('sound')) { fig.classList.remove('sound'); v.muted = true; const sb = fig.querySelector('.reel-sound'); if (sb) sb.setAttribute('aria-pressed', 'false'); } }
     }), { threshold: [0, .15, .6, 1] });
     figs.forEach((f) => io.observe(f));
@@ -343,7 +368,7 @@
 
   window.MK = {
     $, $$, esc, num, clean, count, arDigits, digits, YEARS, DISHES, fine, reduce, ROOT, page, t, byId, SIG, photoOf, pic, media, guard, chilli, logoTile, ICON,
-    openSheet, closeSheet, callSheetHtml, playSeen, film, applyLang, ringCalls, dirUrl, stripUp,
+    openSheet, closeSheet, callSheetHtml, playSeen, film, again, applyLang, ringCalls, dirUrl, stripUp,
     get lang() { return lang; },
     // A template registers what it must draw again when the language changes.
     onLang(fn) { renders.push(fn); }

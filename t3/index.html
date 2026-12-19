@@ -16,7 +16,7 @@
   <link rel="preload" href="../assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/css/tpl-base.css?v=6">
-  <link rel="stylesheet" href="t3.css?v=6">
+  <link rel="stylesheet" href="t3.css?v=7">
   <link rel="stylesheet" href="../assets/css/polish.css?v=3">
   <link rel="stylesheet" href="../assets/css/enquiry.css?v=4">
   <script src="../assets/js/lang.js?v=7"></script>
@@ -77,6 +77,16 @@
         <div id="sig-now" aria-live="polite"></div>
         <div class="thumbs" id="thumbs" role="group" aria-labelledby="h-sig"></div>
       </aside>
+      <!-- What guests say: real reviews only (REVIEWS in content.js), word for word, on paper slips that pass by themselves (a founder, 19 December 2026).
+           They close the menu chapter, across its whole width (a founder, 20 December 2026: the reviews under the menu's last row).
+           The part stays hidden while that list is empty; nothing here is ever made up. -->
+      <div class="says" data-strip-box hidden>
+        <div class="feed-head">
+          <h3 class="d says-t" data-t="says_title">What guests say</h3>
+          <button class="x strip-toggle" type="button" data-strip="reviews" aria-pressed="false" aria-label="Stop the reviews" data-t-aria="says_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
+        </div>
+        <div class="feedstrip says-strip" id="reviews" tabindex="0" role="group" aria-label="Reviews from guests" data-t-aria="says_aria"><div class="strip-row"></div></div>
+      </div>
     </section>
     <div class="melt c-k" aria-hidden="true"></div>
 
@@ -102,15 +112,6 @@
         <button class="x strip-toggle" type="button" data-strip="feed" aria-pressed="false" aria-label="Stop the photos" data-t-aria="feed_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
       </div>
       <div class="feedstrip" id="feed" tabindex="0" role="group" aria-label="Posts and reels from Al Mankal's Instagram" data-t-aria="feed_aria"><div class="strip-row"></div></div>
-      <!-- What guests say: real reviews only (REVIEWS in content.js), word for word, on paper slips that pass by themselves (a founder, 19 December 2026).
-           The part stays hidden while that list is empty; nothing here is ever made up. -->
-      <div class="says" data-strip-box hidden>
-        <div class="feed-head">
-          <h3 class="d says-t" data-t="says_title">What guests say</h3>
-          <button class="x strip-toggle" type="button" data-strip="reviews" aria-pressed="false" aria-label="Stop the reviews" data-t-aria="says_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
-        </div>
-        <div class="feedstrip says-strip" id="reviews" tabindex="0" role="group" aria-label="Reviews from guests" data-t-aria="says_aria"><div class="strip-row"></div></div>
-      </div>
     </section>
 
     <!-- Chapter 5, the two branches, without boxes (a founder, 19 December 2026: "one right one left"): the title and the one number, then each branch as a row: its
@@ -263,10 +264,10 @@
 
   <script src="../assets/js/content.js?v=23"></script>
   <script src="../assets/js/menu-data.js?v=8"></script>
-  <script src="../assets/js/strip.js?v=5"></script>
-  <script src="../assets/js/tpl-core.js?v=8"></script>
+  <script src="../assets/js/strip.js?v=6"></script>
+  <script src="../assets/js/tpl-core.js?v=9"></script>
   <script src="t3.js?v=5"></script>
-  <script src="../assets/js/enquiry.js?v=3"></script>
-  <script src="../assets/js/polish.js?v=3"></script>
+  <script src="../assets/js/enquiry.js?v=4"></script>
+  <script src="../assets/js/polish.js?v=4"></script>
 </body>
 </html>

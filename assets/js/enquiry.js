@@ -29,10 +29,19 @@
     if (reduce || !hasIO) return;   // it rests on its first picture
     const name = BASE + 'video/' + v.dataset.film;
     const src = v.canPlayType('video/mp4; codecs="avc1.4d401e"') ? name + (innerWidth < 700 ? '-sm' : '') + '.mp4' : name + '.webm';
-    let seen = false;
-    const go = () => { if (!seen || d.hidden) { v.pause(); return; } if (!v.src) v.src = src; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    let seen = false, asked = false, auto = 0, wait = false;
+    // A film the phone refused asks again at "filmwake" (polish.js: the visitor's touch, and twice shortly after the page opens); one it stopped by itself starts again.
+    const later = () => { if (wait) return; wait = true; d.addEventListener('filmwake', () => { wait = false; go(); }, { once: true }); };
+    const go = () => {
+      if (!seen || d.hidden) { asked = false; if (!v.paused) v.pause(); return; }
+      if (!v.src) v.src = src;
+      asked = true; if (!v.paused) return;
+      const p = v.play(); if (p && p.catch) p.catch(later);
+    };
     new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; go(); }), { threshold: .2 }).observe(v);
     d.addEventListener('visibilitychange', go);
+    addEventListener('pageshow', go);
+    v.addEventListener('pause', () => setTimeout(() => { if (!asked || !v.paused) return; if (auto++ < 4) go(); else later(); }, 350));
   });
 
   // ---------- 1. the figures and the graphs ----------

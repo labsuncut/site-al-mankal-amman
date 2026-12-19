@@ -149,6 +149,14 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
               moved: slips.length ? Math.round(Math.abs(slips[0].getBoundingClientRect().left - x0)) : 0, over: document.documentElement.scrollWidth - innerWidth };
           });
           if (sy.missing || (sy.want ? sy.hidden || sy.slips !== sy.want || sy.said !== sy.want || sy.cut || sy.moved < 4 || sy.over > 0 : !sy.hidden)) bad(`the reviews ${JSON.stringify(sy)}`);
+          // The reviews close the menu part and stand before the charcoal part (a founder, 20 December 2026: the reviews under the menu's last row).
+          const at = await page.evaluate(() => { const s = document.querySelector('.says'), f = document.querySelector('#charcoal'); return { inMenu: !!(s && s.closest('#menu')), last: !!(s && !s.nextElementSibling), beforeFire: !!(s && f && (s.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
+          if (!at.inMenu || !at.last || !at.beforeFire) bad(`the reviews do not close the menu part ${JSON.stringify(at)}`);
+        };
+        // A film the phone stops by itself starts again (a founder, 20 December 2026: on the phone the reel "does play but not all the time").
+        const filmBack = async (sel) => {
+          const back = await page.evaluate(async (s) => { const v = document.querySelector(s); if (!v || v.paused) return null; v.pause(); await new Promise((r) => setTimeout(r, 1100)); return !v.paused; }, sel);
+          if (back !== true) bad(`the introduction reel did not start again after a stop (${back})`);
         };
         // A strip that moves by itself: it is mounted, holds its own tiles, moves, and its button stops it.
         const strip = async (id, own) => {
@@ -216,6 +224,7 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
             // The introduction's stage is Al Mankal's reel, playing forward without sound.
             const reel = await page.evaluate(async () => { const v = document.querySelector('#screen .shot.on video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
             if (!reel || !/^hero-reel/.test(reel.src) || !reel.muted || reel.paused || !(reel.moved > 0)) bad(`introduction reel ${JSON.stringify(reel)}`);
+            await filmBack('#screen .shot.on video');
             // The menu is eased into: beside its title the stage shows the whole table under the menu's own name, with no signature word and no price.
             await page.evaluate(() => { const r = document.querySelector('.menu-head').getBoundingClientRect(); scrollTo({ top: scrollY + r.top - innerHeight * .42 + 12, behavior: 'instant' }); }); await page.waitForTimeout(900);
             const m0 = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), k: document.querySelector('#cap-k').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim(), title: document.querySelector('#h-menu').textContent.trim(), img: ((document.querySelector('#screen .shot.on img') || {}).getAttribute ? document.querySelector('#screen .shot.on img').getAttribute('src') : '') }));
@@ -233,6 +242,10 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
             await strip('#feed', FEED_N); await says();
             await places(true);
           } else {
+            // On a phone the introduction's reel plays at the top of the page (the lighter cut), and starts again after a stop.
+            const pr = await page.evaluate(async () => { scrollTo({ top: 0, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 900)); const v = document.querySelector('#screen .shot.on video'); return v ? { src: (v.currentSrc || '').split('/').pop(), paused: v.paused } : null; });
+            if (!pr || !/^hero-reel/.test(pr.src) || pr.paused) bad(`introduction reel on a phone ${JSON.stringify(pr)}`);
+            await filmBack('#screen .shot.on video');
             // On a phone the signature dishes are a small row; a press opens one large with its name and price.
             if (await n('#sigrow .sigc') !== 6) bad('signature row is not 6 dishes');
             await page.evaluate(() => document.querySelector('#sigrow').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(500);
@@ -288,6 +301,7 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           // The introduction's reel: forward, without sound.
           const film = await page.evaluate(async () => { const v = document.querySelector('.intro-film video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
           if (!film || !/^hero-reel/.test(film.src) || !film.muted || film.paused || !(film.moved > 0)) bad(`introduction reel ${JSON.stringify(film)}`);
+          await filmBack('.intro-film video');
           // A small plate chooses the large one.
           await page.evaluate(() => document.querySelector('#thumbs').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(500);
           const before = await page.locator('#sig-now h3').textContent();

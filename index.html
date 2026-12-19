@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/img/s/icon-180.png">
   <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=27">
+  <link rel="stylesheet" href="assets/css/site.css?v=28">
   <link rel="stylesheet" href="assets/css/polish.css?v=3">
   <script src="assets/js/lang.js?v=7"></script>
   <meta property="og:title" content="Al Mankal Chicken Tikka | On the coals since 1985">
@@ -118,6 +118,17 @@
       <div class="sufra-steps" id="sufra-steps"></div>
     </section>
 
+    <!-- What guests say: real reviews only (REVIEWS in content.js), each word for word on a slip of paper; the slips pass by themselves, stop under a mouse and can be
+         dragged (a founder, 19 December 2026, after the reviews on the site we built for Apollo). They stand right under "Salads and sides", the last row of the whole
+         table (a founder, 20 December 2026), on the table's own ground: the dark table on a laptop, the page's cream on a phone. While REVIEWS is empty this part does not show at all. -->
+    <section class="says" id="says" aria-labelledby="says-title" data-strip-box hidden>
+      <div class="wrap feed-head">
+        <h2 class="display title" id="says-title" data-t="says_title">What guests say</h2>
+        <button class="x strip-toggle" type="button" data-strip="reviews" aria-pressed="false" aria-label="Stop the reviews" data-t-aria="says_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      </div>
+      <div class="strip says-strip" id="reviews" tabindex="0" role="group" aria-label="Reviews from guests" data-t-aria="says_aria"><div class="strip-row"></div></div>
+    </section>
+
     <!-- The mankal: four beats cut from Al Mankal's own film (coals, chicken, puri, sides). Where the page can pin, the scroll walks through them:
          the film, the light behind it and the ember on the coal line follow. A tap on a word picks its beat. Without JavaScript it is a still chapter with all four lines. -->
     <div class="melt heat-up phone-only" aria-hidden="true"></div>
@@ -165,16 +176,6 @@
         <button class="x strip-toggle" type="button" data-strip="feed" aria-pressed="false" aria-label="Stop the photos" data-t-aria="feed_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
       <div class="strip" id="feed" tabindex="0" role="group" aria-label="Posts and reels from Al Mankal's Instagram" data-t-aria="feed_aria"><div class="strip-row"></div></div>
-    </section>
-
-    <!-- What guests say: real reviews only (REVIEWS in content.js), each word for word on a slip of paper; the slips pass by themselves, stop under a mouse and can be
-         dragged (a founder, 19 December 2026, after the reviews on the site we built for Apollo). While REVIEWS is empty this part does not show at all. -->
-    <section class="says" id="says" aria-labelledby="says-title" data-strip-box hidden>
-      <div class="wrap feed-head">
-        <h2 class="display title" id="says-title" data-t="says_title">What guests say</h2>
-        <button class="x strip-toggle" type="button" data-strip="reviews" aria-pressed="false" aria-label="Stop the reviews" data-t-aria="says_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-      </div>
-      <div class="strip says-strip" id="reviews" tabindex="0" role="group" aria-label="Reviews from guests" data-t-aria="says_aria"><div class="strip-row"></div></div>
     </section>
 
     <section class="branches" id="branches" aria-labelledby="br-title">
@@ -282,8 +283,8 @@
 
   <script src="assets/js/content.js?v=23"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/strip.js?v=5"></script>
-  <script src="assets/js/site.js?v=27"></script>
-  <script src="assets/js/polish.js?v=3"></script>
+  <script src="assets/js/strip.js?v=6"></script>
+  <script src="assets/js/site.js?v=28"></script>
+  <script src="assets/js/polish.js?v=4"></script>
 </body>
 </html>

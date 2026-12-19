@@ -76,6 +76,16 @@
             <h3 class="d k" data-t="sig">Signature</h3>
             <div class="sigrow-row" id="sigrow"></div>
           </div>
+          <!-- What guests say: real reviews only (REVIEWS in content.js), word for word, on paper slips that pass by themselves (a founder, 19 December 2026).
+               They close the menu part, after the signature plates (a founder, 20 December 2026: the reviews under the menu's last row).
+               The part stays hidden while that list is empty; nothing here is ever made up. -->
+          <div class="says" data-strip-box hidden>
+            <div class="feed-head">
+              <h3 class="d says-t" data-t="says_title">What guests say</h3>
+              <button class="x strip-toggle" type="button" data-strip="reviews" aria-pressed="false" aria-label="Stop the reviews" data-t-aria="says_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
+            </div>
+            <div class="feedstrip says-strip" id="reviews" tabindex="0" role="group" aria-label="Reviews from guests" data-t-aria="says_aria"><div class="strip-row"></div></div>
+          </div>
         </section>
 
         <!-- 3. Cooked over charcoal: four short films of the restaurant's grill; the stage plays the one being read. -->
@@ -99,15 +109,6 @@
             <button class="x strip-toggle" type="button" data-strip="feed" aria-pressed="false" aria-label="Stop the photos" data-t-aria="feed_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
           </div>
           <div class="feedstrip" id="feed" tabindex="0" role="group" aria-label="Posts and reels from Al Mankal's Instagram" data-t-aria="feed_aria"><div class="strip-row"></div></div>
-          <!-- What guests say: real reviews only (REVIEWS in content.js), word for word, on paper slips that pass by themselves (a founder, 19 December 2026).
-               The part stays hidden while that list is empty; nothing here is ever made up. -->
-          <div class="says" data-strip-box hidden>
-            <div class="feed-head">
-              <h3 class="d says-t" data-t="says_title">What guests say</h3>
-              <button class="x strip-toggle" type="button" data-strip="reviews" aria-pressed="false" aria-label="Stop the reviews" data-t-aria="says_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg></button>
-            </div>
-            <div class="feedstrip says-strip" id="reviews" tabindex="0" role="group" aria-label="Reviews from guests" data-t-aria="says_aria"><div class="strip-row"></div></div>
-          </div>
         </section>
 
         <!-- 5. The two branches, without boxes (a founder, 19 December 2026: the cards looked "very robotic"; "make the location a bit smaller compared with the reel ... one right
@@ -170,9 +171,9 @@
 
   <script src="../assets/js/content.js?v=23"></script>
   <script src="../assets/js/menu-data.js?v=8"></script>
-  <script src="../assets/js/strip.js?v=5"></script>
-  <script src="../assets/js/tpl-core.js?v=8"></script>
-  <script src="t2.js?v=6"></script>
-  <script src="../assets/js/polish.js?v=3"></script>
+  <script src="../assets/js/strip.js?v=6"></script>
+  <script src="../assets/js/tpl-core.js?v=9"></script>
+  <script src="t2.js?v=7"></script>
+  <script src="../assets/js/polish.js?v=4"></script>
 </body>
 </html>

@@ -13,7 +13,17 @@
   const all = [];
   let on = false, last = 0;
 
-  const playV = (v) => { if (!v.src && v.dataset.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  // A reel the phone would not start by itself asks again at the visitor's next touch (polish.js sends "filmwake"), if it is still on screen and has never played.
+  const waits = new WeakSet();
+  const inView = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > r.width * .4 && r.left < innerWidth - r.width * .4; };
+  const playV = (v) => {
+    if (!v.src && v.dataset.src) v.src = v.dataset.src;
+    const p = v.play(); if (!p || !p.catch) return;
+    p.catch(() => {
+      if (waits.has(v)) return; waits.add(v);
+      document.addEventListener('filmwake', () => { waits.delete(v); if (v.paused && !v.played.length && inView(v) && !document.hidden) playV(v); }, { once: true });
+    });
+  };
   function setSound(fig, yes) {
     const v = fig.querySelector('video'), b = fig.querySelector('.reel-sound');
     fig.classList.toggle('sound', yes); if (v) v.muted = !yes; if (b) b.setAttribute('aria-pressed', String(yes));

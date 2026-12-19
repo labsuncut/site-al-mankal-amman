@@ -18,6 +18,19 @@
   const canPin = !!(window.CSS && CSS.supports && CSS.supports('position', 'sticky') && CSS.supports('height', '1svh'));
   if (!hasIO) body.classList.add('no-io');
 
+  // ---------- films that the phone would not start ----------
+  // A phone in Low Power Mode, or an app's own browser, may refuse to start a film by itself, and a phone may stop one. A film that was refused waits for "filmwake" and
+  // asks again: polish.js sends it at the visitor's touch, click or key (inside it the phone allows a film to start), twice shortly after the page opens, and when the
+  // page comes back to the front. One wait per film at a time.
+  const waits = new WeakSet();
+  const again = (v, fn) => { if (waits.has(v)) return; waits.add(v); document.addEventListener('filmwake', () => { waits.delete(v); fn(); }, { once: true }); };
+  const mostlySeen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height >= .6; };
+  // A branch's tour starts without sound. One that was refused asks again while most of it is still on screen and it has never played.
+  const tourPlay = (fig, v) => {
+    if (!v.src && v.dataset.src) v.src = v.dataset.src; v.muted = !fig.classList.contains('sound');
+    const pr = v.play(); if (pr && pr.catch) pr.catch(() => again(v, () => { if (v.paused && !v.played.length && mostlySeen(fig)) tourPlay(fig, v); }));
+  };
+
   // ---------- words ----------
   let lang = html.lang === 'ar' ? 'ar' : 'en';
   let T = TEXT[lang];
@@ -263,7 +276,7 @@
     if (!calm && hasIO) {
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         const fig = e.target, v = fig.querySelector('video');
-        if (e.intersectionRatio >= .6) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.muted = !fig.classList.contains('sound'); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+        if (e.intersectionRatio >= .6) tourPlay(fig, v);
         else if (e.intersectionRatio < .15 && !v.paused) { v.pause(); if (fig.classList.contains('sound')) { fig.classList.remove('sound'); v.muted = true; const sb = fig.querySelector('.reel-sound'); if (sb) sb.setAttribute('aria-pressed', 'false'); } }
       }), { threshold: [0, .15, .6, 1] });
       $$('.place-tour', tour).forEach((f) => io.observe(f));
@@ -848,22 +861,29 @@
   }
 
   // ---------- the hero film: the restaurant's own reel, from start to end and then again from the start (no sound). It plays only while the panel is on screen,
-  // the tab is in front and the page is lit. With Reduce Motion on it rests on its first picture. ----------
+  // the tab is in front and the page is lit. With Reduce Motion on it rests on its first picture. It looks at the film itself, not at a note of its own, to know
+  // whether it is playing; a film the phone refused, stopped or lost on a weak connection starts again. ----------
   const mk = $('#hero-mankal');
   let wakeMankal = () => {};
   if (mk) {
     const film = $('#mankal-film', mk);
     const h264 = film.canPlayType('video/mp4; codecs="avc1.4d401e"');
     const filmSrc = h264 ? (innerWidth < 700 ? 'assets/video/hero-reel-sm.mp4' : 'assets/video/hero-reel.mp4') : 'assets/video/hero-reel.webm';
-    let on = false, seen = !hasIO, lit = false;
+    let seen = !hasIO, lit = false, asked = false, auto = 0, errs = 0;
     const start = () => {
-      if (on || !seen || !lit || reduce || document.hidden) return; on = true;
+      if (!seen || !lit || reduce || document.hidden) return;
       if (!film.src) film.src = filmSrc;
-      const p = film.play(); if (p && p.catch) p.catch(() => {});
+      asked = true; if (!film.paused) return;
+      const p = film.play(); if (p && p.catch) p.catch(() => again(film, start));
     };
-    const stop = () => { if (!on) return; on = false; film.pause(); };
+    const stop = () => { asked = false; if (!film.paused) film.pause(); };
     if (hasIO) new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; if (seen) start(); else stop(); }), { threshold: .15 }).observe(mk);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+    addEventListener('pageshow', start);
+    // The phone stopped the film by itself (to save power, or while the page was behind another): it starts again, four times at most by itself, after that at the next touch.
+    film.addEventListener('pause', () => setTimeout(() => { if (!asked || !film.paused) return; if (auto++ < 4) start(); else again(film, start); }, 350));
+    // A film that broke off on a weak connection is fetched again, twice at most.
+    film.addEventListener('error', () => { if (errs++ < 2) setTimeout(() => { film.src = filmSrc; film.load(); start(); }, 900); });
     wakeMankal = () => { lit = true; start(); };
   }
 
@@ -876,7 +896,7 @@
     const vids = $$('video', film), backs = $$('.fire-back i', fire), btns = $$('.truth', fire), coal = $('.coal', fire), tip = $('.tip', coal), litLine = $('.lit', coal);
     const mp4 = vids[0].canPlayType('video/mp4; codecs="avc1.4d401e"');
     const load = (v) => { if (!v.src) v.src = `assets/video/${v.dataset.film}.${mp4 ? 'mp4' : 'webm'}`; };
-    const playV = (v) => { if (reduce || !v) return; load(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    const playV = (v) => { if (reduce || !v) return; load(v); const p = v.play(); if (p && p.catch) p.catch(() => again(v, () => { if (near && v === vids[beat]) playV(v); })); };
     const pin = !reduce && hasIO && canPin && CSS.supports('overflow', 'clip');
     fire.classList.add('fx'); if (pin) fire.classList.add('scene');
     fire.dataset.beat = '0';

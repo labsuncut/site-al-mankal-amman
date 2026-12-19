@@ -45,10 +45,23 @@
   }
   // The reels exist as .mp4 only; the short grill films have a .webm beside them.
   const filmSrc = (name) => (/^reel-/.test(name) ? `${M.ROOT}assets/video/${name}.mp4` : M.film(name));
+  // A film is wanted while its picture is the one on the stage and the stage is on screen, or while it stands in the open sheet.
+  let stageSeen = true;
+  const wanted = (shot) => shot.isConnected && !document.hidden && ((shot.classList.contains('on') && stageSeen) || !!shot.closest('#shot-box'));
   function play(shot) {
     const v = $('video', shot); if (!v || M.reduce) return;
     if (!v.src) v.src = filmSrc(v.dataset.file);
-    const p = v.play(); if (p && p.catch) p.catch(() => {});
+    // The stage's film that the phone stopped by itself starts again (four times at most by itself, after that at the next touch).
+    if (!v.dataset.kept) {
+      v.dataset.kept = '1'; let auto = 0;
+      v.addEventListener('pause', () => setTimeout(() => {
+        if (!v.paused || !shot.classList.contains('on') || !wanted(shot)) return;
+        if (auto++ < 4) play(shot); else M.again(v, () => { if (wanted(shot)) play(shot); });
+      }, 350));
+    }
+    if (!v.paused || !wanted(shot)) return;
+    // A film the phone refused asks again at the visitor's next touch (tpl-core.js, polish.js).
+    const p = v.play(); if (p && p.catch) p.catch(() => M.again(v, () => { if (wanted(shot)) play(shot); }));
   }
   function rest(shot) { const v = shot && $('video', shot); if (v) { v.pause(); v.muted = true; } }
   function words(sp) {
@@ -85,6 +98,16 @@
     snd.hidden = !(sp.k === 'film' && sp.sound) || M.reduce;
     snd.setAttribute('aria-pressed', 'false'); snd.setAttribute('aria-label', t('reels_sound_on'));
   }
+  // When the page comes back to the front, the film on the stage goes on.
+  const resume = () => { const s = shots.get(curKey); if (s && s.classList.contains('film') && wanted(s)) play(s); };
+  document.addEventListener('visibilitychange', resume); addEventListener('pageshow', resume);
+  // On a phone the stage scrolls away with the page. Its film stops while the stage is off screen and goes on when it is back:
+  // a phone stops a film nobody sees by itself, and does not start it again.
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((e) => {
+    stageSeen = e.isIntersecting;
+    const s = shots.get(curKey), v = s && $('video', s); if (!v) return;
+    if (stageSeen) resume(); else if (!v.paused) v.pause();
+  }), { threshold: .05 }).observe(screen);
   snd.addEventListener('click', () => {
     const v = $('video', shots.get(curKey)); if (!v) return;
     v.muted = !v.muted; snd.setAttribute('aria-pressed', String(!v.muted)); snd.setAttribute('aria-label', t(v.muted ? 'reels_sound_on' : 'reels_sound_off'));
