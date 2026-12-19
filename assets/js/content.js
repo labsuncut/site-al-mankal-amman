@@ -28,9 +28,10 @@ const BUSINESS = {
 // Per branch, per weekday (0 = Sunday): [open, close] in minutes after midnight; close may pass midnight (e.g. [660, 1500] is 11:00 to 01:00).
 // While a branch is null, its line says the hours are to be confirmed.
 // Sweifieh: every day 11:00 to 23:30, as Google's listing for the branch (Ali As-Sarayra St. 13) showed on 19 December 2026 (a founder's screenshot of it).
-// Gardens: Google's listing showed only "Opens 1 PM Sun" in that screenshot, which is not a week of hours, so it stays null until the full times are read.
+// Gardens: every day 13:00 to 23:00, as Google's listing for the branch (Wasfi Al Tal St 59) showed on 20 December 2026 (a founder's screenshot of its week of hours;
+// Google marked Friday 25 December "hours might differ", a holiday note, not a different time).
 // CONFIRM both with Al Mankal before launch.
-const HOURS = { gardens: null, sweifieh: [[660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410]] };
+const HOURS = { gardens: [[780, 1380], [780, 1380], [780, 1380], [780, 1380], [780, 1380], [780, 1380], [780, 1380]], sweifieh: [[660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410], [660, 1410]] };
 
 // Franchise enquiries: where the form on the Franchising page delivers. CONFIRM with Al Mankal, then fill in ONE of the two:
 //   whatsapp: the number that should receive enquiries, digits only with the country code (9627XXXXXXXX). The form then opens WhatsApp with the enquiry written
@@ -50,8 +51,22 @@ const ENQUIRY = { whatsapp: '', endpoint: '' };
 // scrolls", as on the site we built for Apollo). ONLY real reviews go here: word for word as the guest wrote them, in the language they wrote them, with the guest's
 // first name and where the review stands (Google, Facebook), so anyone can check it. Never write one, never tidy one up, never translate one.
 // While this list is empty the part does not show at all.
-// One review: { text: 'the review, word for word', name: 'first name', stars: 5, source: 'Google', branch: 'gardens' or 'sweifieh' (or leave out), lang: 'en' or 'ar' }
-const REVIEWS = [];
+// One review: { text: 'the review, word for word', name: 'first name', stars: 5, source: 'Google', branch: 'gardens' or 'sweifieh' (or leave out), lang: 'en' or 'ar',
+//               more: true when the guest wrote more than stands here (the slip then ends with the three dots of an omission, which are ours, not the guest's) }
+// These seven are five-star reviews on the two branches' Google listings, read on 20 December 2026 from a founder's screenshots of Google. Google showed most of them
+// cut short ("More"), so each stands here from its first word to the end of a whole sentence that could be read, and carries more: true. Not used, on purpose: a review
+// Google had translated (not the guest's own words), reviews cut in the middle of a sentence, a review whose next words were a complaint (half a review would mislead),
+// a review by someone with the owner's family name, and reviews that name a member of staff (ask Al Mankal first whether the staff want their names on the site).
+// CONFIRM the list with Al Mankal before launch, and open each review in full on Google before adding to it.
+const REVIEWS = [
+  { text: 'Since 1996 i am visiting this restaurant in Amman (Gardens Street). It is still keeping up the atmosphere with the best in town chicken tekka to eat.', name: 'Haitham', stars: 5, source: 'Google', branch: 'gardens', lang: 'en', more: true },
+  { text: 'Amazing food and service, also I like their new place, I recommend the boori bread a lot. Also their portions are generous.', name: 'Samer', stars: 5, source: 'Google', branch: 'sweifieh', lang: 'en', more: true },
+  { text: 'Outstanding service from start to finish\u2014warm welcome and impressively fast. The staff were genuinely friendly and attentive. The food was exceptional\u2014ultra delicious.', name: 'Wasef', stars: 5, source: 'Google', branch: 'gardens', lang: 'en', more: true },
+  { text: 'What can I say. The food is out of this world. The chicken was moist and seasoned to the best.', name: 'Geneva', stars: 5, source: 'Google', branch: 'sweifieh', lang: 'en', more: true },
+  { text: 'Very good customer service from the owners. They take care of the customers when they have issues. The charcoal chicken is really good. The garlic sauce is amazing. I really love the bread the boury one.', name: 'Afif', stars: 5, source: 'Google', branch: 'gardens', lang: 'en', more: true },
+  { text: 'staff is very welcoming and helpful. great food.', name: 'Jana', stars: 5, source: 'Google', branch: 'sweifieh', lang: 'en', more: true },
+  { text: 'It was great experience and it\u2019s a must try, fresh stuff and clean chicken!', name: 'Big Ham', stars: 5, source: 'Google', branch: 'sweifieh', lang: 'en', more: true }
+];
 // How guests rate each branch on Google: what the branch's own Google listing showed on 19 December 2026 (a founder's screenshot of Google that day; Google wrote the
 // counts as "1K" and "3K", so they are "about"). These move with time: read them again and CONFIRM with Al Mankal before launch, and change the date in the words
 // (fq_g_rated_s) with them. Drawn on the Franchising part of every template. A branch left out of this list is not drawn; an empty list hides the graph.

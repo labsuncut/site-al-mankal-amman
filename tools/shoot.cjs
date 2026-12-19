@@ -187,6 +187,22 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           await page.evaluate(() => document.querySelector('[data-strip="feed"]').click()); await page.waitForTimeout(1200);
           const f3 = await strip('#feed');
           if (f3.moved < 4) problems.push(`${l} ${sz} index.html: the feed did not start again (moved ${f3.moved}px)`);
+          // What guests say: with reviews in REVIEWS (content.js) the part shows one slip for each, word for word with the guest's name and stars, nothing cut off, and the
+          // slips pass by themselves; with no reviews the part stays hidden.
+          await page.mouse.move(2, 2);
+          const sy = await page.evaluate(async () => {
+            const el = document.querySelector('#reviews'), box = el && el.closest('[data-strip-box]'), list = typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS.filter((r) => r && r.text && r.name) : [];
+            if (!el || !box) return { missing: true };
+            if (!list.length) return { want: 0, hidden: box.hidden };
+            box.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 900));
+            const slips = Array.from(el.querySelectorAll('.say:not([data-copy])')), x0 = slips.length ? slips[0].getBoundingClientRect().left : 0; await new Promise((r) => setTimeout(r, 900));
+            return { want: list.length, hidden: box.hidden, slips: slips.length,
+              said: slips.filter((x, i) => list[i] && x.querySelector('blockquote p').textContent === list[i].text + (list[i].more ? ' \u2026' : '') && x.querySelector('figcaption b').textContent === list[i].name && x.querySelectorAll('.say-stars svg').length === Math.max(1, Math.min(5, Math.round(+list[i].stars || 5)))).length,
+              cut: slips.filter((x) => { const q = x.querySelector('.slip'); return q.scrollHeight > q.clientHeight + 1 || q.scrollWidth > q.clientWidth + 1; }).length,
+              moved: slips.length ? Math.round(Math.abs(slips[0].getBoundingClientRect().left - x0)) : 0, over: document.documentElement.scrollWidth - innerWidth };
+          });
+          if (sy.missing || (sy.want ? sy.hidden || sy.slips !== sy.want || sy.said !== sy.want || sy.cut || sy.moved < 4 || sy.over > 0 : !sy.hidden)) problems.push(`${l} ${sz} index.html: the reviews ${JSON.stringify(sy)}`);
+          if (sy.want) await page.screenshot({ path: join(out, `says-${l}-${sz}.png`) });
           // The franchise band's photo fills the band down to the footer (on a phone it once stopped short and left a grey strip).
           const band = await page.evaluate(() => { const b = document.querySelector('.band'), i = b && b.querySelector('.band-media img'); return b && i ? Math.round(b.getBoundingClientRect().bottom - i.getBoundingClientRect().bottom) : null; });
           if (band === null || band > 1) problems.push(`${l} ${sz} index.html: the band photo stops ${band}px above the band's foot`);

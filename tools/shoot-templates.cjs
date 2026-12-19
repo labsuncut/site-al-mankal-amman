@@ -133,6 +133,23 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           if (fm.maps || fm.empty) bad(`the foot has ${fm.maps} maps (it should carry none), and ${fm.empty} map boxes on show have no address`);
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
         }
+        // What guests say: with reviews in REVIEWS (content.js) the part shows one slip for each, word for word with the guest's name and stars, nothing cut off, and the
+        // slips pass by themselves; with no reviews the part stays hidden.
+        const says = async () => {
+          await page.mouse.move(2, 2);
+          const sy = await page.evaluate(async () => {
+            const el = document.querySelector('#reviews'), box = el && el.closest('[data-strip-box]'), list = typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS.filter((r) => r && r.text && r.name) : [];
+            if (!el || !box) return { missing: true };
+            if (!list.length) return { want: 0, hidden: box.hidden };
+            box.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 900));
+            const slips = Array.from(el.querySelectorAll('.say:not([data-copy])')), x0 = slips.length ? slips[0].getBoundingClientRect().left : 0; await new Promise((r) => setTimeout(r, 900));
+            return { want: list.length, hidden: box.hidden, slips: slips.length,
+              said: slips.filter((x, i) => list[i] && x.querySelector('blockquote p').textContent === list[i].text + (list[i].more ? ' \u2026' : '') && x.querySelector('figcaption b').textContent === list[i].name && x.querySelectorAll('.say-stars svg').length === Math.max(1, Math.min(5, Math.round(+list[i].stars || 5)))).length,
+              cut: slips.filter((x) => { const q = x.querySelector('.slip'); return q.scrollHeight > q.clientHeight + 1 || q.scrollWidth > q.clientWidth + 1; }).length,
+              moved: slips.length ? Math.round(Math.abs(slips[0].getBoundingClientRect().left - x0)) : 0, over: document.documentElement.scrollWidth - innerWidth };
+          });
+          if (sy.missing || (sy.want ? sy.hidden || sy.slips !== sy.want || sy.said !== sy.want || sy.cut || sy.moved < 4 || sy.over > 0 : !sy.hidden)) bad(`the reviews ${JSON.stringify(sy)}`);
+        };
         // A strip that moves by itself: it is mounted, holds its own tiles, moves, and its button stops it.
         const strip = async (id, own) => {
           await page.evaluate((i) => document.querySelector(i).scrollIntoView({ block: 'center', behavior: 'instant' }), id); await page.waitForTimeout(700);
@@ -213,7 +230,7 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
             const c1 = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), k: document.querySelector('#cap-k').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim(), name: document.querySelectorAll('#sigrow .sigc .n')[3].textContent.trim(), box: (() => { const r = document.querySelectorAll('#sigrow .sigc')[3].getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })() }));
             if (c1.cap !== c1.name || !c1.k || !/\d/.test(c1.price)) bad(`signature counter does not show its plate ${JSON.stringify(c1)}`);
             if (c1.box[1] > 96) bad(`a signature plate is not small (${c1.box.join(' x ')})`);
-            await strip('#feed', FEED_N);
+            await strip('#feed', FEED_N); await says();
             await places(true);
           } else {
             // On a phone the signature dishes are a small row; a press opens one large with its name and price.
@@ -225,7 +242,7 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
             await page.screenshot({ path: join(out, `t2-dish-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++;
             await page.keyboard.press('Escape'); await page.waitForTimeout(450);
             if (!(await shut('#shot-sheet'))) bad('large dish did not close');
-            await strip('#feed', FEED_N);
+            await strip('#feed', FEED_N); await says();
             await places(false);
           }
         }
@@ -280,7 +297,7 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           // Every line of the contents goes to its section of the menu page and says how many dishes it holds.
           const wall = await page.evaluate(() => Array.from(document.querySelectorAll('#wall a')).map((a) => [a.getAttribute('href'), (a.querySelector('small') || { textContent: '' }).textContent.trim()]));
           if (!wall.every((w) => /^menu\.html#[\w-]+$/.test(w[0]) && /[\d\u0660-\u0669]/.test(w[1]))) bad(`menu contents ${JSON.stringify(wall)}`);
-          await strip('#feed', FEED_N);
+          await strip('#feed', FEED_N); await says();
           await places(false);
           if (!phone) {
             // The list down the side: seven names and the socials, and the chapter being read is marked.
