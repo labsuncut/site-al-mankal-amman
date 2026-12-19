@@ -2,9 +2,10 @@
 //   NODE_PATH=$(npm root -g) node tools/shoot.cjs [outdir]
 // Serves the repo on a local port, blocks every outside request (so dishes without a photo show the logo tile),
 // logs console errors and horizontal overflow, checks that no ordering control, store link or ordering word exists, walks the home page's
-// charcoal scene (four beats) and the reels (one stop per reel, each with its line), switches the language on the page and looks at the table again,
-// checks the hero title (two lines that fit), the moving plates, the phone tab bar, every change of ground (it is there, and no line shows at its edges)
-// and the social links on every page, and writes full-page PNGs.
+// charcoal scene (four beats), watches the Instagram feed strip (it moves by itself, stops on its button, a reel plays, every post has its link), switches the language
+// on the page and looks at the table again, checks the hero title (two lines that fit), the moving plates, the Branches page (the one number, both Directions buttons,
+// the map that follows the branch, the photo strip), the phone tab bar, every change of ground (it is there, and no line shows at its edges) and the social links
+// on every page, and writes full-page PNGs.
 const { chromium } = require('playwright');
 const { createServer } = require('http');
 const { readFileSync, existsSync, mkdirSync } = require('fs');
@@ -92,7 +93,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           // The hero film is the restaurant's whole reel, set to start again from the start when it ends, and it runs forward.
           const hf = await page.evaluate(async () => { const f = document.querySelector('#mankal-film'); const a = f.currentTime; await new Promise((r) => setTimeout(r, 600)); return { src: (f.currentSrc || '').split('/').pop(), dur: Math.round(f.duration || 0), loop: f.loop, muted: f.muted, a, b: f.currentTime }; });
           if (!/^hero-reel/.test(hf.src) || hf.dur < 15 || !hf.loop || !hf.muted || !(hf.b > hf.a)) problems.push(`${l} ${sz} index.html: hero film ${JSON.stringify(hf)}`);
-          // The hero title: two lines, each on one row and inside its column; the coal bar under it says how many years.
+          // The hero title: two lines, each on one row and inside its column; the line under it says how many years.
           const ht = await page.evaluate(() => { const h = document.querySelector('#hero-title'), box = h.parentElement.getBoundingClientRect(), ln = Array.from(h.querySelectorAll('.ln')); return { lines: ln.length, rows: ln.map((x) => x.getClientRects().length), fits: ln.every((x) => { const r = x.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1; }), still: document.querySelector('#still-on').innerText.trim() }; });
           if (ht.lines !== 2 || ht.rows.some((r) => r !== 1) || !ht.fits || !/\d|[٠-٩]/.test(ht.still)) problems.push(`${l} ${sz} index.html: hero title ${JSON.stringify(ht)}`);
         }
@@ -146,28 +147,27 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
               await page.screenshot({ path: join(out, `fire-${k + 1}-${l}-${sz}.png`) });
             }
           }
-          // "From the kitchen": a deck of reels. Where the page pins, the scroll stops once on every reel: that reel is on top, its name and count show, and its line
-          // about Al Mankal comes in. Next and Previous turn the deck too.
-          const deck = () => page.evaluate(() => { const rs = Array.from(document.querySelectorAll('#reels .reel')), says = document.querySelector('#reel-says'); return { n: rs.length, on: rs.findIndex((r) => r.classList.contains('on')), ons: rs.filter((r) => r.classList.contains('on')).length, now: document.querySelector('#reel-now').innerText.trim(), told: says.classList.contains('told'), says: says.innerText.trim() }; });
-          const scene = await page.evaluate(() => document.querySelector('.reels-sec').classList.contains('scene'));
-          const seen = [];
-          const nReels = await page.evaluate(() => document.querySelectorAll('#reels .reel').length);
-          if (nReels < 2) problems.push(`${l} ${sz} index.html: only ${nReels} reels`);
-          for (let k = 0; k < nReels; k++) {
-            if (scene) await page.evaluate(([k, n]) => { const t = document.querySelector('.reels-track'), st = document.querySelector('.reels-stage'), head = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--head'), 10) || 72, r = t.getBoundingClientRect(); scrollTo(0, scrollY + r.top - head + (r.height - st.offsetHeight) * (k + .7) / n); }, [k, nReels]);
-            else if (k) await page.evaluate(() => document.querySelector('#reel-next').click());
-            else await page.evaluate(() => document.querySelector('#kitchen').scrollIntoView());
-            await page.waitForTimeout(1000);
-            const d = await deck();
-            if (d.on !== k || d.ons !== 1 || !d.now || !d.told || !d.says || seen.includes(d.says)) problems.push(`${l} ${sz} index.html: reel ${k + 1} shows ${JSON.stringify(d)}`);
-            seen.push(d.says);
-            if (k === 1) await page.screenshot({ path: join(out, `kitchen-${l}-${sz}.png`) });
-          }
-          await page.evaluate(() => document.querySelector('#reel-prev').click()); await page.waitForTimeout(1500);
-          const back = await deck();
-          await page.evaluate(() => document.querySelector('#reel-next').click()); await page.waitForTimeout(1500);
-          const fwd = await deck();
-          if (back.on !== nReels - 2 || fwd.on !== nReels - 1) problems.push(`${l} ${sz} index.html: Previous and Next on the reels gave ${back.on + 1} then ${fwd.on + 1}`);
+          // The feed: Al Mankal's Instagram posts and reels in one strip. It is there (posts with their links, reels), it moves by itself, its button stops it and starts it again,
+          // and a reel that is on screen plays without sound. With Reduce Motion on it would be a plain row (not tested here).
+          await page.evaluate(() => document.querySelector('#kitchen').scrollIntoView({ block: 'center' })); await page.waitForTimeout(1300);
+          const strip = (sel) => page.evaluate(async (sel) => {
+            const el = document.querySelector(sel), tiles = Array.from(el.querySelectorAll('.tile:not([data-copy])')), first = tiles[0];
+            const x0 = first.getBoundingClientRect().left; await new Promise((r) => setTimeout(r, 800));
+            return { tiles: tiles.length, posts: tiles.filter((t) => t.matches('a.post') && /^https:\/\/www\.instagram\.com\/p\/[\w-]+\/$/.test(t.getAttribute('href')) && t.getAttribute('aria-label')).length, reels: tiles.filter((t) => t.matches('.reel')).length,
+              moved: Math.round(Math.abs(first.getBoundingClientRect().left - x0)), on: el.classList.contains('on'), h: Math.round(first.getBoundingClientRect().height), label: el.getAttribute('aria-label') || '' };
+          }, sel);
+          const f1 = await strip('#feed');
+          if (f1.tiles < 10 || f1.posts < 8 || f1.reels < 2 || !f1.on || f1.moved < 4 || f1.h < 200 || !f1.label) problems.push(`${l} ${sz} index.html: the feed strip ${JSON.stringify(f1)}`);
+          await page.screenshot({ path: join(out, `kitchen-${l}-${sz}.png`) });
+          const playing = await page.evaluate(async () => { const vs = Array.from(document.querySelectorAll('#feed .tile.reel video')); await new Promise((r) => setTimeout(r, 1600)); return vs.filter((v) => !v.paused && v.muted && v.currentTime > 0).length; });
+          if (playing < 1) problems.push(`${l} ${sz} index.html: no reel in the feed is playing`);
+          await page.evaluate(() => document.querySelector('[data-strip="feed"]').click()); await page.waitForTimeout(900);
+          const f2 = await strip('#feed');
+          const pressed = await page.evaluate(() => document.querySelector('[data-strip="feed"]').getAttribute('aria-pressed'));
+          if (f2.moved > 1 || pressed !== 'true') problems.push(`${l} ${sz} index.html: the feed did not stop on its button (moved ${f2.moved}px, pressed ${pressed})`);
+          await page.evaluate(() => document.querySelector('[data-strip="feed"]').click()); await page.waitForTimeout(1200);
+          const f3 = await strip('#feed');
+          if (f3.moved < 4) problems.push(`${l} ${sz} index.html: the feed did not start again (moved ${f3.moved}px)`);
           // The franchise band's photo fills the band down to the footer (on a phone it once stopped short and left a grey strip).
           const band = await page.evaluate(() => { const b = document.querySelector('.band'), i = b && b.querySelector('.band-media img'); return b && i ? Math.round(b.getBoundingClientRect().bottom - i.getBoundingClientRect().bottom) : null; });
           if (band === null || band > 1) problems.push(`${l} ${sz} index.html: the band photo stops ${band}px above the band's foot`);
@@ -185,6 +185,21 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           const want = ['menu.html', 'branches.html', 'franchise.html'].includes(p) ? [p] : [];
           if (!bar.shown || bar.n !== 4 || bar.small || bar.here.join() !== want.join()) problems.push(`${l} ${sz} ${p}: the phone bar ${JSON.stringify(bar)}`);
         }
+        if (p === 'branches.html') {
+          // Branches: the one number dials, each branch has a Directions button that opens a route, a tap on the second branch puts it on the map, and the photo strip moves.
+          const b0 = await page.evaluate(() => ({ tel: (document.querySelector('.find .big-num') || {}).href || '', go: Array.from(document.querySelectorAll('.place .go')).map((a) => a.getAttribute('href')), words: Array.from(document.querySelectorAll('.place .go')).filter((a) => a.innerText.trim()).length,
+            places: document.querySelectorAll('.place').length, maps: Array.from(document.querySelectorAll('#find-map iframe')).map((m) => ({ k: m.dataset.map, shown: !m.hidden, src: !!m.getAttribute('src') })), name: Math.round(parseFloat(getComputedStyle(document.querySelector('.place h2')).fontSize)), num: Math.round(parseFloat(getComputedStyle(document.querySelector('.find .big-num b')).fontSize)) }));
+          if (b0.tel !== 'tel:+96265540555' || b0.places !== 2 || b0.go.length !== 2 || b0.words !== 2 || !b0.go.every((h) => /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/.test(h)) || b0.name < 30 || b0.num < 38 || b0.maps.length !== 2 || !b0.maps[0].shown || b0.maps[1].shown) problems.push(`${l} ${sz} branches.html: the first view ${JSON.stringify(b0)}`);
+          await page.evaluate(() => document.querySelector('#sweifieh .place-pick').click()); await page.waitForTimeout(500);
+          const b1 = await page.evaluate(() => ({ on: Array.from(document.querySelectorAll('.place.on')).map((x) => x.id), pressed: Array.from(document.querySelectorAll('.place-pick')).map((x) => x.getAttribute('aria-pressed')), maps: Array.from(document.querySelectorAll('#find-map iframe')).map((m) => ({ k: m.dataset.map, shown: !m.hidden, src: !!m.getAttribute('src') })) }));
+          if (b1.on.join() !== 'sweifieh' || b1.pressed.join() !== 'false,true' || b1.maps[0].shown || !b1.maps[1].shown || !b1.maps[1].src) problems.push(`${l} ${sz} branches.html: after picking Sweifieh ${JSON.stringify(b1)}`);
+          await page.screenshot({ path: join(out, `branches-first-${l}-${sz}.png`) });
+          await page.evaluate(() => document.querySelector('#gardens').click()); await page.waitForTimeout(400);
+          await page.evaluate(() => document.querySelector('#inside').scrollIntoView({ block: 'center' })); await page.waitForTimeout(1200);
+          const ins = await page.evaluate(async () => { const el = document.querySelector('#inside'), first = el.querySelector('.tile'); const x0 = first.getBoundingClientRect().left; await new Promise((r) => setTimeout(r, 800)); return { tiles: el.querySelectorAll('.tile:not([data-copy])').length, moved: Math.round(Math.abs(first.getBoundingClientRect().left - x0)), shown: !el.closest('[data-strip-box]').hidden }; });
+          if (ins.tiles < 6 || ins.moved < 3 || !ins.shown) problems.push(`${l} ${sz} branches.html: the photo strip ${JSON.stringify(ins)}`);
+          await page.evaluate(() => scrollTo(0, 0));
+        }
         if (p === 'menu.html') {
           // Menu page: search narrows the list, clearing it brings every section back.
           const all = await page.evaluate(() => document.querySelectorAll('#cats .card').length);
@@ -195,11 +210,11 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           await page.fill('#q', ''); await page.waitForTimeout(500);
         }
         // A full-page capture never scrolls, so the chapters would stay unrevealed: show them as a visitor would see them.
-        // The two pinned scenes (charcoal, reels) are laid out still (their stops are captured above) and the reels do not glide while the capture resizes the window.
+        // The pinned charcoal scene is laid out still (its stops are captured above).
         await page.evaluate(() => {
           document.querySelectorAll('.ap, .rise, .fstep').forEach((el) => { el.style.transitionDelay = '0ms'; el.classList.add('in'); });
-          document.querySelectorAll('.fire, .reels-sec').forEach((f) => f.classList.remove('scene'));
-          const st = document.createElement('style'); st.textContent = '.fire-film video { animation: none !important; } .reel, .reel-says { transition: none !important; }'; document.head.appendChild(st);
+          document.querySelectorAll('.fire').forEach((f) => f.classList.remove('scene'));
+          const st = document.createElement('style'); st.textContent = '.fire-film video { animation: none !important; }'; document.head.appendChild(st);
         });
         // Load every image now (lazy ones too), walk down the page for the sticky frames, then back to the top.
         await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }));

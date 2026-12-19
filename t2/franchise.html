@@ -12,8 +12,8 @@
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=1">
-  <link rel="stylesheet" href="t2.css?v=2">
+  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=2">
+  <link rel="stylesheet" href="t2.css?v=3">
   <script src="../assets/js/lang.js?v=7"></script>
 </head>
 <body class="t2" data-page="franchise" data-root="../">
@@ -23,16 +23,18 @@
     <aside class="stage" id="stage" aria-label="A picture of what you are reading" data-t-aria="stage_aria">
       <div class="stage-top">
         <a class="brand" href="index.html"><img src="../assets/img/s/logo-124.webp" alt="" width="124" height="124"><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
-        <button class="lang only-phone" type="button" data-lang data-t="lang_btn">عربي</button>
+        <div class="top-end only-phone"><div class="top-soc" data-socials="icons" hidden></div><button class="lang" type="button" data-lang data-t="lang_btn">عربي</button></div>
       </div>
       <div class="screen" id="screen"></div>
       <div class="cap" id="cap" aria-live="polite">
+        <p class="cap-k d" id="cap-k"></p>
         <p class="cap-n"><b class="d" id="cap-n"></b><span class="price d" id="cap-p"></span></p>
         <p class="cap-s" id="cap-s"></p>
       </div>
       <div class="stage-foot">
         <button class="btn btn-red" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
         <button class="x snd" id="snd" type="button" aria-pressed="false" aria-label="Sound on" data-t-aria="reels_sound_on" hidden><svg class="s-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/></svg><svg class="s-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg></button>
+        <div class="counter" id="counter" role="group" aria-label="Signature" data-t-aria="sig" hidden></div>
       </div>
     </aside>
 
@@ -42,6 +44,7 @@
         <a class="navlink" href="menu.html" data-t="nav_menu">Menu</a>
         <a class="navlink" href="branches.html" data-t="nav_branches">Branches</a>
         <a class="navlink" href="franchise.html" aria-current="page" data-t="nav_franchise">Franchising</a>
+        <div class="top-soc" data-socials="icons" hidden></div>
         <button class="lang" type="button" data-lang data-t="lang_btn">عربي</button>
       </nav>
       <main id="main">
@@ -65,10 +68,7 @@
           <p class="note" data-t="fp_note">Figures and terms are discussed in person.</p>
         </section>
       </main>
-      <footer class="foot">
-        <div class="socials" data-socials hidden></div>
-        <p class="credits"><span data-t="ft_preview">Preview, not yet public</span><span data-t="ft_made">Powered by FellowFlow</span><span data-t="tpl_of" data-n="2">Template 2 of 3</span><a href="../templates.html" data-t="tpl_all">See all three</a></p>
-      </footer>
+      <footer class="ft" data-foot="2"></footer>
     </div>
   </div>
 
@@ -80,9 +80,10 @@
     <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
   </nav>
 
-  <script src="../assets/js/content.js?v=12"></script>
+  <script src="../assets/js/content.js?v=13"></script>
   <script src="../assets/js/menu-data.js?v=8"></script>
-  <script src="../assets/js/tpl-core.js?v=2"></script>
-  <script src="t2.js?v=2"></script>
+  <script src="../assets/js/strip.js?v=1"></script>
+  <script src="../assets/js/tpl-core.js?v=3"></script>
+  <script src="t2.js?v=3"></script>
 </body>
 </html>

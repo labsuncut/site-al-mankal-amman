@@ -151,7 +151,125 @@ html[dir="rtl"] .sheet-panel h2 { margin: 0 0 4px 56px; text-transform: none; li
 .sheet-br a:active { opacity: .55; }
 @media (min-width: 700px) { .sheet { align-items: center; } .sheet-panel { border-radius: 24px; } }
 
+/* ---------- what templates 2 and 3 take from template 1's round of 19 December, so the three stay one look ---------- */
+/* The accounts as round icons, top right of the page beside the language button. */
+.soc.ico { width: 46px; min-width: 46px; min-height: 46px; padding: 0; background: rgba(255, 255, 255, .6); color: var(--ink); transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 160ms var(--ease-out); }
+.soc.ico svg { width: 22px; height: 22px; }
+.top-soc { display: flex; gap: 6px; }
+@media (hover: hover) and (pointer: fine) { .soc.ico:hover { background: var(--ink); color: var(--yellow); } }
+/* Small phones: the top bar holds the logo, the name, the socials and the language button. The line under the name steps out, and the rest is a little smaller, so the bar fits a 360px screen in both languages
+   and the page never grows wider than the phone. */
+@media (max-width: 479px) {
+  .cover-top, .stage-top { gap: 8px; }
+  .cover-top .brand, .stage-top .brand { gap: 8px; min-width: 0; }
+  .cover-top .brand img, .stage-top .brand img { width: 46px; height: 46px; }
+  .cover-top .brand b, .stage-top .brand b { font-size: clamp(1.05rem, 4.9vw, 1.5rem); white-space: nowrap; }
+  html[lang="ar"] .cover-top .brand b, html[lang="ar"] .stage-top .brand b { font-size: clamp(1.25rem, 5.6vw, 1.55rem); }
+  .cover-top .brand small, .stage-top .brand small { display: none; }
+  .cover-top .top-end, .stage-top .top-end { flex: none; gap: 4px; }
+  .cover-top .top-soc, .stage-top .top-soc { gap: 4px; }
+  .cover-top .soc.ico, .stage-top .soc.ico { width: 44px; min-width: 44px; min-height: 44px; }
+  .cover-top .lang, .stage-top .lang { min-height: 44px; padding: 0 12px; }
+}
+/* "41 years, still on": the line under the title. */
+.still { margin-top: 12px; font: 400 clamp(1.4rem, 1.05rem + 1vw, 2rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+html[lang="ar"] .still { text-transform: none; letter-spacing: 0; line-height: 1.25; }
+/* The one number, large: a red disc with the handset and the digits. The handset rings under a mouse. */
+.big-call { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; font-size: 1.08rem; font-weight: 500; color: var(--muted); }
+.big-num { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: var(--ink); }
+.big-num i { display: grid; place-items: center; flex: none; width: clamp(46px, 5vw, 60px); height: clamp(46px, 5vw, 60px); border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); }
+.big-num i svg { width: 52%; height: 52%; transform-origin: 50% 60%; }
+.big-num b { font: 400 clamp(2.4rem, 1.5rem + 3.4vw, 4.2rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.big-num:active { opacity: .6; }
+@media (hover: hover) and (pointer: fine) { .big-num:hover i svg { animation: ringing 1s ease-in-out infinite; } }
+/* A branch: its name large, its street, its hours, and Directions as a red disc with the turn arrow. The branch that is on the map is the dark row. */
+.places { display: grid; gap: 10px; }
+.place { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; border: 3px solid rgba(36, 27, 21, .22); cursor: pointer; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease); }
+.place.on { background: var(--ink); border-color: var(--ink); color: #FFF6E2; cursor: default; }
+.place-what { display: grid; gap: 3px; min-width: 0; }
+.place h3 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.8rem); }
+.place-pick { all: unset; cursor: pointer; display: inline-block; }
+.place.on .place-pick { cursor: default; color: var(--yellow); }
+.place-pick:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+.place .addr { font-size: 1.12rem; font-weight: 500; }
+.place [data-hours] { font-size: .98rem; }
+.place.on [data-hours][data-state="tbc"] { color: rgba(255, 246, 226, .8); }
+.place.on [data-hours][data-state="open"] { color: #7FE0A6; }
+.route { display: grid; justify-items: center; gap: 6px; min-width: 84px; padding: 2px 0; text-decoration: none; color: inherit; font-weight: 700; font-size: .95rem; }
+.route i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.route i svg { width: 26px; height: 26px; }
+.route:active i { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.route:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 14px; }
+html[dir="rtl"] .route svg { transform: scaleX(-1); }
+@media (hover: hover) and (pointer: fine) { .place:not(.on):hover { border-color: var(--ink); } .route:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); } }
+.mapwin { position: relative; border-radius: 22px; overflow: hidden; background: var(--sand); border: 3px solid var(--ink); }
+.mapwin iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+/* The moving strips (assets/js/strip.js): Al Mankal's Instagram feed, and "Inside Al Mankal". One row of tiles of the same height (--th) inside a window with round corners.
+   The script moves it; without the script, or with Reduce Motion on, it is a plain row that scrolls sideways. The row is laid out left to right in both languages; in Arabic it moves the other way. */
+.feedstrip { --th: clamp(230px, 26vw, 360px); position: relative; direction: ltr; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-radius: 22px; outline-offset: -5px; }
+.feedstrip::-webkit-scrollbar { display: none; }
+.strip-row { display: flex; gap: 12px; width: max-content; direction: ltr; }
+.feedstrip.on { overflow: hidden; overflow: clip; touch-action: pan-y; cursor: grab; }
+.feedstrip.on.drag { cursor: grabbing; }
+.tile { position: relative; display: block; flex: none; height: var(--th); margin: 0; border-radius: 18px; overflow: hidden; background: var(--sand) center / cover no-repeat; -webkit-touch-callout: none; }
+.tile.post { width: calc(var(--th) * .8); }
+.tile.reel { width: calc(var(--th) * .5625); background-color: var(--char); }
+.tile.pic { width: calc(var(--th) * var(--ar, 1)); }
+.tile picture { display: block; height: 100%; }
+.tile img, .tile video { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
+.tile img { transition: transform 500ms var(--ease-out); }
+.tile.post:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .feedstrip:not(.drag) .tile:hover img { transform: scale(1.045); } }
+.reel-play, .reel-sound { position: absolute; border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.reel-play { inset: 0; width: 100%; height: 100%; background: transparent; }
+.reel-play svg { width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: rgba(26, 20, 16, .55); transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
+.tile.reel.playing .reel-play svg { opacity: 0; transform: scale(.85); }
+.reel-sound { bottom: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; background: rgba(26, 20, 16, .6); }
+.reel-sound:active { transform: scale(.92); }
+.reel-sound svg { width: 18px; height: 18px; }
+.reel-sound .on { display: none; } .tile.reel.sound .reel-sound .on { display: block; } .tile.reel.sound .reel-sound .off { display: none; }
+.strip-toggle .play, .strip-toggle[aria-pressed="true"] .pause { display: none; }
+.strip-toggle[aria-pressed="true"] .play { display: block; }
+.feed-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.feed-at { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; font-size: 1.08rem; color: var(--muted); }
+.feed-at a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--red-d); font-weight: 700; text-decoration: none; }
+.feed-at a svg { width: 24px; height: 24px; flex: none; }
+.feed-at a b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.feed-at a:active { opacity: .6; }
+
+/* The foot of every page carries the brand: the sign again (logo and name), the one number in the brand yellow, both branches with a Directions button, and Al Mankal's accounts. */
+.ft { background: var(--char); color: rgba(247, 239, 227, .86); }
+.ft a { color: #fff; }
+.ft :focus-visible { outline-color: var(--yellow); }
+.ft-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; }
+.ft .brand { color: #fff; gap: 16px; }
+.ft .brand img { width: 72px; height: 72px; }
+.ft .brand b { font-size: 2rem; }
+html[lang="ar"] .ft .brand b { font-size: 2.1rem; }
+.ft .brand small { color: rgba(247, 239, 227, .72); font-size: .86rem; margin-top: 5px; }
+.ft-call { display: grid; gap: 4px; justify-items: start; }
+.ft-call > span { color: rgba(247, 239, 227, .72); }
+.ft a.ft-num { display: inline-flex; align-items: center; gap: .3em; min-height: 56px; color: var(--yellow); text-decoration: none; font: 400 clamp(2.3rem, 1.4rem + 3.6vw, 4rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.ft-num b { font-weight: 400; white-space: nowrap; }
+.ft-num i { display: grid; place-items: center; width: .88em; height: .88em; border-radius: 50%; background: var(--red); color: #fff; flex: none; }
+.ft-num svg { width: 52%; height: 52%; transform-origin: 50% 50%; }
+.ft-num:active { opacity: .7; }
+.ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 26px 30px; margin-top: 26px; padding-top: 26px; border-top: 1px solid rgba(247, 239, 227, .14); }
+.ft h2 { font: 400 1.8rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 8px; color: #fff; }
+html[lang="ar"] .ft h2 { text-transform: none; letter-spacing: 0; font-size: 1.9rem; line-height: 1.2; }
+.ft-br p { margin: 0 0 14px; font-size: 1.1rem; }
+.ft a.btn-yellow { color: var(--ink); }
+html[dir="rtl"] .ft-br .btn svg { transform: scaleX(-1); }
+.ft-follow h2 { margin-bottom: 14px; }
+.ft .socials { gap: 10px; }
+.ft a.soc { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #B98F00; }
+.ft a.soc:active { box-shadow: 0 1px 0 #B98F00; transform: scale(.97) translateY(2px); }
+.ft .credits { margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(247, 239, 227, .14); color: rgba(247, 239, 227, .82); }
+@media (hover: hover) and (pointer: fine) { .ft-num:hover svg { animation: ringing 1s ease-in-out infinite; } .ft a.soc:hover { background: #FFD43A; box-shadow: 0 6px 0 #B98F00; } }
+
 @media (prefers-reduced-motion: reduce) {
   [data-call] svg { animation: none !important; }
-  .btn, .btn svg, .lang, .x, .soc, .sheet-panel, .sheet-back, .brand img { transition-duration: 1ms; }
+  .btn, .btn svg, .lang, .x, .soc, .sheet-panel, .sheet-back, .brand img, .place, .route i, .tile img { transition-duration: 1ms; }
+  .big-num i svg, .ft-num svg { animation: none !important; }
 }

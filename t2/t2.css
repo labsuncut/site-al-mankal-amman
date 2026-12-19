@@ -1,13 +1,16 @@
 /* AL MANKAL, template 2 of 3: "The counter".
-   THE FORMAT: a split screen. One side is the stage: one big picture or film of whatever is being read (a plate with its name and price, the grill, a reel, a map),
-   and it stays in place. The other side is the page, and it opens with the menu itself: the signature plates and their prices, then every section.
-   On phones a split screen does not work, so the page stacks: the stage opens the page, every row carries its own small picture, and a tap opens it large.
+   THE FORMAT: a split screen. One side is the stage, and it stays in place; the other side is the page. The page has a fixed order and the stage shows ONE thing
+   for each part of it: 1 the introduction (Al Mankal's reel), 2 the menu (the stage is the signature counter: one signature plate with its price, chosen by six
+   small plates), 3 cooked over charcoal (the grill film being read), 4 Instagram (a row of posts that moves by itself), 5 the branches (the map of the branch
+   being read), 6 the story, 7 franchising, then the foot that carries the brand.
+   On phones a split screen does not work, so the page stacks: the stage opens the page, the signature plates are a small row to swipe, and a tap opens a plate large.
    Colours, type, buttons, the phone bar and the call sheet are the shared ones (assets/css/tpl-base.css): the three templates differ in format, not in colour. */
 .only-wide { display: none; }
 
 /* ---------- the stage ---------- */
 .stage { position: relative; background: var(--yellow); padding: 8px var(--gutter) 6px; padding-top: max(8px, env(safe-area-inset-top)); }
 .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.top-end { display: flex; align-items: center; gap: 6px; }
 .screen { position: relative; margin: 6px auto 0; width: 100%; height: min(38vh, 86vw); height: min(38svh, 86vw); container-type: size; }
 .shot { --r: 1.081; position: absolute; inset: 0; margin: auto; width: min(100%, 60vh); width: min(100cqw, 100cqh * var(--r)); aspect-ratio: var(--r); border-radius: 22px; overflow: hidden; background: var(--sand); box-shadow: 0 16px 34px rgba(36, 27, 21, .2);
   opacity: 0; transform: scale(.975); transition: opacity 300ms var(--ease-out), transform 520ms var(--ease-out); pointer-events: none; }
@@ -17,11 +20,22 @@
 /* A dish without a photo yet: the logo, on warm white so it stands off the stage's yellow. */
 .stage .shot .ph.none { background: var(--cream); }
 .cap { padding: 12px 2px 0; min-height: 4.2rem; }
+/* A small red word over the name when the stage is the signature counter. */
+.cap-k { font-size: 1.05rem; color: var(--edge); margin-bottom: 2px; }
+.cap-k:empty { display: none; }
+/* A caption without a price (the places, a branch, the Instagram name) is set smaller, so it stays on one line. */
+.cap.plain .cap-n b { font-size: 1.35rem; }
 .cap-n { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
 .cap-n b { font-size: 1.6rem; text-wrap: balance; }
 .cap-n .price { font-size: 1.6rem; color: var(--red-d); }
 .cap-s { margin-top: 4px; color: #3D2F10; font-size: .95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .stage-foot { display: none; }
+/* The signature counter: six small plates in the stage's foot; the chosen one wears the red ring and is the plate on the stage. */
+.counter { margin-inline-start: auto; flex: 0 1 336px; min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.thumb { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--sand); cursor: pointer; transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease); }
+.thumb .ph { width: 100%; height: 100%; }
+.thumb[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--yellow), 0 0 0 6px var(--red); }
+.thumb:active { transform: scale(.95); }
 .snd .s-on, .snd[aria-pressed="true"] .s-off { display: none; }
 .snd[aria-pressed="true"] .s-on { display: block; }
 /* Phones: the stage's yellow gives way to the page through one straight, soft gradient. */
@@ -29,19 +43,50 @@
   background: linear-gradient(180deg, #F5C518 0%, #F6CB2F 18%, #F8D455 34%, #FAE086 50%, #FCEDB7 66%, #FEF6DD 82%, rgba(255, 252, 244, 0) 100%); }
 
 /* ---------- the page beside it ---------- */
-.col { position: relative; min-width: 0; padding: 78px var(--gutter) calc(var(--barh) + 40px + env(safe-area-inset-bottom)); }
+.col { position: relative; min-width: 0; padding: 78px var(--gutter) 0; }
 .pages { display: none; }
+/* The introduction (home page): the title, the years, one line about the food, one button. Nothing else on this screen. */
+.intro h1 { font-size: clamp(2.3rem, 1.1rem + 5.6vw, 3.8rem); text-wrap: balance; }
+/* The title is two phrases (tpl-core.js): a line can only break between them, never inside one. */
+.intro h1 span { display: inline-block; }
+.intro .lead { margin-top: 12px; max-width: 40ch; }
+.intro .more { margin-top: 18px; }
+/* The places under the button: phones only. On a laptop the stage carries them under the reel, and a thing is said once on a screen. */
+.intro .where { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 500; font-size: .98rem; color: #3D2F10; }
+.intro .where svg { width: 18px; height: 18px; flex: none; color: var(--edge); }
+/* Phones, home page: the first screen holds the reel, the title, the years, one line and the button, all above the bottom bar.
+   So the reel takes the height that is left over (never less than 150 px), the stage's caption steps aside for the places line under the button, and the fade is shorter. */
+@media (max-width: 899.98px) {
+  .t2[data-page="home"] .screen { height: clamp(150px, 100vh - 490px, min(38vh, 86vw)); height: clamp(150px, 100svh - 490px, min(38svh, 86vw)); }
+  .t2[data-page="home"] .cap { display: none; }
+  .t2[data-page="home"] .stage { padding-bottom: 14px; }
+  .t2[data-page="home"] .stage::after { height: 64px; }
+  .t2[data-page="home"] .col { padding-top: 50px; }
+}
 .open h1 { font-size: clamp(1.7rem, 1.1rem + 2.6vw, 2.6rem); text-wrap: balance; }
 .open .lead { margin-top: 10px; max-width: 40ch; }
-.where { margin-top: 2px; }
-.where a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; text-decoration: none; }
-.where svg { width: 18px; height: 18px; flex: none; color: var(--edge); }
-.where a:active { opacity: .55; }
 
 .blk { padding: 30px 0 34px; border-top: 1px solid var(--line); margin-top: 26px; scroll-margin-top: 96px; }
 .open + .blk { margin-top: 18px; }
 .blk h2 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.9rem); text-wrap: balance; }
 .blk > .lead { margin-top: 8px; max-width: 44ch; }
+.k { font-size: 1.25rem; color: var(--red-d); }
+/* Phones: the signature plates as a small row to swipe, between the menu's title and its sections. */
+.sigrow { margin-top: 16px; }
+.sigrow-row { display: flex; gap: 10px; margin: 8px calc(var(--gutter) * -1) 0; padding: 2px var(--gutter) 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+.sigrow-row::-webkit-scrollbar { display: none; }
+.sigc { flex: 0 0 132px; display: grid; gap: 4px; align-content: start; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; scroll-snap-align: start; transition: transform 160ms var(--ease-out); }
+.sigc .th { display: block; width: 132px; aspect-ratio: 1.081; border-radius: 16px; overflow: hidden; }
+.sigc .th .ph { width: 100%; height: 100%; }
+.sigc .n { font: 600 .98rem/1.25 var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sigc .price { font-size: 1.15rem; color: var(--red-d); }
+.sigc:active { transform: scale(.98); }
+/* The Instagram row and the photo row: a window with round corners in the page; the tiles move inside it. */
+.t2 .feedstrip { --th: clamp(230px, 62vw, 300px); }
+.blk .big-call, .find .big-call { margin-top: 10px; }
+.places { margin-top: 14px; }
+.mapwin { margin-top: 12px; aspect-ratio: 1.3; }
+.find-places { margin-top: 18px; }
 .more { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
 /* A picture inside the page on a phone: whole, in its own shape (--r is its width over its height). */
 .blk-ph { --r: 1; margin: 16px auto 4px; border-radius: 20px; aspect-ratio: var(--r); width: min(100%, 46vh * var(--r)); width: min(100%, 46svh * var(--r)); }
@@ -52,7 +97,8 @@
 .row + .row { margin-top: 1px; }
 .row + .row::before { content: ''; position: absolute; left: 10px; right: 10px; top: -1px; height: 1px; background: var(--line); }
 .row:active { background: var(--sand); transform: scale(.99); }
-.row .th { width: 64px; height: 64px; border-radius: 14px; }
+.row .th { width: 64px; height: 64px; border-radius: 14px; overflow: hidden; }
+.row .th .ph { width: 100%; height: 100%; }
 .row .tx { min-width: 0; }
 .row .n { display: block; font: 600 1.1rem/1.3 var(--text); }
 .row .s { display: block; margin-top: 2px; color: var(--muted); font-size: .94rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -62,29 +108,13 @@
 html[dir="rtl"] .row .go svg { transform: scaleX(-1); }
 .row.big .n, .row.sec .n { font: 400 1.5rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
 html[lang="ar"] .row.big .n, html[lang="ar"] .row.sec .n { text-transform: none; letter-spacing: 0; line-height: 1.25; }
-.row.reel .th { height: 86px; width: 48px; margin-inline: 8px; border-radius: 10px; }
-.follow { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.follow-h { font-weight: 600; }
 
-/* Branches, reasons: blocks of words that the stage can follow, but that are not pressed. */
-.brs, .whys { margin-top: 14px; display: grid; gap: 4px; }
-.br, .why { position: relative; padding: 16px 10px; border-radius: 16px; }
-.br + .br::before, .why + .why::before { content: ''; position: absolute; left: 10px; right: 10px; top: -3px; height: 1px; background: var(--line); }
-.br .n, .why .n { font-size: 1.5rem; }
-.br .s, .why .s, .branch .s { color: var(--muted); margin-top: 4px; }
-.dir { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; font-weight: 600; }
-.dir svg { width: 18px; height: 18px; }
-.dir:active { opacity: .55; }
-.one-number { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.one-number a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font: 400 1.9rem/1 var(--display); letter-spacing: .02em; text-decoration: none; color: var(--red); font-variant-numeric: tabular-nums; }
-.one-number a svg { width: 24px; height: 24px; }
-.one-number a:active { opacity: .55; }
-.branch h2 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.2rem); }
-.mapbox { margin-top: 14px; border-radius: 20px; overflow: hidden; background: var(--sand); aspect-ratio: 1.25; }
-.mapbox iframe { width: 100%; height: 100%; border: 0; display: block; }
-.pair { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pair .ph { border-radius: 18px; aspect-ratio: .8; border: 0; padding: 0; cursor: pointer; transition: transform 160ms var(--ease-out); }
-.pair .ph:active { transform: scale(.98); }
+/* Reasons (the franchise page): blocks of words that the stage can follow, but that are not pressed. */
+.whys { margin-top: 14px; display: grid; gap: 4px; }
+.why { position: relative; padding: 16px 10px; border-radius: 16px; }
+.why + .why::before { content: ''; position: absolute; left: 10px; right: 10px; top: -3px; height: 1px; background: var(--line); }
+.why .n { font-size: 1.5rem; }
+.why .s { color: var(--muted); margin-top: 4px; }
 
 .story { display: grid; gap: 10px; }
 .story .year { font-size: clamp(4.4rem, 2.6rem + 9vw, 8rem); line-height: .86; color: var(--red); font-variant-numeric: tabular-nums; }
@@ -114,8 +144,9 @@ html[lang="ar"] .msec h2 { text-transform: none; letter-spacing: 0; line-height:
 .legend { margin-top: 30px; color: var(--muted); font-size: .92rem; }
 .legend + .note { margin-top: 4px; }
 
-/* ---------- the foot of the column ---------- */
-.foot { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); display: grid; gap: 12px; color: var(--muted); }
+/* ---------- the foot of the column: the brand's dark panel (the shared .ft). On a phone it runs edge to edge and keeps clear of the bottom bar. ---------- */
+.t2 .ft-follow { grid-column: 1 / -1; }
+.t2 .ft { margin: 44px calc(var(--gutter) * -1) 0; padding: 28px var(--gutter) calc(var(--barh) + 30px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; }
 
 /* ---------- a dish or a film, large, on a phone ---------- */
 .shot-box { --r: 1.081; position: relative; width: min(100%, 52vh * var(--r)); width: min(100%, 52svh * var(--r)); aspect-ratio: var(--r); margin: 0 auto 14px; border-radius: 18px; overflow: hidden; background: var(--sand); }
@@ -139,15 +170,27 @@ html[lang="ar"] .msec h2 { text-transform: none; letter-spacing: 0; line-height:
   .cap { padding: 4px 4px 0; min-height: 6.6rem; }
   .cap-n b, .cap-n .price { font-size: clamp(1.9rem, 1.1rem + 1.7vw, 3rem); }
   .cap-s { font-size: 1.02rem; max-width: 46ch; }
+  .cap.plain .cap-n b { font-size: clamp(1.5rem, .9rem + 1.1vw, 2.2rem); }
   .stage-foot { display: flex; align-items: center; gap: 12px; }
   /* The stage's yellow gives way to the page sideways, through one straight, soft gradient: no line between the two halves. */
   .stage::after { top: 0; bottom: 0; left: calc(100% - 1px); right: auto; width: clamp(70px, 8vw, 150px); height: auto;
     background: linear-gradient(90deg, #F5C518 0%, #F6CB2F 18%, #F8D455 34%, #FAE086 50%, #FCEDB7 66%, #FEF6DD 82%, rgba(255, 252, 244, 0) 100%); }
   html[dir="rtl"] .stage::after { left: auto; right: calc(100% - 1px); background: linear-gradient(270deg, #F5C518 0%, #F6CB2F 18%, #F8D455 34%, #FAE086 50%, #FCEDB7 66%, #FEF6DD 82%, rgba(255, 252, 244, 0) 100%); }
 
-  .col { padding: 0 clamp(28px, 5vw, 110px) 70px; padding-inline-start: clamp(96px, 10.5vw, 200px); }
+  .col { padding: 0 clamp(28px, 5vw, 110px) 28px; padding-inline-start: clamp(96px, 10.5vw, 200px); }
   .pages { position: sticky; top: 0; z-index: 7; display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin: 0 -12px; padding: 16px 12px 22px; background: linear-gradient(180deg, var(--cream) 0, var(--cream) 72%, rgba(255, 252, 244, 0) 100%); }
-  .pages .lang { margin-inline-start: 10px; background: var(--sand); }
+  .pages .top-soc { margin-inline-start: 10px; }
+  .pages .soc.ico { background: var(--sand); }
+  .pages .lang { background: var(--sand); }
+  /* The introduction fills the first screen beside the stage, so the menu starts on the second. */
+  .intro { min-height: calc(100vh - 84px); min-height: calc(100svh - 84px); display: grid; align-content: center; padding: 0 0 70px; }
+  .intro h1 { font-size: clamp(2.8rem, .4rem + 4.4vw, 5.6rem); }
+  .intro .lead { font-size: 1.2rem; }
+  .intro .more { margin-top: 24px; }
+  .intro .where { display: none; }
+  .t2 .feedstrip { --th: clamp(220px, 21vw, 320px); }
+  .t2 .ft { margin: 56px 0 0; padding: 30px 28px 22px; border-radius: 28px; }
+  .t2 .ft a.ft-num { font-size: clamp(2.1rem, .9rem + 2.5vw, 3.6rem); }
   /* On the menu page the row of tabs sits right under the page links, so the links stand on a full ground and the tabs carry the fade. */
   .t2[data-page="menu"] .pages { background: var(--cream); padding-bottom: 12px; }
   .open { padding-top: 26px; }
@@ -155,27 +198,27 @@ html[lang="ar"] .msec h2 { text-transform: none; letter-spacing: 0; line-height:
   .blk { scroll-margin-top: 100px; }
   .row { grid-template-columns: minmax(0, 1fr) auto; padding: 15px 16px; min-height: 68px; }
   .row .th { display: none; }
+  /* The menu's sections keep their small pictures: the stage beside them is the signature counter. */
+  .row.sec { grid-template-columns: 64px minmax(0, 1fr) auto; }
+  .row.sec .th { display: block; }
   .row .n { font-size: 1.14rem; }
   .row .s { -webkit-line-clamp: 1; }
   .row.big .n, .row.sec .n { font-size: 1.7rem; }
   /* The row the stage is showing: a warm ground and a coal at its start. */
-  .row.is-shown, .br.is-shown, .why.is-shown { background: var(--sand); }
-  .row.is-shown::after, .br.is-shown::after, .why.is-shown::after { content: ''; position: absolute; inset-inline-start: -14px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(200, 16, 46, .18); }
-  .br, .why { padding: 18px 16px; transition: background-color 160ms var(--ease); }
-  .brs { grid-template-columns: 1fr 1fr; gap: 14px; }
-  .br + .br::before { content: none; }
-  .br .n, .why .n { font-size: 1.7rem; }
+  .row.is-shown, .why.is-shown { background: var(--sand); }
+  .row.is-shown::after, .why.is-shown::after { content: ''; position: absolute; inset-inline-start: -14px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(200, 16, 46, .18); }
+  .why { padding: 18px 16px; transition: background-color 160ms var(--ease); }
+  .why .n { font-size: 1.7rem; }
   .chipbar { top: 72px; margin: 8px -12px 0; padding: 0 6px; }
   .chips { padding: 9px 6px; }
   .msec { scroll-margin-top: 150px; }
-  .foot { padding-bottom: 10px; }
 }
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   /* With a mouse the row of tabs cannot be swiped, so two small arrows move it. */
   .chip-go { display: grid; }
-  .row:hover, .br:hover, .why:hover { background: var(--sand); }
+  .row:hover, .why:hover { background: var(--sand); }
+  .thumb:hover { transform: scale(1.08); }
   .chip:hover { border-color: var(--ink); }
-  .dir:hover, .where a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 }
 @media (min-width: 1500px) {
   .split { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
@@ -183,12 +226,16 @@ html[lang="ar"] .msec h2 { text-transform: none; letter-spacing: 0; line-height:
   .story { grid-template-columns: auto 1fr; gap: 40px; align-items: center; }
 }
 
-/* ---------- the page lights: the stage's first picture settles and the first rows arrive one after another (once, on load) ---------- */
-@keyframes row-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-body.lit .first .row { animation: row-in 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms + 120ms); }
+/* ---------- the page lights: the stage's reel settles and the introduction's lines arrive one after another (once, on load) ---------- */
+@keyframes row-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+body.lit .intro > * { animation: row-in 620ms var(--ease-out) both; animation-delay: 120ms; }
+body.lit .intro > :nth-child(2) { animation-delay: 200ms; }
+body.lit .intro > :nth-child(3) { animation-delay: 280ms; }
+body.lit .intro > :nth-child(4) { animation-delay: 360ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .shot { transition-duration: 1ms; transform: none; }
   .row, .chip { transition-duration: 1ms; }
-  body.lit .first .row { animation: none; }
+  body.lit .intro > * { animation: none; }
+  .thumb, .sigc { transition-duration: 1ms; }
 }

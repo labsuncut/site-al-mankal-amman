@@ -8,10 +8,10 @@ const BUSINESS = {
   phone: '+96265540555',
   phoneDisplay: '06 554 0555',
   facebook: 'https://www.facebook.com/ALMANKAL',
-  // Social links ("Follow Al Mankal" on the home page and the icons in every footer): paste the full address of each account Al Mankal confirms,
+  // Social links (round icons in the top right of every page, and named buttons under "Follow Al Mankal" in every foot): paste the full address of each account Al Mankal confirms,
   // starting with https:// (WhatsApp: https://wa.me/9627XXXXXXXX). An empty one, or one that is not a full address, is not drawn anywhere on the site.
-  // CONFIRM: the Instagram address (the posts exist, the handle was not captured).
-  instagram: '',
+  // Instagram: a founder gave the handle "almankal" on 19 December 2026. CONFIRM the other accounts with Al Mankal (TikTok, Snapchat, YouTube, WhatsApp).
+  instagram: 'https://www.instagram.com/almankal/',
   tiktok: '',
   snapchat: '',
   youtube: '',
@@ -117,6 +117,24 @@ const REELS = [
   { file: 'reel-5', sec: 30, en: 'On air', ar: 'على الهوا' }
 ];
 
+// The feed: Al Mankal's own Instagram posts and reels, in the order of the moving strip on the home page (a founder's note, 19 December 2026).
+// A post is a photo saved from instagram.com/almankal, shown whole (assets/img/feed/<img>-400.webp and -720.webp, 4:5); code is the post's short code,
+// so a tap opens that post (https://www.instagram.com/p/<code>/). CONFIRM that each link opens the right post: the short codes come from the saved files' names.
+// A reel is one of REELS, by its file name.
+const FEED = [
+  { img: 'ig-01', code: 'DU8rQCaiBow' }, { reel: 'reel-1' }, { img: 'ig-02', code: 'DQzBLzHiMvS' }, { img: 'ig-03', code: 'DaXcKh-O-Rb' },
+  { reel: 'reel-2' }, { img: 'ig-04', code: 'DdQ76Tzxovx' }, { img: 'ig-05', code: 'DVlBc9dCIu4' }, { reel: 'reel-3' },
+  { img: 'ig-06', code: 'DRKpwe6iAQn' }, { img: 'ig-07', code: 'DZm7xM_oPQN' }, { reel: 'reel-4' }, { img: 'ig-08', code: 'DcdTXxOR0Vu' },
+  { img: 'ig-09', code: 'DV_N9u1iDQ6' }, { reel: 'reel-5' }, { img: 'ig-10', code: 'DbdL2qMIQ4Y' }, { img: 'ig-11', code: 'DQjJJmCiLkR' }, { img: 'ig-12', code: 'De1OK8WR32Y' }
+];
+
+// Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
+// (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
+const INSIDE = [
+  { img: 'storefront', w: 720, h: 800 }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
+  { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }
+];
+
 const TEXT = {
   en: {
     lang_btn: 'عربي',
@@ -161,6 +179,9 @@ const TEXT = {
     reels_lead: "The restaurant's own reels: the grill, the trays, the dining room.",
     reels_follow: 'Follow Al Mankal', reels_sound_on: 'Sound on', reels_sound_off: 'Sound off', reels_play: 'Play',
     reels_aria: 'Reels', reels_prev: 'Previous reel', reels_next: 'Next reel',
+    // The feed strip (home) and the photo strip (Branches). DRAFT words, a founder's yes is needed before the client sees them.
+    feed_on: 'on Instagram', feed_aria: "Posts and reels from Al Mankal's Instagram", feed_post: 'Open this post on Instagram', feed_reel: 'A reel from Al Mankal',
+    feed_pause: 'Stop the photos', feed_play: 'Move the photos', reels_sound: 'Sound', inside_aria: 'Photos of Al Mankal',
     // What each reel says about Al Mankal while it plays: a big line and a small one, in the order of REELS. {n} = dishes on the menu, counted by site.js.
     // DRAFT wording from facts already on the site; Al Mankal and the founders approve it before launch.
     reel_say_1: 'Puri and garlic', reel_note_1: 'Fried puri bread and garlic dip go with the chicken.',
@@ -200,6 +221,7 @@ const TEXT = {
     bp_lead: 'Two branches in Amman, both on charcoal.',
     bp_map: 'Open in Google Maps',
     bp_map_title: 'Map of the {b} branch',
+    bp_show: 'Show {b} on the map',
 
     fp_eyebrow: 'Franchising', fp_title: 'Carry the fire',
     fp_lead: 'Charcoal chicken tikka in Amman since 1985. The next grill could be yours.',
@@ -257,6 +279,8 @@ const TEXT = {
     reels_lead: 'ريلز المطعم نفسه: المنقل، الصواني، والصالة.',
     reels_follow: 'تابع المنقل', reels_sound_on: 'الصوت شغّال', reels_sound_off: 'الصوت مسكّر', reels_play: 'شغّل',
     reels_aria: 'الريلز', reels_prev: 'الريل السابق', reels_next: 'الريل التالي',
+    feed_on: 'على انستغرام', feed_aria: 'منشورات وريلز من انستغرام المنقل', feed_post: 'افتح المنشور على انستغرام', feed_reel: 'ريل من المنقل',
+    feed_pause: 'وقّف الصور', feed_play: 'حرّك الصور', reels_sound: 'الصوت', inside_aria: 'صور من المنقل',
     reel_say_1: 'بوري ومثومة', reel_note_1: 'خبز البوري المقلي والمثومة مع الدجاج.',
     reel_say_2: 'فرعين', reel_note_2: 'الجاردنز والصويفية، والاثنين في عمّان.',
     reel_say_3: 'للعيلة كلها', reel_note_3: 'من قطعة دجاج وحدة لوجبة عائلية.',
@@ -294,6 +318,7 @@ const TEXT = {
     bp_lead: 'فرعين في عمّان، الاثنين على الفحم.',
     bp_map: 'افتح في خرائط جوجل',
     bp_map_title: 'خريطة فرع {b}',
+    bp_show: 'اعرض {b} على الخريطة',
 
     fp_eyebrow: 'الامتياز التجاري', fp_title: 'احمل الشعلة',
     fp_lead: 'تشكن تكا على الفحم في عمّان من سنة ١٩٨٥. المنقل الجاي ممكن يكون إلك.',

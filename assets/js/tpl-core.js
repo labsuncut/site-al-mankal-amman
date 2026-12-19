@@ -15,8 +15,8 @@
   // ---------- words ----------
   // The few words the templates need that the main site does not have.
   const EXTRA = {
-    en: { nav_home: 'Home', tpl_of: 'Template {n} of 3', tpl_all: 'See all three', show_photo: 'Photo', sections: 'Sections', nav_open: 'Open the list of pages', prev: 'Previous', next: 'Next', stage_aria: 'A picture of what you are reading', chapters: 'Chapters', pages: 'Pages' },
-    ar: { nav_home: 'الرئيسية', tpl_of: 'القالب {n} من ٣', tpl_all: 'شوف الثلاثة', show_photo: 'الصورة', sections: 'الأقسام', nav_open: 'افتح قائمة الصفحات', prev: 'السابق', next: 'التالي', stage_aria: 'صورة للي عم تقرأ عنه', chapters: 'الفصول', pages: 'الصفحات' }
+    en: { nav_home: 'Home', tpl_of: 'Template {n} of 3', tpl_all: 'See all three', show_photo: 'Photo', sections: 'Sections', nav_open: 'Open the list of pages', prev: 'Previous', next: 'Next', stage_aria: 'A picture of what you are reading', chapters: 'Chapters', pages: 'Pages', ch_fire: 'Charcoal', ch_feed: 'Instagram', ig_handle: '@almankal' },
+    ar: { nav_home: 'الرئيسية', tpl_of: 'القالب {n} من ٣', tpl_all: 'شوف الثلاثة', show_photo: 'الصورة', sections: 'الأقسام', nav_open: 'افتح قائمة الصفحات', prev: 'السابق', next: 'التالي', stage_aria: 'صورة للي عم تقرأ عنه', chapters: 'الفصول', pages: 'الصفحات', ch_fire: 'عالفحم', ch_feed: 'انستغرام', ig_handle: '@almankal' }
   };
   let lang = html.lang === 'ar' ? 'ar' : 'en';
   function t(key, vars) {
@@ -85,8 +85,11 @@
     sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg>',
     mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>'
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>',
+    turn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg>'
   };
+  // Directions: the route to a branch in Google Maps (the branch's map address, asked as a destination).
+  const dirUrl = (b) => b.map.replace('/maps/search/?api=1&query=', '/maps/dir/?api=1&destination=');
   const SOCIAL = {
     instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>',
     facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.6-1.5h1.5V4.3c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.6V21h2.8Z"/></svg>',
@@ -100,7 +103,9 @@
     const on = Object.keys(SOCIAL).filter((k) => /^https:\/\/\S+$/.test(BUSINESS[k] || ''));
     $$('[data-socials]').forEach((el) => {
       el.hidden = !on.length;
-      el.innerHTML = on.map((k) => `<a class="soc" href="${esc(BUSINESS[k])}" target="_blank" rel="noopener">${SOCIAL[k]}<span>${esc(t('soc_' + k))}</span></a>`).join('');
+      // data-socials="icons": round icons only (the top right of a page); otherwise the icon with the account's name.
+      const ico = el.dataset.socials === 'icons';
+      el.innerHTML = on.map((k) => (ico ? `<a class="soc ico" href="${esc(BUSINESS[k])}" target="_blank" rel="noopener" aria-label="${esc(t('soc_' + k))}">${SOCIAL[k]}</a>` : `<a class="soc" href="${esc(BUSINESS[k])}" target="_blank" rel="noopener">${SOCIAL[k]}<span>${esc(t('soc_' + k))}</span></a>`)).join('');
     });
   }
 
@@ -157,7 +162,7 @@
       <h2 id="call-title" data-t="sheet_title"></h2>
       <p class="sheet-note" data-t="sheet_lead"></p>
       <a class="sheet-tel" dir="ltr" href="tel:${BUSINESS.phone}">${ICON.phone}<span>${BUSINESS.phoneDisplay}</span></a>
-      <ul class="sheet-br">${BUSINESS.branches.map((b) => `<li><b data-t="br_${b.key}"></b><span data-t="br_${b.key}_addr"></span><a href="${esc(b.map)}" target="_blank" rel="noopener" data-t="br_dir"></a></li>`).join('')}</ul>
+      <ul class="sheet-br">${BUSINESS.branches.map((b) => `<li><b data-t="br_${b.key}"></b><span data-t="br_${b.key}_addr"></span><a href="${esc(dirUrl(b))}" target="_blank" rel="noopener" data-t="br_dir"></a></li>`).join('')}</ul>
       <button class="sheet-x" type="button" data-close data-t-aria="close">${ICON.close}</button>
     </div>`;
 
@@ -171,6 +176,37 @@
   }
   const film = (name) => { const v = document.createElement('video'); return `${ROOT}assets/video/${name}.${v.canPlayType('video/mp4; codecs="avc1.4d401e"') ? 'mp4' : 'webm'}`; };
 
+  // ---------- the foot of every page: the sign again, the one number, both branches with Directions, the accounts, and the preview notes ----------
+  const footHtml = (n) => `<div class="ft-top">
+      <a class="brand" href="index.html"><img src="${ROOT}assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand"></b><small data-t="brand_sub"></small></span></a>
+      <p class="ft-call"><span data-t="one_number"></span><a class="ft-num" dir="ltr" href="tel:${BUSINESS.phone}"><i>${ICON.phone}</i><b>${BUSINESS.phoneDisplay}</b></a></p>
+    </div>
+    <div class="ft-grid">${BUSINESS.branches.map((b) => `
+      <div class="ft-br"><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div>`).join('')}
+      <div class="ft-follow"><h2 data-t="reels_follow"></h2><div class="socials" data-socials></div></div>
+    </div>
+    <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span><span data-t="tpl_of" data-n="${esc(n)}"></span><a href="${ROOT}templates.html" data-t="tpl_all"></a></p>`;
+  $$('[data-foot]').forEach((el) => { el.innerHTML = footHtml(el.dataset.foot); });
+
+  // ---------- the moving strips (strip.js): the Instagram feed and "Inside Al Mankal". The button beside a strip's title stops it and starts it again. ----------
+  const strips = [];
+  function stripUp(el, kind, speed) {
+    if (!el || !window.Strip) return null;
+    window.Strip.fill(el, kind, t);
+    const st = window.Strip.mount(el, { speed, way: html.dir === 'rtl' ? -1 : 1 });
+    const btn = $(`[data-strip="${el.id}"]`);
+    if (!st) { if (btn) btn.hidden = true; return null; }
+    strips.push(st);
+    if (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', () => {
+        st.paused = !st.paused; btn.setAttribute('aria-pressed', String(st.paused));
+        btn.dataset.tAria = st.paused ? 'feed_play' : 'feed_pause'; btn.setAttribute('aria-label', t(btn.dataset.tAria));
+      });
+    }
+    return st;
+  }
+
   // ---------- language ----------
   const renders = [];
   function applyLang() {
@@ -178,9 +214,14 @@
     store.set('mankal-lang', lang);
     renders.forEach((fn) => fn());
     $$('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t, el.dataset.n ? { n: lang === 'ar' ? arDigits(el.dataset.n) : el.dataset.n } : null); });
+    // A title written on two lines: the words carry a "|" where the line breaks.
+    $$('[data-lines]').forEach((el) => { el.innerHTML = t(el.dataset.lines).split('|').map((s) => `<span>${esc(s)}</span>`).join(' '); });
     $$('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); });
     $$('[data-t-ph]').forEach((el) => { el.placeholder = t(el.dataset.tPh); });
     $$('[data-map-title]').forEach((el) => { el.title = t('bp_map_title', { b: t('br_' + el.dataset.mapTitle) }); });
+    $$('[data-years]').forEach((el) => { el.textContent = t('years_on', { n: lang === 'ar' ? arDigits(YEARS) : YEARS }); });
+    $$('.place-pick[data-show]').forEach((el) => { el.setAttribute('aria-label', t('bp_show', { b: t('br_' + el.dataset.show) })); });
+    strips.forEach((st) => { st.way = html.dir === 'rtl' ? -1 : 1; });
     const titles = { home: 'title_home', menu: 'title_menu', branches: 'title_branches', franchise: 'title_franchise' };
     if (titles[page]) document.title = t(titles[page]);
     hours(); socials();
@@ -196,7 +237,7 @@
 
   // ---------- the magnet: under a mouse, a button or a link leans toward the pointer and springs back when it leaves. One element at a time, eased every frame. ----------
   if (fine && !reduce) {
-    const SEL = '.btn, .navlink, .lang, .soc, .x, .brand img';
+    const SEL = '.btn, .navlink, .lang, .soc, .x, .brand img, .route i';
     const live = new Set(); let on = false, cur = null, cx = 0, cy = 0;
     const tick = () => {
       live.forEach((m) => {
@@ -244,7 +285,7 @@
 
   window.MK = {
     $, $$, esc, num, clean, count, arDigits, digits, YEARS, DISHES, fine, reduce, ROOT, page, t, byId, SIG, photoOf, pic, media, guard, chilli, logoTile, ICON,
-    openSheet, closeSheet, callSheetHtml, playSeen, film, applyLang, ringCalls,
+    openSheet, closeSheet, callSheetHtml, playSeen, film, applyLang, ringCalls, dirUrl, stripUp,
     get lang() { return lang; },
     // A template registers what it must draw again when the language changes.
     onLang(fn) { renders.push(fn); }

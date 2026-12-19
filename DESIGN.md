@@ -2,7 +2,7 @@
 
 The rules every page of this site follows, so each refining round builds on the same ground.
 
-**Status.** Written by Claude in round 1 (18 December 2026) from Basha Kishtaini's notes of that day, and rewritten in round 2 (19 December 2026) from his notes on the first build. The directions below marked *proposed* are Claude's reading of those notes; they stand once Basha says yes in writing, and change when he says so.
+**Status.** Written by Claude in round 1 (18 December 2026) from Basha Kishtaini's notes of that day, rewritten in round 2 (19 December 2026, night) from his notes on the first build, and again in round 3 (19 December 2026, midday) from his nine notes on round 2. The directions below marked *proposed* are Claude's reading of those notes; they stand once Basha says yes in writing, and change when he says so.
 
 **Order of authority.** Saif's asks and the founders' notes first, then this file, then the design skills (used as checklists, never as the brief).
 
@@ -53,11 +53,12 @@ Round 2 (Basha, 19 December: "straight lines throughout, make it into a gradient
 
 | Variant | From, to | Where |
 | --- | --- | --- |
-| `.embers` | yellow to the page, over a bed of coals | Under the home hero (see Components) |
-| `to-cream` | yellow to the page | Under each inner page's opening, under the kitchen |
+| `.embers` | yellow, down the heat ramp to the dark of the grill and its coals, then back up to the page | Under the home hero (see "The hearth" in Components) |
+| `to-cream` | yellow to the page | Under the opening of the menu and franchise pages |
 | `heat-up` | the page to char | Into the charcoal scene (phones) and the sufra's dark table (laptops) |
-| `heat-down` | char to yellow | Out of the charcoal scene into the kitchen |
-| `heat-up to-foot` | the page to char | Above the footer on the menu, branches, franchise and 404 pages |
+| `heat-out` | char to the page | Out of the charcoal scene, into the Instagram strip |
+| `heat-up to-foot` | the page to char | Above the footer on the menu, franchise and 404 pages |
+| `yellow-foot` | yellow to char | Above the footer on the Branches page |
 
 The block sits between the two sections it joins (never inside one), with `margin: -1px 0` so no hairline can show. Its first colour is exactly the ground above and its last exactly the ground below. A new section on a different ground gets one; it never gets a border or a hard cut. A photo meeting a ground fades into that ground's own colour (the franchise band: warm white above, char below). A card or a box that only holds text does not get an edge either: the story sits in a soft pool of light, not in a box.
 
@@ -65,9 +66,9 @@ The block sits between the two sections it joins (never inside one), with `margi
 
 ### Grounds, top to bottom
 
-Home: yellow header and hero, the embers, the page (menu; the sufra on phones), heat-up, char (the sufra's dark table on laptops, then the charcoal scene), heat-down, yellow (the kitchen), to-cream, the page (branches, story), the franchise photo, char footer.
+Home: yellow header and hero, the hearth, the page (menu; the sufra on phones), heat-up, char (the sufra's dark table on laptops, then the charcoal scene), heat-out, the page (the Instagram strip, branches, story), the franchise photo, char footer.
 
-Inner pages: yellow opening, to-cream, the page, heat-up, char footer.
+Inner pages: yellow opening, to-cream, the page, heat-up, char footer. The Branches page is yellow from top to foot (yellow-foot into the char footer).
 
 ## 4. Type
 
@@ -84,13 +85,13 @@ The logo's lettering is heavy, rounded, hand-cut capitals; the shop sign's Arabi
 
 ## 5. Motion
 
-- **One orchestrated moment per screen.** The home page has two scenes the scroll walks through, far apart: the charcoal scene and the reels. Everything else stays quiet: chapters rise once, plates drift, buttons answer a press.
+- **One orchestrated moment per screen.** The home page has one scene the scroll walks through: the charcoal scene. Everything else stays quiet: chapters rise once, plates and the Instagram strip drift by themselves, buttons answer a press. (The reels were a second pinned scene until Basha's note of 19 December 2026: "don't make it via scroll".)
 - Transform and opacity only. Never `transition: all`. Feedback runs 150 to 250 ms with `--ease-out`; longer times belong to the scene and the hero.
 - Hover effects sit behind `@media (hover: hover) and (pointer: fine)`, so nothing stays stuck after a tap on a phone. Every control has a press state (`:active`) instead.
 - Anything that follows the pointer (the magnet on buttons, the lens on the plates) moves through an easing step, never glued to the pointer, and only for a mouse.
 - Films play only while on screen and only one at a time per section. A film of the restaurant plays forward at its own speed. The one place that plays forward and back is the charcoal scene, whose four shots are under a second long each in the source and are slowed to hold a beat.
 - Reduce Motion: nothing pins, nothing drifts, the plates become rows that scroll sideways, the fire is one still frame, films rest on their posters, and everything stays reachable by tap or keyboard.
-- Anything that moves by itself for more than five seconds can be paused (the plates have a pause button).
+- Anything that moves by itself for more than five seconds can be paused (the plates and each moving strip have a pause button).
 - Without JavaScript the charcoal scene is a still chapter with all four lines readable.
 - Measure before pushing: a slow-phone trace (375 px, CPU slowed six times) of the page being scrolled, compared with `main`.
 
@@ -100,21 +101,25 @@ The logo's lettering is heavy, rounded, hand-cut capitals; the shop sign's Arabi
 
 **Call.** Every Call control opens the sheet with the one number. Its handset rings (a short left and right shake) while a mouse is on it, and once each time it comes into view on a phone; when the hero's Call scrolls away, the Call in the phone bar rings once (Basha, 19 December).
 
-**The hero** (`.hero`). The title on two lines with the word COALS lit from below; under it the **coal bar**: a trough of the restaurant's own coals (cut from its posts) that lights from one end to the other when the page opens, with the years since 1985 beside it ("41 years, still on" in 2026: a draft line, client-facing words need the founders' yes). Then one sentence, the two ways in (See the menu, Call) and where the restaurant is. On a phone the first screen is one piece: the film takes what is left between the header and the bar at the foot, so the title, the coal bar and both buttons show without a scroll.
+**The hero** (`.hero`). The title on two lines; under it the years since 1985 in plain bold type ("41 years, still on" in 2026: a draft line, client-facing words need the founders' yes). Then one sentence, the two ways in (See the menu, Call) and where the restaurant is. On a phone the first screen is one piece: the film takes what is left between the header and the bar at the foot, so the title and both buttons show without a scroll. **No decorative photo bar under a title**: a trough of coals stood there in round 2 and Basha rejected it ("I don't like it at all", 19 December 2026).
 
 **The hero film** (`#hero-mankal`). The restaurant's own reel, whole, playing from start to end and then again from the start (a founder's note of 18 December 2026: "make it play not boomarang"). No sound, no forward-and-back loop, nothing drawn over it. Cut above the film's logo mark and caption.
 
-**The embers** (`#embers`). The change from the yellow top to the page (Basha, 19 December: "transition through a fire animation, fire on coals, the fire can be subtle"). A bed of the restaurant's own coals (`assets/img/s/embers-*.webp`, cut from its footage, edges already see-through) with a low flame over it. The flame is continuous noise in one small WebGL shader: no drawn shapes, half resolution, about thirty frames a second, only while on screen. Reduce Motion gets one still frame; without WebGL the coals and their glow stay.
+**The hearth** (`#embers`). The change from the yellow top to the page. Round 2 laid coals and a drawn flame straight on yellow; Basha: "what can you do to make this more natural, less awkward and more blended" (19 December 2026). Now the yellow heats down the ramp (ember, blaze, deep red) into the dark of the grill, a bed of the restaurant's own coals (`assets/img/s/hearth-*.webp`, cut from its posts) sits in that dark where coals belong, and the dark cools back up into the page. The coals glow slowly and a few sparks rise from them into the yellow (a small 2D canvas, only while on screen). No drawn flame, no WebGL, straight gradients only. Reduce Motion or no script: the coals and their glow stay still. **Coals need a dark ground; never a fake flame.**
 
 **The whole table** (`.sufra`). Three belts of round plates (dish photo, name, price). Each belt drifts sideways by itself, one way and the next the other way; a finger or a mouse can drag it and let it glide; under a mouse it stops and the plates near the pointer grow like a lens; the arrow keys move it; one button pauses all three (Basha, 19 December: "bigger, move across the screen, when hovered over they magnify"). Dish photos stay whole.
 
 **The charcoal scene** (`#fire`, *proposed*). Four beats cut from Al Mankal's own film: coals, chicken, puri, sides. On a screen that can pin, the stage sticks under the header and the scroll walks through the beats: the film crossfades with a short flare, the ember travels along the coal line to the word on the fire, and that word's sentence shows. A tap on a word jumps to its beat. Each beat is one clip in `assets/video/fire-<name>.mp4` and `.webm`, a poster and a tiny blurred backdrop. The words are `film_*` in `content.js`.
 
-**See it before you taste it** (`#kitchen`). The restaurant's reels as a deck of cards on the brand yellow, shorter than before and without a list (Basha, 19 December: "remove the list ... when they scroll to a reel, it stops for a bit showing the reel and then it says something about the business"). The stage pins; the scroll stops once on each reel; that reel plays on top of the deck and, a moment later, one line about Al Mankal comes in beside it (`reel_say_*` and `reel_note_*` in `content.js`: draft lines, matched to what each reel shows). Arrows and a sideways swipe turn the deck too. The reels are `REELS` in `content.js`.
+**See it before you taste it** (`#kitchen`): the Instagram strip. Basha, 19 December 2026: "why are you making it so that the instagram part takes a whole page ... embed it naturally ... don't make it via scroll ... scroll on its own". Al Mankal's own posts and reels (`FEED` in `content.js`, pictures in `assets/img/feed/`) are one row on the page's own ground, about one tile high, between the charcoal scene and the branches. It moves by itself (`assets/js/strip.js`), stops under a mouse and under keyboard focus, a finger or a mouse can drag it, and a button stops it. A photo opens its post on Instagram; a reel plays without sound while it is on screen and has a sound button. Nothing pins and nothing waits for the scroll. In Arabic it moves the other way. With Reduce Motion it is a row that scrolls sideways by hand. The lines that once came in beside each reel are gone.
+
+**Branches** (`branches.html`). Basha, 19 December 2026: "small lettering, phone number very small ... integrate the directions in a very clever way, make it stand on the same page as the first page"; "the inside al mankal, scroll the images ... all of these pages you could have made into one". One screen now holds everything: the title, the one number large (it calls), the two branches as two rows (the chosen one dark) each with a round red Directions control that opens the route in Google Maps, and the map of the chosen branch beside them (under them on a phone). Under that, the photos from inside the restaurant are a second strip that moves by itself (`INSIDE` in `content.js`). The same block stands on the home page.
+
+**The foot** (`.foot`). Basha, 19 December 2026: "very bland ... maintain the restaurant's brand identity ... maybe put an icon next to directions". The dark of the grill, entered through the fire gradient: the logo and name, the one number large in the brand yellow with its red handset disc, both branches each with a yellow Directions button that carries a turn arrow, and the socials as yellow buttons with their icons. Words on a yellow button are ink, never white.
 
 **The phone bar** (`.bar`). On phones, a bar at the foot with the three pages (Menu, Branches, Franchising) and Call in red; it marks the page you are on. Every control on a phone is at least 44 px in both directions.
 
-**Social links.** Drawn only for the accounts filled in `BUSINESS` in `content.js` (`instagram`, `facebook`, `tiktok`, `snapchat`, `youtube`, `whatsapp`): named links beside "Follow Al Mankal", round icons in every footer. Paste the full `https://` address. An empty field draws nothing. Only verified accounts go in; never a guessed handle.
+**Social links.** Drawn only for the accounts filled in `BUSINESS` in `content.js` (`instagram`, `facebook`, `tiktok`, `snapchat`, `youtube`, `whatsapp`): round icons at the top right of every page (Basha, 19 December 2026: "include all of their socials on the top right"), and named buttons in every foot. Instagram is `almankal` (a founder's word, 19 December 2026) and Facebook is `ALMANKAL`; the other four are empty until a founder gives the accounts. Paste the full `https://` address. An empty field draws nothing. Only accounts a founder or Al Mankal has given go in; never a guessed handle.
 
 **The logo** is the restaurant's mark on its yellow disc.
 
@@ -124,39 +129,58 @@ Every word and fact lives in `assets/js/content.js`, English and Arabic. Nothing
 
 ## 8. Before every pull request
 
-1. `NODE_PATH=$(npm root -g) node tools/shoot.cjs <folder>` prints `no problems` (it also measures every change of ground for a line, switches the language on the page, walks both scenes and checks the phone bar).
+1. `NODE_PATH=$(npm root -g) node tools/shoot.cjs <folder>` prints `no problems` (it also measures every change of ground for a line, switches the language on the page, walks the charcoal scene, checks the Instagram strip and the Branches page, and checks the phone bar). `node tools/shoot-templates.cjs <folder>` prints `no problems` for templates 2 and 3.
 2. axe (WCAG 2 A, AA and 2.2 AA) reports no violations on every page, phone and laptop, English and Arabic, with every chapter revealed.
-3. Phone 375 and laptop 1280 screenshots in English and Arabic are saved with the project's files.
+3. Phone 375 and laptop 1280 screenshots in English and Arabic are saved with the project's files. On a phone the first screen of every template shows its main button fully above the bottom bar, also on a short screen (667 high and 640 high, English and Arabic); `tools/shoot-templates.cjs` measures it for templates 2 and 3.
 4. The `?v=` numbers on the CSS and JS links are bumped.
 5. `noindex` stays until the launch is approved.
-6. Basha reviews in Safari on a Mac. The cloud checks run in Chromium and in WebKitGTK (Safari's engine, but not Apple's own drawing code), so a fault that only Apple's drawing shows can still get through: say so in the hand-over, and never use a CSS mask with more than one layer.
+6. Sideways overflow is measured against the real screen width, in English and Arabic, at 320 to 430 px: a phone browser quietly widens its own window when something sticks out, which hides the fault from a plain overflow test (found 19 December 2026 in the top bar of templates 2 and 3). A moving strip is also tested in Arabic for empty stretches.
+7. Basha reviews in Safari on a Mac. The cloud checks run in Chromium and in WebKitGTK (Safari's engine, but not Apple's own drawing code), so a fault that only Apple's drawing shows can still get through: say so in the hand-over, and never use a CSS mask with more than one layer.
 
 ## 9. Still to refine
 
-The menu (Basha, 18 December: later, to match the page). Basha's verdict on round 2. Templates 2 and 3 are being rebuilt (section 10).
+The menu (Basha, 18 December: later, to match the page). Basha's verdict on round 3. The accounts for TikTok, Snapchat, YouTube and WhatsApp, and the opening hours, are still to come from Al Mankal.
 
-## 10. The three templates (rebuilt 19 December 2026)
+## 10. The three templates (rebuilt 19 December 2026, put in order the same day)
 
 Saif chooses one of three (a founder's note of 18 December 2026). The first build of templates 2 and 3 changed colours and type; Basha rejected it on 19 December 2026 ("not what I wanted at all ... don't just switch the colours ... different formats, nice structures, not the same thing different colour"). The rebuild keeps ONE look in all three and changes only the format.
 
-**What all three share** (sections 2 to 7 above): the brand colours (yellow leads, red for the one main action, cream, the dark table), the type (Lilita One, Lalezar, Rubik), 56 px buttons with a solid edge, the Call button that rings, the language button, straight eased gradients between grounds and no masks, dish photos shown whole, films that play forward at their own speed, one phone number, nothing that takes an order, and the same words, menu, prices and photos from `content.js` and `menu-data.js`. Templates 2 and 3 take these from `assets/css/tpl-base.css` and `assets/js/tpl-core.js`.
+Round 3 (Basha, 19 December 2026, midday): templates 2 and 3 were "extremely unorganized ... chaotic"; "first they see an introductory page, then they see like a menu with a small like side signature counter"; "you don't jump from on the coals to the signature"; "apply every single subtle change to all the templates"; "look at ready made templates and possibly apply ideas from it".
+
+**One order in all three templates.** The introduction (the title, one sentence, See the menu, and Al Mankal's reel, which is an introductory reel), then the menu with the small signature counter at its side, then cooked over charcoal, then the Instagram strip, then the two branches, then the story, then franchising, then the foot. Each part has one job and nothing appears before it is introduced.
+
+**What all three share** (sections 2 to 7 above): the brand colours (yellow leads, red for the one main action, cream, the dark table), the type (Lilita One, Lalezar, Rubik), 56 px buttons with a solid edge, the Call button that rings, the language button, the socials as round icons at the top, straight eased gradients between grounds and no masks, dish photos shown whole, films that play forward at their own speed, the Instagram strip that moves by itself, the branches block (the one number large, two rows, Directions, the map), the branded foot, one phone number, nothing that takes an order, and the same words, menu, prices and photos from `content.js` and `menu-data.js`. Templates 2 and 3 take these from `assets/css/tpl-base.css`, `assets/js/tpl-core.js` and `assets/js/strip.js`.
 
 **What differs is the format.**
 
 | | 1. The story (root) | 2. The counter (`t2/`) | 3. The chapters (`t3/`) |
 | --- | --- | --- | --- |
 | Format | One long page that unfolds scene by scene | A split: one side is a stage that stays, the other side scrolls | Full screens, one chapter each, that settle into place |
-| First screen | The title and the restaurant's film | A dish large on the stage, the menu's signature list with prices beside it | Four films of the grill in a row, the title under them |
-| How food is shown | Photo cards, moving belts of plates, a scroll scene | The stage shows large whatever row is being read: dish with name and price, film, reel, map | One large plate chosen by six small ones; the menu as a contents page with one picture |
+| First screen | The title and the restaurant's reel | The reel on the stage, the title and one sentence beside it | The title and one sentence, the reel beside them |
+| The menu on the home page | Photo cards by section, then moving belts of plates | The nine sections as rows; the stage beside them is the signature counter (one plate with its price, chosen by six small ones) | A contents page: each section's name, a dotted leader, its count of dishes; the signature counter in a panel at its side |
+| What the stage or side shows | (no stage) | One subject for each part: the reel, the signature plate, the grill film being read, a photo for Instagram, the map of the chosen branch, the storefront | The chapter names and the socials down the side |
+| Instagram | A strip between two sections | A strip inside the scrolling side | A band between two chapters, not a screen of its own |
 | Navigation | Top bar | Top row of four pages inside the scrolling side; bottom bar on phones | The chapter names down the side on laptops; bottom bar on phones |
 | The menu page | Cards by section | Rows with prices, one sliding row of section names, the stage follows the row | Two columns of dishes, the section names down the side (a sliding row on phones), a dish opens large |
-| Phones | One column, same order | The stage on top, then rows with small pictures; a tap opens the row large | One chapter per screen, the films slide sideways |
-| Pages | Home, Menu, Branches, Franchising | Home, Menu, Branches, Franchising | One page of seven chapters, plus the Menu |
+| Phones | One column, same order | The stage on top, then the page; the signature dishes are a small row, a tap opens one large | The reel over the title, one chapter after another, the films slide sideways |
+| A phone's first screen | Title, years, one line, both buttons | The reel (it takes the height that is left, never under 150 px), the title, the years, one line, the button, then the places | The reel over the title, the years, one line, the button, then the places |
+| Pages | Home, Menu, Branches, Franchising | Home, Menu, Branches, Franchising | One page of chapters, plus the Menu |
 
-Where the two formats come from (reading of 19 December 2026; the reference sites themselves could not be opened from the build machine, so this rests on search results, the October 2026 scores of 31 food sites in the project files, and Fuel's site): the sticky split is the format of menu-first restaurant sites, where one column holds the picture and the other the list; full-screen chapters with scroll snap are the format of showcase sites. From Fuel: favourites with prices first, then every section, a visit block, and a bar of quick actions on phones.
+**Where the order and the formats come from.** Reading of 19 December 2026. The pages of the ready-made templates and guides could not be opened from the build machine (its network does not allow those sites), so this rests on search summaries of them, the October 2026 scores of 31 food sites in the project files, and Fuel's site. What the ready-made restaurant templates agree on, and where it is used here:
 
-Template 3, the side list: each name takes the colour that reads on the ground behind it. The two fire bands around the dark chapter have a narrow strip where neither dark nor light words reach 4.5 to 1; a name crossing that strip steps out for that instant and returns in its other colour, never more than one name at a time. The strip's position is measured from the gradients (`BAND_IN`, `BAND_OUT` in `t3/t3.js`): change the gradient colours and those numbers must be measured again.
+- A one-page restaurant site gives each section one role, in the order hero, specialities, menu, story, pictures, location, contact (Nicepage's guide to its one-page restaurant templates). Used: the one order above.
+- A side list keeps the visitor aware of where they are in that order (the same guide; Framer lists a restaurant template under "Sidebar"). Used: template 3's list of chapters.
+- The menu grouped by category with name, description and price (Framer's Restura and Restroo listings; Squarespace's Juniper). Used: both menu pages; the contents page with dish counts in template 3.
+- A split layout where one half stays and the other scrolls (Lay Theme's split-screen tutorial; Designmodo's restaurant template). Used: template 2.
+- Location details early, and a foot with location, contact and socials in columns (Squarespace's Hemlock, Auburn and Hill, as described in reviews). Used: the places line in the introduction, the branded foot.
+- A locations block for several addresses with maps (Framer's The Burger and Bennys Burgers listings). Used: the branches block.
+- An Instagram-style gallery strip (Framer's Restura listing). Used: the strip.
+- One action that stays on screen (Framer's Ristorante listing: a floating reservation button). Used: Call, on the stage, in the side list, and in the phone bar.
+
+Not taken, because the facts do not exist yet or the site must not do it: opening hours tables (hours are not confirmed), testimonials (no reviews are invented), reservations and online ordering (Saif: showcase only).
+
+Template 3, the side list: each name takes the colour that reads on the ground behind it. The fire bands around the dark chapter and above the foot have a narrow strip where neither dark nor light words reach 4.5 to 1; a name crossing that strip steps out for that instant and returns in its other colour. The strip's position is measured from the gradients (`BAND_IN`, `BAND_OUT`, `BAND_FOOT` in `t3/t3.js`): change the gradient colours and those numbers must be measured again.
 
 The names "The story", "The counter", "The chapters" and the lines on `templates.html` are drafts until all three founders approve them.
 
-Kept in the repo, unused, until a founder says they may be deleted: the fonts of the first build (Young Serif, Markazi Text, Archivo, Rakkas; Figtree is still used by `templates.html`).
+Kept in the repo, unused, until a founder says they may be deleted: the fonts of the first build (Young Serif, Markazi Text, Archivo, Rakkas; Figtree is still used by `templates.html`), the coal-bar and first embers pictures (`coalbar-*.webp`, `embers-*.webp`), and the reel-deck words (`reel_say_*`, `reel_note_*`).

@@ -1,12 +1,14 @@
 // AL MANKAL, template 2 of 3 ("The counter"): the stage and the page beside it.
-// The stage shows one big picture or film of whatever is being read. Under a mouse it follows the pointer; while scrolling it follows the row at reading height;
-// the last of the two wins. On a phone the page stacks: the stage opens the page with its first picture, every row carries its own small one, and a tap opens it large in a sheet.
+// The page has a fixed order: the introduction, the menu, the grill, Instagram, the branches, the story, franchising. The stage shows ONE thing for each part:
+// Al Mankal's reel for the introduction; for the menu the signature counter (one signature plate with its price, chosen by six small plates); the grill film being read;
+// a photo; the map of the branch being read. Under a mouse it follows the pointer; while scrolling it follows what sits at reading height; the last of the two wins.
+// On a phone the page stacks: the stage opens the page, the signature plates are a small row to swipe, and a tap opens a plate or a film large in a sheet.
 // Words, facts, menu and photos come from content.js and menu-data.js through tpl-core.js (window.MK). Nothing here takes an order.
 (function () {
   'use strict';
   const M = window.MK, { $, $$, esc, t } = M;
   const body = document.body, col = $('#col');
-  const screen = $('#screen'), capN = $('#cap-n'), capP = $('#cap-p'), capS = $('#cap-s'), snd = $('#snd');
+  const screen = $('#screen'), capK = $('#cap-k'), capN = $('#cap-n'), capP = $('#cap-p'), capS = $('#cap-s'), snd = $('#snd'), counter = $('#counter');
   const wide = matchMedia('(min-width: 900px)');
   const JD = () => `<small>${esc(t('jd'))}</small>`;
   const price = (item) => `${M.num(item.price)} ${JD()}`;
@@ -18,8 +20,13 @@
       <div class="sheet-panel"><button class="sheet-x" type="button" data-close data-t-aria="close">${M.ICON.close}</button>
         <div class="shot-box" id="shot-box"></div><h2 id="shot-title"></h2><p class="pr price" id="shot-pr"></p><p class="ds" id="shot-ds"></p></div></div>`);
 
-  // ---------- what a row shows: "dish:<id>", "img:<file>:<width over height>", "film:<file>:<ratio>[:sound]", "map:<branch>:<ratio>" ----------
-  function parse(el) { const p = el.dataset.shot.split(':'); return { k: p[0], a: p[1], r: +p[2] || 0, sound: p[3] === 'sound', el }; }
+  // ---------- what a part of the page shows: "dish:<id>", "img:<file>:<width over height>", "film:<file>:<ratio>[:sound]", "map:<branch>:<ratio>",
+  // or "sig": the signature counter, which is the signature plate chosen at this moment (sigI) ----------
+  let sigI = 0;
+  function parse(el) {
+    if (el.dataset.shot === 'sig') { const it = M.SIG[sigI]; return { k: 'dish', a: it.id, r: 0, sound: false, el, sig: true, key: 'dish:' + it.id }; }
+    const p = el.dataset.shot.split(':'); return { k: p[0], a: p[1], r: +p[2] || 0, sound: p[3] === 'sound', el, key: el.dataset.shot };
+  }
   function build(sp, eager) {
     const d = document.createElement('div'); d.className = 'shot'; let r = sp.r || 1, inner = '';
     if (sp.k === 'dish') {
@@ -50,7 +57,8 @@
   }
   function rest(shot) { const v = shot && $('video', shot); if (v) { v.pause(); v.muted = true; } }
   function words(sp) {
-    if (sp.k === 'dish') { const item = M.byId[sp.a]; return item ? { n: item[M.lang], p: price(item), s: desc(item), spicy: M.chilli(item) } : { n: '', p: '', s: '' }; }
+    if (sp.k === 'dish') { const item = M.byId[sp.a]; return item ? { k: sp.sig ? t('sig') : '', n: item[M.lang], p: price(item), s: desc(item), spicy: M.chilli(item) } : { n: '', p: '', s: '' }; }
+    if (sp.k === 'map') return { n: t('br_' + sp.a), p: '', s: t('br_' + sp.a + '_addr') };
     // A block may name its own caption (data-cap, data-cap-s: keys of the words); otherwise the caption is the block's own name and line.
     if (sp.el.dataset.cap) return { n: t(sp.el.dataset.cap), p: '', s: sp.el.dataset.capS ? t(sp.el.dataset.capS) : '' };
     const n = $('.n', sp.el), s = $('.s', sp.el);
@@ -61,11 +69,15 @@
   const shots = new Map(); let curKey = '', curEl = null;
   function show(el, force) {
     if (!el || !el.dataset.shot) return;
-    const key = el.dataset.shot;
+    const sp = parse(el), key = sp.key, w = words(sp);
     if (curEl && curEl !== el) curEl.classList.remove('is-shown');
     el.classList.add('is-shown'); curEl = el;
-    const sp = parse(el), w = words(sp);
-    capN.innerHTML = esc(w.n) + (w.spicy || ''); capP.innerHTML = w.p; capS.textContent = w.s;
+    $('#cap').classList.toggle('plain', !w.p);
+    capK.textContent = w.k || ''; capN.innerHTML = esc(w.n) + (w.spicy || ''); capP.innerHTML = w.p; capS.textContent = w.s;
+    // The six small plates stand in the stage's foot only while the menu is being read.
+    if (counter) { counter.hidden = !sp.sig; if (sp.sig) $$('.thumb', counter).forEach((b, i) => b.setAttribute('aria-pressed', String(i === sigI))); }
+    // The branch whose map is on the stage is the dark row.
+    if (sp.k === 'map') markPlace(sp.a);
     if (key === curKey && !force) return;
     const old = shots.get(curKey);
     let shot = shots.get(key);
@@ -119,10 +131,41 @@
   const closeLarge = () => { const v = $('#shot-box video'); if (v) v.pause(); };
   document.addEventListener('click', (e) => {
     if (e.target.closest('#shot-sheet [data-close]')) { closeLarge(); return; }
-    const el = e.target.closest('button[data-shot]'); if (!el) return;
-    if (wide.matches) show(el); else openLarge(el);
+    const el = e.target.closest('button[data-shot]');
+    if (el) { if (wide.matches) show(el); else openLarge(el); return; }
+    // A press on a branch (not on its Directions) puts that branch on the map.
+    const pl = e.target.closest('.place'); if (pl && !e.target.closest('a')) pickPlace(pl.dataset.place);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLarge(); });
+
+  // ---------- the branches: the chosen one is the dark row; its map is on the stage (laptops) or in the box under the two rows (phones) ----------
+  let placeKey = 'gardens';
+  function markPlace(key) {
+    placeKey = key;
+    $$('.place').forEach((pl) => { const on = pl.dataset.place === key; pl.classList.toggle('on', on); const b = $('.place-pick', pl); if (b) b.setAttribute('aria-pressed', String(on)); });
+  }
+  function phoneMap(key) {
+    const box = $('#pmap'), b = BUSINESS.branches.find((x) => x.key === key); if (!box || !b || box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.innerHTML = `<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc(b.embed)}" data-map-title="${esc(b.key)}" title="${esc(t('bp_map_title', { b: t('br_' + b.key) }))}"></iframe>`;
+  }
+  function pickPlace(key) {
+    const el = $(`.place[data-place="${key}"]`); if (!el) return;
+    markPlace(key);
+    if (wide.matches) show(el); else phoneMap(key);
+  }
+
+  // ---------- the signature counter: six small plates in the stage's foot; the one chosen is the plate on the stage ----------
+  function drawCounter() {
+    if (!counter) return;
+    counter.innerHTML = M.SIG.map((it, i) => `<button class="thumb" type="button" data-i="${i}" aria-pressed="${i === sigI}" aria-label="${esc(it[M.lang])}">${M.media(it, '64px')}</button>`).join('');
+    M.guard(counter);
+  }
+  if (counter) {
+    const choose = (b) => { if (!b || +b.dataset.i === sigI) return; sigI = +b.dataset.i; const menu = $('[data-shot="sig"]', col); if (menu) show(menu); };
+    counter.addEventListener('click', (e) => choose(e.target.closest('.thumb')));
+    counter.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') choose(e.target.closest('.thumb')); });
+  }
 
   // ---------- rows ----------
   const dishRow = (item, i) => `<button class="row" type="button" data-shot="dish:${item.id}" style="--i:${i}"><span class="th">${M.media(item, '64px')}</span><span class="tx"><b class="n">${esc(item[M.lang])}${M.chilli(item)}</b><span class="s">${esc(desc(item))}</span></span><span class="price d">${price(item)}</span></button>`;
@@ -130,10 +173,11 @@
   const lead = (c) => c.items.find((i) => { const p = M.photoOf(i); return p && p.own; }) || c.items[0];
 
   function drawHome() {
-    const sig = $('#sig'); sig.classList.add('first');
-    sig.innerHTML = M.SIG.map(dishRow).join('');
-    $('#index').innerHTML = MENU.map((c) => { const it = lead(c); return `<a class="row sec" href="menu.html#${esc(c.key)}" data-shot="dish:${it.id}"><span class="th">${M.media(it, '64px')}</span><span class="tx"><b class="n">${esc(c[M.lang])}</b><span class="s">${esc(M.count(c.items.length))}</span></span><span class="go">${M.ICON.arrow}</span></a>`; }).join('');
-    $('#reels').innerHTML = REELS.map((r, i) => `<button class="row big reel" type="button" data-shot="film:${r.file}:0.5625:sound"><span class="th ph"><img src="${M.ROOT}assets/img/s/${r.file}.webp" alt="" width="540" height="960" loading="lazy" decoding="async"></span><span class="tx"><b class="n">${esc(t('reel_say_' + (i + 1), { n: M.digits(M.DISHES) }))}</b><span class="s">${esc(t('reel_note_' + (i + 1), { n: M.digits(M.DISHES) }))}</span></span></button>`).join('');
+    // The sections of the menu: one row each, with its own small picture. (The stage beside them is the signature counter, so the rows do not change it.)
+    $('#index').innerHTML = MENU.map((c) => { const it = lead(c); return `<a class="row sec" href="menu.html#${esc(c.key)}"><span class="th">${M.media(it, '64px')}</span><span class="tx"><b class="n">${esc(c[M.lang])}</b><span class="s">${esc(M.count(c.items.length))}</span></span><span class="go">${M.ICON.arrow}</span></a>`; }).join('');
+    // Phones: the six signature plates as a small row to swipe; a tap opens a plate large.
+    $('#sigrow').innerHTML = M.SIG.map((it) => `<button class="sigc" type="button" data-shot="dish:${it.id}"><span class="th">${M.media(it, '132px')}</span><b class="n">${esc(it[M.lang])}${M.chilli(it)}</b><span class="price d">${price(it)}</span></button>`).join('');
+    drawCounter();
     M.guard(col);
   }
 
@@ -178,14 +222,6 @@
     ends();
   }
 
-  // ---------- the branches page on a phone: each branch's map sits in the page ----------
-  function drawMaps() {
-    $$('.mapbox[data-map]').forEach((box) => {
-      const b = BUSINESS.branches.find((x) => x.key === box.dataset.map); if (!b) return;
-      box.innerHTML = `<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc(b.embed)}" data-map-title="${b.key}" title=""></iframe>`;
-    });
-  }
-
   // ---------- drawing, and drawing again when the language changes ----------
   function draw() {
     if (M.page === 'home') drawHome();
@@ -195,13 +231,18 @@
   M.onLang(() => {
     draw();
     // The stage keeps its picture; its words change with the language.
-    const el = curKey ? $$('[data-shot]', col).find((e) => e.dataset.shot === curKey && e.offsetParent !== null) : null;
-    requestAnimationFrame(() => { curEl = null; collect(); show(el || els[0], false); });
+    const keep = curEl && curEl.isConnected && curEl.offsetParent !== null ? curEl : (curKey ? $$('[data-shot]', col).find((e) => e.dataset.shot === curKey && e.offsetParent !== null) : null);
+    requestAnimationFrame(() => { curEl = null; collect(); show(keep || els[0], false); });
   });
-  if (M.page === 'branches') drawMaps();
+  // The strips that move by themselves: Al Mankal's Instagram on the home page, the restaurant's photos on the Branches page.
+  if (M.page === 'home') M.stripUp($('#feed'), 'feed', 30);
+  if (M.page === 'branches') M.stripUp($('#inside'), 'inside', 24);
   M.applyLang();
-  // "Follow Al Mankal" shows only when the restaurant has confirmed at least one account.
-  $$('[data-follow]').forEach((f) => { f.hidden = !$('[data-socials]:not([hidden])', f); });
+  // Phones: the map under the two branches shows the chosen one. A link to a branch (branches.html#sweifieh) chooses it.
+  if ($('#pmap')) { const sync = () => { if (!wide.matches) phoneMap(placeKey); }; sync(); wide.addEventListener('change', sync); }
+  // The Branches page on a laptop opens with the map of the first branch on the stage.
+  if (M.page === 'branches' && wide.matches) requestAnimationFrame(() => requestAnimationFrame(() => show($('.place.on'))));
+  if (M.page === 'branches' && location.hash) { const k = location.hash.slice(1); if (BUSINESS.branches.some((b) => b.key === k)) requestAnimationFrame(() => pickPlace(k)); }
   if (M.page === 'menu') {
     $('#q').addEventListener('input', (e) => { q = e.target.value; filter(); });
     addEventListener('scroll', () => requestAnimationFrame(chipSpy), { passive: true });

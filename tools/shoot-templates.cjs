@@ -3,9 +3,12 @@
 // Serves the repo on a local port, blocks every outside request (maps and store photos stay empty), and for every page, phone (375) and
 // laptop (1280), English and Arabic: logs console errors, sideways overflow, empty or broken words, broken local images and dead local links,
 // checks noindex, the phone number, that nothing takes an order, that each menu page holds every dish, then presses what can be pressed.
-// Template 2 (the counter): the stage that follows the row being read, the large picture a phone opens, the search, the reels, the call sheet.
-// Template 3 (the chapters): the cover films, the signature plates, the menu as a contents page, the reels, the branch map, the list of
-// chapters down the side, the dish sheet, the search, the call sheet. It writes full-page JPEGs.
+// Template 2 (the counter): the stage that holds one picture for the part being read, the signature counter beside the menu, the Instagram strip that moves by itself,
+// the two branches with Directions and their map, the large picture a phone opens, the search, the call sheet.
+// Template 3 (the chapters): the introduction with Al Mankal's reel, the menu as a contents page with the signature counter at its side, the four grill films,
+// the Instagram strip, the branch map, the list of chapters down the side, the dish sheet, the search, the call sheet.
+// Both: the socials at the top (Instagram among them), the branded foot with the number, both branches and Directions, and on a phone the introduction's
+// button above the bottom bar (also on a short screen, 667 high). It writes full-page JPEGs.
 const { chromium } = require('playwright');
 const { createServer } = require('http');
 const { readFileSync, existsSync, mkdirSync } = require('fs');
@@ -50,7 +53,7 @@ const DISHES = 73;
         await page.waitForTimeout(900);
 
         // ----- what every page must hold -----
-        const facts = await page.evaluate(({ TEL }) => {
+        const facts = await page.evaluate(({ TEL, W }) => {
           const d = document, html = d.documentElement;
           const empty = Array.from(d.querySelectorAll('[data-t]')).filter((e) => !e.textContent.trim()).map((e) => e.dataset.t);
           const sel = '[data-add], [data-more], [data-less], [data-ctl], [data-mode], [data-branch], [data-plate], .stepper, .basket-btn, .bar-basket, #basket, #again, #menu-for, #order-card, .sufra-sum';
@@ -59,7 +62,7 @@ const DISHES = 73;
           return {
             lang: html.lang, dir: html.dir, title: d.title,
             noindex: /noindex/.test((d.querySelector('meta[name="robots"]') || {}).content || ''),
-            over: html.scrollWidth - innerWidth,
+            over: Math.max(html.scrollWidth, innerWidth) - W,
             junk: (d.body.innerText.match(/undefined|NaN|\[object|\{n\}|\{t\}|\{b\}/g) || []).length,
             empty,
             tels: hrefs.filter((h) => /^tel:/.test(h) && h !== TEL),
@@ -71,7 +74,7 @@ const DISHES = 73;
             local: Array.from(new Set(hrefs.filter((h) => !/^(https?:|tel:|mailto:|#)/.test(h)).map((h) => new URL(h, location.href).href.split('#')[0]))),
             h1: d.querySelectorAll('h1').length
           };
-        }, { TEL });
+        }, { TEL, W: vp.width });
         if (facts.lang !== l || facts.dir !== (l === 'ar' ? 'rtl' : 'ltr')) bad(`language is ${facts.lang}/${facts.dir}`);
         if (!facts.noindex) bad('noindex is missing');
         if (!facts.title) bad('no title');
@@ -104,34 +107,94 @@ const DISHES = 73;
           const st = await page.evaluate(() => ({ shot: document.querySelectorAll('#screen .shot.on').length, cap: document.querySelector('#cap-n').textContent.trim() }));
           if (st.shot !== 1 || !st.cap) bad(`stage ${JSON.stringify(st)}`);
         }
+        // ----- templates 2 and 3, every page: the socials at the top with Instagram, and the branded foot -----
+        if (t2 || t3) {
+          const top = await page.evaluate(() => {
+            const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+            const soc = Array.from(document.querySelectorAll('[data-socials="icons"] a')).filter(vis).map((a) => a.getAttribute('href'));
+            const ft = document.querySelector('footer.ft');
+            return { soc, ft: !!ft, num: ft ? (ft.querySelector('.ft-num') || { getAttribute() { return ''; } }).getAttribute('href') : '', br: ft ? ft.querySelectorAll('.ft-br').length : 0,
+              dirs: ft ? Array.from(ft.querySelectorAll('.ft-br a')).map((a) => a.getAttribute('href')) : [], follow: ft ? Array.from(ft.querySelectorAll('.ft-follow a')).map((a) => a.getAttribute('href')) : [] };
+          });
+          if (!top.soc.some((h) => /instagram\.com\/almankal/.test(h)) || top.soc.length < 2) bad(`socials at the top are ${top.soc.join(' ') || 'missing'}`);
+          if (!top.ft || top.num !== TEL || top.br !== 2) bad(`foot ${JSON.stringify({ ft: top.ft, num: top.num, br: top.br })}`);
+          if (top.dirs.length !== 2 || !top.dirs.every((h) => /\/maps\/dir\/\?api=1&destination=/.test(h))) bad(`foot Directions ${top.dirs.join(' ')}`);
+          if (!top.follow.some((h) => /instagram\.com\/almankal/.test(h))) bad(`foot socials ${top.follow.join(' ')}`);
+        }
+        // A strip that moves by itself: it is mounted, holds its own tiles, moves, and its button stops it.
+        const strip = async (id, own) => {
+          await page.evaluate((i) => document.querySelector(i).scrollIntoView({ block: 'center', behavior: 'instant' }), id); await page.waitForTimeout(700);
+          const read = () => page.evaluate((i) => { const el = document.querySelector(i), R = el.getBoundingClientRect(); const first = el.querySelector('.tile:not([data-copy])').getBoundingClientRect();
+            const xs = Array.from(el.querySelectorAll('.tile')).map((t) => t.getBoundingClientRect()).filter((r) => r.right > R.left && r.left < R.right).map((r) => [Math.max(R.left, r.left), Math.min(R.right, r.right)]).sort((a, b) => a[0] - b[0]);
+            let at = R.left, gap = 0; for (const [l, r] of xs) { gap = Math.max(gap, l - at); at = Math.max(at, r); } gap = Math.max(gap, R.right - at);
+            return { on: el.classList.contains('on'), own: el.querySelectorAll('.tile:not([data-copy])').length, x: first.left, gap: Math.round(gap) }; }, id);
+          const a = await read(); await page.mouse.move(2, 2); await page.waitForTimeout(900); const b2 = await read();
+          if (!a.on || a.own !== own) bad(`${id} strip ${JSON.stringify(a)}`);
+          if (Math.abs(b2.x - a.x) < 4) bad(`${id} strip does not move by itself`);
+          if (a.gap > 24 || b2.gap > 24) bad(`${id} strip shows an empty stretch of ${Math.max(a.gap, b2.gap)}px`);
+          const btn = `[data-strip="${id.slice(1)}"]`;
+          if (await page.evaluate((q) => { const x = document.querySelector(q); return !x || x.hidden; }, btn)) { bad(`${id} strip has no stop button`); return; }
+          await press(btn); await page.waitForTimeout(900); const c1 = await read(); await page.waitForTimeout(600); const c2 = await read();
+          if (Math.abs(c2.x - c1.x) > 1.5 || (await page.getAttribute(btn, 'aria-pressed')) !== 'true') bad(`${id} strip does not stop`);
+          await press(btn); await page.waitForTimeout(200);
+        };
+        // The two branches: both rows, Directions that open a route, and the second branch takes the map.
+        const places = async (mapSel) => {
+          const pl = await page.evaluate(() => ({ n: document.querySelectorAll('.place').length, dirs: Array.from(document.querySelectorAll('.place .route')).map((a) => a.getAttribute('href')), num: (document.querySelector('.big-num') || { getAttribute() { return ''; } }).getAttribute('href') }));
+          if (pl.n !== 2 || pl.dirs.length !== 2 || !pl.dirs.every((h) => /\/maps\/dir\/\?api=1&destination=/.test(h)) || pl.dirs[0] === pl.dirs[1]) bad(`branches ${JSON.stringify(pl)}`);
+          if (pl.num !== TEL) bad(`the large number is ${pl.num}`);
+          await page.evaluate(() => document.querySelector('.place').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(600);
+          const src = () => page.evaluate((q) => { const f = document.querySelector(q); return f ? f.getAttribute('src') : ''; }, mapSel);
+          const m0 = await src();
+          await press('.place:nth-of-type(2) .place-pick'); await page.waitForTimeout(700);
+          const m1 = await src(); const on = await page.evaluate(() => Array.from(document.querySelectorAll('.place')).map((x) => x.classList.contains('on')).join());
+          if (!m1 || m0 === m1 || on !== 'false,true') bad(`second branch does not take the map ${JSON.stringify({ m0: m0.slice(-40), m1: m1.slice(-40), on })}`);
+        };
+        // A phone's first screen: the introduction's button sits fully above the bottom bar, at the tool's size and on a short phone (667 high).
+        if (phone && (p === 't2/index.html' || p === 't3/index.html')) {
+          for (const hh of [vp.height, 667]) {
+            await page.setViewportSize({ width: vp.width, height: hh }); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(350);
+            const fs = await page.evaluate(() => { const a = document.querySelector('.intro a.btn'); const bar = document.querySelector('nav.bar'); return a && bar ? { end: Math.round(a.getBoundingClientRect().bottom), bar: Math.round(bar.getBoundingClientRect().top) } : null; });
+            if (!fs || fs.end > fs.bar) bad(`first screen at ${hh} high: the introduction's button is under the bottom bar ${JSON.stringify(fs)}`);
+          }
+          await page.setViewportSize(vp); await page.waitForTimeout(250);
+        }
         if (p === 't2/index.html') {
-          if (await n('#sig .row') !== 6) bad('signature list is not 6 dishes');
+          // The order: the introduction, the menu, charcoal, Instagram, the branches, the story, franchising.
+          const order = await page.evaluate(() => Array.from(document.querySelectorAll('main > header, main > section')).map((x) => x.id || x.className.split(' ')[0]).join());
+          if (order !== 'intro,menu,charcoal,instagram,branches,story,franchise') bad(`order is ${order}`);
           if (await n('#index .row') !== 9) bad('menu index is not 9 sections');
           if (await n('#fire .row') !== 4) bad('not 4 charcoal films');
-          if (await n('#reels .row') !== 5) bad('not 5 reels');
-          if (await n('#branches .br') !== 2) bad('not 2 branches');
           if (!phone) {
-            // Under a mouse the stage shows the row the pointer is on, with its name and price.
-            await page.locator('#sig .row').nth(3).hover(); await page.waitForTimeout(350);
-            const f = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), row: document.querySelectorAll('#sig .row')[3].querySelector('.n').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim() }));
-            if (f.cap !== f.row || !/\d/.test(f.price)) bad(`stage does not follow the row ${JSON.stringify(f)}`);
-            // A reel row plays in the stage, without sound until asked.
-            await page.locator('#reels .row').first().scrollIntoViewIfNeeded(); await press('#reels .row'); await page.waitForTimeout(1300);
-            const reel = await page.evaluate(() => { const v = document.querySelector('#screen .shot.on video'); return v ? { playing: !v.paused, muted: v.muted, t: v.currentTime > 0, snd: !document.querySelector('#snd').hidden } : null; });
-            if (!reel || !reel.playing || !reel.muted || !reel.t || !reel.snd) bad(`reel in the stage ${JSON.stringify(reel)}`);
+            // The introduction's stage is Al Mankal's reel, playing forward without sound.
+            const reel = await page.evaluate(async () => { const v = document.querySelector('#screen .shot.on video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
+            if (!reel || !/^hero-reel/.test(reel.src) || !reel.muted || reel.paused || !(reel.moved > 0)) bad(`introduction reel ${JSON.stringify(reel)}`);
+            // Beside the menu the stage is the signature counter: six small plates, and the one pressed is the plate with its price.
+            await page.evaluate(() => document.querySelector('#menu').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(900);
+            const c0 = await page.evaluate(() => ({ hidden: document.querySelector('#counter').hidden, n: document.querySelectorAll('#counter .thumb').length, cap: document.querySelector('#cap-n').textContent.trim() }));
+            if (c0.hidden || c0.n !== 6) bad(`signature counter ${JSON.stringify(c0)}`);
+            await page.locator('#counter .thumb').nth(3).click(); await page.waitForTimeout(450);
+            const c1 = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim(), pressed: document.querySelectorAll('#counter .thumb')[3].getAttribute('aria-pressed') }));
+            if (!c1.cap || c1.cap === c0.cap || !/\d/.test(c1.price) || c1.pressed !== 'true') bad(`signature counter does not choose ${JSON.stringify(c1)}`);
+            await strip('#feed', 17);
+            await places('#screen .shot.on iframe');
           } else {
-            // On a phone a row opens large in a sheet: a dish with its name and price, a reel playing.
-            await press('#sig .row'); await page.waitForTimeout(600);
+            // On a phone the signature dishes are a small row; a press opens one large with its name and price.
+            if (await n('#sigrow .sigc') !== 6) bad('signature row is not 6 dishes');
+            await page.evaluate(() => document.querySelector('#sigrow').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(500);
+            await press('#sigrow .sigc'); await page.waitForTimeout(600);
             const dish = await page.evaluate(() => ({ name: document.querySelector('#shot-title').textContent.trim(), price: document.querySelector('#shot-pr').textContent.trim() }));
             if (!(await open('#shot-sheet')) || !dish.name || !/\d/.test(dish.price)) bad(`large dish ${JSON.stringify(dish)}`);
             await page.screenshot({ path: join(out, `t2-dish-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++;
             await page.keyboard.press('Escape'); await page.waitForTimeout(450);
             if (!(await shut('#shot-sheet'))) bad('large dish did not close');
-            await press('#reels .row'); await page.waitForTimeout(1300);
-            const reel = await page.evaluate(() => { const v = document.querySelector('#shot-box video'); return v ? { playing: !v.paused, t: v.currentTime > 0 } : null; });
-            if (!(await open('#shot-sheet')) || !reel || !reel.playing || !reel.t) bad(`reel in the sheet ${JSON.stringify(reel)}`);
-            await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+            await strip('#feed', 17);
+            await places('#pmap iframe');
           }
+        }
+        if (p === 't2/branches.html') {
+          await places(phone ? '#pmap iframe' : '#screen .shot.on iframe');
+          await strip('#inside', 9);
         }
         if (p === 't2/menu.html') {
           if (await n('.msec') !== 9) bad('menu is not 9 sections');
@@ -141,39 +204,31 @@ const DISHES = 73;
 
         // ----- template 3, the chapters -----
         if (p === 't3/index.html') {
-          if (await n('.ch') !== 7) bad('not 7 chapters');
-          if (await n('.film video') !== 4) bad('cover is not 4 films');
+          // The order: the introduction, the menu with the signature counter, charcoal, Instagram, the branches, the story, franchising.
+          const order = await page.evaluate(() => Array.from(document.querySelectorAll('main > section')).map((x) => x.id).join());
+          if (order !== 'cover,menu,charcoal,instagram,branches,story,franchise') bad(`order is ${order}`);
+          if (await n('#films .film video') !== 4) bad('not 4 grill films');
           if (await n('#thumbs .thumb') !== 6) bad('signature is not 6 plates');
           if (await n('#wall a') !== 9) bad('menu contents are not 9 sections');
-          if (await n('#reel-row .reel') !== 5) bad('not 5 reels');
-          if (await n('.pickb') !== 2) bad('not 2 branches');
-          // The first cover film: forward, looping, without sound.
-          const film = await page.evaluate(async () => { const v = document.querySelector('.film video'); const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), loop: v.loop, muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
-          if (!/^fire-coals/.test(film.src) || !film.loop || !film.muted || film.paused || !(film.moved > 0)) bad(`cover film ${JSON.stringify(film)}`);
+          // The introduction's reel: forward, without sound.
+          const film = await page.evaluate(async () => { const v = document.querySelector('.intro-film video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
+          if (!film || !/^hero-reel/.test(film.src) || !film.muted || film.paused || !(film.moved > 0)) bad(`introduction reel ${JSON.stringify(film)}`);
           // A small plate chooses the large one.
+          await page.evaluate(() => document.querySelector('#thumbs').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(500);
           const before = await page.locator('#sig-now h3').textContent();
           await press('#thumbs .thumb:nth-child(3)'); await page.waitForTimeout(300);
           const sig = await page.evaluate(() => ({ name: document.querySelector('#sig-now h3').textContent.trim(), price: document.querySelector('#sig-now .sig-p').textContent.trim(), pressed: document.querySelectorAll('#thumbs .thumb')[2].getAttribute('aria-pressed') }));
           if (sig.name === before.trim() || !/\d/.test(sig.price) || sig.pressed !== 'true') bad(`signature plate ${JSON.stringify(sig)}`);
-          // Every name in the contents goes to its section of the menu page.
-          const wall = await page.evaluate(() => Array.from(document.querySelectorAll('#wall a')).map((a) => a.getAttribute('href')));
-          if (!wall.every((h) => /^menu\.html#[\w-]+$/.test(h))) bad(`menu contents links ${wall.join(' ')}`);
-          // A press plays a reel, a second press stops it.
-          await press('#reel-row .reel'); await page.waitForTimeout(1300);
-          const reel = await page.evaluate(() => { const v = document.querySelector('#reel-row video'); return { playing: !v.paused, t: v.currentTime > 0 }; });
-          if (!reel.playing || !reel.t) bad(`reel ${JSON.stringify(reel)}`);
-          await press('#reel-row .reel'); await page.waitForTimeout(300);
-          if (!(await page.evaluate(() => document.querySelector('#reel-row video').paused))) bad('reel did not stop');
-          // The second branch swaps the map and the directions link.
-          const m0 = await page.evaluate(() => [document.querySelector('#map iframe').getAttribute('src'), document.querySelector('#map-link').getAttribute('href')]);
-          await press('.pickb:nth-of-type(2)'); await page.waitForTimeout(300);
-          const m1 = await page.evaluate(() => [document.querySelector('#map iframe').getAttribute('src'), document.querySelector('#map-link').getAttribute('href'), document.querySelector('#map iframe').title]);
-          if (m0[0] === m1[0] || m0[1] === m1[1] || !m1[2]) bad(`branch map ${JSON.stringify(m1)}`);
+          // Every line of the contents goes to its section of the menu page and says how many dishes it holds.
+          const wall = await page.evaluate(() => Array.from(document.querySelectorAll('#wall a')).map((a) => [a.getAttribute('href'), (a.querySelector('small') || { textContent: '' }).textContent.trim()]));
+          if (!wall.every((w) => /^menu\.html#[\w-]+$/.test(w[0]) && /[\d\u0660-\u0669]/.test(w[1]))) bad(`menu contents ${JSON.stringify(wall)}`);
+          await strip('#feed', 17);
+          await places('#map iframe');
           if (!phone) {
-            // The list down the side: seven names, and the one being read is marked.
+            // The list down the side: seven names and the socials, and the chapter being read is marked.
             await page.evaluate(() => document.querySelector('#story').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(500);
-            const rail = await page.evaluate(() => ({ links: document.querySelectorAll('#rail li a').length, cur: (document.querySelector('#rail li a[aria-current]') || { getAttribute() { return ''; } }).getAttribute('href') }));
-            if (rail.links !== 7 || rail.cur !== '#story') bad(`chapter list ${JSON.stringify(rail)}`);
+            const rail = await page.evaluate(() => ({ links: document.querySelectorAll('#rail li a').length, soc: document.querySelectorAll('#rail .rail-soc a').length, cur: (document.querySelector('#rail li a[aria-current]') || { getAttribute() { return ''; } }).getAttribute('href') }));
+            if (rail.links !== 7 || rail.soc < 2 || rail.cur !== '#story') bad(`chapter list ${JSON.stringify(rail)}`);
             await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(300);
           }
         }

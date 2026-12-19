@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=17">
+  <link rel="stylesheet" href="assets/css/site.css?v=18">
   <script src="assets/js/lang.js?v=7"></script>
   <meta property="og:title" content="Al Mankal Chicken Tikka | On the coals since 1985">
   <meta property="og:description" content="Chicken tikka grilled over charcoal in Amman since 1985. Gardens and Sweifieh.">
@@ -47,6 +47,8 @@
         <a href="franchise.html" data-t="nav_franchise">Franchising</a>
         <a href="index.html#story" data-t="nav_story">Story</a>
       </nav>
+      <!-- Al Mankal's accounts (content.js): round icons in the top right. Only the accounts that are filled in are drawn. -->
+      <p class="head-soc" data-socials><a href="https://www.instagram.com/almankal/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
       <button class="lang" id="lang" type="button" data-t="lang_btn">عربي</button>
     </div>
   </header>
@@ -65,8 +67,8 @@
         <div class="hero-text">
           <!-- The title sits on two lines; site.js sizes it so the longer line fills the column. -->
           <h1 class="display rise r1" id="hero-title"><span class="ln">On the coals</span> <span class="ln">since 1985</span></h1>
-          <!-- The coal bar: a trough of the restaurant's own coals (cut from its posts) that lights from one end to the other, and the years since 1985 beside it. -->
-          <p class="coalbar rise r2"><span class="trough" aria-hidden="true"><i class="cold"></i><i class="hot"></i></span><b id="still-on">Still on</b></p>
+          <!-- The years since 1985 in plain bold type. (A photo bar of coals stood here until a founder's note of 19 December 2026.) -->
+          <p class="still rise r2" id="still-on">Still on</p>
           <p class="hero-lead rise r3" data-t="lead">Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.</p>
 
           <div class="hero-go rise r4">
@@ -77,7 +79,8 @@
         </div>
       </div>
     </section>
-    <!-- The embers: the yellow gives way to the page through a bed of the restaurant's own coals with a low fire over it (site.js draws the fire; without it the coals and their glow stay). -->
+    <!-- The hearth: under the hero the yellow heats up into a bed of Al Mankal's own coals (cut from its posts), then cools into the page. The coals glow and site.js sends sparks up
+         from them into the yellow above; with Reduce Motion on, or without the script, the coals and their glow stay. Straight gradients only, no masks. -->
     <div class="embers" id="embers" aria-hidden="true"><i class="bed"></i><i class="glow"></i><canvas></canvas></div>
 
     <section class="menu" id="menu" aria-labelledby="menu-title">
@@ -141,45 +144,33 @@
         </div>
       </div>
     </section>
-    <div class="melt heat-down" aria-hidden="true"></div>
+    <!-- The dark scene cools back into the page in one straight gradient. -->
+    <div class="melt heat-out" aria-hidden="true"></div>
 
-    <!-- From the kitchen: the restaurant's own reels on the brand yellow, as a deck. Where the page can pin, it stops on each reel while it plays and a line about Al Mankal comes in beside it;
-         the arrows and a sideways swipe turn the deck everywhere. -->
-    <section class="reels-sec" id="kitchen" aria-labelledby="reels-title">
-      <div class="reels-track">
-        <div class="reels-stage">
-          <div class="wrap reels-grid">
-            <div class="reels-text">
-              <h2 class="display title" id="reels-title" data-t="reels_title">See it before you taste it</h2>
-              <p class="reel-says" id="reel-says" aria-live="polite"><b></b><span></span></p>
-              <div class="reels-nav">
-                <button class="x" id="reel-prev" type="button" aria-label="Previous reel" data-t-aria="reels_prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-                <p class="reel-now" id="reel-now"><b></b><span dir="ltr"></span></p>
-                <button class="x" id="reel-next" type="button" aria-label="Next reel" data-t-aria="reels_next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-              </div>
-            </div>
-            <div class="reels-view"><div class="reels" id="reels" role="group" aria-label="Reels" data-t-aria="reels_aria"></div></div>
-          </div>
+    <!-- The feed: Al Mankal's own Instagram posts and reels as one strip on the page's own ground. It moves by itself (strip.js), stops under a mouse, and a finger or a mouse can drag it;
+         a photo opens its post, a reel plays without sound while it is on screen. The tiles are drawn from FEED in content.js. Nothing pins and nothing waits for the scroll. -->
+    <section class="feed" id="kitchen" aria-labelledby="feed-title">
+      <div class="wrap feed-head">
+        <div>
+          <h2 class="display title ap" id="feed-title" data-t="reels_title">See it before you taste it</h2>
+          <p class="feed-at ap d1"><a href="https://www.instagram.com/almankal/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg><b dir="ltr">@almankal</b></a> <span data-t="feed_on">on Instagram</span></p>
         </div>
+        <button class="x strip-toggle" type="button" data-strip="feed" aria-pressed="false" aria-label="Stop the photos" data-t-aria="feed_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
-      <div class="wrap follow ap">
-        <p class="follow-h" data-t="reels_follow">Follow Al Mankal</p>
-        <p class="socials" data-socials="named"><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
-      </div>
+      <div class="strip" id="feed" tabindex="0" role="group" aria-label="Posts and reels from Al Mankal's Instagram" data-t-aria="feed_aria"><div class="strip-row"></div></div>
     </section>
-    <div class="melt to-cream" aria-hidden="true"></div>
 
     <section class="branches" id="branches" aria-labelledby="br-title">
       <div class="wrap">
         <h2 class="display title ap" id="br-title" data-t="br_title">Two grills in Amman</h2>
-        <p class="one-number ap d1"><a dir="ltr" href="tel:+96265540555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>06 554 0555</span></a><span class="note" data-t="one_number">One number for both branches</span></p>
+        <p class="big-call ap d1"><a class="big-num" dir="ltr" href="tel:+96265540555"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><b>06 554 0555</b></a><span data-t="one_number">One number for both branches</span></p>
         <div class="br-grid">
           <article class="br ap" id="gardens">
             <h3 class="display" data-t="br_gardens">Gardens</h3>
             <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street</p>
             <p class="hours tbc" data-hours="gardens"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
             <div class="acts">
-              <a class="btn btn-line btn-small" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a>
+              <a class="btn btn-line btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
             </div>
           </article>
           <article class="br ap" id="sweifieh">
@@ -187,7 +178,7 @@
             <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
             <p class="hours tbc" data-hours="sweifieh"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
             <div class="acts">
-              <a class="btn btn-line btn-small" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a>
+              <a class="btn btn-line btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
             </div>
           </article>
         </div>
@@ -219,27 +210,27 @@
     </section>
   </main>
 
+  <!-- The foot of every page: the sign again (logo and name), the one number in the brand yellow, both branches with a Directions button, and Al Mankal's accounts. -->
   <footer class="foot">
     <div class="wrap">
+      <div class="foot-top">
+        <a class="brand" href="./" aria-label="Al Mankal Chicken Tikka, home"><img src="assets/img/s/logo-380.webp" alt="" width="380" height="380" loading="lazy" decoding="async"><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
+        <p class="ft-call"><span data-t="one_number">One number for both branches</span><a class="ft-num" dir="ltr" href="tel:+96265540555"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><b>06 554 0555</b></a></p>
+      </div>
       <div class="foot-grid">
-        <div>
-          <a class="brand" href="./" aria-label="Al Mankal Chicken Tikka, home"><img src="assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
-          <p class="ft-tel"><a dir="ltr" href="tel:+96265540555">06 554 0555</a> <span data-t="ft_one">· both branches</span></p>
-          <p class="socials" data-socials><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
-        </div>
-        <div>
+        <div class="ft-br">
           <h2 data-t="br_gardens">Gardens</h2>
-          <ul>
-            <li data-t="br_gardens_addr">Wasfi Al Tal Street</li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a></li>
-          </ul>
+          <p data-t="br_gardens_addr">Wasfi Al Tal Street</p>
+          <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
         </div>
-        <div>
+        <div class="ft-br">
           <h2 data-t="br_sweifieh">Sweifieh</h2>
-          <ul>
-            <li data-t="br_sweifieh_addr">Ali Al Sarayreh Street</li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a></li>
-          </ul>
+          <p data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
+          <a class="btn btn-yellow btn-small" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg><span data-t="br_dir">Directions</span></a>
+        </div>
+        <div class="ft-follow">
+          <h2 data-t="reels_follow">Follow Al Mankal</h2>
+          <p class="socials" data-socials="named"><a href="https://www.instagram.com/almankal/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
         </div>
       </div>
       <div class="foot-bottom">
@@ -273,8 +264,9 @@
     </div>
   </div>
 
-  <script src="assets/js/content.js?v=12"></script>
+  <script src="assets/js/content.js?v=13"></script>
   <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/site.js?v=16"></script>
+  <script src="assets/js/strip.js?v=1"></script>
+  <script src="assets/js/site.js?v=17"></script>
 </body>
 </html>

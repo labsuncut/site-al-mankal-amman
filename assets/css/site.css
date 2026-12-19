@@ -1,6 +1,6 @@
 /* AL MANKAL, "Sufra": the family table in daylight, the menu first, the fire kept for the moments that earn it.
-   Signature: the hero assembles itself as the page lights: the restaurant's reel plays, the title rises in two lines, the word COALS glows
-   and the coal bar under it lights from end to end. Under the hero the yellow gives way to the page through a bed of the restaurant's coals with a low fire over it.
+   Signature: the hero assembles itself as the page lights: the restaurant's reel plays, the title rises in two lines and the word COALS glows.
+   Under the hero the yellow heats up into a bed of the restaurant's own coals, with sparks rising from them, and cools into the menu.
    Nothing on the site takes an order.
    Colour: the logo's own yellow and red lead, on a warm white page, with the char of the grill for the dark bands. No colour that is not in the logo.
    Type: matched to the logo's heavy, round, hand-cut capitals: Lilita One (Latin titles) and Lalezar (Arabic titles, its companion), Rubik for text in both scripts. All SIL OFL, self-hosted.
@@ -88,11 +88,14 @@ html[lang="ar"] .note { font-size: .92rem; }
 .btn-line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .btn-char { background: var(--char); color: #fff; }
 .btn-bone { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+.btn-yellow { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #A47F06; }
+.btn-yellow:active { box-shadow: 0 1px 0 #A47F06; }
 .btn-small { min-height: 48px; padding: 0 20px; font-size: 1rem; }
 @media (hover: hover) and (pointer: fine) {
   .btn-red:hover { background: #D8142F; box-shadow: 0 6px 0 var(--teal); }
   .btn-line:hover { background: var(--ink); color: var(--yellow); }
   .btn-char:hover { background: #000; }
+  .btn-yellow:hover { background: #FFD43B; box-shadow: 0 6px 0 #A47F06; }
   .btn-bone:hover { box-shadow: inset 0 0 0 2px var(--ink); }
   #hero-menu:hover svg { transform: translateY(4px); }
 }
@@ -122,17 +125,35 @@ html[lang="ar"] .brand b { font-size: 1.55rem; }
 .brand small { display: block; font-size: .74rem; color: var(--muted); letter-spacing: .03em; white-space: nowrap; margin-top: 3px; }
 @media (min-width: 700px) { .brand small { letter-spacing: .08em; text-transform: uppercase; } }
 html[lang="ar"] .brand small { text-transform: none; letter-spacing: 0; font-size: .8rem; }
-.foot .brand img { width: 52px; height: 52px; box-shadow: none; } .foot .brand b { font-size: 1.5rem; }
 /* The links in the top bar: big enough to hit, and they answer the pointer (they fill, and lean toward it: the magnet in site.js). */
 .head-nav { display: none; gap: 6px; }
 .head-nav a { position: relative; text-decoration: none; padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 1.05rem; transition: background-color 180ms var(--ease), color 180ms var(--ease); }
 .head-nav a[aria-current="page"] { background: rgba(255, 255, 255, .6); }
 .lang { min-height: 46px; padding: 0 18px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .6); cursor: pointer; font-weight: 600; font-size: 1.02rem; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 140ms var(--ease-out); }
 .lang:active { transform: scale(.96); }
-@media (hover: hover) and (pointer: fine) { .head-nav a:hover, .lang:hover { background: var(--ink); color: var(--yellow); } }
+/* Al Mankal's accounts, top right: round icons in the header's own pale disc. On phones the name's second line makes room for them, and only the first two are shown
+   (every account is in the foot of the page). */
+.head-soc { display: flex; gap: 6px; margin: 0; }
+.head-soc a { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 46px; padding: 0; border-radius: 999px; background: rgba(255, 255, 255, .6); color: var(--ink); font-weight: 600; text-decoration: none; }
+.head-soc a:not(.soc) { padding: 0 14px; }
+.head-soc .soc svg { width: 22px; height: 22px; }
+@media (max-width: 699px) {
+  .head-row { gap: 8px; }
+  .head-soc { gap: 4px; }
+  .head-soc a { min-width: 44px; min-height: 44px; }
+  .head-soc a:nth-child(n+3) { display: none; }
+  .head .brand { gap: 9px; min-width: 0; }
+  .head .brand img { width: 50px; height: 50px; }
+  .head .brand small { display: none; }
+  .head .brand b { font-size: 1.3rem; white-space: nowrap; }
+  html[lang="ar"] .head .brand b { font-size: 1.4rem; }
+  .head .lang { padding: 0 14px; min-height: 44px; }
+}
+@media (max-width: 374px) { .head .brand span { display: none; } }
+@media (hover: hover) and (pointer: fine) { .head-nav a:hover, .lang:hover, .head-soc a:hover, .head-soc .soc:hover { background: var(--ink); color: var(--yellow); } }
 @media (min-width: 900px) { .head-nav { display: flex; } }
 
-/* ---------- home hero: the restaurant's own reel, the title in two lines, the coal bar, and the two ways in: See the menu and Call. It assembles when the page lights. ---------- */
+/* ---------- home hero: the restaurant's own reel, the title in two lines, the years in plain type, and the two ways in: See the menu and Call. It assembles when the page lights. ---------- */
 .hero { padding: 0 0 28px; overflow: hidden; overflow: clip; background: var(--yellow); }
 .hero-grid { display: grid; gap: 0; }
 .hero-photo { position: relative; margin: 0 calc(var(--gutter) * -1); }
@@ -158,25 +179,16 @@ html[lang="ar"] .hero h1 { --fit: 4.8; line-height: 1.1; }
 .hero h1 .lit i::before { content: attr(data-ch); position: absolute; inset: 0; color: transparent; background: linear-gradient(180deg, var(--ink) 0%, #5A0A18 40%, var(--red) 70%, #E8401C 100%); -webkit-background-clip: text; background-clip: text; opacity: 0; }
 body.lit .hero h1 .lit i::before { animation: lit-breathe 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -.5s); }
 @keyframes lit-breathe { from { opacity: .15; } to { opacity: 1; } }
-/* The coal bar: the mankal itself, seen from above. A trough of the restaurant's own coals (cut from its posts) that lights from one end to the other when the page opens
-   and then keeps breathing; the words beside it count the years since 1985. The restaurant's own coals, a solid rim, no drawn glow. */
-.coalbar { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; max-width: 580px; }
-.coalbar .trough { position: relative; flex: 1 1 auto; min-width: 0; height: 1.9rem; border-radius: 10px; overflow: hidden; background: #120d0a; box-shadow: 0 0 0 3px var(--ink); margin: 3px; }
-.coalbar .trough i { position: absolute; inset: 0; background: url('../img/s/coalbar-cold.webp') 50% 50% / cover no-repeat; }
-.coalbar .trough .hot { background-image: url('../img/s/coalbar-lit.webp'); clip-path: inset(0 100% 0 0); }
-html[dir="rtl"] .coalbar .trough .hot { clip-path: inset(0 0 0 100%); }
-body.lit .coalbar .trough .hot { animation: coal-light 2400ms cubic-bezier(.3, 0, .2, 1) 700ms forwards, coal-breathe 3.2s ease-in-out 3300ms infinite alternate; }
-@keyframes coal-light { to { clip-path: inset(0 0 0 0); } }
-@keyframes coal-breathe { from { opacity: 1; } to { opacity: .7; } }
-.coalbar b { flex: none; font: 400 1.25rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); white-space: nowrap; }
-html[lang="ar"] .coalbar b { text-transform: none; letter-spacing: 0; font-size: 1.3rem; }
+/* The years since 1985, in the title's own type, as a third, smaller line. (A photo bar of coals stood beside it until 19 December 2026.) */
+.still { margin: 12px 0 0; font: 400 clamp(1.4rem, 1.05rem + 1vw, 2rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+html[lang="ar"] .still { text-transform: none; letter-spacing: 0; }
 /* The two ways in, and under them where to find the restaurant. */
 .hero-go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 #hero-menu { flex: 1 1 auto; max-width: 320px; }
 @media (max-width: 400px) { .hero-go { gap: 10px; } .hero-go .btn { padding: 0 20px; gap: 8px; } }
 .hero-where { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0 0; font-weight: 500; color: #3D2F10; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .hero-where svg { width: 18px; height: 18px; flex: none; color: var(--teal); }
-.hero-where:active, .one-number a:active, .foot li a:active, .ft-tel a:active, .sheet-br a:active { opacity: .55; }
+.hero-where:active, .sheet-br a:active { opacity: .55; }
 .brand:active img { transform: scale(.94); }
 .truth:active { opacity: .7; }
 @media (hover: hover) and (pointer: fine) { .hero-where:hover span { text-decoration: underline; text-underline-offset: 3px; } }
@@ -187,7 +199,7 @@ body.lit .hero .rise { animation: rise 700ms var(--ease) forwards; }
 body.lit .hero .rise.r1 { animation-delay: 120ms; } body.lit .hero .rise.r2 { animation-delay: 220ms; } body.lit .hero .rise.r3 { animation-delay: 320ms; } body.lit .hero .rise.r4 { animation-delay: 440ms; }
 @keyframes settle-photo { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1.001); } }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-/* Phone: the first screen is one piece. The film takes what is left between the header and the bar at the foot once the words are placed, so the title, the coal bar and
+/* Phone: the first screen is one piece. The film takes what is left between the header and the bar at the foot once the words are placed, so the title, the years and
    both buttons are on screen without a scroll, and a sliver of the embers shows above the bar. svh is the screen with the browser's own bars showing, so nothing jumps
    when they slide away. A browser without svh keeps the fixed shape above. */
 @supports (height: 1svh) {
@@ -203,7 +215,6 @@ body.lit .hero .rise.r1 { animation-delay: 120ms; } body.lit .hero .rise.r2 { an
   .hero-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: stretch; gap: clamp(40px, 5vw, 72px); }
   .hero-text { margin-top: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 10px; }
   .hero-text > * { max-width: 100%; }
-  .coalbar { width: 100%; }
   .hero-photo { display: flex; margin: 0; order: 2; }
   .mankal .fade { display: none; }
   .mankal { border-radius: 28px; aspect-ratio: auto; height: 100%; min-height: 520px; max-height: none; width: 100%; }
@@ -213,18 +224,29 @@ body.lit .hero .rise.r1 { animation-delay: 120ms; } body.lit .hero .rise.r2 { an
   .head .wrap, .hero .wrap { max-width: 1480px; }
   .hero-grid { gap: 80px; }
   .hero-lead { font-size: 1.2rem; max-width: 36ch; }
-  .coalbar { max-width: 660px; }
 }
 
-/* ---------- the embers: under the hero the yellow gives way to the page through a bed of the restaurant's coals (cut from its own posts) with a low fire over it.
-   The ground is one straight gradient; the coals are a picture with soft edges (no masks); the fire is drawn by site.js on a small canvas (continuous noise, no shapes).
-   Without the canvas, or with Reduce Motion, the bed and its glow stay. ---------- */
-.embers { position: relative; height: clamp(170px, 21vw, 340px); margin: -1px 0; overflow: hidden; overflow: clip; pointer-events: none; isolation: isolate;
-  background: linear-gradient(180deg, #F5C518 0%, #F6B81C 12%, #F59C20 24%, #EC6C1E 35%, #C23E1A 46%, #A32D18 56%, #C9501C 66%, #F0933A 75%, #F9CC80 84%, #FDEFCB 93%, #FFFCF4 100%); }
-.embers .bed { position: absolute; left: 0; right: 0; top: 26%; height: max(96px, 12.3vw); background: url('../img/s/embers-1200.webp') 50% 0 / auto 100% no-repeat; }
-@media (min-width: 700px) { .embers .bed { background-image: url('../img/s/embers-2400.webp'); } }
-.embers .glow { position: absolute; left: 0; right: 0; top: 30%; height: 50%; background: radial-gradient(38% 66% at 22% 50%, rgba(255, 150, 50, .34), transparent 72%), radial-gradient(34% 62% at 57% 55%, rgba(255, 120, 30, .3), transparent 72%), radial-gradient(30% 60% at 88% 45%, rgba(255, 160, 60, .28), transparent 72%); animation: breathe 4.6s ease-in-out infinite alternate; }
-.embers canvas { position: absolute; left: 0; top: 0; width: 100%; height: 70%; }
+/* ---------- the hearth: under the hero the yellow heats up into a bed of Al Mankal's own coals (cut from its posts) and cools into the page below.
+   Three parts measured in the window's width: --t the heat above the coals, --c the coals, --b the cooling below. The ground is one straight gradient; the coals are a picture
+   whose top and bottom edges dissolve into the red of the ground at that height (no masks, no see-through white). site.js sends sparks up from the coals on a small canvas
+   that reaches above the band into the yellow. With Reduce Motion, or without the script, the coals and their glow stay. ---------- */
+.embers { --t: clamp(70px, 9vw, 150px); --c: clamp(96px, 10.5vw, 176px); --b: clamp(80px, 8.6vw, 144px); position: relative; height: calc(var(--t) + var(--c) + var(--b)); margin: -1px 0; pointer-events: none; isolation: isolate;
+  background: linear-gradient(180deg, #F5C518 0, #F3B11C calc(var(--t) * .22), #EC8E1E calc(var(--t) * .42), #D9661C calc(var(--t) * .6), #B4491A calc(var(--t) * .76), #7E2C15 calc(var(--t) * .9), #4A1A11 var(--t),
+    #3A1610 calc(var(--t) + var(--c) * .5), #4A1A11 calc(var(--t) + var(--c)),
+    #7E2C15 calc(var(--t) + var(--c) + var(--b) * .12), #B4491A calc(var(--t) + var(--c) + var(--b) * .26), #D9661C calc(var(--t) + var(--c) + var(--b) * .4), #EC8E1E calc(var(--t) + var(--c) + var(--b) * .54),
+    #F3B62E calc(var(--t) + var(--c) + var(--b) * .68), #F7CC60 calc(var(--t) + var(--c) + var(--b) * .84), #F9D77E 100%); }
+/* The cooling goes on under the menu's title: the band ends in a pale amber and the menu's first lines carry it down to the page's warm white, so there is no stripe to cross. */
+.embers + .menu { background: linear-gradient(180deg, #F9D77E 0, #FBE2A0 26px, #FDEDC4 54px, #FFF7E4 84px, #FFFCF4 112px) no-repeat; }
+.embers .bed { position: absolute; left: 0; right: 0; top: calc(var(--t) * .9); height: calc(var(--t) * .1 + var(--c) + var(--b) * .12); background: #2A1410 url('../img/s/hearth-1120.webp') 50% 62% / cover no-repeat; }
+@media (min-width: 700px) { .embers .bed { background-image: url('../img/s/hearth-2240.webp'); } }
+.embers .bed::before, .embers .bed::after { content: ''; position: absolute; left: 0; right: 0; }
+.embers .bed::before { top: 0; height: 40%; background: linear-gradient(180deg, #7E2C15 0%, rgba(110, 38, 20, .88) 18%, rgba(84, 29, 18, .6) 42%, rgba(58, 22, 16, .26) 72%, rgba(58, 22, 16, 0) 100%); }
+.embers .bed::after { bottom: 0; height: 36%; background: linear-gradient(0deg, #7E2C15 0%, rgba(110, 38, 20, .88) 20%, rgba(84, 29, 18, .58) 46%, rgba(58, 22, 16, .24) 74%, rgba(58, 22, 16, 0) 100%); }
+/* The glow: three pools of light on the coals that breathe together. Each fades to nothing inside its own box, so no edge shows. */
+.embers .glow { position: absolute; left: 0; right: 0; top: calc(var(--t) + var(--c) * .08); height: calc(var(--c) * .9);
+  background: radial-gradient(closest-side, rgba(255, 138, 40, .3), rgba(255, 138, 40, 0)) 12% 60% / 44% 100% no-repeat, radial-gradient(closest-side, rgba(255, 120, 30, .26), rgba(255, 120, 30, 0)) 55% 70% / 38% 96% no-repeat, radial-gradient(closest-side, rgba(255, 150, 50, .24), rgba(255, 150, 50, 0)) 94% 55% / 40% 100% no-repeat;
+  animation: breathe 4.6s ease-in-out infinite alternate; }
+.embers canvas { position: absolute; left: 0; width: 100%; top: calc(clamp(80px, 11vw, 190px) * -1); height: calc(clamp(80px, 11vw, 190px) + var(--t) + var(--c) * .7); }
 
 /* ---------- the menu: a sticky rail of categories over photo-first cards ---------- */
 .menu { padding: 28px 0 48px; }
@@ -254,10 +276,14 @@ body.lit .hero .rise.r1 { animation-delay: 120ms; } body.lit .hero .rise.r2 { an
 .chip-hot svg, .legend .chilli svg { display: block; width: 19px; height: 19px; }
 .legend { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .legend .chilli { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(26, 20, 16, .14); }
-.one-number { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 10px 0 0; }
-.one-number a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--display); font-weight: 400; font-size: 1.5rem; letter-spacing: .02em; text-decoration: none; color: var(--red); font-variant-numeric: tabular-nums; }
-.one-number a svg { width: 22px; height: 22px; }
-.ft-tel { margin: 8px 0 0; font-weight: 700; } .ft-tel a { font-variant-numeric: tabular-nums; } .ft-tel span { font-weight: 400; color: rgba(247, 239, 227, .7); }
+/* The one phone number in large type (home branches, Branches page): the handset in a red disc, the digits in the display face. The handset rings under a mouse. */
+.big-call { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin: 10px 0 0; font-size: 1.12rem; font-weight: 500; color: var(--muted); }
+.big-num { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.big-num i { display: grid; place-items: center; flex: none; width: clamp(46px, 5vw, 62px); height: clamp(46px, 5vw, 62px); border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--teal); }
+.big-num i svg { width: 52%; height: 52%; transform-origin: 50% 60%; }
+.big-num b { font: 400 clamp(2.5rem, 1.5rem + 4.4vw, 4.6rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.big-num:active { opacity: .6; }
+@media (hover: hover) and (pointer: fine) { .big-num:hover i svg { animation: ringing 1s ease-in-out infinite; } }
 .card-b { display: flex; flex-direction: column; gap: 6px; padding: 12px; flex: 1; }
 .card h3 { font: 700 1rem/1.25 var(--text); margin: 0; }
 .card .d { font-size: .84rem; line-height: 1.4; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -329,6 +355,10 @@ html[dir="rtl"] .belt.on .plate { direction: rtl; }
 .melt.heat-up { height: clamp(190px, 25vw, 340px); background: linear-gradient(180deg, #FFFCF4 0%, #FEF3CF 10%, #FBE08A 21%, #F7C23A 32%, #F39A25 43%, #E3631F 54%, #B9341B 65%, #7A1D17 76%, #3F1612 88%, #1A1410 100%); }
 /* the dark into yellow: the coals light, deep red, ember, then the yellow */
 .melt.heat-down { height: clamp(170px, 22vw, 300px); background: linear-gradient(180deg, #1A1410 0%, #3F1612 12%, #7A1D17 24%, #B9341B 36%, #E3631F 48%, #F39A25 61%, #F6B41F 74%, #F5C11A 87%, #F5C518 100%); }
+/* Out of the dark scene and back to the page in one piece: char, red, orange, yellow, warm white. */
+.melt.heat-out { height: clamp(180px, 21vw, 300px); background: linear-gradient(180deg, #1A1410 0%, #3F1612 9%, #7A1D17 19%, #B9341B 29%, #E3631F 40%, #F39A25 51%, #F7BE3A 62%, #FADB7E 73%, #FDEDBE 84%, #FFF8E6 93%, #FFFCF4 100%); }
+/* From a yellow page down into the footer. */
+.melt.yellow-foot { height: clamp(150px, 19vw, 270px); background: linear-gradient(180deg, #F5C518 0%, #F6B41F 13%, #F39A25 27%, #E3631F 41%, #B9341B 56%, #7A1D17 71%, #3F1612 86%, #1A1410 100%); }
 .melt.to-foot { margin-top: 12px; }
 .melt.wide-only { display: none; }
 @media (min-width: 900px) { .melt.wide-only { display: block; } .melt.phone-only { display: none; } }
@@ -444,75 +474,51 @@ html[dir="rtl"] .coal .lit { transform-origin: 100% 50%; }
 .band::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(90px, 14vw, 180px); background: linear-gradient(0deg, var(--char) 0%, rgba(26, 20, 16, .6) 45%, rgba(26, 20, 16, 0) 100%); z-index: 0; pointer-events: none; }
 .foot { position: relative; }
 
-/* ---------- from the kitchen: the restaurant's own reels on the brand yellow, as a deck. The page stops on a reel while it plays, then a line about Al Mankal comes in beside it;
-   scroll on and the reel flies off to show the next. site.js adds .scene where the page can pin and motion is welcome; everywhere the arrows and a sideways swipe turn the deck too. ---------- */
-.reels-sec { background: var(--yellow); padding: 6px 0 30px; }
-.reels-grid { display: grid; grid-template-areas: 'title' 'view' 'says' 'nav'; gap: 12px; justify-items: center; text-align: center; }
-.reels-text { display: contents; }
-.reels-sec .title { grid-area: title; font-size: clamp(1.6rem, 1.25rem + 1.7vw, 2.5rem); }
-.reels-view { grid-area: view; min-width: 0; min-height: 0; width: 100%; display: grid; place-items: center; padding: 8px 0 14px; }
-.reels { --sx: 1; position: relative; width: min(56vw, 236px); aspect-ratio: 9 / 16; touch-action: pan-y; }
-html[dir="rtl"] .reels { --sx: -1; }
-.reel { position: absolute; inset: 0; margin: 0; border-radius: 22px; overflow: hidden; background: var(--char) center / cover no-repeat; box-shadow: 0 14px 30px rgba(36, 27, 21, .26);
-  transform: translate3d(calc(var(--d, 0) * 14px * var(--sx)), calc(var(--d, 0) * 9px), 0) rotate(calc(var(--d, 0) * 2.4deg * var(--sx))) scale(calc(1 - var(--d, 0) * .05));
-  opacity: calc(1 - var(--d, 0) * .3); z-index: calc(10 - var(--d, 0)); transition: transform 560ms var(--ease-out), opacity 420ms var(--ease-out); }
-.reel.gone { transform: translate3d(calc(-128% * var(--sx)), -5%, 0) rotate(calc(-13deg * var(--sx))); opacity: 0; pointer-events: none; }
-.reel video { width: 100%; height: 100%; object-fit: cover; }
-.reel-play, .reel-sound { position: absolute; border: 0; background: rgba(26, 20, 16, .55); color: #fff; display: grid; place-items: center; cursor: pointer; transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
-.reel-sound { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+/* ---------- the moving strips (assets/js/strip.js): Al Mankal's Instagram feed on the home page and "Inside Al Mankal" on the Branches page. A strip is one row of tiles
+   of the same height (--th) that runs from edge to edge of the window. The script moves it; without the script, or with Reduce Motion on, it is a plain row that scrolls sideways.
+   The row is always laid out left to right, in both languages; in Arabic the script moves it the other way. ---------- */
+.strip { --th: clamp(290px, 30vw, 420px); position: relative; direction: ltr; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; padding: 4px 0; outline-offset: -5px; }
+.strip::-webkit-scrollbar { display: none; }
+.strip-row { display: flex; gap: 14px; width: max-content; direction: ltr; padding: 0 var(--gutter); }
+.strip.on { overflow: hidden; overflow: clip; touch-action: pan-y; cursor: grab; scroll-snap-type: none; }
+.strip.on .strip-row { padding: 0; }
+.strip.on.drag { cursor: grabbing; }
+.tile { position: relative; display: block; flex: none; height: var(--th); margin: 0; border-radius: 18px; overflow: hidden; background: var(--sand) center / cover no-repeat; scroll-snap-align: center; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.tile.post { width: calc(var(--th) * .8); }
+.tile.reel { width: calc(var(--th) * .5625); background-color: var(--char); }
+.tile.pic { width: calc(var(--th) * var(--ar, 1)); }
+.tile picture { display: block; height: 100%; }
+.tile img, .tile video { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; -webkit-user-select: none; user-select: none; }
+.tile img { transition: transform 500ms var(--ease-out); }
+.tile.post:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .strip:not(.drag) .tile:hover img { transform: scale(1.045); } }
+.reel-play, .reel-sound { position: absolute; border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
 .reel-play { inset: 0; width: 100%; height: 100%; background: transparent; }
 .reel-play svg { width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: rgba(26, 20, 16, .55); transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
-.reel.playing .reel-play svg, .reel:not(.on) .reel-play svg { opacity: 0; transform: scale(.85); }
-.reel-sound { top: 10px; inset-inline-end: 10px; width: 44px; height: 44px; border-radius: 50%; }
-.reel:not(.on) .reel-sound { opacity: 0; pointer-events: none; }
+.tile.reel.playing .reel-play svg { opacity: 0; transform: scale(.85); }
+.reel-sound { bottom: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; background: rgba(26, 20, 16, .6); }
+.reel-sound:active { transform: scale(.92); }
 .reel-sound svg { width: 18px; height: 18px; }
-.reel-sound .on { display: none; } .reel.sound .reel-sound .on { display: block; } .reel.sound .reel-sound .off { display: none; }
-/* What the reel says about the business: a big line and a small one. They come in a beat after the reel has taken the stage. */
-.reel-says { grid-area: says; min-height: 5.4em; max-width: 30ch; }
-.reel-says b { display: block; font: 400 clamp(2rem, 1.3rem + 3.3vw, 4.4rem)/1.02 var(--display); text-transform: uppercase; letter-spacing: .01em; color: var(--ink); text-wrap: balance; }
-html[lang="ar"] .reel-says b { text-transform: none; letter-spacing: 0; line-height: 1.2; }
-.reel-says span { display: block; margin-top: 8px; font-size: 1.08rem; line-height: 1.45; color: #3D2F10; }
-.reel-says b, .reel-says span { opacity: 0; transform: translateY(14px); transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
-.reel-says.told b, .reel-says.told span { opacity: 1; transform: none; transition: opacity 420ms var(--ease-out), transform 560ms var(--ease-out); }
-.reel-says.told span { transition-delay: 90ms; }
-.reels-nav { grid-area: nav; display: flex; align-items: center; justify-content: center; gap: 12px; }
-.reels-nav .x { background: rgba(255, 255, 255, .6); flex: none; width: 48px; height: 48px; touch-action: manipulation; }
-.reels-nav .x[aria-disabled="true"] { opacity: .35; cursor: default; }
-html[dir="rtl"] .reels-nav .x svg { transform: scaleX(-1); }
-.reel-now { margin: 0; min-width: 9.5em; text-align: center; line-height: 1.25; }
-.reel-now b { display: block; font-weight: 700; }
-.reel-now span { font-size: .86rem; color: #3D2F10; font-variant-numeric: tabular-nums; }
-.follow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-top: 20px; }
-.follow-h { margin: 0; font-weight: 700; }
-.follow .socials { justify-content: center; }
+.reel-sound .on { display: none; } .tile.reel.sound .reel-sound .on { display: block; } .tile.reel.sound .reel-sound .off { display: none; }
+.strip-toggle { flex: none; width: 48px; height: 48px; touch-action: manipulation; background: rgba(36, 27, 21, .08); color: var(--ink); }
+.strip-toggle .play, .strip-toggle[aria-pressed="true"] .pause { display: none; }
+.strip-toggle[aria-pressed="true"] .play { display: block; }
+
+/* The feed on the home page: the title, Al Mankal's handle, then the strip. It sits on the page's own warm white, between the charcoal scene and the branches. */
+.feed { padding: 10px 0 8px; }
+.feed-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.feed-at { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 0; font-size: 1.12rem; color: var(--muted); }
+.feed-at a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--red); font-weight: 700; text-decoration: none; }
+.feed-at a svg { width: 24px; height: 24px; flex: none; }
+.feed-at a b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .feed-at a:hover b { text-decoration-color: var(--yellow); } .strip-toggle:hover { background: rgba(36, 27, 21, .14); } }
+
 /* Social links: only the accounts in BUSINESS (content.js) are drawn. */
 .socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .soc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform 160ms var(--ease-out), background-color 180ms var(--ease); }
 .soc svg { width: 20px; height: 20px; flex: none; }
 .soc:active { transform: scale(.97); }
-.foot .socials { margin-top: 12px; }
-.foot .soc { padding: 0; background: rgba(247, 239, 227, .12); }
-@media (hover: hover) and (pointer: fine) { .soc:hover { background: #000; } .foot .soc:hover { background: rgba(247, 239, 227, .22); } .reels-nav .x:not([aria-disabled="true"]):hover { background: rgba(255, 255, 255, .88); } }
-/* The pinned scene: the track is the scroll length (one screen plus a stop per reel) and the stage sticks under the header. */
-.reels-sec.scene .reels-track { height: calc(100svh - var(--head) + var(--n, 5) * 40svh); }
-.reels-sec.scene .reels-stage { position: sticky; top: var(--head); height: calc(100svh - var(--head)); display: grid; }
-.reels-sec.scene .reels-grid { height: 100%; grid-template-rows: auto minmax(0, 1fr) auto auto; padding-top: 6px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-.reels-sec.scene .reels-view { height: 100%; padding: 6px 0 12px; }
-.reels-sec.scene .reels { height: 100%; width: auto; max-height: 440px; }
-@media (min-width: 900px) {
-  .reels-sec { padding: 10px 0 38px; }
-  .reels-grid { grid-template-columns: minmax(0, 560px) auto; grid-template-areas: 'text view'; justify-content: center; align-items: center; justify-items: start; text-align: start; column-gap: clamp(48px, 8vw, 130px); }
-  .reels-text { display: flex; flex-direction: column; gap: 20px; grid-area: text; }
-  /* The deck's column: room on the far side for the cards fanned out behind the top one. */
-  .reels-view { width: auto; padding: 18px 0 26px; padding-inline: 24px 64px; }
-  .reels-sec.scene .reels-view { padding-inline: 24px 64px; }
-  .reels { width: 300px; }
-  .reel-says { min-height: 9.2em; max-width: none; }
-  .reels-nav { justify-content: flex-start; }
-  .reels-sec.scene .reels-grid { grid-template-rows: none; padding-block: 16px; }
-  /* The deck's size is written out from the screen (stage, less the paddings around it), so its column knows how wide it is and the pair sits centred. */
-  .reels-sec.scene .reels { --rh: min(100svh - var(--head) - 74px, 580px); height: var(--rh); width: calc(var(--rh) * .5625); max-height: none; }
-}
+@media (hover: hover) and (pointer: fine) { .soc:hover { background: #000; } }
 
 /* ---------- branches: cards with hours and an open-now light ---------- */
 .branches { padding: 56px 0; }
@@ -586,22 +592,53 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
 @media (min-width: 900px) { .totop { bottom: 24px; inset-inline-end: 24px; } }
 
 /* Branches page: each branch is a spread with its map. */
-.spread { display: grid; gap: 18px; background: var(--paper); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); margin-bottom: 20px; border-top: 5px solid var(--yellow); }
-.spread .info { padding: 22px 20px 20px; display: grid; gap: 8px; align-content: start; }
-.spread h2 { font-size: clamp(2rem, 1.6rem + 2vw, 3rem); }
-.spread .facts { display: flex; flex-wrap: wrap; gap: 6px; }
-.spread .fact { font-size: .8rem; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--sand); }
-.spread .map { position: relative; min-height: 260px; background: var(--sand); }
-.spread .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-@media (min-width: 800px) { .spread { grid-template-columns: 1fr 1.1fr; gap: 0; } .spread .info { padding: 28px; } .spread .map { min-height: 340px; } }
-/* Photo tiles that grow on hover. */
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 28px; }
-.tiles figure { margin: 0; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--sand); }
-.tiles picture { display: block; height: 100%; }
-.tiles .food img { animation: drift 14s ease-in-out infinite alternate; }
-.tiles img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }
-@media (hover: hover) and (pointer: fine) { .tiles figure:hover img { transform: scale(1.06); } }
-.tiles figcaption { grid-column: 1 / -1; }
+/* The Branches page: one screen on the brand yellow. The title and the one number on top; under them the two branches beside one map; along the foot of the screen
+   the restaurant's photos move by themselves. The branch that is on the map is the dark row: it and the map's frame are the same ink, so they read as one piece. */
+.find { --ith: clamp(190px, 26vw, 250px); background: var(--yellow); padding: 18px 0 clamp(26px, 4vw, 44px); }
+.find-head { display: grid; gap: 6px; }
+.find-head h1 { font-size: clamp(2.2rem, 1.2rem + 4.4vw, 4.4rem); }
+.find .big-call { margin: 0; color: #3D2F10; }
+.find-body { display: grid; gap: 14px; margin-top: 16px; }
+.find-list { display: grid; gap: 10px; }
+.place { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; border: 3px solid rgba(36, 27, 21, .3); cursor: pointer; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease); }
+.place.on { background: var(--ink); border-color: var(--ink); color: #FFF6E2; cursor: default; }
+.place-what { display: grid; gap: 4px; min-width: 0; }
+.place h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); line-height: 1; }
+.place-pick { all: unset; cursor: pointer; display: inline-block; }
+.place.on .place-pick { cursor: default; color: var(--yellow); }
+.place-pick:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+.place .addr { margin: 0; font-size: clamp(1.12rem, 1rem + .5vw, 1.4rem); font-weight: 500; }
+.place .hours { font-size: 1rem; margin: 2px 0 0; }
+.place .hours.tbc { color: #3D2F10; }
+.place .hours.tbc i { border-color: #3D2F10; }
+.place.on .hours.tbc { color: rgba(255, 246, 226, .8); }
+.place.on .hours.tbc i { border-color: rgba(255, 246, 226, .8); }
+/* Directions: a red disc with the turn arrow and the word under it, one for each branch. It opens the route to that branch in Google Maps. */
+.go { display: grid; justify-items: center; gap: 6px; min-width: 88px; padding: 2px 0; text-decoration: none; color: inherit; font-weight: 700; font-size: .95rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.go i { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--teal); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.go i svg { width: 26px; height: 26px; }
+.go:active i { transform: translateY(3px); box-shadow: 0 1px 0 var(--teal); }
+.go:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 14px; }
+html[dir="rtl"] .go svg, html[dir="rtl"] .ft-br .btn svg, html[dir="rtl"] .br .btn svg { transform: scaleX(-1); }
+.find-map { position: relative; min-height: clamp(230px, 36svh, 330px); border-radius: 22px; overflow: hidden; background: var(--sand); border: 3px solid var(--ink); }
+.find-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.find-map iframe[hidden] { display: none; }
+.find-inside { margin-top: 22px; }
+.inside-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.inside-head h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); }
+.find .strip { --th: var(--ith); }
+@media (hover: hover) and (pointer: fine) { .place:not(.on):hover { border-color: var(--ink); } .go:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--teal); } }
+@media (min-width: 1000px) {
+  .find { --ith: clamp(170px, 23svh, 240px); padding-top: 24px; }
+  .find-head { grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
+  .find .big-call { flex-direction: column; align-items: flex-end; gap: 2px; }
+  /* The branches and the map take what is left of the screen after the header, the title row and the photo strip, so the whole page is one screen on a laptop. */
+  .find-body { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; margin-top: 18px; min-height: clamp(280px, calc(100svh - var(--head) - 24px - 7rem - 18px - 22px - 3.2rem - var(--ith) - 30px), 520px); }
+  .find-list { grid-auto-rows: 1fr; }
+  .place { padding: 12px 24px; }
+  .find-map { min-height: 0; }
+}
+}
 
 /* Franchise page */
 .why { display: grid; gap: 14px; margin-top: 22px; }
@@ -621,17 +658,43 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
 .lost h1 { font-size: clamp(2.2rem, 1.6rem + 3vw, 4rem); margin-bottom: 18px; }
 
 /* ---------- footer ---------- */
-.foot { background: var(--char); color: rgba(247, 239, 227, .85); padding: 44px 0 120px; font-size: .92rem; }
-.foot-grid { display: grid; gap: 24px; }
-@media (min-width: 700px) { .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; } }
-.foot h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.3rem; margin: 0 0 8px; color: #fff; letter-spacing: .02em; }
-html[lang="ar"] .foot h2 { text-transform: none; }
-.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+/* The foot of every page, on the char the heat ramp ends in: the sign again (logo and name), the one number large in the brand yellow with a red handset,
+   both branches with a yellow Directions button, and Al Mankal's accounts as yellow buttons. Nothing here is small grey text. */
+.foot { background: var(--char); color: rgba(247, 239, 227, .86); padding: 28px 0 120px; font-size: 1rem; }
 .foot a { color: #fff; }
-.foot li a, .ft-tel a { display: inline-block; padding: 11px 0; }
-.foot .brand { margin: 0 0 10px; color: #fff; }
-.foot .brand small { color: rgba(247, 239, 227, .7); }
-.foot-bottom { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(247, 239, 227, .14); font-size: .84rem; }
+.foot-top { display: grid; gap: 22px; align-items: center; }
+.foot .brand { margin: 0; color: #fff; gap: 16px; }
+.foot .brand img { width: 76px; height: 76px; box-shadow: none; }
+.foot .brand b { font-size: 2.1rem; }
+.foot .brand small { color: rgba(247, 239, 227, .72); font-size: .86rem; margin-top: 5px; }
+html[lang="ar"] .foot .brand b { font-size: 2.2rem; }
+.ft-call { margin: 0; display: grid; gap: 4px; justify-items: start; }
+.ft-call > span { font-size: 1rem; color: rgba(247, 239, 227, .72); }
+.ft-num { display: inline-flex; align-items: center; gap: .3em; min-height: 56px; color: var(--yellow) !important; text-decoration: none; font: 400 clamp(2.5rem, 1.5rem + 4.4vw, 4.4rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+.ft-num b { font-weight: 400; }
+.ft-num i { display: grid; place-items: center; width: .88em; height: .88em; border-radius: 50%; background: var(--red); color: #fff; flex: none; }
+.ft-num svg { width: 52%; height: 52%; transform-origin: 50% 50%; }
+.ft-num:active { opacity: .7; }
+.foot-grid { display: grid; gap: 28px; margin-top: 30px; padding-top: 30px; border-top: 1px solid rgba(247, 239, 227, .14); }
+.foot h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 1.8rem; line-height: 1; margin: 0 0 8px; color: #fff; letter-spacing: .02em; }
+html[lang="ar"] .foot h2 { text-transform: none; letter-spacing: 0; font-size: 1.9rem; }
+.ft-br p { margin: 0 0 14px; font-size: 1.1rem; }
+.foot .btn-yellow { color: var(--ink); }
+.ft-follow h2 { margin-bottom: 14px; }
+.foot .socials { gap: 10px; }
+.foot .soc { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #A47F06; }
+.foot .soc:active { box-shadow: 0 1px 0 #A47F06; transform: scale(.97) translateY(2px); }
+@media (min-width: 720px) {
+  .foot { padding-top: 36px; }
+  .foot-top { grid-template-columns: 1fr auto; }
+  .ft-call { justify-items: end; text-align: end; }
+  .foot-grid { grid-template-columns: 1fr 1fr 1.2fr; gap: 36px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ft-num:hover svg { animation: ringing 1s ease-in-out infinite; }
+  .foot .soc:hover { background: #FFD43B; box-shadow: 0 6px 0 #A47F06; }
+}
+.foot-bottom { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; margin-top: 34px; padding-top: 18px; border-top: 1px solid rgba(247, 239, 227, .14); font-size: .9rem; }
 .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(245, 197, 24, .16); color: var(--yellow); font-size: .8rem; }
 @media (min-width: 900px) { .foot { padding-bottom: 40px; } }
 
@@ -670,15 +733,14 @@ body.modal-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .sparks i { animation: none !important; }
-  .tiles .food img, .fire .glow, .coal .tip::after, .fire.lit h2 .w::after, .fire-film.flash .flare, .embers .glow, [data-call] svg { animation: none !important; }
+  .fire .glow, .coal .tip::after, .fire.lit h2 .w::after, .fire-film.flash .flare, .embers .glow, [data-call] svg, .ft-num svg, .big-num i svg { animation: none !important; }
   .fire.lit h2 .w::after { opacity: .38; }
-  .fire h2 .w, .fire-film video, .fire-back i, .truth, .truth b, .truth span, .coal .lit, .coal .tip, .reel, .reel-says b, .reel-says span, .soc, .btn svg { transition-duration: 1ms; transition-delay: 0ms; }
+  .fire h2 .w, .fire-film video, .fire-back i, .truth, .truth b, .truth span, .coal .lit, .coal .tip, .soc, .btn svg, .tile img, .place { transition-duration: 1ms; transition-delay: 0ms; }
   .hero h1 .lit i::before { animation: none !important; opacity: .7; }
-  body.lit .coalbar .trough .hot, .coalbar .trough .hot { animation: none; clip-path: none; }
   .hours.open i::after { animation: none; }
   body.lit .hero .mankal, body.lit .hero .rise, body.lit .page-hero .photo img { animation-duration: 1ms; animation-delay: 0ms; }
   .grid.swap .card { animation: none; }
-  .ap, .bar, .card-ph img, .band-media img, .tiles img, .brand img { transition-duration: 1ms; transition-delay: 0ms; }
+  .ap, .bar, .card-ph img, .band-media img, .brand img { transition-duration: 1ms; transition-delay: 0ms; }
   .btn, .tab, .sheet-panel, .sheet-back, .card, .lang { transition-duration: 0ms; }
 }
 
