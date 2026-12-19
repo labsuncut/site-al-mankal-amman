@@ -128,7 +128,11 @@ const REELS = [
   { file: 'reel-2', sec: 20, en: 'Out the door', ar: 'من المطعم' },
   { file: 'reel-3', sec: 22, en: 'A full tray', ar: 'صينية كاملة' },
   { file: 'reel-4', sec: 25, en: 'The dining room', ar: 'صالة المطعم' },
-  { file: 'reel-5', sec: 30, en: 'On air', ar: 'على الهوا' }
+  { file: 'reel-5', sec: 30, en: 'On air', ar: 'على الهوا' },
+  // Reels 6 to 8: sent by a founder on 19 December 2026 (Instagram reels DhDxNXDxhYY, DgXrxSuxYPg, DH008SJMapP). DRAFT labels, CONFIRM with a founder.
+  { file: 'reel-6', sec: 21, en: 'Ready to take home', ar: 'جاهز للبيت' },
+  { file: 'reel-7', sec: 12, en: 'The table fills up', ar: 'السفرة تكمل' },
+  { file: 'reel-8', sec: 24, en: 'The way in', ar: 'المدخل' }
 ];
 
 // The feed: Al Mankal's own Instagram posts and reels, in the order of the moving strip on the home page (a founder's note, 19 December 2026).
@@ -139,7 +143,14 @@ const FEED = [
   { img: 'ig-01', code: 'DU8rQCaiBow' }, { reel: 'reel-1' }, { img: 'ig-02', code: 'DQzBLzHiMvS' }, { img: 'ig-03', code: 'DaXcKh-O-Rb' },
   { reel: 'reel-2' }, { img: 'ig-04', code: 'DdQ76Tzxovx' }, { img: 'ig-05', code: 'DVlBc9dCIu4' }, { reel: 'reel-3' },
   { img: 'ig-06', code: 'DRKpwe6iAQn' }, { img: 'ig-07', code: 'DZm7xM_oPQN' }, { reel: 'reel-4' }, { img: 'ig-08', code: 'DcdTXxOR0Vu' },
-  { img: 'ig-09', code: 'DV_N9u1iDQ6' }, { reel: 'reel-5' }, { img: 'ig-10', code: 'DbdL2qMIQ4Y' }, { img: 'ig-11', code: 'DQjJJmCiLkR' }, { img: 'ig-12', code: 'De1OK8WR32Y' }
+  { img: 'ig-09', code: 'DV_N9u1iDQ6' }, { reel: 'reel-5' }, { img: 'ig-10', code: 'DbdL2qMIQ4Y' }, { img: 'ig-11', code: 'DQjJJmCiLkR' }, { img: 'ig-12', code: 'De1OK8WR32Y' },
+  // ig-13 to ig-31 and reels 6 to 8: a founder's second batch, 19 December 2026, newest post first.
+  { img: 'ig-13', code: 'DhIKwFDo65x' }, { img: 'ig-14', code: 'DhA-H8sRnh4' }, { reel: 'reel-6' }, { img: 'ig-15', code: 'Dg8JoZPRoCe' },
+  { img: 'ig-16', code: 'Dg2-f58xuaV' }, { img: 'ig-17', code: 'DgzvpLbxQ4e' }, { img: 'ig-18', code: 'DgaMzQcRydE' }, { reel: 'reel-7' },
+  { img: 'ig-19', code: 'DgQANRlRDOr' }, { img: 'ig-20', code: 'DgKiSAVxC0s' }, { img: 'ig-21', code: 'DfMyQ55ROCy' }, { img: 'ig-22', code: 'DfHXa7oRomM' },
+  { img: 'ig-23', code: 'DejEi5aRKBo' }, { img: 'ig-24', code: 'Degne0MxutS' }, { reel: 'reel-8' }, { img: 'ig-25', code: 'DeYp4pQRGca' },
+  { img: 'ig-26', code: 'DeYpvcux2ZI' }, { img: 'ig-27', code: 'DeYpFWfxbVI' }, { img: 'ig-28', code: 'Dd_TyhiR0E4' }, { img: 'ig-29', code: 'Dd6L_mdRvfS' },
+  { img: 'ig-30', code: 'DdrdIBYx4mR' }, { img: 'ig-31', code: 'DcvW73JR-Ut' }
 ];
 
 // Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
@@ -211,6 +222,9 @@ const TEXT = {
     br_gardens: 'Gardens', br_gardens_addr: 'Wasfi Al Tal Street',
     br_sweifieh: 'Sweifieh', br_sweifieh_addr: 'Ali Al Sarayreh Street',
     br_dir: 'Directions', br_all: 'All branch details', br_inside: 'Inside Al Mankal',
+    // The branch tour (Branches page): Al Mankal's own two walk-through films. DRAFT words; CONFIRM which film is which branch, then name them.
+    br_tour: 'Take the tour', br_tour_lead: 'Walk through Al Mankal before you come: the door, the hall, the tables.', br_tour_aria: 'Tours of the two branches',
+    tour_1: 'Two floors and a spiral stair', tour_2: 'One long, bright hall', tour_play: 'Play the tour',
     hours_tbc: 'Opening hours: to confirm', open_now: 'Open now · until {t}', closed_now: 'Closed now · opens {t}',
 
     st_eyebrow: 'The story', st_title: 'Grilling for Amman',
@@ -331,6 +345,8 @@ const TEXT = {
     br_gardens: 'الجاردنز', br_gardens_addr: 'شارع وصفي التل',
     br_sweifieh: 'الصويفية', br_sweifieh_addr: 'شارع علي الصرايرة',
     br_dir: 'الاتجاهات', br_all: 'تفاصيل الفروع', br_inside: 'جوّا المنقل',
+    br_tour: 'خذ جولة', br_tour_lead: 'تجوّل بالمنقل قبل ما تيجي: الباب، الصالة، والطاولات.', br_tour_aria: 'جولة بالفرعين',
+    tour_1: 'طابقين ودرج حلزوني', tour_2: 'صالة وحدة طويلة ومنوّرة', tour_play: 'شغّل الجولة',
     hours_tbc: 'مواعيد الدوام: قيد التأكيد', open_now: 'مفتوح هلأ · لحد {t}', closed_now: 'مسكّر هلأ · بيفتح {t}',
 
     st_eyebrow: 'القصة', st_title: 'نشوي لأهل عمّان',

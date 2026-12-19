@@ -22,6 +22,8 @@ mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 const TEL = 'tel:+96265540555';
 const DISHES = 73;
+// The feed's tiles, counted from FEED in content.js, so adding posts or reels never needs this file changed.
+const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/const FEED = \[([\s\S]*?)\n\];/) || ['', ''])[1].match(/\{ (img|reel):/g).length;
 
 (async () => {
   const server = createServer((req, res) => {
@@ -194,7 +196,7 @@ const DISHES = 73;
             await page.locator('#counter .thumb').nth(3).click(); await page.waitForTimeout(450);
             const c1 = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim(), pressed: document.querySelectorAll('#counter .thumb')[3].getAttribute('aria-pressed') }));
             if (!c1.cap || c1.cap === c0.cap || !/\d/.test(c1.price) || c1.pressed !== 'true') bad(`signature counter does not choose ${JSON.stringify(c1)}`);
-            await strip('#feed', 17);
+            await strip('#feed', FEED_N);
             await places('#screen .shot.on iframe');
           } else {
             // On a phone the signature dishes are a small row; a press opens one large with its name and price.
@@ -206,7 +208,7 @@ const DISHES = 73;
             await page.screenshot({ path: join(out, `t2-dish-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++;
             await page.keyboard.press('Escape'); await page.waitForTimeout(450);
             if (!(await shut('#shot-sheet'))) bad('large dish did not close');
-            await strip('#feed', 17);
+            await strip('#feed', FEED_N);
             await places('');
           }
         }
@@ -256,7 +258,7 @@ const DISHES = 73;
           // Every line of the contents goes to its section of the menu page and says how many dishes it holds.
           const wall = await page.evaluate(() => Array.from(document.querySelectorAll('#wall a')).map((a) => [a.getAttribute('href'), (a.querySelector('small') || { textContent: '' }).textContent.trim()]));
           if (!wall.every((w) => /^menu\.html#[\w-]+$/.test(w[0]) && /[\d\u0660-\u0669]/.test(w[1]))) bad(`menu contents ${JSON.stringify(wall)}`);
-          await strip('#feed', 17);
+          await strip('#feed', FEED_N);
           await places('#map iframe');
           if (!phone) {
             // The list down the side: seven names and the socials, and the chapter being read is marked.

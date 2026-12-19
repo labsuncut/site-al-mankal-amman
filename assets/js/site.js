@@ -237,6 +237,22 @@
   stripUp($('#feed'), 'feed', 34);
   stripUp($('#inside'), 'inside', 26);
 
+  // ---------- the tour (Branches page): Al Mankal's two walk-through films. Each plays without sound while most of it is on screen and stops when it leaves;
+  // the buttons are the reels' own (strip.js): a tap stops or plays, the speaker turns that film's sound on, one at a time. With Reduce Motion on, or Save-Data, a film waits for a tap. ----------
+  const tour = $('.tour-films');
+  if (tour && window.Strip) {
+    Strip.reels(tour);
+    const calm = reduce || !!(navigator.connection && navigator.connection.saveData);
+    if (!calm && hasIO) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        const fig = e.target, v = fig.querySelector('video');
+        if (e.intersectionRatio >= .6) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.muted = !fig.classList.contains('sound'); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+        else if (e.intersectionRatio < .15 && !v.paused) { v.pause(); if (fig.classList.contains('sound')) { fig.classList.remove('sound'); v.muted = true; const sb = fig.querySelector('.reel-sound'); if (sb) sb.setAttribute('aria-pressed', 'false'); } }
+      }), { threshold: [0, .15, .6, 1] });
+      $$('.tour-film', tour).forEach((f) => io.observe(f));
+    }
+  }
+
   // ---------- maps: every branch has its own map (the Branches page's two cards, and the foot of every page). A map that waits (data-src) is fetched when it comes near
   // the screen, so a page never loads a map nobody scrolls to. Without this script the first map on the Branches page still loads and every Directions button works. ----------
   const lazyMaps = $$('iframe[data-src]');
@@ -433,51 +449,134 @@
     let bT = 0; addEventListener('resize', () => { clearTimeout(bT); bT = setTimeout(() => { if (innerWidth !== beltW) { renderSufra(); watch(sufraSteps); } }, 220); });
   }
 
-  // ---------- the hearth under the hero: Al Mankal's own coals breathe (the stylesheet), and a few fine sparks rise from them. One small 2D canvas (no drawn flames, no WebGL):
-  // each spark is born in the coals, rises on a slow wind, cools from white-gold to red and is gone before it reaches the yellow. It is drawn about thirty times a second, only
-  // while the band is on screen and the tab is in front; off screen the coals rest too. With Reduce Motion on there are no sparks and the glow is steady. ----------
+  // ---------- the hearth under the hero: a bed of charcoal drawn here, not a photo (Basha, 19 December 2026: "looks very out of place, make your own animated coals").
+  // Three rows of lumps, the back ones smaller and darker. Each lump is an angular piece of charcoal with a little white ash on its top and cracks that glow from inside;
+  // every lump breathes at its own pace, the gaps between them glow and the heat wanders along the bed, and a few fine sparks rise and are gone before the yellow.
+  // The lumps are drawn once (from a fixed seed, so the bed looks the same on every visit) and then only lit, about thirty times a second, only while the band is on screen
+  // and the tab is in front. With Reduce Motion on the bed is drawn once and stays still. Without the script the band keeps its gradient. ----------
   const hearth = $('#embers');
-  if (hearth && !reduce) {
+  if (hearth) {
     const cv = $('canvas', hearth), bed = $('.bed', hearth), cx = cv && cv.getContext ? cv.getContext('2d') : null;
     if (cx && bed) {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5), rnd = (a, b) => a + Math.random() * (b - a);
-      let W = 0, H = 0, top = 0, deep = 0, sparks = [], run = false, seen = !hasIO, last = 0, skip = false, wind = 0, windTo = 0;
-      const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5), TAU = 6.2832;
+      const seeded = (n) => () => { n = (n + 0x6D2B79F5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      let W = 0, H = 0, top = 0, deep = 0, lumps = [], sparks = [], run = false, seen = !hasIO, last = 0, skip = false, wind = 0, windTo = 0, t0 = 0;
+      // The bed is drawn once, pixel by pixel, as packed lumps (each pixel belongs to the nearest of a scatter of points: a cell is a lump, the seam between two cells
+      // is the fire showing through). Lumps further back are smaller. Tops are grey with ash, undersides and seams take the heat. The heat is three pictures of the same bed,
+      // each with its own idea of which lumps are hottest; they breathe out of step, so the heat wanders. Every point comes from a fixed seed: the bed is the same on each visit.
+      let base = null, heats = [], gx = 0, gy = 0, gs = 1;
+      const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+      const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        const a = hash(xi, yi), b2 = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b2 - a) * u + (c - a) * v + (a - b2 - c + d) * u * v; };
+      let job = 0;
+      function build(done) {
+        const my = ++job;
         W = Math.max(1, cv.clientWidth); H = Math.max(1, cv.clientHeight);
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        top = bed.offsetTop - cv.offsetTop; deep = bed.offsetHeight;   // where the coals begin in the canvas, and how deep they are
-      };
-      const born = () => ({ x: rnd(0, W), y: top + deep * rnd(.3, .62), vx: rnd(-4, 4), vy: -rnd(10, 30), life: 0, max: rnd(1.8, 4), s: rnd(.6, 1.7), ph: rnd(0, 6.28), sw: rnd(.5, 1.5) });
+        top = bed.offsetTop - cv.offsetTop; deep = bed.offsetHeight;
+        const R = seeded(1985), sc = Math.min(dpr, 1.25);
+        // The points: rows from the back of the bed to the front, closer together at the back.
+        const y0 = top - deep * .22, y1 = Math.min(H, top + deep * 1.12), pts = [];
+        const sizeAt = (y) => deep * (.2 + .2 * Math.max(0, Math.min(1, (y - top) / deep)));
+        for (let y = y0; y < y1 + deep * .3;) { const sz = sizeAt(y); for (let x = -sz * R(); x < W + sz; x += sz * (.7 + R() * .6)) { const k = .75 + R() * .5; pts.push({ x: x + (R() - .5) * sz * .55, y: y + (R() - .5) * sz * .5, s: sz * k, ash: .3 + R() * .7, crack: R(), sw: .55 + R() * 1.1, h: [R(), R(), R()], front: y > top + deep * .12 }); } y += sz * .72; }
+        // A grid of buckets so each pixel looks only at the points near it.
+        gs = deep * .22; gx = Math.ceil(W / gs) + 2; gy = Math.ceil((y1 - y0 + deep * .4) / gs) + 2;
+        const grid = Array.from({ length: gx * gy }, () => []);
+        pts.forEach((p) => { const i = Math.max(0, Math.min(gx - 1, Math.floor(p.x / gs) + 1)), j = Math.max(0, Math.min(gy - 1, Math.floor((p.y - y0) / gs) + 1)); grid[j * gx + i].push(p); });
+        const bw = Math.ceil(W * sc), bh = Math.ceil((y1 - y0) * sc);
+        const make = () => { const c = document.createElement('canvas'); c.width = bw; c.height = bh; return c; };
+        const bc = make(), bd = bc.getContext('2d').createImageData(bw, bh), hc = [make(), make(), make()], hd = hc.map((c) => c.getContext('2d').createImageData(bw, bh));
+        // The pixels are worked out a few rows at a time (about 8 ms of work per frame), so the page never stalls while the bed is drawn.
+        let py = 0;
+        const rows = () => {
+        if (my !== job) return;
+        const until = performance.now() + 8;
+        for (; py < bh && performance.now() < until; py++) {
+          const y = y0 + py / sc, j = Math.floor((y - y0) / gs) + 1, fadeOut = Math.max(0, Math.min(1, (y1 - y) / (deep * .12)));
+          for (let px = 0; px < bw; px++) {
+            const x = px / sc, i = Math.floor(x / gs) + 1;
+            let d1 = 1e9, d2 = 1e9, c = null;
+            for (let b2 = j - 2; b2 <= j + 2; b2++) { if (b2 < 0 || b2 >= gy) continue; for (let a2 = i - 2; a2 <= i + 2; a2++) { if (a2 < 0 || a2 >= gx) continue; const cell = grid[b2 * gx + a2];
+              for (let k = 0; k < cell.length; k++) { const p = cell[k], dx = (x - p.x), dy = (y - p.y) * 1.25, d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; c = p; } else if (d < d2) d2 = d; } } }
+            if (!c) continue;
+            const f1 = Math.sqrt(d1), e = Math.sqrt(d2) - f1, s2 = c.s, o = (py * bw + px) * 4;
+            // The top of the bed: the back row's lumps end in their own round tops against the heat above them.
+            // Every lump has a rounded top: above its middle a pixel belongs to it only near its heart. So the back of the bed ends in a row of bumps against the heat,
+            // and inside the bed the dark between two tops is a hollow where the ground shows through.
+            let alpha = fadeOut;
+            if (y < c.y) alpha *= Math.max(0, Math.min(1, (s2 * (.52 + .1 * c.ash) - f1) / 2.2));
+            if (c.y < top - deep * .02) alpha = 0;
+            if (alpha <= 0) continue;
+            const vy = (y - c.y) / s2, dome = Math.min(1, e / (s2 * .55)), seam = Math.exp(-Math.pow(e / (s2 * .06 * c.sw), 2));
+            // The body: dark charcoal, the upper faces lit grey and dusted with ash, the edges rolling into the seams.
+            const n = vnoise(x * .23, y * .23) * .6 + vnoise(x * .7, y * .7) * .4;
+            const light = Math.max(0, Math.min(1, .3 - vy * 1.3)) * Math.sqrt(dome);
+            const ash = Math.max(0, n - .45) * 2.2 * c.ash * Math.max(0, Math.min(1, .4 - vy * 1.6));
+            const k = Math.min(1, light * .6 + ash * .75), edge = .28 + .72 * Math.pow(dome, .55);
+            let r = (24 + 104 * k) * edge, g = (18 + 94 * k) * edge, bl = (15 + 88 * k) * edge;
+            r = r * (1 - seam) + 70 * seam; g = g * (1 - seam) + 18 * seam; bl = bl * (1 - seam) + 10 * seam;
+            bd.data[o] = r; bd.data[o + 1] = g; bd.data[o + 2] = bl; bd.data[o + 3] = 255 * alpha;
+            // The heat: the seams most, then the undersides, then a crack across some of the lumps.
+            const under = Math.exp(-e / (s2 * .16)) * Math.max(0, Math.min(1, vy * 1.6 + .25));
+            const cr = c.crack > .45 && dome > .25 ? Math.max(0, 1 - Math.abs(vnoise(x * .09 + c.x, y * .09 + c.y) - .5) / .035) * (c.crack - .45) * 1.8 : 0;
+            const glowBase = seam * .7 + under * .62 + cr * .55;
+            for (let v = 0; v < 3; v++) {
+              const I = Math.min(1, glowBase * (.08 + 1.05 * c.h[v] * c.h[v])) * alpha;
+              if (I < .01) continue;
+              const D = hd[v].data;
+              D[o] = Math.min(255, 200 + 55 * I); D[o + 1] = Math.min(255, 46 + 165 * Math.pow(I, 2.1)); D[o + 2] = Math.min(255, 12 + 110 * Math.pow(I, 4)); D[o + 3] = 255 * I;
+            }
+          }
+        }
+        if (py < bh) { requestAnimationFrame(rows); return; }
+        bc.getContext('2d').putImageData(bd, 0, 0); hc.forEach((c, v) => c.getContext('2d').putImageData(hd[v], 0, 0));
+        base = { c: bc, y: y0, h: y1 - y0 }; heats = hc.map((c, v) => ({ c, per: [5.3, 7.1, 6.2][v], ph: [0, 2.4, 4.1][v] }));
+        lumps = pts.filter((p) => p.front);
+        if (done) done();
+        };
+        rows();
+      }
+      function paint(t) {
+        cx.clearRect(0, 0, W, H);
+        if (!base) return;
+        cx.drawImage(base.c, 0, base.y, W, base.h);
+        // The three heats breathe out of step (never all bright, never all dark), and lighten what is under them, the way glowing coals do.
+        cx.globalCompositeOperation = 'lighter';
+        heats.forEach((h) => { cx.globalAlpha = .28 + .72 * (.5 + .5 * Math.sin(t * TAU / h.per + h.ph)); cx.drawImage(h.c, 0, base.y, W, base.h); });
+        cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
+      }
+      const born = () => ({ x: rnd(0, W), y: top + deep * rnd(.1, .45), vx: rnd(-4, 4), vy: -rnd(12, 32), life: 0, max: rnd(1.6, 3.6), s: rnd(.6, 1.6), ph: rnd(0, TAU), sw: rnd(.5, 1.5) });
       const frame = (now) => {
         if (!run) return;
-        if (!seen || document.hidden) { run = false; return; }
+        if (!seen || document.hidden) { run = false; hearth.classList.add('rest'); return; }
         requestAnimationFrame(frame);
         skip = !skip; if (skip) return;
-        const dt = Math.min(.08, (now - (last || now)) / 1000); last = now;
+        const dt = Math.min(.08, (now - (last || now)) / 1000); last = now; t0 += dt;
+        paint(t0);
         if (Math.random() < dt / 2.6) windTo = rnd(-14, 14);
         wind += (windTo - wind) * dt / 1.8;
-        let n = W / 170 * dt; while (n > 0) { if (n >= 1 || Math.random() < n) sparks.push(born()); n -= 1; }
-        cx.clearRect(0, 0, W, H);
+        let n = W / 190 * dt; while (n > 0) { if (n >= 1 || Math.random() < n) sparks.push(born()); n -= 1; }
         for (let i = sparks.length - 1; i >= 0; i--) {
           const e = sparks[i]; e.life += dt;
           if (e.life > e.max || e.y < -4) { sparks.splice(i, 1); continue; }
           const u = e.life / e.max;
           e.x += (e.vx + wind + Math.sin(now * .0012 * e.sw + e.ph) * 9) * dt; e.y += e.vy * (1 - u * .35) * dt;
-          // How far above the coals it is: 0 in the coals, 1 at the top of the canvas. Over the coals it is white-gold, in the heat it is orange, over the yellow it is a small red dot.
+          // How far above the coals it is: 0 in the coals, 1 at the top of the canvas. Over the coals it is white-gold, in the heat orange, over the yellow a small red dot.
           const h = Math.max(0, Math.min(1, (top - e.y) / top));
           const r = Math.round(255 - h * 70), g = Math.round(214 - Math.min(1, h * 1.7) * 166), b = Math.round(120 - Math.min(1, h * 2.2) * 96);
           const a = (u < .12 ? u / .12 : 1 - (u - .12) / .88) * (.78 + .22 * Math.sin(now * .011 + e.ph)) * (1 - h) * (1 - h), sz = e.s * (1 - u * .4);
           cx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
-          cx.beginPath(); cx.arc(e.x, e.y, sz, 0, 6.2832); cx.fill();
-          if (h < .3 && sz > 1.1) { cx.fillStyle = `rgba(255,150,40,${(a * .16).toFixed(3)})`; cx.beginPath(); cx.arc(e.x, e.y, sz * 3.4, 0, 6.2832); cx.fill(); }
+          cx.beginPath(); cx.arc(e.x, e.y, sz, 0, TAU); cx.fill();
         }
       };
-      const go = () => { if (run || !seen || document.hidden) return; run = true; last = 0; requestAnimationFrame(frame); };
-      size();
-      if (hasIO) new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; hearth.classList.toggle('rest', !seen); if (seen) { size(); go(); } }), { rootMargin: '80px 0px' }).observe(hearth);
+      const go = () => { if (reduce || !base || run || !seen || document.hidden) return; run = true; last = 0; hearth.classList.remove('rest'); requestAnimationFrame(frame); };
+      const tb = performance.now();
+      build(() => { paint(t0); hearth.classList.add('drawn'); hearth.dataset.coals = String(lumps.length); hearth.dataset.ms = String(Math.round(performance.now() - tb)); go(); });
+      if (hasIO) new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; if (seen) go(); }), { rootMargin: '80px 0px' }).observe(hearth);
       else go();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
-      let hT = 0; addEventListener('resize', () => { clearTimeout(hT); hT = setTimeout(size, 200); });
+      let hT = 0, hw = innerWidth; addEventListener('resize', () => { clearTimeout(hT); hT = setTimeout(() => { if (innerWidth === hw && cv.clientHeight === H) return; hw = innerWidth; build(() => paint(t0)); }, 200); });
     }
   }
 

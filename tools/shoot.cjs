@@ -3,8 +3,8 @@
 // Serves the repo on a local port, blocks every outside request (so dishes without a photo show the logo tile),
 // logs console errors and horizontal overflow, checks that no ordering control, store link or ordering word exists, walks the home page's
 // charcoal scene (four beats), watches the Instagram feed strip (it moves by itself, stops on its button, a reel plays, every post has its link), switches the language
-// on the page and looks at the table again, checks the hero title (two lines that fit), the moving plates, the hearth under the hero (its three glow layers breathe),
-// the Branches page (the one number, a card for each branch with its own map and its Directions button, the photo band: one unbroken ribbon that holds the two branch tours), the Franchising page (its film, one call to action,
+// on the page and looks at the table again, checks the hero title (two lines that fit), the moving plates, the hearth under the hero (the drawn coals are there and their heat moves),
+// the Branches page (the one number, a card for each branch with its own map and its Directions button, the photo band as one unbroken ribbon, the tour's two films), the Franchising page (its film, one call to action,
 // four figures that count up, two graphs, the three steps, the form on show), the foot of every page (a pin and a Directions button for each branch, and no map),
 // the phone tab bar, every change of ground (it is there, and no line shows at its edges) and the social links on every page, and writes full-page PNGs.
 // The enquiry form itself (mistakes, ticks, Send to Sent, a refusal, the WhatsApp route) has its own tool: tools/shoot-form.cjs.
@@ -105,12 +105,15 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           // The hero title: two lines, each on one row and inside its column; the line under it says how many years.
           const ht = await page.evaluate(() => { const h = document.querySelector('#hero-title'), box = h.parentElement.getBoundingClientRect(), ln = Array.from(h.querySelectorAll('.ln')); return { lines: ln.length, rows: ln.map((x) => x.getClientRects().length), fits: ln.every((x) => { const r = x.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1; }), still: document.querySelector('#still-on').innerText.trim() }; });
           if (ht.lines !== 2 || ht.rows.some((r) => r !== 1) || !ht.fits || !/\d|[٠-٩]/.test(ht.still)) problems.push(`${l} ${sz} index.html: hero title ${JSON.stringify(ht)}`);
-          // The hearth under the hero: the coal picture with three glow layers cut from it. Each layer has its picture and breathes at its own pace (opacity only),
-          // and the sparks have their canvas. Looked at twice, a little apart: at least one layer has changed.
-          await page.evaluate(() => document.querySelector('#embers').scrollIntoView({ block: 'center' })); await page.waitForTimeout(700);
-          const hearth = () => page.evaluate(() => { const e = document.querySelector('#embers'); return { layers: Array.from(e.querySelectorAll('.bed b')).map((x) => { const c = getComputedStyle(x); return { img: /hearth-glow-\d/.test(c.backgroundImage), an: c.animationName, run: c.animationPlayState, o: +c.opacity }; }), canvas: !!e.querySelector('canvas'), rest: e.classList.contains('rest') }; });
+          // The hearth under the hero: the bed of coals drawn by site.js (no photo). It is drawn (the canvas is shown and holds lumps), it does not rest while on screen,
+          // and looked at twice, a little apart, its heat has moved.
+          await page.evaluate(() => document.querySelector('#embers').scrollIntoView({ block: 'center' }));
+          await page.waitForFunction(() => document.querySelector('#embers').classList.contains('drawn'), null, { timeout: 8000 }).catch(() => {});
+          await page.waitForTimeout(400);
+          const hearth = () => page.evaluate(() => { const e = document.querySelector('#embers'), c = e.querySelector('canvas'); let sum = 0; if (c && c.width) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 101) sum += d[i]; }
+            return { drawn: e.classList.contains('drawn'), coals: +(e.dataset.coals || 0), shown: c ? +getComputedStyle(c).opacity : 0, rest: e.classList.contains('rest'), photo: !!e.querySelector('.bed b'), sum }; });
           const h1 = await hearth(); await page.waitForTimeout(900); const h2 = await hearth();
-          if (h1.layers.length !== 3 || !h1.canvas || h1.rest || h1.layers.some((x) => !x.img || !/^coal-/.test(x.an) || x.run !== 'running') || !h1.layers.some((x, i) => Math.abs(x.o - h2.layers[i].o) > .004)) problems.push(`${l} ${sz} index.html: the hearth ${JSON.stringify(h1)} then ${JSON.stringify(h2.layers.map((x) => x.o))}`);
+          if (!h1.drawn || h1.coals < 20 || h1.shown < .99 || h1.rest || h1.photo || h1.sum === h2.sum) problems.push(`${l} ${sz} index.html: the hearth ${JSON.stringify(h1)} then ${h2.sum}`);
           await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
         }
         if (p === 'index.html') {
