@@ -470,6 +470,54 @@
       const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
         const a = hash(xi, yi), b2 = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b2 - a) * u + (c - a) * v + (a - b2 - c + d) * u * v; };
       let job = 0, floors = [], flares = [], spark = null, tongues = [], fires = [], flames = [], heatAir = [];
+      // ---- The mankal itself: the coals lie in a steel trough. Its back wall stands behind them, its front wall hides the foot of the pile, with a row of air vents
+      // that glow with the fire inside, and a grate of rods runs across the top for the skewers. All drawn once; only the vents' glow changes from frame to frame.
+      let steel = null;
+      function mankal(R) {
+        const lay = () => { const c = document.createElement('canvas'); c.width = Math.ceil(W * dpr); c.height = Math.ceil(H * dpr); const g = c.getContext('2d'); g.scale(dpr, dpr); return [c, g]; };
+        const backTop = top - deep * .2, backBot = top + deep * .3, wallTop = top + deep * .76, wallBot = Math.min(H, top + deep * 1.12), lip = Math.max(5, deep * .045);
+        // The back wall: dark steel, lit orange from the coals below it, with its rim along the top.
+        const [bc, b] = lay();
+        let gr = b.createLinearGradient(0, backTop, 0, backBot);
+        gr.addColorStop(0, '#2E2926'); gr.addColorStop(.45, '#3A2A22'); gr.addColorStop(.8, '#7A3416'); gr.addColorStop(1, '#B0481A');
+        b.fillStyle = gr; b.fillRect(0, backTop, W, backBot - backTop);
+        gr = b.createLinearGradient(0, backTop - lip * .6, 0, backTop + lip); gr.addColorStop(0, '#9A918A'); gr.addColorStop(.35, '#5A534E'); gr.addColorStop(1, '#2A2522');
+        b.fillStyle = gr; b.fillRect(0, backTop - lip * .6, W, lip * 1.6);
+        // The grate: rods across the trough, thin at the back and heavier at the front, dark on top and lit from the fire underneath.
+        const [gc, g] = lay();
+        [.1, .34, .6].forEach((at) => {
+          const y = top + deep * at, th = Math.max(3, deep * (.018 + at * .035));
+          let rg = g.createLinearGradient(0, y - th / 2, 0, y + th / 2); rg.addColorStop(0, '#9C938C'); rg.addColorStop(.25, '#4A433E'); rg.addColorStop(.6, '#231E1B'); rg.addColorStop(1, '#D4642A');
+          g.fillStyle = rg; g.fillRect(0, y - th / 2, W, th);
+          g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y + th / 2, W, Math.max(1, th * .35));   // its shadow on the coals
+        });
+        // The front wall: a steel plate with a rolled rim, hot along its top edge, darker toward the foot, and a row of vents.
+        const [fc, f] = lay();
+        gr = f.createLinearGradient(0, wallTop, 0, wallBot);
+        gr.addColorStop(0, '#5B5550'); gr.addColorStop(.06, '#3B3531'); gr.addColorStop(.4, '#2A2522'); gr.addColorStop(1, '#171311');
+        f.fillStyle = gr; f.fillRect(0, wallTop, W, wallBot - wallTop);
+        gr = f.createLinearGradient(0, wallTop - lip, 0, wallTop + lip * .8); gr.addColorStop(0, 'rgba(255,150,60,0)'); gr.addColorStop(.45, 'rgba(255,150,60,.55)'); gr.addColorStop(.6, '#A69C94'); gr.addColorStop(1, '#3F3934');
+        f.fillStyle = gr; f.fillRect(0, wallTop - lip, W, lip * 1.8);
+        // The rolled rim along the foot of the wall.
+        gr = f.createLinearGradient(0, wallBot - lip * 1.4, 0, wallBot); gr.addColorStop(0, '#171311'); gr.addColorStop(.4, '#6E6660'); gr.addColorStop(.7, '#3A3430'); gr.addColorStop(1, '#120E0C');
+        f.fillStyle = gr; f.fillRect(0, wallBot - lip * 1.4, W, lip * 1.4);
+        // A faint brushed grain on the steel.
+        for (let i = 0, m = Math.round(W / 3); i < m; i++) { f.fillStyle = `rgba(255,255,255,${(R() * .035).toFixed(3)})`; f.fillRect(R() * W, wallTop + lip + R() * (wallBot - wallTop - lip), 8 + R() * 40, .7); }
+        // The vents: a row of long holes in the wall, each a slot into the fire.
+        const vents = [], vh = (wallBot - wallTop) * .26, vw = Math.max(18, deep * .26), gap = vw * 1.25, vy = wallTop + (wallBot - wallTop) * .4;
+        for (let x = (W % (vw + gap)) / 2 + gap / 2; x + vw < W; x += vw + gap) vents.push({ x, y: vy, w: vw, h: vh, ph: R() * TAU, per: 2.5 + R() * 3 });
+        const slot = (c2, v) => { const r = v.h / 2; c2.beginPath(); c2.moveTo(v.x + r, v.y); c2.lineTo(v.x + v.w - r, v.y); c2.arc(v.x + v.w - r, v.y + r, r, -Math.PI / 2, Math.PI / 2); c2.lineTo(v.x + r, v.y + v.h); c2.arc(v.x + r, v.y + r, r, Math.PI / 2, Math.PI * 1.5); c2.closePath(); };
+        vents.forEach((v) => {
+          slot(f, v); f.fillStyle = '#3A120A'; f.fill();
+          // the hole's lower edge catches the light, its upper edge is in shadow
+          f.save(); slot(f, v); f.clip(); f.fillStyle = 'rgba(0,0,0,.55)'; f.fillRect(v.x, v.y, v.w, v.h * .3); f.restore();
+          f.strokeStyle = 'rgba(160,150,142,.35)'; f.lineWidth = 1; f.beginPath(); f.moveTo(v.x + v.h * .4, v.y + v.h + .8); f.lineTo(v.x + v.w - v.h * .4, v.y + v.h + .8); f.stroke();
+        });
+        // The vents' fire: drawn once, then breathed in each frame.
+        const [vc, vg] = lay();
+        vents.forEach((v) => { vg.save(); slot(vg, v); vg.clip(); const vr = vg.createLinearGradient(0, v.y, 0, v.y + v.h); vr.addColorStop(0, 'rgba(170,40,16,.5)'); vr.addColorStop(.5, 'rgba(255,140,44,1)'); vr.addColorStop(1, 'rgba(255,224,150,1)'); vg.fillStyle = vr; vg.fillRect(v.x, v.y, v.w, v.h); vg.restore(); });
+        return { back: bc, grate: gc, front: fc, vent: vc, vents, wallTop };
+      }
       // The flame's colours from its root to its tip: white-gold, gold, orange, red. Each is a soft round light, stretched upward when drawn.
       const flameSprites = () => [[255, 244, 200], [255, 196, 80], [255, 128, 34], [214, 58, 18]].map(([r, g, b]) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), rg = x.createRadialGradient(32, 32, 0, 32, 32, 32);
         rg.addColorStop(0, `rgba(${r},${g},${b},1)`); rg.addColorStop(.4, `rgba(${r},${g},${b},.55)`); rg.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = rg; x.fillRect(0, 0, 64, 64); return c; });
@@ -559,6 +607,7 @@
         bc.getContext('2d').putImageData(bd, 0, 0); hc.forEach((c, v) => c.getContext('2d').putImageData(hd[v], 0, 0)); fc.forEach((c, v) => c.getContext('2d').putImageData(fd[v], 0, 0));
         base = { c: bc, y: y0, h: y1 - y0 }; heats = hc.map((c, v) => ({ c, per: [5.3, 7.1, 6.2][v], ph: [0, 2.4, 4.1][v] })); floors = fc;
         lumps = pts.filter((p) => p.front); spark = spark || glowSprite(); tongues = tongues.length ? tongues : flameSprites();
+        steel = mankal(R);
         // The fires: a few small ones along the bed (one for about every 1.7 bed-depths of width), each where a seam runs hot, burning up and down at its own pace.
         fires = []; for (let i = 0, m = Math.max(2, Math.round(W / (deep * 1.7))); i < m; i++) fires.push({ x: (i + .25 + R() * .5) * W / m, y: top + deep * (.22 + R() * .2), w: deep * (.2 + R() * .16), h: deep * (.75 + R() * .55), per: 2.6 + R() * 3.4, ph: R() * TAU, per2: 7 + R() * 8, ph2: R() * TAU, acc: 0 });
         flames = [];
@@ -566,11 +615,21 @@
         };
         rows();
       }
-      function paint(t) {
+      // The front wall and its vents, drawn over the coals and the flames (the fire is inside the mankal). The vents breathe with the fire behind them.
+      function front(t) {
+        if (!steel) return;
+        cx.drawImage(steel.front, 0, 0, W, H);
+        cx.globalCompositeOperation = 'lighter';
+        cx.globalAlpha = .55 + .35 * (.5 + .5 * Math.sin(t * TAU / 3.1)) * (.8 + .2 * Math.sin(t * 9.7));
+        cx.drawImage(steel.vent, 0, 0, W, H);
+        cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
+      }
+      function paint(t, under) {
         cx.clearRect(0, 0, W, H);
         if (!base) return;
         const by = base.y, bh2 = base.h;
         // The floor smoulders: its second, brighter version comes and goes.
+        if (steel) cx.drawImage(steel.back, 0, 0, W, H);
         cx.drawImage(floors[0], 0, by, W, bh2);
         cx.globalCompositeOperation = 'lighter';
         cx.globalAlpha = .35 + .4 * (.5 + .5 * Math.sin(t * TAU / 4.3)) * (.7 + .3 * Math.sin(t * TAU / 1.9 + 1)); cx.drawImage(floors[1], 0, by, W, bh2);
@@ -592,6 +651,8 @@
           cx.globalAlpha = Math.sin(u * Math.PI) * f.a; cx.drawImage(spark, f.x - f.r, f.y - f.r * .6, f.r * 2, f.r * 1.2);
         }
         cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
+        if (steel) cx.drawImage(steel.grate, 0, 0, W, H);
+        if (!under) front(t);
       }
       const born = () => ({ x: rnd(0, W), y: top + deep * rnd(.1, .45), vx: rnd(-4, 4), vy: -rnd(12, 32), life: 0, max: rnd(1.6, 3.6), s: rnd(.6, 1.6), ph: rnd(0, TAU), sw: rnd(.5, 1.5) });
       const frame = (now) => {
@@ -601,7 +662,7 @@
         skip = !skip; if (skip) return;
         const dt = Math.min(.08, (now - (last || now)) / 1000); last = now; t0 += dt;
         if (Math.random() < dt / 3.2) { const fx = rnd(0, W), fy = top + deep * rnd(.35, .8); flares.push({ t: t0, len: rnd(1.2, 2.2), x: fx, y: fy, r: deep * rnd(.4, .7), a: rnd(.35, .6) }); for (let k = 0, m = 4 + Math.floor(rnd(0, 6)); k < m; k++) { const sp = born(); sp.x = fx + rnd(-deep * .2, deep * .2); sp.y = fy - deep * .1; sp.vy *= 1.5; sparks.push(sp); } }
-        paint(t0);
+        paint(t0, true);
         if (Math.random() < dt / 2.6) windTo = rnd(-14, 14);
         wind += (windTo - wind) * dt / 1.8;
         // The small fires: tongues of light born in the coals that rise, lean with the air, narrow and cool from white-gold to red before they vanish.
@@ -629,6 +690,7 @@
           cx.drawImage(spark, h.x + Math.sin(now * .002 + h.ph) * r * .2 - r, hy - r * .45, r * 2, r * .9);
         }
         cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
+        front(t0);
         let n = W / 190 * dt; while (n > 0) { if (n >= 1 || Math.random() < n) sparks.push(born()); n -= 1; }
         for (let i = sparks.length - 1; i >= 0; i--) {
           const e = sparks[i]; e.life += dt;
