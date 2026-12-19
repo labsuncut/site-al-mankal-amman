@@ -19,7 +19,8 @@
   // A row marks its chosen item itself (aria-selected, aria-current, aria-pressed or .on); this only follows. The shape is drawn once per row and moved with transform:
   //   pill: two round ends and a middle that stretches between them, so the ends stay round while the width changes (three pieces, transform only);
   //   line: a short bar under a name;  box and ring: a shape the size of the item (its size is set at once, only its place travels).
-  const ON = '[aria-selected="true"], [aria-current="true"], [aria-pressed="true"], .on';
+  const ON = '[aria-selected="true"], [aria-current="true"], [aria-current="page"], [aria-pressed="true"], .on';
+  // A row can ask the shape to visit another item for a moment (the link under the mouse, the link just pressed): .glide-to wins over the chosen item.
   function glide(row, itemSel, kind, pad) {
     if (!row || row._glide) return;
     const g = d.createElement('i'); g.className = 'glider g-' + kind; g.setAttribute('aria-hidden', 'true');
@@ -29,7 +30,7 @@
     function place() {
       due = false;
       if (g.parentNode !== row) { row.appendChild(g); lastEl = null; }
-      const el = $$(itemSel, row).find((x) => x.matches(ON) && x.offsetParent !== null);
+      const items = $$(itemSel, row).filter((x) => x.offsetParent !== null), el = items.find((x) => x.classList.contains('glide-to')) || items.find((x) => x.matches(ON));
       if (!el) { g.classList.remove('is'); lastEl = null; lastKey = ''; return; }
       const x = el.offsetLeft, y = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight, key = [x, y, w, h].join(' ');
       if (el === lastEl && key === lastKey) return;
@@ -68,9 +69,40 @@
     ['#chips', '.chip', 'pill'],                // template 2: the menu page's sections
     ['#tabs', 'a', 'line', 10],                 // template 3: the menu page's sections on a phone
     ['.places', '.place', 'box'],               // the two branches on a laptop (templates 2 and 3)
-    ['#counter, #thumbs', '.thumb', 'ring']     // the six small signature plates (templates 2 and 3)
+    ['#counter, #thumbs', '.thumb', 'ring'],    // the six small signature plates (templates 2 and 3)
+    ['.head-nav', 'a', 'pill'],                 // the top bar's pages (laptops): the pill rests on this page and glides to the link under the mouse (Basha, 19 Dec: "tab pill glides")
+    ['.bar', 'a, button', 'pill']               // the phone's bottom bar: the pill rests on this page and glides to the one tapped
   ];
   GLIDES.forEach(([rows, item, kind, pad]) => $$(rows).forEach((row) => glide(row, item, kind, pad || 0)));
+
+  // The top bar's pages follow the mouse: the pill visits the link under it (dark, the brand's ink) and goes home to this page's link when the mouse leaves the row.
+  $$('.head-nav').forEach((row) => {
+    const to = (a) => { $$('.glide-to', row).forEach((x) => { if (x !== a) x.classList.remove('glide-to'); }); if (a) a.classList.add('glide-to'); row.classList.toggle('roam', !!a && !a.matches('[aria-current="page"]')); };
+    row.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const a = e.target.closest('a'); if (a && row.contains(a)) to(a); });
+    row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !row.classList.contains('going')) to(null); });
+  });
+
+  // ---------- 1b. a press you can see, then the page ----------
+  // Basha, 19 December 2026: "when clicking on a button make it look like it's being clicked, it just takes me to the page". A link to another page of this site is
+  // pressed first: it sinks (.pressing), the pill of its row glides to it, and the next page opens a fifth of a second later and fades in (a view transition, where the
+  // browser has them). A new tab, a link with a key held, a link to another site or to a place on this same page goes at once. With Reduce Motion on there is no wait.
+  // Safari on a phone only shows :active (the press of every button) when the page listens for touches, so it listens.
+  d.addEventListener('touchstart', () => {}, { passive: true });
+  d.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;   // a place on this page: the page's own scroll handles it
+    if (reduce) return;
+    e.preventDefault();
+    a.classList.add('pressing');
+    const row = a.closest('.gl'); if (row) { row.classList.add('going'); $$('.glide-to', row).forEach((x) => x.classList.remove('glide-to')); a.classList.add('glide-to'); }
+    setTimeout(() => { location.href = url.href; }, 190);
+  });
+  // Back from the next page (the browser kept this one): nothing stays pressed.
+  addEventListener('pageshow', (e) => { if (!e.persisted) return; $$('.pressing, .glide-to').forEach((x) => x.classList.remove('pressing', 'glide-to')); $$('.going, .roam').forEach((x) => x.classList.remove('going', 'roam')); });
 
   // ---------- 2. pictures sweep in ----------
   // A picture that is already there (the browser kept it) shows at once, with no sweep and no fade. Only a picture still on its way after a short moment gets the sweep.

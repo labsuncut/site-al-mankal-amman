@@ -69,3 +69,26 @@ img.ld-in { animation: pic-in 360ms ease-out both; }
   img.ld-in { animation: none; }
   .rz { opacity: 1; transform: none; }
 }
+
+/* ---------- The top bar's pages and the phone's bottom bar carry a gliding pill (Basha, 19 December 2026). ----------
+   It rests on this page's link in the page's own light ground, follows the mouse across the top bar in the brand's ink (the hovered word turns yellow), and glides
+   to the link that is pressed. The links stop painting their own grounds, so only the pill moves. */
+.head-nav.gl { position: relative; isolation: isolate; }
+.head-nav.gl a, .head-nav.gl a[aria-current="page"] { background: transparent; transition: color 200ms var(--ease), transform 140ms var(--ease-out); }
+.head-nav.gl .g-pill b { background: rgba(255, 255, 255, .6); transition: transform 320ms var(--ease-out), background-color 220ms var(--ease); }
+.head-nav.gl.roam .g-pill b { background: var(--ink); }
+.head-nav.gl.roam a.glide-to { color: var(--yellow); }
+@media (hover: hover) and (pointer: fine) { .head-nav.gl a:hover { background: transparent; } }
+.bar.gl { isolation: isolate; }
+.bar.gl a, .bar.gl a[aria-current="page"], .bar.gl a:active { background: transparent; }
+.bar.gl .g-pill b { background: var(--sand); }
+.bar.gl a.glide-to { color: var(--red-d); }
+/* The press before a page opens: the link sinks a little and stays down until the page changes. */
+a.pressing { transform: scale(.94); transition: transform 110ms var(--ease-out); }
+.btn.pressing { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 var(--teal, #8A0B20); }
+/* The next page fades in where the browser can carry it over (no flash of white between pages). */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } a.pressing, .btn.pressing { transform: none; } }
+/* While the pill visits another item, this page's word lets go of its colour, so only one item reads as chosen. */
+.bar.gl:has(.glide-to) a[aria-current="page"]:not(.glide-to) { color: var(--ink); }
