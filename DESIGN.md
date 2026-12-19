@@ -135,25 +135,28 @@ Every word and fact lives in `assets/js/content.js`, English and Arabic. Nothing
 
 The menu (Basha, 18 December: later, to match the page). Basha's verdict on round 2. Templates 2 and 3 are being rebuilt (section 10).
 
-## 10. The three templates (18 December 2026)
+## 10. The three templates (rebuilt 19 December 2026)
 
-**19 December 2026: Basha rejected templates 2 and 3 as built** ("not what I wanted at all ... don't just switch the colours ... different formats, nice structures, not the same thing different colour"). They are being rebuilt from a study of food websites, with every note of round 2 applied; the table below describes the first build and will be rewritten with them. Column 1 already differs: template 1 now uses Lilita One, straight gradients, moving plates and a deck of reels (sections 3 to 6).
+Saif chooses one of three (a founder's note of 18 December 2026). The first build of templates 2 and 3 changed colours and type; Basha rejected it on 19 December 2026 ("not what I wanted at all ... don't just switch the colours ... different formats, nice structures, not the same thing different colour"). The rebuild keeps ONE look in all three and changes only the format.
 
-Saif chooses one of three (a founder's note of 18 December 2026). Sections 2 to 6 above describe template 1. Templates 2 and 3 keep sections 1, 7 and 8 (what the site is, words and facts, the checks) and each has its own look, written at the top of its stylesheet. The three are meant to differ in every way a design can, so nothing is shared between their looks.
+**What all three share** (sections 2 to 7 above): the brand colours (yellow leads, red for the one main action, cream, the dark table), the type (Lilita One, Lalezar, Rubik), 56 px buttons with a solid edge, the Call button that rings, the language button, straight eased gradients between grounds and no masks, dish photos shown whole, films that play forward at their own speed, one phone number, nothing that takes an order, and the same words, menu, prices and photos from `content.js` and `menu-data.js`. Templates 2 and 3 take these from `assets/css/tpl-base.css` and `assets/js/tpl-core.js`.
 
-| | 1. The story (root) | 2. The menu card (`t2/`) | 3. The sign (`t3/`) |
+**What differs is the format.**
+
+| | 1. The story (root) | 2. The counter (`t2/`) | 3. The chapters (`t3/`) |
 | --- | --- | --- | --- |
-| Lead colour | Yellow | White paper, red spine | Red |
-| Shape | Melts along the heat ramp | Square paper, thin rules | Round: disc, pills, boards with round shoulders |
-| Alignment | Words left, film right | Headings in the margin, lists beside them | The hero in the middle, big words across |
-| Navigation | Top bar | Spine on laptops, tab bar on phones | Three round buttons and a full board of pages |
-| Latin headings | Barlow Condensed 800 | Young Serif | Archivo, wide and black |
-| Arabic headings | Lalezar | Markazi Text | Rakkas |
-| The menu | Photo cards | Printed list, one photo follows | Shelves that are swiped |
-| The whole table | Round plates in rows | Round plates in rows of eight | Three words pick a tray |
-| Charcoal | A pinned scroll scene | Four stills in a row | Four big words switch one photo |
-| Motion | The hero assembles, the scene scrolls | The cover photo changes, the list photo follows | The hero rises once, the board of pages opens from its button |
+| Format | One long page that unfolds scene by scene | A split: one side is a stage that stays, the other side scrolls | Full screens, one chapter each, that settle into place |
+| First screen | The title and the restaurant's film | A dish large on the stage, the menu's signature list with prices beside it | Four films of the grill in a row, the title under them |
+| How food is shown | Photo cards, moving belts of plates, a scroll scene | The stage shows large whatever row is being read: dish with name and price, film, reel, map | One large plate chosen by six small ones; the menu as a contents page with one picture |
+| Navigation | Top bar | Top row of four pages inside the scrolling side; bottom bar on phones | The chapter names down the side on laptops; bottom bar on phones |
+| The menu page | Cards by section | Rows with prices, one sliding row of section names, the stage follows the row | Two columns of dishes, the section names down the side (a sliding row on phones), a dish opens large |
+| Phones | One column, same order | The stage on top, then rows with small pictures; a tap opens the row large | One chapter per screen, the films slide sideways |
+| Pages | Home, Menu, Branches, Franchising | Home, Menu, Branches, Franchising | One page of seven chapters, plus the Menu |
 
-Rules that hold in all three: dish photos are shown whole; one phone number; nothing takes an order. In templates 2 and 3 also: no text sits on a photo or a film, every film plays forward at its own speed, and nothing fades in on scroll.
+Where the two formats come from (reading of 19 December 2026; the reference sites themselves could not be opened from the build machine, so this rests on search results, the October 2026 scores of 31 food sites in the project files, and Fuel's site): the sticky split is the format of menu-first restaurant sites, where one column holds the picture and the other the list; full-screen chapters with scroll snap are the format of showcase sites. From Fuel: favourites with prices first, then every section, a visit block, and a bar of quick actions on phones.
 
-Open for the founder who leads design: in template 3 the hero film plays inside a disc, which cuts the film's corners (the other two show it or the dish photos whole).
+Template 3, the side list: each name takes the colour that reads on the ground behind it. The two fire bands around the dark chapter have a narrow strip where neither dark nor light words reach 4.5 to 1; a name crossing that strip steps out for that instant and returns in its other colour, never more than one name at a time. The strip's position is measured from the gradients (`BAND_IN`, `BAND_OUT` in `t3/t3.js`): change the gradient colours and those numbers must be measured again.
+
+The names "The story", "The counter", "The chapters" and the lines on `templates.html` are drafts until all three founders approve them.
+
+Kept in the repo, unused, until a founder says they may be deleted: the fonts of the first build (Young Serif, Markazi Text, Archivo, Rakkas; Figtree is still used by `templates.html`).

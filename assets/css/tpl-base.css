@@ -1,0 +1,157 @@
+/* AL MANKAL, templates 2 and 3: what the two share with template 1 so that only the FORMAT differs between the three.
+   The same colours (the logo's yellow and red, char, warm white), the same type (Lilita One / Lalezar for titles, Rubik for text, a scale that grows on laptops,
+   Arabic about 8% larger), the same buttons (big, a solid edge, a ringing Call), the same phone bar and call sheet. Each template adds its own layout (t2/t2.css, t3/t3.css).
+   No masks anywhere: a change of ground is always one straight, eased gradient. Hovers only for a mouse. Nothing here takes an order. */
+@font-face { font-family: 'Lilita One'; font-weight: 400; font-display: swap; src: url('../fonts/lilita-one-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Lalezar'; font-weight: 400; font-display: swap; src: url('../fonts/lalezar-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Rubik'; font-weight: 300 900; font-display: swap; src: url('../fonts/rubik-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Rubik'; font-weight: 300 900; font-display: swap; src: url('../fonts/rubik-arabic-var.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+
+:root {
+  --cream: #FFFCF4; --paper: #FFFFFF; --sand: #FBEFC2; --line: #EFE0AE;
+  --ink: #241B15; --muted: #65584D; --char: #1A1410;
+  --red: #C8102E; --red-d: #A00C24; --edge: #8A0B20; --yellow: #F5C518; --ember: #FF8A2A; --open: #1E8A4C;
+  --display: 'Lilita One', 'Lalezar', Impact, sans-serif;
+  --text: 'Rubik', system-ui, sans-serif;
+  --gutter: 16px; --barh: 67px;
+  --ease: cubic-bezier(.2, .7, .2, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --spring: cubic-bezier(.34, 1.4, .64, 1);
+}
+html[lang="ar"] { --display: 'Lalezar', 'Lilita One', sans-serif; }
+@media (min-width: 700px) { :root { --gutter: 28px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html[lang="ar"] { font-size: 108%; }
+@media (min-width: 1100px) { html { font-size: 106.25%; } html[lang="ar"] { font-size: 114%; } }
+@media (min-width: 1500px) { html { font-size: 112.5%; } html[lang="ar"] { font-size: 120%; } }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 1rem/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+html[lang="ar"] body { line-height: 1.7; }
+img, video, picture { display: block; max-width: 100%; }
+a { color: inherit; touch-action: manipulation; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--edge); outline-offset: 2px; border-radius: 6px; }
+.on-dark :focus-visible { outline-color: var(--yellow); }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 90; background: var(--char); color: #fff; padding: 10px 14px; border-radius: 10px; text-decoration: none; }
+.skip:focus { top: 8px; }
+/* Controls are not text: a long press on a phone must not select the label or open the link preview. */
+button, .btn, .lang, .x, .soc, .bar a, .navlink { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+.d { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+html[lang="ar"] .d { text-transform: none; line-height: 1.2; letter-spacing: 0; }
+.lead { font-size: 1.12rem; line-height: 1.5; color: var(--muted); }
+.note { font-size: .88rem; color: var(--muted); }
+.price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price small { font: 500 .62em/1 var(--text); letter-spacing: .02em; }
+.chilli { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; margin-inline-start: .3em; }
+.chilli svg { width: 100%; height: 100%; display: block; }
+
+/* A picture is always shown whole, in a frame of its own shape. A dish without a photo shows the logo on the brand yellow. */
+.ph { position: relative; display: block; overflow: hidden; background: var(--sand); }
+.ph picture, .ph img, .ph video { width: 100%; height: 100%; }
+.ph img, .ph video { object-fit: cover; }
+.ph img.store { object-fit: contain; background: #fff; }
+.ph.none { background: var(--yellow); display: grid; place-items: center; }
+.ph.none img { width: 46%; height: auto; object-fit: contain; }
+
+/* Buttons: big, round and tactile. Red marks the one main action on a screen and sits on a solid edge that gives under the thumb.
+   Under a mouse every button leans toward the pointer (tpl-core.js, "the magnet"). */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 600; font-size: 1.06rem; text-decoration: none; white-space: nowrap; transition: background-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease), transform 140ms var(--ease-out); }
+.btn svg { width: 22px; height: 22px; flex: none; transition: transform 260ms var(--spring); }
+html[dir="rtl"] .btn svg.flip { transform: scaleX(-1); }
+.btn:active { transform: scale(.97) translateY(2px); }
+.btn-red { background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); }
+.btn-red:active { box-shadow: 0 1px 0 var(--edge); }
+.btn-line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn-yellow { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #B98F00; }
+.btn-yellow:active { box-shadow: 0 1px 0 #B98F00; }
+.btn-ghost { background: transparent; color: #F7EFE3; box-shadow: inset 0 0 0 2px rgba(247, 239, 227, .7); }
+.btn-small { min-height: 48px; padding: 0 20px; font-size: 1rem; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-red:hover { background: #D8142F; box-shadow: 0 6px 0 var(--edge); }
+  .btn-line:hover { background: var(--ink); color: var(--yellow); }
+  .btn-yellow:hover { background: #FFD43A; box-shadow: 0 6px 0 #B98F00; }
+  .btn-ghost:hover { background: #F7EFE3; color: var(--ink); }
+}
+/* Call: the handset shakes from side to side as if it rings: while the pointer is on the button and, on any screen, each time the button scrolls into view (tpl-core.js adds .ring). */
+[data-call] svg { transform-origin: 50% 55%; }
+@keyframes ringing { 0%, 100% { transform: rotate(0) translateX(0); } 10% { transform: rotate(-15deg) translateX(-2px); } 22% { transform: rotate(13deg) translateX(2px); } 34% { transform: rotate(-13deg) translateX(-2px); } 46% { transform: rotate(11deg) translateX(2px); } 58% { transform: rotate(-8deg) translateX(-1px); } 70% { transform: rotate(6deg) translateX(1px); } 82% { transform: rotate(-3deg); } }
+[data-call].ring svg { animation: ringing 1s ease-in-out 2; }
+@media (hover: hover) and (pointer: fine) { [data-call]:hover svg { animation: ringing 1s ease-in-out infinite; } }
+
+.lang { min-height: 46px; padding: 0 18px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .6); cursor: pointer; font-weight: 600; font-size: 1.02rem; transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 140ms var(--ease-out); }
+.lang:active { transform: scale(.96); }
+.x { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 0; background: var(--sand); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 180ms var(--ease); }
+.x svg { width: 20px; height: 20px; }
+.x:active { transform: scale(.94); }
+.x[disabled] { opacity: .35; cursor: default; }
+html[dir="rtl"] .x svg.flip { transform: scaleX(-1); }
+.navlink { position: relative; display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 1.05rem; white-space: nowrap; transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+.navlink[aria-current] { background: var(--ink); color: var(--yellow); }
+.navlink:active { opacity: .7; }
+@media (hover: hover) and (pointer: fine) { .navlink:hover, .lang:hover { background: var(--ink); color: var(--yellow); } .x:not([disabled]):hover { background: #F6E29A; } }
+
+/* The brand: the logo on its yellow disc and the name. */
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); min-height: 48px; }
+.brand img { width: 52px; height: 52px; flex: none; border-radius: 50%; transition: transform 300ms var(--spring); }
+.brand b { display: block; font: 400 1.5rem/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+html[lang="ar"] .brand b { text-transform: none; letter-spacing: 0; font-size: 1.55rem; }
+.brand small { display: block; margin-top: 3px; font-size: .78rem; color: #3D2F10; white-space: nowrap; }
+.brand:active img { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .brand:hover img { transform: rotate(-8deg) scale(1.06); } }
+
+/* Social links: only the accounts the restaurant has confirmed are drawn. */
+.socials { display: flex; flex-wrap: wrap; gap: 8px; }
+.soc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; transition: transform 160ms var(--ease-out), background-color 180ms var(--ease); }
+.soc svg { width: 20px; height: 20px; flex: none; }
+.soc:active { transform: scale(.96); }
+
+/* Opening hours: a line per branch. Until the restaurant confirms them it says so. */
+[data-hours] { font-weight: 500; }
+[data-hours][data-state="open"] { color: var(--open); }
+[data-hours][data-state="tbc"] { color: var(--muted); font-weight: 400; }
+
+/* The foot of every page: who made it, that it is a preview, and the way back to the three templates. */
+.credits { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; font-size: .86rem; }
+.credits a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------- phone bottom bar: the three pages and Call, like the tab bar of an app ---------- */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; gap: 4px; padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); }
+.bar a, .bar button { min-height: 54px; min-width: 0; border: 0; border-radius: 14px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .78rem; line-height: 1.1; transition: transform 160ms var(--ease-out), background-color 160ms var(--ease); }
+html[lang="ar"] .bar a, html[lang="ar"] .bar button { font-size: .8rem; }
+.bar a:active, .bar button:active { transform: scale(.95); }
+.bar a:active { background: var(--sand); }
+.bar svg { width: 22px; height: 22px; flex: none; }
+.bar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar a[aria-current="page"] { color: var(--red-d); background: var(--sand); }
+.bar [data-call] { background: var(--red); color: #fff; box-shadow: 0 3px 0 var(--edge); margin-bottom: 3px; min-height: 51px; }
+@media (min-width: 900px) { .bar { display: none; } }
+
+/* ---------- sheets: the call sheet and the sheet that shows a dish or a film large on a phone ---------- */
+body.modal-open { overflow: hidden; }
+.sheet { position: fixed; inset: 0; z-index: 70; display: grid; align-items: end; }
+.sheet-back { position: absolute; inset: 0; background: rgba(26, 20, 16, .5); opacity: 0; transition: opacity 240ms var(--ease); }
+.sheet.open .sheet-back { opacity: 1; }
+.sheet-panel { position: relative; max-height: calc(100vh - 24px); max-height: calc(100svh - 24px); overflow-y: auto; overscroll-behavior: contain; background: var(--cream); border-radius: 24px 24px 0 0; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform 300ms var(--ease); max-width: 640px; width: 100%; margin: 0 auto; }
+.sheet.open .sheet-panel { transform: none; }
+.sheet-panel h2 { font: 400 2rem/1.05 var(--display); text-transform: uppercase; margin: 0 56px 4px 0; }
+html[dir="rtl"] .sheet-panel h2 { margin: 0 0 4px 56px; text-transform: none; line-height: 1.2; }
+.sheet-note { color: var(--muted); }
+.sheet-x { position: absolute; top: 14px; inset-inline-end: 14px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--sand); display: grid; place-items: center; cursor: pointer; }
+.sheet-x svg { width: 20px; height: 20px; }
+.sheet-tel { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; margin-top: 14px; border-radius: 999px; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); text-decoration: none; font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.sheet-tel svg { width: 22px; height: 22px; }
+.sheet-tel:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.sheet-br { margin-top: 14px; display: grid; gap: 8px; }
+.sheet-br li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; background: var(--paper); border-radius: 14px; padding: 10px 14px; }
+.sheet-br b { font-size: 1.05rem; }
+.sheet-br a { margin-inline-start: auto; font-weight: 700; padding: 10px 0 10px 12px; }
+.sheet-br a:active { opacity: .55; }
+@media (min-width: 700px) { .sheet { align-items: center; } .sheet-panel { border-radius: 24px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-call] svg { animation: none !important; }
+  .btn, .btn svg, .lang, .x, .soc, .sheet-panel, .sheet-back, .brand img { transition-duration: 1ms; }
+}

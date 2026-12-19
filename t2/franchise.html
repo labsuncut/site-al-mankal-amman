@@ -3,52 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- PREVIEW, template 2 of 3 ("The menu card"): one of three designs for Al Mankal to choose from. noindex like the rest of the preview. -->
+  <!-- PREVIEW, template 2 of 3 ("The counter"): one of three designs for Al Mankal to choose from. noindex like the rest of the preview.
+       The format: the food stays in view on one side of the screen (the stage) while the page is read on the other. On phones the page stacks and a tap opens a dish large. -->
   <meta name="robots" content="noindex, nofollow">
   <title>Franchising | Al Mankal Chicken Tikka</title>
-  <meta name="description" content="Franchising with Al Mankal Chicken Tikka: charcoal chicken tikka in Amman since 1985.">
-  <meta name="theme-color" content="#FFFDF8">
+  <meta name="description" content="Franchising with Al Mankal Chicken Tikka: charcoal chicken tikka in Amman since 1985. Talk to Al Mankal about opening a branch.">
+  <meta name="theme-color" content="#F5C518">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="../assets/fonts/young-serif-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/figtree-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="t2.css?v=1">
+  <link rel="preload" href="../assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=1">
+  <link rel="stylesheet" href="t2.css?v=2">
   <script src="../assets/js/lang.js?v=7"></script>
 </head>
-<body data-page="franchise" data-root="../">
-  <main id="main">
-    <section class="wrap pg-head" aria-labelledby="h-fp">
-      <h1 class="d" id="h-fp" data-t="fp_title">Carry the fire</h1>
-      <p class="lead" data-t="fp_lead">Charcoal chicken tikka in Amman since 1985. The next grill could be yours.</p>
-    </section>
-    <section class="sec" aria-labelledby="h-why">
-      <div class="wrap sec-grid">
-        <header class="sec-h"><h2 class="d" id="h-why" data-t="fp_why_t">Why Al Mankal</h2></header>
-        <dl class="why">
-          <div><dt class="d" data-t="fp_1_t">A name Amman knows</dt><dd data-t="fp_1_p">Since 1985, two branches, one reputation built plate by plate.</dd></div>
-          <div><dt class="d" data-t="fp_2_t">A simple menu</dt><dd data-t="fp_2_p">Chicken tikka, sandwiches, meals and mezze.</dd></div>
-          <div><dt class="d" data-t="fp_3_t">Charcoal craft</dt><dd data-t="fp_3_p">The grill is the brand, and it travels.</dd></div>
-        </dl>
+<body class="t2" data-page="franchise" data-root="../">
+  <a class="skip" href="#main" data-t="skip_main">Skip to content</a>
+  <div class="split">
+    <!-- The stage: a photo for the reason being read. On a laptop it stays in place while the page scrolls beside it. -->
+    <aside class="stage" id="stage" aria-label="A picture of what you are reading" data-t-aria="stage_aria">
+      <div class="stage-top">
+        <a class="brand" href="index.html"><img src="../assets/img/s/logo-124.webp" alt="" width="124" height="124"><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
+        <button class="lang only-phone" type="button" data-lang data-t="lang_btn">عربي</button>
       </div>
-    </section>
-    <section class="band" aria-labelledby="h-talk">
-      <div class="wrap band-grid">
-        <span class="ph"><picture><source type="image/avif" srcset="../assets/img/s/chicken-board-teal-480.avif 480w, ../assets/img/s/chicken-board-teal-960.avif 960w" sizes="(min-width: 800px) 36vw, 92vw"><source type="image/webp" srcset="../assets/img/s/chicken-board-teal-480.webp 480w, ../assets/img/s/chicken-board-teal-960.webp 960w" sizes="(min-width: 800px) 36vw, 92vw"><img src="../assets/img/s/chicken-board-teal-480.webp" alt="" width="480" height="444" loading="lazy" decoding="async"></picture></span>
-        <div>
-          <h2 class="d" id="h-talk" data-t="fp_talk_t">Let's talk</h2>
-          <p class="lead" data-t="fp_talk_p">Tell us who you are and where you'd open. Everything else is a conversation.</p>
-          <div class="talk">
-            <button class="btn" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span data-t="fp_call">Call</span></button>
-            <a class="lnk" href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener" data-t="fp_fb">Message us on Facebook</a>
-          </div>
-          <p class="note" data-t="fp_note">Figures and terms are discussed in person.</p>
-        </div>
+      <div class="screen" id="screen"></div>
+      <div class="cap" id="cap" aria-live="polite">
+        <p class="cap-n"><b class="d" id="cap-n"></b><span class="price d" id="cap-p"></span></p>
+        <p class="cap-s" id="cap-s"></p>
       </div>
-    </section>
-  </main>
+      <div class="stage-foot">
+        <button class="btn btn-red" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
+        <button class="x snd" id="snd" type="button" aria-pressed="false" aria-label="Sound on" data-t-aria="reels_sound_on" hidden><svg class="s-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/></svg><svg class="s-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg></button>
+      </div>
+    </aside>
 
-  <script src="../assets/js/content.js?v=11"></script>
+    <div class="col" id="col">
+      <nav class="pages" aria-label="Pages" data-t-aria="pages">
+        <a class="navlink" href="index.html" data-t="nav_home">Home</a>
+        <a class="navlink" href="menu.html" data-t="nav_menu">Menu</a>
+        <a class="navlink" href="branches.html" data-t="nav_branches">Branches</a>
+        <a class="navlink" href="franchise.html" aria-current="page" data-t="nav_franchise">Franchising</a>
+        <button class="lang" type="button" data-lang data-t="lang_btn">عربي</button>
+      </nav>
+      <main id="main">
+        <header class="open" data-shot="img:tray-hands-960:1.0787" data-cap="hero_title" data-cap-s="hero_eyebrow">
+          <h1 class="d" data-t="fp_title">Carry the fire</h1>
+          <p class="lead" data-t="fp_lead">Charcoal chicken tikka in Amman since 1985. The next grill could be yours.</p>
+        </header>
+        <!-- Why Al Mankal: three plain reasons. The stage shows a photo for the one being read. -->
+        <section class="blk" aria-labelledby="h-why">
+          <h2 class="d" id="h-why" data-t="fp_why_t">Why Al Mankal</h2>
+          <div class="whys">
+            <div class="why" data-shot="img:storefront-960:0.9" tabindex="-1"><h3 class="n d" data-t="fp_1_t">A name Amman knows</h3><p class="s" data-t="fp_1_p">Since 1985, two branches, one reputation built plate by plate.</p></div>
+            <div class="why" data-shot="img:spread-marble-1080:1.081" tabindex="-1"><h3 class="n d" data-t="fp_2_t">A simple menu</h3><p class="s" data-t="fp_2_p">Chicken tikka, sandwiches, meals and mezze.</p></div>
+            <div class="why" data-shot="film:fire-coals:0.9275" tabindex="-1"><h3 class="n d" data-t="fp_3_t">Charcoal craft</h3><p class="s" data-t="fp_3_p">The grill is the brand, and it travels.</p></div>
+          </div>
+        </section>
+        <section class="blk talk" aria-labelledby="h-talk" data-shot="img:tray-hands-960:1.0787">
+          <h2 class="d n" id="h-talk" data-t="fp_talk_t">Let's talk</h2>
+          <p class="lead" data-t="fp_talk_p">Tell us who you are and where you'd open. Everything else is a conversation.</p>
+          <p class="more two"><button class="btn btn-red" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="fp_call">Call</span></button><a class="btn btn-line" href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener" data-t="fp_fb">Message us on Facebook</a></p>
+          <p class="note" data-t="fp_note">Figures and terms are discussed in person.</p>
+        </section>
+      </main>
+      <footer class="foot">
+        <div class="socials" data-socials hidden></div>
+        <p class="credits"><span data-t="ft_preview">Preview, not yet public</span><span data-t="ft_made">Powered by FellowFlow</span><span data-t="tpl_of" data-n="2">Template 2 of 3</span><a href="../templates.html" data-t="tpl_all">See all three</a></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- The phone's bottom bar: the three pages and Call, always within reach of a thumb. -->
+  <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
+    <a href="menu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
+    <a href="branches.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
+    <a href="franchise.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.500a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.600h4v4.600"/></svg><span data-t="nav_franchise">Franchising</span></a>
+    <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
+  </nav>
+
+  <script src="../assets/js/content.js?v=12"></script>
   <script src="../assets/js/menu-data.js?v=8"></script>
-  <script src="../assets/js/tpl-core.js?v=1"></script>
-  <script src="t2.js?v=1"></script>
+  <script src="../assets/js/tpl-core.js?v=2"></script>
+  <script src="t2.js?v=2"></script>
 </body>
 </html>

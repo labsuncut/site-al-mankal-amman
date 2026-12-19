@@ -2,8 +2,10 @@
 //   NODE_PATH=$(npm root -g) node tools/shoot-templates.cjs [outdir]
 // Serves the repo on a local port, blocks every outside request (maps and store photos stay empty), and for every page, phone (375) and
 // laptop (1280), English and Arabic: logs console errors, sideways overflow, empty or broken words, broken local images and dead local links,
-// checks noindex, the phone number, that nothing takes an order, that each menu page holds every dish, then presses what can be pressed
-// (call sheet, dish sheet, search, reels, the board of pages, the tray words, the charcoal words, the shelf arrows) and writes full-page JPEGs.
+// checks noindex, the phone number, that nothing takes an order, that each menu page holds every dish, then presses what can be pressed.
+// Template 2 (the counter): the stage that follows the row being read, the large picture a phone opens, the search, the reels, the call sheet.
+// Template 3 (the chapters): the cover films, the signature plates, the menu as a contents page, the reels, the branch map, the list of
+// chapters down the side, the dish sheet, the search, the call sheet. It writes full-page JPEGs.
 const { chromium } = require('playwright');
 const { createServer } = require('http');
 const { readFileSync, existsSync, mkdirSync } = require('fs');
@@ -87,83 +89,129 @@ const DISHES = 73;
 
         // ----- page by page -----
         const n = (sel) => page.locator(sel).count();
+        const open = (id) => page.evaluate((i) => { const el = document.querySelector(i); return !!el && !el.hidden && el.classList.contains('open'); }, id);
+        const shut = (id) => page.evaluate((i) => document.querySelector(i).hidden, id);
+        const t2 = p.startsWith('t2/'), t3 = p.startsWith('t3/');
         if (p === 'templates.html') {
           const hrefs = await page.evaluate(() => Array.from(document.querySelectorAll('.tpl .btn')).map((a) => a.getAttribute('href')));
           if (hrefs.join() !== 'index.html,t2/index.html,t3/index.html') bad(`template links are ${hrefs.join()}`);
+          if (await n('.tpl .shots img') !== 6) bad('not six pictures');
+        }
+
+        // ----- template 2, the counter -----
+        if (t2) {
+          // The stage always holds one picture and its words.
+          const st = await page.evaluate(() => ({ shot: document.querySelectorAll('#screen .shot.on').length, cap: document.querySelector('#cap-n').textContent.trim() }));
+          if (st.shot !== 1 || !st.cap) bad(`stage ${JSON.stringify(st)}`);
         }
         if (p === 't2/index.html') {
           if (await n('#sig .row') !== 6) bad('signature list is not 6 dishes');
-          if (await n('#sufra-b .plate') !== 21) bad('the whole table is not 21 plates');
-          if (await n('#index li') !== 9) bad('menu index is not 9 sections');
-          if (await n('#reels .reel') !== 5) bad('not 5 reels');
-          if (await n('#slides .ph') !== 4) bad('cover is not 4 photos');
-        }
-        if (p === 't3/index.html') {
-          if (await n('#sig .card') !== 6) bad('signature shelf is not 6 dishes');
-          if (await n('#words a') !== 9) bad('menu words are not 9 sections');
-          if (await n('#reels .reel') !== 5) bad('not 5 reels');
+          if (await n('#index .row') !== 9) bad('menu index is not 9 sections');
+          if (await n('#fire .row') !== 4) bad('not 4 charcoal films');
+          if (await n('#reels .row') !== 5) bad('not 5 reels');
           if (await n('#branches .br') !== 2) bad('not 2 branches');
-          // The hero film: the whole reel, forward, looping from its start, without sound.
-          const film = await page.evaluate(async () => { const v = document.querySelector('#hero-film'); const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), dur: v.duration, loop: v.loop, muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
-          if (!/^hero-reel/.test(film.src) || !(film.dur >= 15) || !film.loop || !film.muted || film.paused || !(film.moved > 0)) bad(`hero film ${JSON.stringify(film)}`);
-          const trays = [];
-          for (const g of [0, 1, 2]) { await page.evaluate((k) => document.querySelector(`#pick button[data-g="${k}"]`).click(), g); trays.push(await n('#tiles .tile')); }
-          if (trays.join() !== '6,7,8') bad(`trays hold ${trays.join()} plates`);
-          await page.evaluate(() => document.querySelector('#pick button[data-g="0"]').click());
-          await page.evaluate(() => document.querySelector('#fire-words button[data-f="3"]').click());
-          const fire = await page.evaluate(() => ({ on: Array.from(document.querySelectorAll('#fire-ph img')).findIndex((i) => i.classList.contains('on')), words: document.querySelector('#fire-p').textContent.trim() }));
-          if (fire.on !== 3 || !fire.words) bad(`charcoal words ${JSON.stringify(fire)}`);
-          await page.evaluate(() => document.querySelector('#fire-words button[data-f="0"]').click());
-          await press('#nav-open'); await page.waitForTimeout(750);
-          const nav = await page.evaluate(() => ({ open: !document.querySelector('#nav-sheet').hidden, links: document.querySelectorAll('#nav-sheet li a').length, focus: !!document.activeElement.closest('#nav-sheet') }));
-          if (!nav.open || nav.links !== 5 || !nav.focus) bad(`board of pages ${JSON.stringify(nav)}`);
-          await page.screenshot({ path: join(out, `t3-pages-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++;
-          await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-          if (!(await page.evaluate(() => document.querySelector('#nav-sheet').hidden))) bad('board of pages did not close');
+          if (!phone) {
+            // Under a mouse the stage shows the row the pointer is on, with its name and price.
+            await page.locator('#sig .row').nth(3).hover(); await page.waitForTimeout(350);
+            const f = await page.evaluate(() => ({ cap: document.querySelector('#cap-n').textContent.trim(), row: document.querySelectorAll('#sig .row')[3].querySelector('.n').textContent.trim(), price: document.querySelector('#cap-p').textContent.trim() }));
+            if (f.cap !== f.row || !/\d/.test(f.price)) bad(`stage does not follow the row ${JSON.stringify(f)}`);
+            // A reel row plays in the stage, without sound until asked.
+            await page.locator('#reels .row').first().scrollIntoViewIfNeeded(); await press('#reels .row'); await page.waitForTimeout(1300);
+            const reel = await page.evaluate(() => { const v = document.querySelector('#screen .shot.on video'); return v ? { playing: !v.paused, muted: v.muted, t: v.currentTime > 0, snd: !document.querySelector('#snd').hidden } : null; });
+            if (!reel || !reel.playing || !reel.muted || !reel.t || !reel.snd) bad(`reel in the stage ${JSON.stringify(reel)}`);
+          } else {
+            // On a phone a row opens large in a sheet: a dish with its name and price, a reel playing.
+            await press('#sig .row'); await page.waitForTimeout(600);
+            const dish = await page.evaluate(() => ({ name: document.querySelector('#shot-title').textContent.trim(), price: document.querySelector('#shot-pr').textContent.trim() }));
+            if (!(await open('#shot-sheet')) || !dish.name || !/\d/.test(dish.price)) bad(`large dish ${JSON.stringify(dish)}`);
+            await page.screenshot({ path: join(out, `t2-dish-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++;
+            await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+            if (!(await shut('#shot-sheet'))) bad('large dish did not close');
+            await press('#reels .row'); await page.waitForTimeout(1300);
+            const reel = await page.evaluate(() => { const v = document.querySelector('#shot-box video'); return v ? { playing: !v.paused, t: v.currentTime > 0 } : null; });
+            if (!(await open('#shot-sheet')) || !reel || !reel.playing || !reel.t) bad(`reel in the sheet ${JSON.stringify(reel)}`);
+            await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+          }
         }
-        if (p === 't2/menu.html' || p === 't3/menu.html') {
-          const item = p[1] === '2' ? '.row' : '.card, .plain li';
-          if (await n(item) !== DISHES) bad(`menu holds ${await n(item)} dishes, not ${DISHES}`);
+        if (p === 't2/menu.html') {
           if (await n('.msec') !== 9) bad('menu is not 9 sections');
+          if (await n('.msec .row') !== DISHES) bad(`menu holds ${await n('.msec .row')} dishes, not ${DISHES}`);
+          if (await n('#chips .chip') !== 9) bad('not 9 section names');
+        }
+
+        // ----- template 3, the chapters -----
+        if (p === 't3/index.html') {
+          if (await n('.ch') !== 7) bad('not 7 chapters');
+          if (await n('.film video') !== 4) bad('cover is not 4 films');
+          if (await n('#thumbs .thumb') !== 6) bad('signature is not 6 plates');
+          if (await n('#wall a') !== 9) bad('menu contents are not 9 sections');
+          if (await n('#reel-row .reel') !== 5) bad('not 5 reels');
+          if (await n('.pickb') !== 2) bad('not 2 branches');
+          // The first cover film: forward, looping, without sound.
+          const film = await page.evaluate(async () => { const v = document.querySelector('.film video'); const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), loop: v.loop, muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
+          if (!/^fire-coals/.test(film.src) || !film.loop || !film.muted || film.paused || !(film.moved > 0)) bad(`cover film ${JSON.stringify(film)}`);
+          // A small plate chooses the large one.
+          const before = await page.locator('#sig-now h3').textContent();
+          await press('#thumbs .thumb:nth-child(3)'); await page.waitForTimeout(300);
+          const sig = await page.evaluate(() => ({ name: document.querySelector('#sig-now h3').textContent.trim(), price: document.querySelector('#sig-now .sig-p').textContent.trim(), pressed: document.querySelectorAll('#thumbs .thumb')[2].getAttribute('aria-pressed') }));
+          if (sig.name === before.trim() || !/\d/.test(sig.price) || sig.pressed !== 'true') bad(`signature plate ${JSON.stringify(sig)}`);
+          // Every name in the contents goes to its section of the menu page.
+          const wall = await page.evaluate(() => Array.from(document.querySelectorAll('#wall a')).map((a) => a.getAttribute('href')));
+          if (!wall.every((h) => /^menu\.html#[\w-]+$/.test(h))) bad(`menu contents links ${wall.join(' ')}`);
+          // A press plays a reel, a second press stops it.
+          await press('#reel-row .reel'); await page.waitForTimeout(1300);
+          const reel = await page.evaluate(() => { const v = document.querySelector('#reel-row video'); return { playing: !v.paused, t: v.currentTime > 0 }; });
+          if (!reel.playing || !reel.t) bad(`reel ${JSON.stringify(reel)}`);
+          await press('#reel-row .reel'); await page.waitForTimeout(300);
+          if (!(await page.evaluate(() => document.querySelector('#reel-row video').paused))) bad('reel did not stop');
+          // The second branch swaps the map and the directions link.
+          const m0 = await page.evaluate(() => [document.querySelector('#map iframe').getAttribute('src'), document.querySelector('#map-link').getAttribute('href')]);
+          await press('.pickb:nth-of-type(2)'); await page.waitForTimeout(300);
+          const m1 = await page.evaluate(() => [document.querySelector('#map iframe').getAttribute('src'), document.querySelector('#map-link').getAttribute('href'), document.querySelector('#map iframe').title]);
+          if (m0[0] === m1[0] || m0[1] === m1[1] || !m1[2]) bad(`branch map ${JSON.stringify(m1)}`);
+          if (!phone) {
+            // The list down the side: seven names, and the one being read is marked.
+            await page.evaluate(() => document.querySelector('#story').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(500);
+            const rail = await page.evaluate(() => ({ links: document.querySelectorAll('#rail li a').length, cur: (document.querySelector('#rail li a[aria-current]') || { getAttribute() { return ''; } }).getAttribute('href') }));
+            if (rail.links !== 7 || rail.cur !== '#story') bad(`chapter list ${JSON.stringify(rail)}`);
+            await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(300);
+          }
+        }
+        if (p === 't3/menu.html') {
+          if (await n('.msec') !== 9) bad('menu is not 9 sections');
+          if (await n('.dish') !== DISHES) bad(`menu holds ${await n('.dish')} dishes, not ${DISHES}`);
+          if (phone ? await n('#tabs a') !== 9 : await n('#rail-list li a') !== 10) bad('section names are missing');
+          // A dish opens large with its name and price, and nothing to order.
+          await press('.dish'); await page.waitForTimeout(600);
+          const dish = await page.evaluate(() => ({ name: document.querySelector('#dish-title').textContent.trim(), price: document.querySelector('#dish-pr').textContent.trim(), buttons: document.querySelectorAll('#dish-sheet button').length }));
+          if (!(await open('#dish-sheet')) || !dish.name || !/\d/.test(dish.price) || dish.buttons !== 1) bad(`dish sheet ${JSON.stringify(dish)}`);
+          await page.screenshot({ path: join(out, `t3-dish-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++;
+          await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+          if (!(await shut('#dish-sheet'))) bad('dish sheet did not close');
+        }
+
+        // ----- both menu pages: the search -----
+        if (p === 't2/menu.html' || p === 't3/menu.html') {
+          const item = t2 ? '.msec .row' : '.dish';
           await page.fill('#q', l === 'ar' ? 'مثومة' : 'garlic'); await page.waitForTimeout(250);
-          const hit = await page.evaluate((s) => Array.from(document.querySelectorAll(s)).filter((e) => e.offsetParent !== null).length, item);
+          const hit = await page.evaluate((sel) => Array.from(document.querySelectorAll(sel)).filter((e) => e.offsetParent !== null).length, item);
           if (!hit || hit >= DISHES) bad(`search shows ${hit} dishes`);
           await page.fill('#q', 'zzzz'); await page.waitForTimeout(250);
           if (await page.evaluate(() => document.querySelector('#empty').hidden)) bad('an empty search says nothing');
           await page.fill('#q', ''); await page.waitForTimeout(250);
-          if (p === 't2/menu.html' && phone) {
-            await press('button.row'); await page.waitForTimeout(500);
-            const dish = await page.evaluate(() => ({ open: !document.querySelector('#dish-sheet').hidden, name: document.querySelector('#dish-title').textContent.trim(), price: document.querySelector('#dish-pr').textContent.trim() }));
-            if (!dish.open || !dish.name || !dish.price) bad(`dish sheet ${JSON.stringify(dish)}`);
-            await page.screenshot({ path: join(out, `t2-dish-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++;
-            await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-          }
-          if (p === 't3/menu.html' && !phone) {
-            const moved = await page.evaluate(async () => { const s = Array.from(document.querySelectorAll('.msec .shelf')).find((x) => x.scrollWidth > x.clientWidth + 4); const b = s.closest('section').querySelector('.ctl button[data-dir="1"]'); const a = s.scrollLeft; b.click(); await new Promise((r) => setTimeout(r, 700)); return Math.abs(s.scrollLeft - a); });
-            if (!(moved > 50)) bad('shelf arrow does not move the shelf');
-            await page.evaluate(() => { document.querySelectorAll('.shelf').forEach((s) => { s.scrollLeft = 0; }); });
-          }
+          if (await page.evaluate((sel) => Array.from(document.querySelectorAll(sel)).filter((e) => e.offsetParent !== null).length, item) !== DISHES) bad('clearing the search does not bring every dish back');
         }
-        if (p !== 'templates.html') {
-          // The call sheet: opens from the call control, holds the number and both branches, closes on Escape.
-          // (On laptops template 2 keeps the number in the red spine; there only the franchise page has a call button.)
-          const callSel = p.startsWith('t3/') ? '.dock [data-call]' : phone ? '.tabs [data-call]' : p === 't2/franchise.html' ? '.talk [data-call]' : null;
-          if (callSel) {
-            await press(callSel); await page.waitForTimeout(500);
-            const call = await page.evaluate(() => { const s = document.querySelector('#call-sheet'); return { open: !s.hidden, tel: s.querySelector('.sheet-tel').getAttribute('href'), br: s.querySelectorAll('.sheet-br li').length }; });
-            if (!call.open || call.tel !== TEL || call.br !== 2) bad(`call sheet ${JSON.stringify(call)}`);
-            if (p === 't2/index.html' || p === 't3/index.html') { await page.screenshot({ path: join(out, `${p.slice(0, 2)}-call-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++; }
-            await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-            if (!(await page.evaluate(() => document.querySelector('#call-sheet').hidden))) bad('call sheet did not close');
-          } else if (!(await n('.spine .s-call a'))) bad('no phone number in the spine');
-          // The reels: one plays when asked, without sound.
-          if (await n('#reels .reel')) {
-            await page.evaluate(() => document.querySelector('#reels').scrollIntoView({ block: 'center' })); await page.waitForTimeout(300);
-            await page.evaluate(() => document.querySelector('#reels .r-play').click()); await page.waitForTimeout(1200);
-            const reel = await page.evaluate(() => { const v = document.querySelector('#reels video'); return { playing: !v.paused, muted: v.muted, t: v.currentTime > 0 }; });
-            if (!reel.playing || !reel.muted || !reel.t) bad(`reel ${JSON.stringify(reel)}`);
-            await page.evaluate(() => document.querySelector('#reels .r-play').click());
-          }
+
+        // ----- every page of both templates: the call sheet opens, holds the number and both branches, closes on Escape -----
+        if (t2 || t3) {
+          const callSel = phone ? '.bar [data-call]' : t2 ? '.stage-foot [data-call]' : '#rail [data-call]';
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
+          await press(callSel); await page.waitForTimeout(550);
+          const call = await page.evaluate(() => { const sh = document.querySelector('#call-sheet'); return { tel: sh.querySelector('.sheet-tel').getAttribute('href'), br: sh.querySelectorAll('.sheet-br li').length }; });
+          if (!(await open('#call-sheet')) || call.tel !== TEL || call.br !== 2) bad(`call sheet ${JSON.stringify(call)}`);
+          if (p === 't2/index.html' || p === 't3/index.html') { await page.screenshot({ path: join(out, `${p.slice(0, 2)}-call-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++; }
+          await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+          if (!(await shut('#call-sheet'))) bad('call sheet did not close');
         }
 
         // ----- the full page, with every lazy image loaded -----

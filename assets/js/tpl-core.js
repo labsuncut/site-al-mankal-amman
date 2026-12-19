@@ -1,5 +1,6 @@
 // AL MANKAL, templates 2 and 3: the shared core. The same words, facts, menu and photos as the main site (content.js, menu-data.js),
-// so the three templates differ in design only. Each template adds its own script (t2/t2.js, t3/t3.js) and stylesheet.
+// and the same touches (the magnet on buttons, the ringing Call), so the three templates differ in FORMAT only.
+// Each template adds its own script (t2/t2.js, t3/t3.js) and stylesheet.
 // Nothing here takes an order. No frameworks, no trackers.
 (function () {
   'use strict';
@@ -14,8 +15,8 @@
   // ---------- words ----------
   // The few words the templates need that the main site does not have.
   const EXTRA = {
-    en: { nav_home: 'Home', tpl_of: 'Template {n} of 3', tpl_all: 'See all three', show_photo: 'Photo', sections: 'Sections', nav_open: 'Open the list of pages', prev: 'Previous', next: 'Next' },
-    ar: { nav_home: 'الرئيسية', tpl_of: 'القالب {n} من ٣', tpl_all: 'شوف الثلاثة', show_photo: 'الصورة', sections: 'الأقسام', nav_open: 'افتح قائمة الصفحات', prev: 'السابق', next: 'التالي' }
+    en: { nav_home: 'Home', tpl_of: 'Template {n} of 3', tpl_all: 'See all three', show_photo: 'Photo', sections: 'Sections', nav_open: 'Open the list of pages', prev: 'Previous', next: 'Next', stage_aria: 'A picture of what you are reading', chapters: 'Chapters', pages: 'Pages' },
+    ar: { nav_home: 'الرئيسية', tpl_of: 'القالب {n} من ٣', tpl_all: 'شوف الثلاثة', show_photo: 'الصورة', sections: 'الأقسام', nav_open: 'افتح قائمة الصفحات', prev: 'السابق', next: 'التالي', stage_aria: 'صورة للي عم تقرأ عنه', chapters: 'الفصول', pages: 'الصفحات' }
   };
   let lang = html.lang === 'ar' ? 'ar' : 'en';
   function t(key, vars) {
@@ -187,9 +188,63 @@
   function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-lang]')) toggleLang(); });
 
+  // ---------- numbers inside sentences are written in the language's own digits ----------
+  const digits = (n) => (lang === 'ar' ? arDigits(n) : String(n));
+  const YEARS = new Date().getFullYear() - 1985;
+  const DISHES = MENU.reduce((n, c) => n + c.items.length, 0);
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // ---------- the magnet: under a mouse, a button or a link leans toward the pointer and springs back when it leaves. One element at a time, eased every frame. ----------
+  if (fine && !reduce) {
+    const SEL = '.btn, .navlink, .lang, .soc, .x, .brand img';
+    const live = new Set(); let on = false, cur = null, cx = 0, cy = 0;
+    const tick = () => {
+      live.forEach((m) => {
+        m.x += (m.tx - m.x) * .2; m.y += (m.ty - m.y) * .2;
+        if (m.el !== cur && Math.abs(m.x) < .05 && Math.abs(m.y) < .05) { m.el.style.translate = ''; live.delete(m); m.el._mag = null; return; }
+        m.el.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`;
+      });
+      if (live.size) requestAnimationFrame(tick); else on = false;
+    };
+    const wake = () => { if (!on) { on = true; requestAnimationFrame(tick); } };
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const el = e.target.closest ? e.target.closest(SEL) : null;
+      if (!el || el === cur) return;
+      if (cur && cur._mag) { cur._mag.tx = 0; cur._mag.ty = 0; }
+      cur = el;
+      const m = el._mag || (el._mag = { el, x: 0, y: 0, tx: 0, ty: 0 });
+      const r = el.getBoundingClientRect(); cx = r.left + r.width / 2 - m.x; cy = r.top + r.height / 2 - m.y;
+      live.add(m); wake();
+    });
+    document.addEventListener('pointermove', (e) => {
+      if (!cur || !cur._mag) return;
+      const m = cur._mag;
+      m.tx = Math.max(-12, Math.min(12, (e.clientX - cx) * .28)); m.ty = Math.max(-12, Math.min(12, (e.clientY - cy) * .28));
+      wake();
+    }, { passive: true });
+    const letGo = (e) => { if (!cur) return; if (e.type === 'pointerout' && e.relatedTarget && cur.contains(e.relatedTarget)) return; if (cur._mag) { cur._mag.tx = 0; cur._mag.ty = 0; } cur = null; wake(); };
+    document.addEventListener('pointerout', letGo);
+    addEventListener('scroll', () => { if (cur) letGo({ type: 'scroll' }); }, { passive: true, capture: true });
+  }
+
+  // ---------- Call rings: the handset shakes twice each time a Call button comes into view; on phones, once the page's own Call is out of sight, the Call in the bottom bar takes it up.
+  // (Under a mouse it also rings while the pointer is on it: that part is CSS.) Called by each template once its page is drawn. ----------
+  function ringCalls() {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    const ringIt = (b) => { if (!b || b.offsetParent === null) return; b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); };
+    document.addEventListener('animationend', (e) => { if (e.animationName === 'ringing' && e.target.closest) { const b = e.target.closest('[data-call]'); if (b) b.classList.remove('ring'); } });
+    const born = performance.now(), barCall = $('.bar [data-call]');
+    const ro = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) setTimeout(() => ringIt(e.target), performance.now() - born < 1500 ? 1700 : 120);
+      else if (e.boundingClientRect.top < 0 && performance.now() - born > 1500) ringIt(barCall);
+    }), { threshold: .9 });
+    $$('[data-call]').forEach((b) => { if (!b.closest('.bar') && !b.closest('.sheet')) ro.observe(b); });
+  }
+
   window.MK = {
-    $, $$, esc, num, clean, count, arDigits, reduce, ROOT, page, t, byId, SIG, photoOf, pic, media, guard, chilli, logoTile, ICON,
-    openSheet, closeSheet, callSheetHtml, playSeen, film, applyLang,
+    $, $$, esc, num, clean, count, arDigits, digits, YEARS, DISHES, fine, reduce, ROOT, page, t, byId, SIG, photoOf, pic, media, guard, chilli, logoTile, ICON,
+    openSheet, closeSheet, callSheetHtml, playSeen, film, applyLang, ringCalls,
     get lang() { return lang; },
     // A template registers what it must draw again when the language changes.
     onLang(fn) { renders.push(fn); }

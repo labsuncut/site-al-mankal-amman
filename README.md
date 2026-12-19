@@ -22,19 +22,17 @@ Showcase site for Al Mankal Chicken Tikka (Gardens and Sweifieh, Amman; owner Sa
 
 Preview: https://al-mankal-amman.pages.dev (Cloudflare Pages from `main`).
 
-## Three templates (18 December 2026)
+## Three templates (rebuilt 19 December 2026)
 
-Saif asked for three templates to choose from (a founder's note of 18 December 2026). The three hold the same words, menu, prices, photos, branches and story, because all three read `assets/js/content.js` and `assets/js/menu-data.js`. Only the design differs. All three are `noindex`.
+Saif asked for three templates to choose from (a founder's note of 18 December 2026). The three hold the same words, menu, prices, photos, branches and story, because all three read `assets/js/content.js` and `assets/js/menu-data.js`. They also share one look (colours, type, buttons). Only the format differs: Basha rejected a first build that changed colours instead (19 December 2026). All three are `noindex`. See `DESIGN.md`, section 10.
 
-**19 December 2026:** Basha rejected templates 2 and 3 as built. They are being rebuilt as different formats and structures, from a study of food websites; what follows describes the first build.
-
-- **`templates.html`** is the page where they are compared: a picture of each (`assets/img/tpl/`, the first screen of each template on a laptop and a phone), a line on its idea, and a button that opens it. English and Arabic are both in the page (`assets/css/templates.css`, `assets/js/templates.js`).
-- **Template 1, "The story"**: the site at the root (the pages listed above). It took Basha's notes of 19 December 2026 (see `DESIGN.md`).
-- **Template 2, "The menu card"** (`t2/`: `index.html`, `menu.html`, `branches.html`, `franchise.html`, `t2.css`, `t2.js`). White paper, a red spine on laptops (name, pages, the menu's sections, the phone number) and a tab bar on phones. Dishes are a printed list with dotted leaders and prices; on laptops one photo beside the list follows the dish under the pointer, on phones a tap opens the dish. Type: Young Serif, Markazi Text (Arabic headings), Figtree.
-- **Template 3, "The sign"** (`t3/`: `index.html`, `menu.html`, `t3.css`, `t3.js`). Red leads. One long page of full boards with round shoulders, the film in a disc, three round buttons that stay in the corner (language, call, the list of pages), dishes on shelves that are swiped, big words that switch a tray of plates or a photo. Type: Archivo (wide and black for headings), Rakkas (Arabic headings).
-- `assets/js/tpl-core.js` is shared by templates 2 and 3: the words, the menu and photo look-ups, the icons, the call sheet, opening hours, social links and the language switch. Each template's own script draws its shell (navigation, footer, sheets), so their pages hold the main content only. They have no JSON-LD yet: the one that is chosen gets it before launch.
-- Fonts added for them, all SIL Open Font License, from Google Fonts, self-hosted in `assets/fonts/`: Young Serif, Figtree, Markazi Text, Archivo, Rakkas.
+- **`templates.html`** is the page where they are compared: a picture of each (`assets/img/tpl/`, the first screen of each template on a laptop and a phone), a line on its idea, and a button that opens it. English and Arabic are both in the page (`assets/css/templates.css`, `assets/js/templates.js`). Its words are drafts.
+- **Template 1, "The story"**: the site at the root (the pages listed above). One long page of scenes.
+- **Template 2, "The counter"** (`t2/`: `index.html`, `menu.html`, `branches.html`, `franchise.html`, `t2.css`, `t2.js`). A split. On laptops a yellow stage stays on one side and shows, large, whatever is being read on the other side: a dish with its name and price, a film, a reel, a branch map. The page opens with the menu. On phones the stage sits on top, rows carry small pictures and a tap opens the row large.
+- **Template 3, "The chapters"** (`t3/`: `index.html`, `menu.html`, `t3.css`, `t3.js`). Seven full-screen chapters that settle into place (scroll snap, proximity): cover with four films, signature plates, the menu as a contents page, reels on the dark ground, branches with a map, the story, franchising. On laptops the chapter names stay down the side; on phones a bottom bar.
+- `assets/css/tpl-base.css` and `assets/js/tpl-core.js` are shared by templates 2 and 3: the look (type, colours, buttons, sheets, the phone bottom bar) and the words, menu and photo look-ups, icons, call sheet, opening hours, social links, language switch and the ringing Call button. They have no JSON-LD yet: the one that is chosen gets it before launch.
 - `NODE_PATH=$(npm root -g) node tools/shoot-templates.cjs <folder>` checks the compare page and every page of templates 2 and 3 (phone 375 and laptop 1280, English and Arabic) and must print `no problems`. `tools/shoot.cjs` still checks template 1.
+- Fonts of the first build (Young Serif, Markazi Text, Archivo, Rakkas) are still in `assets/fonts/`, unused; `templates.html` uses Figtree and IBM Plex Sans Arabic. Deleting files needs a founder's yes.
 - When Saif has chosen, the other two templates and `templates.html` leave the repo (a founder's yes is needed before files are deleted), and the chosen one moves to the root.
 
 ## Quality pass
