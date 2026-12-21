@@ -211,6 +211,16 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           }
           await page.setViewportSize(vp); await page.waitForTimeout(250);
         }
+        // A phone's bar is pinned to the window: its foot is the window's foot before and after a scroll. (From 19 to 21 December 2026 a shared rule made the bar an
+        // ordinary block at the end of the page on all three templates, and no check saw it: the checks above measured the bar wherever it stood.)
+        if (phone && (t2 || t3)) {
+          for (const y of [0, 700]) {
+            await page.evaluate((yy) => scrollTo({ top: yy, behavior: 'instant' }), y); await page.waitForTimeout(250);
+            const pin = await page.evaluate(() => { const bar = document.querySelector('nav.bar'); if (!bar) return null; const r = bar.getBoundingClientRect(); return { pos: getComputedStyle(bar).position, foot: Math.round(r.bottom), win: innerHeight, h: Math.round(r.height) }; });
+            if (!pin || pin.pos !== 'fixed' || Math.abs(pin.foot - pin.win) > 1 || pin.h < 50) bad(`the phone bar is not pinned to the window at scroll ${y} ${JSON.stringify(pin)}`);
+          }
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
+        }
         if (p === 't2/index.html') {
           // The order: the introduction, the menu, charcoal, Instagram, the branches, the story, franchising.
           const order = await page.evaluate(() => Array.from(document.querySelectorAll('main > header, main > section')).map((x) => x.id || x.className.split(' ')[0]).join());
@@ -298,6 +308,32 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           if (await n('#films .film video') !== 4) bad('not 4 grill films');
           if (await n('#thumbs .thumb') !== 6) bad('signature is not 6 plates');
           if (await n('#wall a') !== 9) bad('menu contents are not 9 sections');
+          // The introduction as on template 1: the title on two lines with one lit word, sized so its longer line fills its column (unless it has reached its largest
+          // size); the reel has no frame.
+          const ttl = await page.evaluate(() => { const h = document.querySelector('#h-cover'), col = h.parentElement.getBoundingClientRect().width, ws = Array.from(h.querySelectorAll('.ln')).map((x) => x.getBoundingClientRect().width);
+            return { lines: ws.length, lit: h.querySelectorAll('.lit').length, fill: +(Math.max.apply(null, ws.concat([0])) / col).toFixed(3), capped: parseFloat(getComputedStyle(h).fontSize) >= parseFloat(getComputedStyle(document.documentElement).fontSize) * 7.19,
+              radius: getComputedStyle(document.querySelector('.intro-film .ph')).borderTopLeftRadius, label: h.getAttribute('aria-label'), go: document.querySelector('.intro a.btn').getAttribute('href') }; });
+          if (ttl.lines !== 2 || ttl.lit !== 1 || !ttl.label || ttl.radius !== '0px' || ttl.go !== '#menu' || (!ttl.capped && (ttl.fill < .95 || ttl.fill > 1.005))) bad(`introduction title ${JSON.stringify(ttl)}`);
+          // The mankal under the introduction: between the introduction and the menu, drawn and lit; on a laptop its drawing is gone at the end where the list of chapters
+          // stands; and the first screen reaches it: on a laptop at least 30px of it show at the foot of the window, on a phone its top is at or above the top of the
+          // bottom bar (how much shows there depends on the phone's height and on the language: Arabic words stand taller).
+          await page.waitForFunction(() => document.querySelector('#embers.drawn'), null, { timeout: 8000 }).catch(() => {});
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
+          const mk = await page.evaluate(() => { const e = document.querySelector('#embers'), c = e && e.querySelector('canvas'); if (!c) return null; const g = c.getContext('2d'), rtl = document.documentElement.dir === 'rtl';
+            const a = (x) => g.getImageData(Math.round((rtl ? 1 - x : x) * (c.width - 1)), Math.round(c.height * .6), 1, 1).data[3];
+            const bar = document.querySelector('nav.bar'), foot = getComputedStyle(bar).display === 'none' ? innerHeight : bar.getBoundingClientRect().top;
+            return { drawn: e.classList.contains('drawn'), coals: +e.dataset.coals, mid: a(.4), end: a(.985), peek: Math.round(foot - e.getBoundingClientRect().top), prev: e.previousElementSibling.id, next: e.nextElementSibling.id }; });
+          if (!mk || !mk.drawn || !(mk.coals >= 20) || mk.mid < 250 || (phone ? mk.end < 250 : mk.end !== 0) || mk.peek < (phone ? 0 : 30) || mk.prev !== 'cover' || mk.next !== 'menu') bad(`the mankal ${JSON.stringify(mk)}`);
+          // The order of sizes: the introduction's title is the largest words, every chapter's title is one size, and the names inside a chapter are smaller than it.
+          const fsz = await page.evaluate(() => { const f = (q) => Math.round(parseFloat(getComputedStyle(document.querySelector(q)).fontSize) * 10) / 10; return { h1: f('#h-cover'), menu: f('#h-menu'), fire: f('#h-fire'), br: f('#h-br'), st: f('#h-st'), fr: f('#h-fr'), wall: f('#wall a'), place: f('.place h3'), sig: f('#h-sig'), inside: f('#h-in') }; });
+          if (!(fsz.h1 > fsz.menu && fsz.menu === fsz.fire && fsz.menu === fsz.br && fsz.menu === fsz.st && fsz.menu === fsz.fr && fsz.menu > fsz.wall * 1.25 && fsz.menu > fsz.place * 1.2 && fsz.menu > fsz.sig && fsz.menu > fsz.inside)) bad(`order of sizes ${JSON.stringify(fsz)}`);
+          // On a laptop the menu's first row is one whole screen; the reviews start under it.
+          if (!phone) {
+            await page.evaluate(() => document.querySelector('#menu').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(350);
+            const under = await page.evaluate(() => Math.round(document.querySelector('#menu .says').getBoundingClientRect().top - innerHeight));
+            if (under < -2) bad(`the reviews stand on the menu's first screen (${under}px)`);
+            await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(350);
+          }
           // The introduction's reel: forward, without sound.
           const film = await page.evaluate(async () => { const v = document.querySelector('.intro-film video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, moved: v.currentTime - a, paused: v.paused }; });
           if (!film || !/^hero-reel/.test(film.src) || !film.muted || film.paused || !(film.moved > 0)) bad(`introduction reel ${JSON.stringify(film)}`);
@@ -313,6 +349,11 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           if (!wall.every((w) => /^menu\.html#[\w-]+$/.test(w[0]) && /[\d\u0660-\u0669]/.test(w[1]))) bad(`menu contents ${JSON.stringify(wall)}`);
           await strip('#feed', FEED_N); await says();
           await places(false);
+          // The story chapter: the restaurant's nine photos as one joined ribbon that moves by itself, with the fire line along its two edges; the two tour films are in
+          // the branches chapter, so none is repeated here.
+          await strip('#inside', 9);
+          const rib = await page.evaluate(() => { const el = document.querySelector('#inside'); return { joined: el.classList.contains('joined'), gap: getComputedStyle(el.querySelector('.strip-row')).columnGap, films: el.querySelectorAll('video').length, lines: document.querySelectorAll('#story .band .emberline').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+          if (!rib.joined || parseFloat(rib.gap) || rib.films || rib.lines !== 2 || rib.over > 0) bad(`inside ribbon ${JSON.stringify(rib)}`);
           if (!phone) {
             // The list down the side: seven names and the socials, and the chapter being read is marked.
             await page.evaluate(() => document.querySelector('#story').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(500);

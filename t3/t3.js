@@ -1,5 +1,5 @@
 // AL MANKAL, template 3 of 3 ("The chapters"): one full screen per chapter, and the list of chapters down the side on laptops.
-// The chapters, in order: 1 the introduction (the words and Al Mankal's reel), 2 the menu as a contents page with the small signature counter at its side,
+// The chapters, in order: 1 the introduction (the words and Al Mankal's reel; the mankal under it is drawn by assets/js/hearth.js), 2 the menu as a contents page with the small signature counter at its side,
 // 3 cooked over charcoal (four films on the dark ground), 4 Instagram (a row that moves by itself), 5 the branches with their map, 6 the story, 7 franchising, then the foot.
 // This script draws what each chapter needs from the same content.js and menu-data.js as the main site (through tpl-core.js, window.MK), and the menu page.
 // Nothing here takes an order.
@@ -26,11 +26,17 @@
   // For each band: where it stops carrying dark words and starts carrying light ones, as a share of the band's height, measured at 4.5 to 1 from the
   // gradients in t3.css (.melt.c-k, .melt.k-c, .melt.y-k): change those colours and these numbers change with them.
   const BAND_IN = [.55, .615], BAND_OUT = [.385, .45], BAND_FOOT = [.43, .53], HALF = 10;
+  // The mankal between the introduction and the menu: under the side list its drawing has thinned out (hearth.js) and the band's own plain gradient shows: the yellow
+  // heats down to the dark bed, then cools to a pale yellow. The same measure at 4.5 to 1, from the gradient of .embers in t3.css: on the way down as a share of the
+  // heat over the bed, on the way out as a share of the cooling under it.
+  const HEARTH_IN = [.83, .93], HEARTH_OUT = [.43, .49];
+  let hearth = null, hearthBed = null;
   function measure() {
     parts = M.page === 'home' ? $$('.ch') : $$('.msec').filter((x) => !x.hidden);
     links = $$('#rail li a[href^="#"], #tabs a');
     const melt = (el) => (el && el.classList.contains('melt') ? el : null);
     zones = $$('.ch[data-ground="dark"], .ft').map((el) => { const a = melt(el.previousElementSibling); return { el, a, b: melt(el.nextElementSibling), ain: a && a.classList.contains('y-k') ? BAND_FOOT : BAND_IN }; });
+    hearth = $('#embers'); hearthBed = hearth && $('.bed', hearth);
     railItems = wide.matches ? $$('#rail li a, #rail .rail-brand, #rail .rail-soc a').map((el) => { const r = ($('b', el) || el).getBoundingClientRect(); return { el, y: r.top + r.height / 2 }; }) : [];
   }
   function spy() {
@@ -47,8 +53,14 @@
       // enough for words, the name crossing it steps out for that instant and comes back in its other colour (never more than one name).
       if (zones.length && railItems.length) {
         const zr = zones.map((z) => ({ z, d: z.el.getBoundingClientRect(), a: z.a && z.a.getBoundingClientRect(), b: z.b && z.b.getBoundingClientRect() }));
+        const hr = hearthBed ? hearth.getBoundingClientRect() : null, br = hr && hearthBed.getBoundingClientRect();
         railItems.forEach((it) => {
           let light = false, dip = false;
+          if (hr && it.y >= hr.top && it.y <= hr.bottom) {
+            if (it.y < br.top) { const h = br.top - hr.top, lo = hr.top + h * HEARTH_IN[0] - HALF, hi = hr.top + h * HEARTH_IN[1] + HALF; if (it.y > (lo + hi) / 2) light = true; if (it.y > lo && it.y < hi) dip = true; }
+            else if (it.y <= br.bottom) light = true;
+            else { const h = hr.bottom - br.bottom, lo = br.bottom + h * HEARTH_OUT[0] - HALF, hi = br.bottom + h * HEARTH_OUT[1] + HALF; if (it.y < (lo + hi) / 2) light = true; if (it.y > lo && it.y < hi) dip = true; }
+          }
           zr.forEach(({ z, d, a, b }) => {
             if (it.y >= d.top && it.y <= d.bottom) light = true;
             else if (a && it.y >= a.top && it.y < d.top) { const lo = a.top + a.height * z.ain[0] - HALF, hi = a.top + a.height * z.ain[1] + HALF; if (it.y > (lo + hi) / 2) light = true; if (it.y > lo && it.y < hi) dip = true; }
@@ -124,10 +136,33 @@
     M.openSheet($('#dish-sheet'), '.sheet-x');
   }
 
+  // ---------- the introduction's title, as on template 1: two lines, the word "coals" lit from below (each letter its own ember; the Arabic word stays one piece,
+  // because its letters join), sized so the longer line fills its column ----------
+  function litTitle() {
+    const h = $('#h-cover'); if (!h) return;
+    const lines = t(h.dataset.lit).split('|'), word = M.lang === 'ar' ? 'الفحم' : 'coals';
+    h.innerHTML = lines.map((ln) => {
+      const i = ln.toLowerCase().indexOf(word);
+      if (i < 0) return `<span class="ln">${esc(ln)}</span>`;
+      const w = ln.slice(i, i + word.length);
+      const letters = M.lang === 'ar' ? `<i data-ch="${esc(w)}" style="--i:0">${esc(w)}</i>` : [...w].map((ch, k) => `<i data-ch="${esc(ch)}" style="--i:${k}">${esc(ch)}</i>`).join('');
+      return `<span class="ln">${esc(ln.slice(0, i))}<span class="lit">${letters}</span>${esc(ln.slice(i + word.length))}</span>`;
+    }).join(' ');
+    h.setAttribute('aria-label', lines.join(' '));
+    fitTitle();
+  }
+  // The title's size is its column's width divided by --fit: the width of its longer line measured in ems. Measured again when the fonts arrive.
+  function fitTitle() {
+    const h = $('#h-cover'); if (!h) return;
+    const fs = parseFloat(getComputedStyle(h).fontSize); let w = 0;
+    $$('.ln', h).forEach((l) => { w = Math.max(w, l.getBoundingClientRect().width); });
+    if (fs > 0 && w > 0) h.style.setProperty('--fit', (w / fs + .03).toFixed(3));
+  }
+
   // ---------- drawing, and drawing again when the language changes ----------
   M.onLang(() => {
     if (M.page === 'home') {
-      drawThumbs(); drawSig(); drawWall();
+      litTitle(); drawThumbs(); drawSig(); drawWall();
     }
     if (M.page === 'menu') drawMenu();
     requestAnimationFrame(() => { measure(); spy(); });
@@ -137,7 +172,9 @@
     // Al Mankal's Instagram: the row that moves by itself.
     M.stripUp($('#feed'), 'feed', 32);
     M.stripUp($('#reviews'), 'says', 24);   // what guests say: slower, so a review can be read as it passes
+    M.stripUp($('#inside'), 'inside', 24);  // the story chapter: the restaurant's photos as one joined ribbon
     M.applyLang();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitTitle(); measure(); spy(); });
     sigEvents();
     // The introduction's reel and the four grill films play, silent, while they are on screen; with Reduce Motion on they rest on their pictures.
     $$('video[data-film]').forEach((v) => M.playSeen(v, M.film(v.dataset.film), .3));

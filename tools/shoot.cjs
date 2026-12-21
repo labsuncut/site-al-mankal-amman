@@ -232,6 +232,14 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
           const bar = await page.evaluate(() => { const it = Array.from(document.querySelectorAll('.bar > a, .bar > button')); return { n: it.length, small: it.filter((x) => { const r = x.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length, here: it.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.getAttribute('href')), shown: getComputedStyle(document.querySelector('.bar')).display !== 'none' }; });
           const want = ['menu.html', 'branches.html', 'franchise.html'].includes(p) ? [p] : [];
           if (!bar.shown || bar.n !== 4 || bar.small || bar.here.join() !== want.join()) problems.push(`${l} ${sz} ${p}: the phone bar ${JSON.stringify(bar)}`);
+          // ...and it is pinned to the window: its foot is the window's foot before and after a scroll (it was an ordinary block at the end of the page from 19 to
+          // 21 December 2026, and nothing here saw it).
+          for (const y of [0, 700]) {
+            await page.evaluate((yy) => scrollTo({ top: yy, behavior: 'instant' }), y); await page.waitForTimeout(700);
+            const pin = await page.evaluate(() => { const b = document.querySelector('.bar'), r = b.getBoundingClientRect(); return { pos: getComputedStyle(b).position, foot: Math.round(r.bottom), win: innerHeight, h: Math.round(r.height) }; });
+            if (pin.pos !== 'fixed' || Math.abs(pin.foot - pin.win) > 1 || pin.h < 50) problems.push(`${l} ${sz} ${p}: the phone bar is not pinned to the window at scroll ${y} ${JSON.stringify(pin)}`);
+          }
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(200);
         }
         if (p === 'branches.html') {
           // Branches: the one number dials; each branch is a row that carries its own map, its name in large type and a Directions button that opens a route;

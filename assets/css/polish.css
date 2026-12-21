@@ -85,7 +85,8 @@ img.ld-in { animation: pic-in 360ms ease-out both; }
 .head-nav.gl.roam a.glide-to { color: var(--yellow); }
 /* Under the mouse a word turns yellow only when the dark pill is under it. On this page's own link the pill stays light, so the word stays dark. */
 @media (hover: hover) and (pointer: fine) { .head-nav.gl a:hover { background: transparent; color: inherit; } }
-.bar.gl { isolation: isolate; }
+/* The phone's bar is pinned to the window; the row rule above must not unpin it (a pinned box holds the pill just as well). */
+.bar.gl { position: fixed; isolation: isolate; }
 .bar.gl a, .bar.gl a[aria-current="page"], .bar.gl a:active { background: transparent; }
 .bar.gl .g-pill b { background: var(--sand); }
 .bar.gl a.glide-to { color: var(--red-d); }
