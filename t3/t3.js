@@ -34,6 +34,8 @@
   // to a pale yellow. Where dark words stop reading and where light words start, at 4.5 to 1, measured from the gradient of .embers in t3.css: on the way down as a
   // share of the heat over the bed, on the way out as a share of the cooling under it. Change those colours and these numbers change with them. Between the two,
   // and where a name lies across the foot's edge, the name wears a small light ground of its own for that moment (.dip), so it is never lost.
+  // The band in which it wears that ground is as tall as the name's own words and a little more (never under 10 px either side): Arabic words stand taller than
+  // English ones, and a band of one fixed height left their top and bottom rows on a ground too close to their own colour.
   const HEARTH_IN = [.83, .93], HEARTH_OUT = [.43, .49], HALF = 10;
   let hearth = null, hearthBed = null, foot = null;
   function measure() {
@@ -41,7 +43,7 @@
     links = $$('#rail li a[href^="#"], #tabs a');
     barLinks = M.page === 'home' ? $$('.bar a[href^="#"]') : [];
     hearth = $('#embers'); hearthBed = hearth && $('.bed', hearth); foot = $('.ft');
-    railItems = wide.matches ? $$('#rail li a, #rail .rail-brand, #rail .rail-soc a').filter((el) => el.offsetParent !== null).map((el) => { const r = ($('b', el) || el).getBoundingClientRect(); return { el, y: r.top + r.height / 2 }; }) : [];
+    railItems = wide.matches ? $$('#rail li a, #rail .rail-brand, #rail .rail-soc a').filter((el) => el.offsetParent !== null).map((el) => { const b = $('b', el) || el, r = b.getBoundingClientRect(); let half = HALF; if (b.firstChild && b.firstChild.nodeType === 3) { const g = document.createRange(); g.selectNodeContents(b); half = Math.max(HALF, g.getBoundingClientRect().height / 2 + 3); } return { el, y: r.top + r.height / 2, half }; }) : [];
     // The line a chapter has to cross to count as the one being read: a third of the way down the window; on the menu page, just under the pinned bar.
     probe = innerHeight * .33;
     if (M.page === 'menu' && parts[0]) probe = (parseFloat(getComputedStyle(parts[0]).scrollMarginTop) || 60) + 44;
@@ -62,11 +64,14 @@
       railItems.forEach((it) => {
         let light = false, dip = false;
         if (hr && it.y >= hr.top && it.y <= hr.bottom) {
-          if (it.y < br.top) { const h = br.top - hr.top, lo = hr.top + h * HEARTH_IN[0] - HALF, hi = hr.top + h * HEARTH_IN[1] + HALF; if (it.y > (lo + hi) / 2) light = true; if (it.y > lo && it.y < hi) dip = true; }
-          else if (it.y <= br.bottom) light = true;
-          else { const h = hr.bottom - br.bottom, lo = br.bottom + h * HEARTH_OUT[0] - HALF, hi = br.bottom + h * HEARTH_OUT[1] + HALF; if (it.y < (lo + hi) / 2) light = true; if (it.y > lo && it.y < hi) dip = true; }
+          // Light words from the middle of the way in to the middle of the way out; the name's own ground through the whole of each band, also where a band
+          // reaches over the edge of the bed (a name whose middle has just crossed that edge still has rows on the other side of it).
+          const hi1 = br.top - hr.top, inLo = hr.top + hi1 * HEARTH_IN[0] - it.half, inHi = hr.top + hi1 * HEARTH_IN[1] + it.half;
+          const ho1 = hr.bottom - br.bottom, outLo = br.bottom + ho1 * HEARTH_OUT[0] - it.half, outHi = br.bottom + ho1 * HEARTH_OUT[1] + it.half;
+          light = it.y > (inLo + inHi) / 2 && it.y < (outLo + outHi) / 2;
+          dip = (it.y > inLo && it.y < inHi) || (it.y > outLo && it.y < outHi);
         }
-        if (fr) { if (it.y >= fr.top) light = true; if (Math.abs(it.y - fr.top) < HALF + 6) dip = true; }
+        if (fr) { if (it.y >= fr.top) light = true; if (Math.abs(it.y - fr.top) < it.half + 6) dip = true; }
         it.el.classList.toggle('on-dark', light); it.el.classList.toggle('dip', dip);
       });
     });
