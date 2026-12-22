@@ -1,0 +1,127 @@
+/* AL MANKAL, the story questionnaire (ask/). NOT part of the public site.
+   One white card on the logo's yellow, one question on the card at a time, and ten coals above it: one more catches with every answer.
+   The colours, type and buttons are the site's own (assets/css/tpl-base.css). Answers are picked with the thumb: pills with a round mark choose one,
+   pills with a square mark choose several. No masks, no blend modes; only transform and opacity move; hovers only for a mouse. */
+body.ask { min-height: 100vh; min-height: 100svh; background: var(--yellow); }
+.ask-col { width: 100%; max-width: 620px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+main:focus { outline: none; }
+
+/* The top: whose form this is, and the other language. */
+.ask-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.ask-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.ask-brand img { width: 46px; height: 46px; border-radius: 50%; flex: none; }
+.ask-brand b { font: 400 1.3rem/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+html[lang="ar"] .ask-brand b { text-transform: none; letter-spacing: 0; font-size: 1.35rem; }
+.ask-lang { min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; font-size: 1rem; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 140ms var(--ease-out); }
+.ask-lang:active { transform: scale(.97); }
+
+/* The ten coals. Each lump has its own shape and lean, so the row is not a row of dots. A coal that is done glows; the one being answered stands a little taller. */
+.coals { display: flex; justify-content: center; align-items: flex-end; gap: 7px; padding: 14px 0 18px; }
+.coals i { position: relative; display: block; width: 22px; height: 16px; background: var(--char); border-radius: 46% 54% 52% 48% / 62% 56% 44% 38%; transition: transform 320ms var(--spring); }
+.coals i:nth-child(2n) { width: 19px; height: 17px; border-radius: 55% 45% 44% 56% / 52% 64% 36% 48%; transform: rotate(-7deg); }
+.coals i:nth-child(3n) { width: 24px; height: 15px; border-radius: 42% 58% 56% 44% / 58% 50% 50% 42%; transform: rotate(5deg); }
+.coals i:nth-child(5n) { width: 20px; height: 18px; border-radius: 50% 50% 46% 54% / 66% 58% 42% 34%; transform: rotate(-3deg); }
+.coals i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 46% 58%, #FFC766 0%, #FF8A2A 34%, #D5261C 72%, #8A0B20 100%); opacity: 0; transition: opacity 420ms var(--ease); }
+.coals i.on::after { opacity: 1; }
+.coals i.now { transform: translateY(-3px) scale(1.16); }
+.coals i.now::after { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .coals i.on::after { animation: ask-glow 2.6s ease-in-out infinite alternate; }
+  .coals i.on:nth-child(2n)::after { animation-duration: 3.1s; animation-delay: -1.2s; }
+  .coals i.on:nth-child(3n)::after { animation-duration: 2.2s; animation-delay: -.6s; }
+}
+@keyframes ask-glow { from { opacity: 1; } to { opacity: .8; } }
+
+/* The card: white, on the solid step the site's buttons stand on. */
+.ask-card { position: relative; display: block; margin: 0; background: #fff; border-radius: 28px; padding: 26px 18px 18px; box-shadow: 0 6px 0 #B98F00; }
+@media (min-width: 700px) { .ask-card { padding: 36px 34px 28px; border-radius: 32px; } .coals { gap: 9px; padding: 20px 0 24px; } }
+.step { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) { .step.in { animation: ask-in 260ms var(--ease-out) both; } }
+@keyframes ask-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.ask-count { font-size: .9rem; font-weight: 600; color: var(--edge); }
+.ask-q { margin-top: 6px; font-size: clamp(1.7rem, 1.25rem + 2.2vw, 2.4rem); line-height: 1.06; text-wrap: balance; }
+html[lang="ar"] .ask-q { line-height: 1.3; font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); }
+.ask-q:focus { outline: none; }
+.ask-lead { margin-top: 14px; font-size: 1.12rem; line-height: 1.5; }
+.ask-hint { margin-top: 8px; color: var(--muted); }
+.ask-facts { display: grid; gap: 6px; margin-top: 16px; font-weight: 600; }
+.ask-facts li { display: inline-flex; align-items: center; gap: 8px; }
+.ask-facts li::before { content: ""; width: 9px; height: 8px; border-radius: 46% 54% 52% 48% / 62% 56% 44% 38%; background: var(--red); }
+
+/* A field: its words, then its answer. */
+.f { display: block; min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
+.f > label, .f > legend { display: block; padding: 0; margin: 0 0 10px; font-weight: 600; font-size: 1.02rem; }
+.f .opt { margin-inline-start: 6px; font-weight: 400; font-size: .88rem; color: var(--muted); }
+.f .sub { margin: -4px 0 10px; font-size: .92rem; color: var(--muted); }
+.f .from { margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
+
+/* Pills. The real radio button or tick box lies over its pill, so a thumb, a mouse and a keyboard all reach it. Round mark: choose one. Square mark: choose several. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; max-width: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: manipulation; }
+.chip span { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 14px; border-radius: 26px; background: var(--sand); color: var(--ink); font-weight: 500; line-height: 1.25; transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease-out); }
+html[dir="rtl"] .chip span { padding: 8px 14px 8px 18px; }
+.chip span::before { content: ""; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #fff center / 14px 14px no-repeat; box-shadow: inset 0 0 0 2px var(--ink); transition: transform 240ms var(--spring); }
+.chip input[type="checkbox"] + span::before { border-radius: 7px; }
+.chip input:checked + span { background: var(--ink); color: var(--yellow); }
+.chip input:checked + span::before { background-color: var(--yellow); box-shadow: none; transform: scale(1.08); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.4l3 3 6-6.4' fill='none' stroke='%23241B15' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.chip input:focus-visible + span { outline: 3px solid var(--edge); outline-offset: 3px; }
+.chip:active span { transform: scale(.97); }
+
+/* Typing, where a tap cannot say it. 16px at least, so the phone never zooms in. */
+.ask input[type="text"], .ask textarea { display: block; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; border: 2px solid #8C8178; border-radius: 16px; background: #fff; font: inherit; font-size: max(1rem, 16px); color: var(--ink); -webkit-appearance: none; appearance: none; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+.ask textarea { min-height: 112px; padding: 14px 16px; line-height: 1.5; resize: vertical; }
+.ask input::placeholder, .ask textarea::placeholder { color: var(--muted); opacity: 1; }
+.ask input[type="text"]:focus, .ask textarea:focus { outline: 0; border-color: var(--red); box-shadow: 0 0 0 4px rgba(200, 16, 46, .16); }
+
+/* A year: a big number between a minus and a plus. Always written left to right. */
+.yr { display: inline-flex; align-items: center; gap: 10px; direction: ltr; }
+.ask .yr input[type="text"] { width: 5.4em; min-height: 60px; padding: 0 4px; text-align: center; font: 400 1.9rem/1 var(--display); letter-spacing: .02em; }
+.yr-b { display: grid; place-items: center; flex: none; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--sand); color: var(--ink); cursor: pointer; transition: background-color 160ms var(--ease), transform 140ms var(--ease-out); }
+.yr-b svg { width: 22px; height: 22px; }
+.yr-b:active { transform: scale(.94); }
+
+/* Sentence starters: a tap puts the first words in the box. A dashed edge sets them apart from the answer pills. */
+.seeds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.seed { min-height: 46px; padding: 6px 14px; border: 2px dashed #8C8178; border-radius: 23px; background: #fff; color: var(--ink); font-weight: 500; line-height: 1.25; text-align: start; cursor: pointer; transition: background-color 160ms var(--ease), transform 140ms var(--ease-out); }
+.seed:active { transform: scale(.97); }
+
+/* Back and Next. Red is the one way forward. */
+.ask-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 30px; }
+.ask-nav.end { justify-content: flex-start; flex-wrap: wrap; }
+.ask-back { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-weight: 600; cursor: pointer; transition: background-color 160ms var(--ease), transform 140ms var(--ease-out); }
+html[dir="rtl"] .ask-back { padding: 0 8px 0 14px; }
+.ask-back svg { width: 20px; height: 20px; flex: none; }
+html[dir="rtl"] .ask-back svg, html[dir="rtl"] .ask .btn svg.flip { transform: scaleX(-1); }
+.ask-back:active { transform: scale(.97); }
+.ask-link { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* The answers, read back before they are sent. */
+.sum { margin-top: 20px; border-top: 2px solid var(--sand); }
+.sum li { padding: 12px 0; border-bottom: 2px solid var(--sand); }
+.sum-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sum-h b { font-weight: 600; }
+.sum-a { margin-top: 2px; color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; }
+.sum-a.none { color: var(--muted); }
+.sum-e { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font-weight: 600; font-size: .92rem; cursor: pointer; transition: background-color 160ms var(--ease), transform 140ms var(--ease-out); }
+.sum-e:active { transform: scale(.97); }
+.ask-send { display: grid; gap: 12px; margin-top: 24px; }
+.ask-send .btn { width: 100%; white-space: normal; text-align: center; }
+.ask-status { min-height: 1.5em; font-weight: 600; color: var(--edge); }
+.ask-status:empty { display: none; }
+.ask-note { color: var(--muted); font-size: .92rem; }
+.ask-copybox { margin-top: 4px; }
+
+.ask-foot { margin-top: 22px; text-align: center; font-size: .9rem; color: var(--ink); }
+
+@media (hover: hover) and (pointer: fine) {
+  .ask-lang:hover { background: var(--ink); color: var(--yellow); }
+  .chip:hover input:not(:checked) + span { background: #F7E49B; }
+  .yr-b:hover, .sum-e:hover { background: #F7E49B; }
+  .seed:hover { background: var(--cream); }
+  .ask-back:hover { background: var(--sand); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coals i, .coals i::after, .chip span, .chip span::before, .ask-lang, .yr-b, .seed, .ask-back, .sum-e { transition: none; }
+}

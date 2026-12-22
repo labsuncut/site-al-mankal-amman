@@ -11,7 +11,7 @@
 :root {
   --cream: #FFFCF4; --paper: #FFFFFF; --sand: #FBEFC2; --line: #EFE0AE;
   --ink: #241B15; --muted: #65584D; --char: #1A1410;
-  --red: #C8102E; --red-d: #A00C24; --edge: #8A0B20; --yellow: #F5C518; --ember: #FF8A2A; --open: #1E8A4C;
+  --red: #C8102E; --red-d: #A00C24; --edge: #8A0B20; --yellow: #F5C518; --ember: #FF8A2A; --open: #1E8A4C; --open-ink: #187640;
   --display: 'Lilita One', 'Rubik Black AR', Impact, sans-serif;
   --text: 'Rubik', system-ui, sans-serif;
   --gutter: 16px; --barh: 67px;
@@ -112,7 +112,8 @@ html[lang="ar"] .brand b { text-transform: none; letter-spacing: 0; font-size: 1
 
 /* Opening hours: a line per branch. Until the restaurant confirms them it says so. */
 [data-hours] { font-weight: 500; }
-[data-hours][data-state="open"] { color: var(--open); }
+/* The words take the deeper green: the bright one is 4.27 to 1 on cream, under the 4.5 that small text needs. */
+[data-hours][data-state="open"] { color: var(--open-ink); }
 [data-hours][data-state="tbc"] { color: var(--muted); font-weight: 400; }
 
 /* The foot of every page: who made it, that it is a preview, and the way back to the three templates. */

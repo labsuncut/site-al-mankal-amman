@@ -41,7 +41,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => n.toFixed(2);
   const arDigits = (s) => String(s).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-  const count = (n) => t('mn_count', { n: lang === 'ar' ? arDigits(n) : n });
+  const count = (n) => t(dishCountKey(n, lang), { n: lang === 'ar' ? arDigits(n) : n });
 
   // The store's descriptions, tidied for reading only (spaces after numbers and full stops, no doubled commas). The words stay the restaurant's own.
   function clean(s) {

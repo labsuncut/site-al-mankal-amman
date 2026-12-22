@@ -172,6 +172,8 @@ html[lang="ar"] .story-tx .year { line-height: .86; }
 
 /* ---------- the menu page ---------- */
 .mhead { background: var(--yellow); padding: max(8px, env(safe-area-inset-top)) var(--gutter) 6px; padding-inline-end: calc(var(--gutter) + var(--railw)); }
+/* On the cover the top row floats over the film. Here there is no film: it takes its own line, so the page title stands under it, not behind it. */
+.mhead .cover-top { position: static; padding: 0; }
 .mhead h1 { margin-top: 8px; font-size: clamp(2.6rem, 1.4rem + 6vw, 7rem); }
 .mhead .lead { margin-top: 6px; color: #3D2F10; }
 .search { position: relative; display: block; margin-top: 14px; max-width: 560px; }

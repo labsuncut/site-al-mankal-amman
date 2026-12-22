@@ -3,8 +3,14 @@
 // The site only shows the menu: nothing here links to a store page or takes an order. Each dish's old store address is kept in the project's
 // menu register (offer/menu-register-2026-12-16.csv), for the redirects at launch.
 // label: the portion note shown on the store (e.g. 300 g). img: the store's own photo, or '' when the store shows only the logo (the site then shows the logo plate).
+// THE STORE'S WHOLE CATALOGUE STAYS HERE AS MENU_ALL (73 entries); THE PAGES DRAW MENU, WHICH FOLLOWS TALABAT (22 December 2026). A founder that day:
+// "Sooo many repeated items", then "Please apply the menu like talabats". TALABAT, under the catalogue, is Al Mankal's menu on Talabat as a founder's screen
+// recording showed it that morning: which dishes, in which sections, in what order. Each dish is drawn from the store's own entry for it (its name, words and
+// price in both languages), so nothing here is retyped from Talabat except the five dishes only Talabat lists (TALABAT_ONLY). A store entry Talabat does not
+// list is not drawn (the repeats, the old offers, Tikka Master and others); it stays in MENU_ALL. To draw the whole store catalogue again: MENU = MENU_ALL.
+// Read against the store again on 22 December 2026: its 72 products are all in MENU_ALL at the same prices; Tikka Master is no longer on the store.
 
-const MENU = [
+const MENU_ALL = [
   { key: "collection-9877883", en: "Offers", ar: "عروض", items: [
     {"id": 23491157, "en": "Ala Keefak Meal", "ar": "على كيفك Meal", "price": 5.0, "den": "2sandwich, 1fries, 1 kinza cola", "dar": "2 ساندويش، بصوص السماقية، 1 بطاطا، 1كولا"},
     {"id": 31892625, "en": "Kombo Rashmi Pouri", "ar": "كومبو رشمي بوري", "price": 4.5, "den": "2 Chicken Kebab Sandwich With Sumakea in Pouri Bread . Fries . Cola", "dar": "2 ساندويش كباب الدجاج بصوص السماقية بخبز البوري . بطاطا . كوكا كولا"},
@@ -97,3 +103,102 @@ const MENU = [
     {"id": 34802919, "en": "Sumakye", "ar": "سماقية", "price": 0.5, "den": "", "dar": ""},
   ] },
 ];
+
+// THE FIVE DISHES ONLY TALABAT LISTS. The name and the price are Talabat's (its regular price, not that day's discount). The Arabic names are DRAFT translations:
+// the recording was of the English app. No description is drawn: Talabat cut the three meals' descriptions short on screen ("..."). CONFIRM all five with Al Mankal.
+//   Thigh Meal: "10 Pieces of Chicken Tikka Thighs (2.5 chickens). 2 Biryani Rice 2 Curry Sauce 2 Coleslaw Salad 6 Puri Bread..." (cut there)
+//   Mixed Tikka & Shish Bori Meal: "1 Shish Sandwich in Puri Bread with Americana Mayonnaise, 1 Tikka Sandwich in Puri Bread with ..." (cut there)
+//   Jm3at offer: "The meal includes 16 pieces of tikka, 2 hummus, 2 mixed pickles, 4 small fries, 10 buri breads, 4 garlic dips, 2 smoke..." (cut there)
+const TALABAT_ONLY = [
+  {"id": 90000001, "en": "Thigh Meal", "ar": "وجبة الأفخاذ", "price": 35.0, "den": "", "dar": ""},
+  {"id": 90000002, "en": "Mixed Tikka & Shish Bori Meal", "ar": "وجبة بوري مشكل تكا وشيش", "price": 5.4, "den": "", "dar": ""},
+  {"id": 90000003, "en": "Jm3at offer", "ar": "عرض الجمعات", "price": 46.3, "den": "", "dar": ""},
+  {"id": 90000004, "en": "Kinza Cola Diet", "ar": "كنزا كولا دايت", "price": 0.9, "den": "", "dar": ""},
+  {"id": 90000005, "en": "Kinza Diet Lemon White", "ar": "كنزا ليمون دايت", "price": 0.9, "den": "", "dar": ""},
+];
+
+// TALABAT'S MENU, 22 December 2026 (53 dishes, 9 sections; its "Offers" row is only that day's discounted dishes, each listed again in its own section).
+// Each id is the store entry that is the same dish; the note beside it is Talabat's name where it differs. Which store entry matches is a reading, not Al
+// Mankal's word: CONFIRM. The side-by-side list with both names and both prices is in the project files (al-mankal/photos/talabat-vs-drive-2026-12-22.md).
+// The Arabic section names "الدجاج", "وجبة الدايت" and "عرض الجمعات" are DRAFT translations of Talabat's English ones.
+const TALABAT = [
+  { key: "meals", en: "Meals", ar: "وجبات", ids: [
+    23504857,   // Individual Meal (the store: Single meal)
+    23505187,   // Rashmi Meal
+    23598066,   // Giant Meal
+    34818918,   // Chicken Carnaval (the store: Chicken Carnival)
+    23513825,   // Double Meal
+    34818917,   // Tawfeer Meal (the store: Value Meal)
+    34818916,   // Chicken combo (the store: Chicken Biryani Combo)
+    34818915,   // Shish Tawook with Fries Meal
+    34818913,   // Shish Tawooq Biryani Meal
+    34818922,   // Chicken Kebab Meal (the store: Chicken Kebab with Fries)
+    34818921,   // Chicken Kebab Biryani Meal
+    90000001,   // Thigh Meal (Talabat only)
+    34818931,   // Tikka Meal (the store: Chicken Puri Tikka)
+    90000002,   // Mixed Tikka & Shish Bori Meal (Talabat only)
+  ] },
+  { key: "chicken", en: "Chicken", ar: "الدجاج", ids: [
+    23359335,   // 2 Piece Chicken
+    23359337,   // 1 Piece Breast
+    34818919,   // 300g Sheesh Tawouk
+    34818920,   // 300g Chicken Kebab
+    23359360,   // Biryani Rice
+    34818923,   // Chicken Curry
+    34818933,   // Butter Chicken
+  ] },
+  { key: "sandwiches", en: "Sandwiches", ar: "ساندويشات", ids: [
+    34818932,   // Chicken Boori Meal: two sandwiches, fries, a drink (the store: Chicken Puri Mix)
+    34818926,   // Tikka Sandwich
+    34818928,   // Chicken Kebab With Boori Bread (the store: Chicken Kebab Sandwich; its Chicken Kebab Pouri is the same sandwich: a founder, "Merge them into one")
+    34818927,   // Sheesh Tawouk With Boori Bread (the store: Shish Tawook Sandwich)
+  ] },
+  { key: "diet-meal", en: "AlMankal Diet Meal", ar: "وجبة الدايت", ids: [
+    34818925,   // Diet Meal
+  ] },
+  { key: "jm3at-offer", en: "Jm3at offer", ar: "عرض الجمعات", ids: [
+    90000003,   // Jm3at offer (Talabat only)
+  ] },
+  { key: "hot-appetizers", en: "Hot Appetizers", ar: "المقبلات الساخنة", ids: [
+    23359364,   // Boori Bread
+    23359368,   // Fried Kubba 3 Pc
+    23359370,   // Sambosek cheese 3 Pieces
+    23359377,   // Fries
+    23359380,   // Curry Sauce
+  ] },
+  { key: "cold-appetizers", en: "Cold Appetizers", ar: "المقبلات الباردة", ids: [
+    23359392,   // Hummus
+    23359393,   // Yogurt With Cucumber
+    23359391,   // Mutabal Eggplant
+    27194244,   // Mutabal Beetroot
+    23359382,   // Turkish Salad (the store: Spicy Turkish Salad)
+    23359384,   // Fattoush
+    23359387,   // Rocca Salad
+    23359390,   // Baqdonseyeh
+    23359388,   // Coleslaw
+    23359386,   // Tabouleh
+  ] },
+  { key: "drinks", en: "Drinks", ar: "المشروبات", ids: [
+    32509051,   // Kinza Cola
+    32576567,   // Kinza Orange
+    23359400,   // Kinza Lemon
+    90000004,   // Kinza Cola Diet (Talabat only)
+    90000005,   // Kinza Diet Lemon White (Talabat only)
+    23359402,   // Fresh Shanina Laban (the store: Shaneeneh Yoghurt)
+    23359403,   // Water (the store: Mineral Water)
+  ] },
+  { key: "sauces", en: "Sauces", ar: "صوصات", ids: [
+    23359396,   // Garlic Sauce
+    23359397,   // Spicy Garlic Sauce
+    23359398,   // Smoked Garlic Sauce
+    34802919,   // Summac Garlic Sauce (the store: Sumakye)
+  ] },
+];
+
+// What the pages draw: Talabat's sections and order, each dish from the store's own entry. An id that matches nothing is skipped, and so is an empty section.
+const MENU = (function () {
+  const all = {};
+  MENU_ALL.forEach((c) => c.items.forEach((d) => { all[d.id] = d; }));
+  TALABAT_ONLY.forEach((d) => { all[d.id] = d; });
+  return TALABAT.map((c) => ({ key: c.key, en: c.en, ar: c.ar, items: c.ids.map((id) => all[id]).filter(Boolean) })).filter((c) => c.items.length > 0);
+})();

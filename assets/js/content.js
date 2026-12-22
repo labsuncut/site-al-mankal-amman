@@ -77,10 +77,9 @@ const PHOTOS = {
   23359335: 'st-half-chicken-tikka',   // 2 Pieces Chicken Tikka (half chicken)
   23359337: 'st-chicken-tikka-breast', // 1 Piece Breast Chicken Tikka
   34818925: 'st-chicken-tikka-breast', // Diet Meal (one breast)
-  23359340: 'st-chicken-curry',        // Chicken Curry
+  34818923: 'st-chicken-curry',        // Chicken Curry
   34818933: 'st-butter-chicken',       // Butter Chicken
-  23359350: 'st-chicken-kebab',        // Chicken Kebab
-  34818920: 'st-chicken-kebab',        // Chicken Kebab (chicken meals)
+  34818920: 'st-chicken-kebab',        // Chicken Kebab
   34818921: 'st-chicken-kebab',        // Chicken Kebab Biryani
   34818922: 'st-chicken-kebab',        // Chicken Kebab with Fries
   34818919: 'st-shish-tawook',         // Shish Tawook
@@ -135,26 +134,32 @@ const PHOTOS = {
   23506608: 'st-chicken-tikka-breast', // Healthy Meal (2 chicken tikka breasts)
   23506618: 'st-chicken-tikka-breast', // Employee Meal (1 piece)
   23506833: 'st-chicken-tikka-breast', // Chicken Carnival Meal (1 piece, then shish tawook and kebab)
-  34818918: 'st-chicken-tikka-breast'  // Chicken Carnival (1 piece, then shish tawook and kebab)
+  34818918: 'st-chicken-tikka-breast', // Chicken Carnival (1 piece, then shish tawook and kebab)
+  // The three meals only Talabat lists (22 December 2026): by the same rule, the Drive photo of the first dish each one names.
+  90000001: 'st-chicken-thigh',        // Thigh Meal (10 chicken tikka thighs)
+  90000002: 'st-shish-tawook-sandwich', // Mixed Tikka & Shish Bori Meal (a shish sandwich, then a tikka sandwich)
+  90000003: 'st-whole-chicken-tikka'   // Jm3at offer (16 pieces of tikka)
 };
-// Eight dishes have no photo in the Drive set and no fitting one to borrow: they show the photo from Al Mankal's own online shop (Chicken Pouri and seven drinks).
+// Dishes with no photo in the Drive set and no fitting one to borrow show the photo from Al Mankal's own online shop: on the menu since 22 December 2026 these
+// are five drinks (the two diet Kinza cans, which the shop does not list, show the logo tile). Chicken Pouri is no longer drawn (Talabat does not list it).
 // A shop photo is shown whole on white, so a can or a bottle is never cut. A shop photo that is a photograph of the plate fills its frame like the Drive photos:
 // its dish id is listed here. A founder, 19 December 2026, of the Chicken Pouri card, where the photo sat small between white bars: "this image isnt in the right layout".
 // CONFIRM with the founders whether shop photos may stay at all under the Drive rule above; to show the logo tile instead, take the "img" lines out of menu-data.js.
 const SHOP_FILL = [23508397];   // Chicken Pouri
-// The same dish listed twice under two categories shares one photo.
-const SAME_DISH = { 34818923: 23359340, 23359348: 34818919, 34815875: 34818926 };
+// The same dish under two names shares one photo. (Since 22 December 2026 the menu follows Talabat's list, which holds each dish once: see menu-data.js.)
+const SAME_DISH = { 34815875: 34818926 };
 
 // The sufra: three rows, each a list of dish ids (single dishes with a studio photo), shown as plates with names and prices.
 const SUFRA = [
-  { key: 's1', ids: [23359335, 23359337, 34818919, 34818920, 34818933, 23359340] },
-  { key: 's2', ids: [23359364, 23359396, 34802919, 23359398, 23359397, 27243904, 23359380] },
+  { key: 's1', ids: [23359335, 23359337, 34818919, 34818920, 34818933, 34818923] },
+  { key: 's2', ids: [23359364, 23359396, 34802919, 23359398, 23359397, 23359380] },   // Tarator Sauce left this row on 22 December 2026: Talabat does not list it
   { key: 's3', ids: [23359392, 23359384, 23359377, 23359386, 23359391, 23359382, 23359388, 23359360] }
 ];
 
 // The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id. Six dishes, six different Drive photos
-// (19 December 2026: Shish Tawook took Tikka Master's place, whose photo is now the Family Meal's). CONFIRM the six with Al Mankal.
-const SIGNATURE = [23503084, 23359335, 23359350, 34818919, 23359364, 34818926];
+// (19 December 2026: Shish Tawook took Tikka Master's place. 22 December 2026: the Giant Meal took the Family Meal's place and its photo, because Talabat does
+// not list the Family Meal and marks the Giant Meal "Top rated"). CONFIRM the six with Al Mankal.
+const SIGNATURE = [23598066, 23359335, 34818920, 34818919, 23359364, 34818926];
 
 // The reels: the restaurant's own Instagram videos (assets/video); sec is each film's length in seconds. Sound is off until the visitor taps.
 const REELS = [
@@ -197,6 +202,14 @@ const INSIDE = [
   { img: 'storefront', w: 720, h: 800 }, { film: 'reel-8', say: 'tour_gardens_a' }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
   { film: 'reel-4', say: 'tour_sweifieh_a' }, { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }
 ];
+
+// The words for a count of dishes: "1 dish", not "1 dishes" (Talabat's menu has sections with a single dish). Arabic counts its own way: one, two,
+// three to ten, eleven and more. Returns the TEXT key; the pages fill {n}.
+function dishCountKey(n, lang) {
+  if (n === 1) return 'mn_count_1';
+  if (lang !== 'ar') return 'mn_count';
+  return n === 2 ? 'mn_count_2' : (n % 100 >= 3 && n % 100 <= 10 ? 'mn_count_few' : 'mn_count');
+}
 
 const TEXT = {
   en: {
@@ -282,7 +295,7 @@ const TEXT = {
 
     mn_eyebrow: 'Gardens · Sweifieh', mn_title: 'The menu',
     mn_lead: "Everything on the grill, at the restaurant's own prices.",
-    mn_search: 'Search the menu', mn_empty: 'Nothing matches. Try another word.', mn_count: '{n} dishes',
+    mn_search: 'Search the menu', mn_empty: 'Nothing matches. Try another word.', mn_count: '{n} dishes', mn_count_1: '{n} dish',
     mn_note: 'Prices in Jordanian dinars.',
     mn_top: 'Back to top',
 
@@ -407,7 +420,7 @@ const TEXT = {
 
     mn_eyebrow: 'الجاردنز · الصويفية', mn_title: 'القائمة',
     mn_lead: 'كل اللي على المنقل بأسعار المطعم نفسها.',
-    mn_search: 'ابحث في القائمة', mn_empty: 'ما في نتائج. جرّب كلمة ثانية.', mn_count: '{n} طبق',
+    mn_search: 'ابحث في القائمة', mn_empty: 'ما في نتائج. جرّب كلمة ثانية.', mn_count: '{n} طبق', mn_count_1: 'طبق واحد', mn_count_2: 'طبقان', mn_count_few: '{n} أطباق',
     mn_note: 'الأسعار بالدينار الأردني.',
     mn_top: 'لفوق',
 

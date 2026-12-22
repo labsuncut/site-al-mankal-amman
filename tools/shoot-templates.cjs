@@ -21,7 +21,7 @@ const out = process.argv[2] || join(root, '..', 'shots-templates');
 mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 const TEL = 'tel:+96265540555';
-const DISHES = 73;
+const DISHES = 53;
 // The feed's tiles, counted from FEED in content.js, so adding posts or reels never needs this file changed.
 const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/const FEED = \[([\s\S]*?)\n\];/) || ['', ''])[1].match(/\{ (img|reel):/g).length;
 
@@ -344,9 +344,13 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
           await press('#thumbs .thumb:nth-child(3)'); await page.waitForTimeout(300);
           const sig = await page.evaluate(() => ({ name: document.querySelector('#sig-now h3').textContent.trim(), price: document.querySelector('#sig-now .sig-p').textContent.trim(), pressed: document.querySelectorAll('#thumbs .thumb')[2].getAttribute('aria-pressed') }));
           if (sig.name === before.trim() || !/\d/.test(sig.price) || sig.pressed !== 'true') bad(`signature plate ${JSON.stringify(sig)}`);
-          // Every line of the contents goes to its section of the menu page and says how many dishes it holds.
+          // Every line of the contents goes to its section of the menu page and says how many dishes it holds: a number, or in Arabic the words for
+          // one dish and two dishes, which that language writes without a digit (22 December 2026: Talabat's menu has sections with a single dish).
           const wall = await page.evaluate(() => Array.from(document.querySelectorAll('#wall a')).map((a) => [a.getAttribute('href'), (a.querySelector('small') || { textContent: '' }).textContent.trim()]));
-          if (!wall.every((w) => /^menu\.html#[\w-]+$/.test(w[0]) && /[\d\u0660-\u0669]/.test(w[1]))) bad(`menu contents ${JSON.stringify(wall)}`);
+          const counted = (s) => /[\d\u0660-\u0669]/.test(s) || (l === 'ar' && (s === 'طبق واحد' || s === 'طبقان'));
+          if (!wall.every((w) => /^menu\.html#[\w-]+$/.test(w[0]) && counted(w[1]))) bad(`menu contents ${JSON.stringify(wall)}`);
+          // The words agree with the number: no "1 dishes".
+          if (wall.some((w) => /^1 dishes$/.test(w[1]))) bad(`menu contents say "1 dishes" ${JSON.stringify(wall)}`);
           await strip('#feed', FEED_N); await says();
           await places(false);
           // The story chapter: the restaurant's nine photos as one joined ribbon that moves by itself, with the fire line along its two edges; the two tour films are in

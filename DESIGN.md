@@ -318,3 +318,21 @@ A founder's word on 21 December 2026: Saif agreed on template 3, "The chapters".
 **Still as built.** The charcoal films, the Instagram band, the story, franchising and the foot were looked at and left. `t3/menu.html` took only the shared fixes. Template 3 has no JSON-LD yet: it gets it before launch.
 
 **Not checked by this round** (a founder looks): a real iPhone and Safari on a Mac (the cloud has WebKit, not Apple's Safari), the map's tiles, and where the enquiry form sends (left open on 19 December).
+
+## 16. The menu follows Talabat, and the story questionnaire (22 December 2026)
+
+**The menu.** A founder found repeated dishes on the menu and asked for the menu to be applied as Talabat lists it. The pages now draw Talabat's 9 sections and 53 dishes in Talabat's order (`TALABAT` in `assets/js/menu-data.js`), read from a screen recording of the English Talabat app of that day. The store's whole catalogue stays in the file as `MENU_ALL` and is not drawn. A dish keeps the store's own name, description and price in both languages; the five dishes only Talabat lists carry Talabat's name and regular price, a draft Arabic name and no description. No dish is drawn twice: Talabat lists each dish once, so the store's second copies (the Chicken Kebab Pouri beside the Chicken Kebab Sandwich, for one) are not drawn.
+
+- Two of Talabat's sections hold a single dish ("AlMankal Diet Meal", "Jm3at offer"). A count of one reads "1 dish" (Arabic: one, two, three to ten, eleven and more each have their own word: `dishCountKey` in `content.js`), and on template 1 a long section name wraps while its count stays whole beside it.
+- The signature row and the second belt of the sufra hold only dishes Talabat lists (the Giant Meal took the Family Meal's place; the Tarator sauce left the belt).
+- The figures that count dishes (the Franchising page, a reel's caption) follow the menu by themselves: 53.
+- Template 3's menu page on a phone: the top row (logo, socials, language) floated over the page title, as it does over the film on the cover. It now takes its own line and the title stands under it.
+- Templates 2 and 3, the opening-hours line: while a branch is open its words were the bright green (`--open`, 4.27 to 1 on cream, under the 4.5 that small text needs). They now take a deeper green, `--open-ink` (5.53 to 1); the bright one stays for marks that are not text. Every check before this one had run while both branches were closed, so measure this line open and closed, whatever the time is.
+
+**The questionnaire (`ask/`).** One job: collect the story of Al Mankal from its owner in about four minutes. The page is the brand in small: the yellow, one white card with a solid edge, Lilita One and Rubik, the red button for the one main action. Its one moving thing is the row of ten coals above the card: one catches with each question, a gentle glow, still with Reduce Motion.
+
+- One question on the card at a time; a tap answers most; nothing is required; "Back" always goes back and the answers stay.
+- Defaults that say where they come from: the founding year starts at the 1985 the site shows, marked "as the website says, not changed" until the owner touches it; a branch's opening year starts from question 1 when the owner said the first shop was that branch.
+- Presets where the answer is usually one of a few (who founded it, why charcoal, what never changed, how the story should sound), sentence starters where it is a story, and "I would rather send a voice note".
+- The answers are read back once, each with "Change", then leave through the phone's own share sheet as plain text in the language of the page. The page stores nothing on the site.
+- Touch targets are 44 px or more, inputs 16 px, hovers only for a mouse. `axe`: 0 violations on every step, phone and laptop, both languages. Not checked: a real iPhone and its share sheet.

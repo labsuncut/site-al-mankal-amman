@@ -631,7 +631,7 @@ html[dir="rtl"] .search input { padding: 0 46px 0 14px; }
 .cat { padding-top: 10px; margin-bottom: 28px; }
 .cat-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
 .cat-head h2 { font-size: clamp(1.8rem, 1.5rem + 1.6vw, 2.6rem); }
-.cat-head .count { color: var(--muted); font-size: .9rem; }
+.cat-head .count { flex: none; white-space: nowrap; color: var(--muted); font-size: .9rem; }   /* a long section name wraps; its count stays whole beside it */
 .empty { text-align: center; padding: 40px 0; color: var(--muted); }
 .menu-note { text-align: center; margin-top: 18px; }
 .totop { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); inset-inline-end: 14px; z-index: 35; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--char); color: #fff; display: grid; place-items: center; cursor: pointer; opacity: 0; transform: translateY(10px); transition: opacity 200ms var(--ease), transform 200ms var(--ease); pointer-events: none; box-shadow: var(--shadow-up); }
