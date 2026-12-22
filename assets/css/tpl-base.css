@@ -207,6 +207,13 @@ html[lang="ar"] .place h3 { line-height: 1.15; }
 .map-tap { position: absolute; inset: 0; z-index: 1; -webkit-tap-highlight-color: transparent; }
 .map-tap:focus-visible { outline: 3px solid var(--red); outline-offset: -5px; border-radius: 18px; }
 @media (hover: hover) and (pointer: fine) { .map-tap { display: none; } }
+/* A map's box is never empty: under the map stand a pin and the branch's street, which show while the map is on its way and stay if it cannot load.
+   On a touch screen a small label on the map says what a press does. */
+.map-wait { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 6px; padding: 14px; text-align: center; color: var(--muted); }
+.map-wait svg { width: 28px; height: 28px; color: var(--red); }
+.map-wait b { font-weight: 600; font-size: 1.02rem; line-height: 1.3; color: var(--ink); }
+.map-chip { position: absolute; inset-inline-start: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px 0 10px; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: .9rem; box-shadow: 0 3px 10px rgba(36, 27, 21, .24); }
+.map-chip svg { width: 17px; height: 17px; flex: none; color: var(--red); }
 .route { grid-area: go; justify-self: start; display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: inherit; font-weight: 700; font-size: 1.05rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .route i { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
 .route i svg { width: 25px; height: 25px; }

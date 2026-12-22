@@ -102,7 +102,7 @@
     turn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg>'
   };
   // Directions: the route to a branch in Google Maps (the branch's map address, asked as a destination).
-  const dirUrl = (b) => b.map.replace('/maps/search/?api=1&query=', '/maps/dir/?api=1&destination=');
+  const dirUrl = (b) => b.dir;
   const SOCIAL = {
     instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>',
     facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.6-1.5h1.5V4.3c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.6V21h2.8Z"/></svg>',
@@ -147,6 +147,9 @@
       el.textContent = open ? t('open_now', { t: hhmm(until) }) : t('closed_now', { t: today ? hhmm(today[0]) : '' });
     });
   }
+  // The line follows the clock while the page stays open: it is read again every minute, and when the visitor comes back to the tab.
+  setInterval(hours, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) hours(); });
 
   // ---------- sheets (the call sheet, a dish's photo): open, close, Escape, focus back where it was ----------
   let sheetOpen = null, sheetFocus = null;
@@ -202,12 +205,12 @@
     video.addEventListener('error', () => { if (errs++ < 2) setTimeout(() => { video.src = src; video.load(); go(); }, 900); });
   }
   // A film's file. The opening reel and the shop film have a lighter cut for phones, as on the main site.
-  const SMALL = { 'hero-reel': 1, shop: 1 };
+  const SMALL = { 'hero-reel': 1, 'hero-plate': 1, shop: 1 };
   const film = (name) => { const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}`; };
 
   // ---------- a branch's own map: a small window. It loads when it comes near the screen. On a touch screen a press anywhere on it opens the branch in Google Maps
   // (a map that moves under the finger would catch the page's scroll); under a mouse the map itself can be moved. ----------
-  const mapHtml = (b, cls) => `<div class="${cls}"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="${esc(b.embed)}" data-map-title="${esc(b.key)}" title=""></iframe><a class="map-tap" href="${esc(b.map)}" target="_blank" rel="noopener" data-map-open="${esc(b.key)}"></a></div>`;
+  const mapHtml = (b, cls) => `<div class="${cls}"><span class="map-wait" aria-hidden="true">${ICON.pin}<b data-t="br_${esc(b.key)}_addr"></b></span><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="${esc(b.embed)}" data-map-title="${esc(b.key)}" title=""></iframe><a class="map-tap" href="${esc(b.map)}" target="_blank" rel="noopener" data-map-open="${esc(b.key)}"><span class="map-chip" aria-hidden="true">${ICON.pin}<span data-t="map_open"></span></span></a></div>`;
   // Every branch row carries its walk-through film at its start (Al Mankal's own film of that branch, large) and its own smaller map before Directions.
   // The film's buttons are the reels' own (strip.js): a tap stops or plays, the speaker turns that film's sound on, one at a time.
   const TOUR = { gardens: 'reel-8', sweifieh: 'reel-4' };
@@ -240,7 +243,7 @@
   function lazyMaps() {
     const maps = $$('iframe[data-src]');
     if (!('IntersectionObserver' in window)) { maps.forEach((m) => { if (m.offsetParent !== null) { m.src = m.dataset.src; m.removeAttribute('data-src'); } }); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const m = e.target; io.unobserve(m); if (m.dataset.src) { m.src = m.dataset.src; m.removeAttribute('data-src'); } }), { rootMargin: '500px 0px' });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const m = e.target; io.unobserve(m); if (m.dataset.src) { m.src = m.dataset.src; m.removeAttribute('data-src'); } }), { rootMargin: '1400px 0px' });
     maps.forEach((m) => io.observe(m));
   }
 
@@ -254,7 +257,7 @@
       <div class="ft-br"><a class="ft-where" href="${n === '3' ? 'index.html#branches' : 'branches.html#' + esc(b.key)}"><i class="ft-pin">${ICON.pin}</i><div><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p></div></a><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div>`).join('')}
       <div class="ft-follow"><h2 data-t="reels_follow"></h2><div class="socials" data-socials></div></div>
     </div>
-    <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span><span data-t="tpl_of" data-n="${esc(n)}"></span><a href="${ROOT}templates.html" data-t="tpl_all"></a></p>`;
+    <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span>${n === '3' ? '' : `<span data-t="tpl_of" data-n="${esc(n)}"></span><a href="${ROOT}templates.html" data-t="tpl_all"></a>`}</p>`;
   $$('[data-foot]').forEach((el) => { el.innerHTML = footHtml(el.dataset.foot); });
   // The fire line along the edges of a band of photos: drawn once, when the band comes on screen (along the top, then back along the bottom).
   // Without this, or with Reduce Motion on, the two lines simply stand lit.

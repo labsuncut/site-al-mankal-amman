@@ -195,10 +195,58 @@ const TALABAT = [
   ] },
 ];
 
+// HOW THE WORDS ARE WRITTEN (22 December 2026, the founders' review of the chosen site: "Standardize dish names, capitalization, descriptions and price
+// formatting"). TIDY changes how the store's words are written and never what they say; MENU_ALL above keeps every word exactly as the store has it.
+//   names: each word starts with a capital, small joining words do not ("Single meal" becomes "Single Meal", "Cucumber With Yoghurt" "Cucumber with Yoghurt").
+//   one spelling for the fried bread, "puri": the store writes Bouri, Bori, Pouri and Puri for the same Arabic word (بوري).
+//   one name for the garlic dip: the menu sells "Garlic Dip", and the meals' lists called the same thing "garlic sauce" (Arabic: مثومة in both).
+//   descriptions read as one plain list: a capital only at the start, at a new sentence and on the brand names Kinza and Matrix; a space between a number and
+//   its unit ("500 g", "1 kg"); a space after a full stop; "yoghurt" everywhere.
+//   Arabic: no spaces inside brackets, "شيش طاووق" where one entry had "شي طاووق", "كنزا" where some entries had "كينزا", "ونصف" for "و نصف".
+// FIXES holds the one place where a word was missing rather than written differently, with its reason.
+// CONFIRM all of this with Al Mankal on the menu check: the names "Puri Bread" (store: Bouri Bread), "Jm3at Offer" and "Mixed Tikka & Shish Puri Meal" most of all.
+const TIDY = (function () {
+  const SMALL = /^(with|and|of|or|in|the|a)$/i;
+  const PURI = /\b(bouri|boori|pouri|bori)\b/gi;
+  const BRANDS = ['Kinza', 'Matrix'];
+  const name = (s) => String(s || '').replace(PURI, 'Puri').split(' ').map((w, i) => (i && SMALL.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+  const en = (s) => {
+    if (!s) return '';
+    let t = String(s).replace(PURI, 'puri')
+      .replace(/(\d)\s*(kg|gm|g)\b/gi, (m, d, u) => d + ' ' + (u.toLowerCase() === 'kg' ? 'kg' : 'g'))
+      .replace(/\byogurt\b/gi, 'yoghurt').replace(/\bgarlic sauce(s?)\b/gi, 'garlic dip$1')
+      .replace(/\s*\(\s*/g, ' (').replace(/\s+\)/g, ')')
+      .replace(/([.,])(?=[A-Za-z])/g, '$1 ')
+      .replace(/\s{2,}/g, ' ').trim().toLowerCase();
+    t = t.replace(/(^|\.\s+)([a-z])/g, (m, a, c) => a + c.toUpperCase());
+    BRANDS.forEach((b) => { t = t.replace(new RegExp('\\b' + b + '\\b', 'gi'), b); });
+    return t;
+  };
+  const ar = (s) => (s ? String(s).replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')
+    .replace(/شي طاووق/g, 'شيش طاووق').replace(/كينزا/g, 'كنزا').replace(/و نصف/g, 'ونصف')
+    .replace(/\.(?=\S)/g, '. ').replace(/\s{2,}/g, ' ').trim() : '');
+  return { name, en, ar };
+})();
+const FIXES = {
+  // Giant Meal: the Arabic list says "500 كباب دجاج" with no unit; the English of the same entry says "500g Chicken Kebab".
+  23598066: { dar: [['500 كباب دجاج', '500 غرام كباب دجاج']] }
+};
+// Section names as the pages show them, where Talabat's own wording is not a plain name (Talabat: "AlMankal Diet Meal", "Jm3at offer").
+const SECTION_EN = { 'diet-meal': 'Diet Meal', 'jm3at-offer': 'Jm3at Offer' };
+
 // What the pages draw: Talabat's sections and order, each dish from the store's own entry. An id that matches nothing is skipped, and so is an empty section.
+// 22 December 2026, a founder: "The only images we can use is from the Google drive". So a dish reaches the pages WITHOUT the store's photo ("img" is left out
+// here; MENU_ALL keeps it): a dish shows its own Drive photo (PHOTOS in content.js) or none.
 const MENU = (function () {
   const all = {};
   MENU_ALL.forEach((c) => c.items.forEach((d) => { all[d.id] = d; }));
   TALABAT_ONLY.forEach((d) => { all[d.id] = d; });
-  return TALABAT.map((c) => ({ key: c.key, en: c.en, ar: c.ar, items: c.ids.map((id) => all[id]).filter(Boolean) })).filter((c) => c.items.length > 0);
+  const draw = (d) => {
+    const o = Object.assign({}, d, { en: TIDY.name(d.en), den: TIDY.en(d.den), dar: TIDY.ar(d.dar) });
+    delete o.img;
+    if (d.label) o.label = { en: TIDY.en(d.label.en), ar: d.label.ar };
+    ((FIXES[d.id] || {}).dar || []).forEach((f) => { o.dar = o.dar.replace(f[0], f[1]); });
+    return o;
+  };
+  return TALABAT.map((c) => ({ key: c.key, en: SECTION_EN[c.key] || TIDY.name(c.en), ar: c.ar, items: c.ids.map((id) => all[id]).filter(Boolean).map(draw) })).filter((c) => c.items.length > 0);
 })();

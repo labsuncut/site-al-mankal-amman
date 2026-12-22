@@ -17,11 +17,21 @@ const BUSINESS = {
   youtube: '',
   whatsapp: '',
   email: '',
+  // The two branches on Google Maps, by the listing itself and not by a search for its words. 22 December 2026: asked by words ("Al Mankal Chicken Tikka, Wasfi
+  // Al Tal Street, Amman"), Google answered the Gardens branch with a zoomed-out map of several places in three tries out of four. cid and place are each listing's
+  // own numbers and at is its position, all read from Google's own map of the listing that day: Gardens is "Al Mankal Restaurant", Wasfi Al Tal St 59; Sweifieh is
+  // "Al Mankal", Ali As-Sarayra St. 13. map opens the listing, embed is the small map in the page, dir is a route to the listing (all four links opened and checked
+  // that day). CONFIRM with Al Mankal that these two listings are theirs. Google's Gardens listing shows another phone number (+962 7 9333 5500): CONFIRM which
+  // number each branch answers.
   branches: [
-    { key: 'gardens', map: 'https://www.google.com/maps/search/?api=1&query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman',
-      embed: 'https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Wasfi+Al+Tal+Street,+Amman&output=embed' },
-    { key: 'sweifieh', map: 'https://www.google.com/maps/search/?api=1&query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman',
-      embed: 'https://www.google.com/maps?q=Al+Mankal+Chicken+Tikka,+Ali+Al+Sarayreh+Street,+Sweifieh,+Amman&output=embed' }
+    { key: 'gardens', cid: '11640971857610912513', place: 'ChIJm6rQRDqgHBURAbM3XToKjaE', at: [31.984603, 35.8843997],
+      map: 'https://www.google.com/maps/search/?api=1&query=Al+Mankal+Restaurant+Wasfi+Al+Tal+St+59+Amman&query_place_id=ChIJm6rQRDqgHBURAbM3XToKjaE',
+      embed: 'https://www.google.com/maps?cid=11640971857610912513&output=embed',
+      dir: 'https://www.google.com/maps/dir/?api=1&destination=Al+Mankal+Restaurant+Wasfi+Al+Tal+St+59+Amman&destination_place_id=ChIJm6rQRDqgHBURAbM3XToKjaE' },
+    { key: 'sweifieh', cid: '12754282362964908827', place: 'ChIJk-K2mAChHBURG5uN6TtQALE', at: [31.95667, 35.8628277],
+      map: 'https://www.google.com/maps/search/?api=1&query=Al+Mankal+Ali+As-Sarayra+St+13+Amman&query_place_id=ChIJk-K2mAChHBURG5uN6TtQALE',
+      embed: 'https://www.google.com/maps?cid=12754282362964908827&output=embed',
+      dir: 'https://www.google.com/maps/dir/?api=1&destination=Al+Mankal+Ali+As-Sarayra+St+13+Amman&destination_place_id=ChIJk-K2mAChHBURG5uN6TtQALE' }
   ]
 };
 
@@ -44,9 +54,9 @@ const ENQUIRY = { whatsapp: '', endpoint: '' };
 // The menu's photos (assets/img/s, AVIF and WebP at 480 and 960 px), by MakanE dish id. EVERY photo here is from the studio set Saif sent on Google Drive on
 // 10 Dec 2026 (the 'st-' files): a founder's rule of 19 December 2026, "Menu photos strictly use the Google Drive". Photos cut from Instagram posts are never dish
 // photos (they stay in the feed, the photo band and the page pictures). A dish without a line here shows a logo tile.
-// A meal has no studio photo of its own, so it shows the Drive photo of the first dish its description names (a whole chicken for the meals built on chicken tikka
-// pieces, one piece for a one-piece meal). CONFIRM these with Al Mankal, or ask for studio shots of the meals.
-// Studio photos without a matching dish on the store, kept for later: st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
+// A meal has no studio photo of its own, and since 22 December 2026 it borrows none (see PHOTOS below).
+// Studio photos without a dish of their own on the menu, kept for later: st-whole-chicken-tikka (the chosen site's opening screen shows it, as the picture of
+// Al Mankal's chicken tikka, not as a dish), st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
 // What guests say: the reviews that pass by on the home page of every template (a founder, 19 December 2026: "the best reviews ... in a way where it automatically
 // scrolls", as on the site we built for Apollo). ONLY real reviews go here: word for word as the guest wrote them, in the language they wrote them, with the guest's
 // first name and where the review stands (Google, Facebook), so anyone can check it. Never write one, never tidy one up, never translate one.
@@ -70,30 +80,26 @@ const REVIEWS = [
 // How guests rate each branch on Google: what the branch's own Google listing showed on 19 December 2026 (a founder's screenshot of Google that day; Google wrote the
 // counts as "1K" and "3K", so they are "about"). These move with time: read them again and CONFIRM with Al Mankal before launch, and change the date in the words
 // (fq_g_rated_s) with them. Drawn on the Franchising part of every template. A branch left out of this list is not drawn; an empty list hides the graph.
-const RATED = { by: 'Google', on: '2026-12-19', branches: [{ key: 'sweifieh', stars: 4.3, about: 1000 }, { key: 'gardens', stars: 4.1, about: 3000 }] };
+// Read again on 22 December 2026 from Google's own map of each listing: Sweifieh 4.3 on 1,015 reviews, Gardens 4.1 on 2,990 reviews.
+const RATED = { by: 'Google', on: '2026-12-22', branches: [{ key: 'sweifieh', stars: 4.3, about: 1000 }, { key: 'gardens', stars: 4.1, about: 3000 }] };
 
 const PHOTOS = {
-  // Studio photos from the restaurant (10 Dec 2026, "st-" files): one per single dish, sauce and salad.
+  // 22 December 2026, a founder: "The only images we can use is from the Google drive", and the review of the chosen site the same day: no identical picture for
+  // different meals. So each line here is a dish's OWN studio photo from the set Saif sent on Google Drive (10 Dec 2026, the 'st-' files), and nothing is borrowed:
+  // until that day a meal showed the photo of the first dish its description names (seventeen dishes shared seven photos). A dish without a line here shows no
+  // photo: the menu lists it by name, and the menu-check PDF of 22 December asks Al Mankal for the missing ones (the fourteen meals, Chicken Puri Mix, the Diet
+  // Meal and the Jm3at offer).
   23359335: 'st-half-chicken-tikka',   // 2 Pieces Chicken Tikka (half chicken)
   23359337: 'st-chicken-tikka-breast', // 1 Piece Breast Chicken Tikka
-  34818925: 'st-chicken-tikka-breast', // Diet Meal (one breast)
   34818923: 'st-chicken-curry',        // Chicken Curry
   34818933: 'st-butter-chicken',       // Butter Chicken
   34818920: 'st-chicken-kebab',        // Chicken Kebab
-  34818921: 'st-chicken-kebab',        // Chicken Kebab Biryani
-  34818922: 'st-chicken-kebab',        // Chicken Kebab with Fries
   34818919: 'st-shish-tawook',         // Shish Tawook
-  34818913: 'st-shish-tawook',         // Biryani Shish Tawook Meal
-  34818915: 'st-shish-tawook',         // Shish Tawook with Fries
   34818926: 'st-chicken-tikka-sandwich',  // Tikka Sandwich
-  34818931: 'st-chicken-tikka-sandwich',  // Chicken Puri Tikka (meal)
-  34815879: 'st-chicken-tikka-sandwich',  // Tikka Puri Meal
   34818928: 'st-chicken-kebab-sandwich',  // Chicken Kebab Sandwich
-  31892686: 'st-chicken-kebab-sandwich',  // Chicken Kebab Pouri
-  34818929: 'st-chicken-kebab-sandwich',  // Chicken Puri Chicken Kebab (meal)
+  31892686: 'st-chicken-kebab-sandwich',  // Chicken Kebab Pouri: the same sandwich under its other name (not drawn since the menu follows Talabat)
   34818927: 'st-shish-tawook-sandwich',   // Shish Tawook Sandwich
-  34818930: 'st-shish-tawook-sandwich',   // Chicken Puri Shish Tawook (meal)
-  23359364: 'st-puri-bread',           // Bouri Bread
+  23359364: 'st-puri-bread',           // Puri Bread
   23359360: 'st-plain-biryani-rice',   // Plain Biryani Rice
   23359377: 'st-french-fries',         // French Fries
   23359368: 'st-fried-kibbeh',         // Fried Kibbeh
@@ -114,37 +120,14 @@ const PHOTOS = {
   23359397: 'st-spicy-garlic-dip',     // Spicy Garlic Dip
   23359398: 'st-smoked-garlic-dip',    // Smoked Garlic Dip
   34802919: 'st-sumac-garlic-dip',     // Sumakye (sumac garlic)
-  27243904: 'st-tahini-sauce',         // Tarator Sauce (tahini)
-  23504857: 'st-half-chicken-tikka',   // Single meal (half chicken)
-  23505187: 'st-chicken-kebab',        // Rashmi Meal (1 kg kebab)
-  31892625: 'st-chicken-kebab-sandwich',  // Kombo Rashmi Pouri (2 kebab sandwiches)
-  23491157: 'st-chicken-tikka-sandwich',  // Ala Keefak Meal (2 sandwiches)
-  34818932: 'st-chicken-tikka-sandwich',  // Chicken Puri Mix
-  34802921: 'st-whole-chicken-tikka',  // Chicken & Fries Combo
-  34818916: 'st-whole-chicken-tikka',  // Chicken Biryani Combo
-  // The meals: the Drive photo of the first dish each description names (until 19 December 2026 these showed photos cut from Instagram posts).
-  23503084: 'st-whole-chicken-tikka',  // Family Meal (8 pieces, two chickens)
-  23506487: 'st-whole-chicken-tikka',  // Almankal Meal (10 pieces)
-  23505872: 'st-whole-chicken-tikka',  // Super Meal (12 pieces, three chickens)
-  23506593: 'st-whole-chicken-tikka',  // Economic Meal (6 pieces)
-  34818917: 'st-whole-chicken-tikka',  // Value Meal (6 pieces)
-  23513825: 'st-whole-chicken-tikka',  // Double Meal (one chicken, 4 pieces)
-  23598066: 'st-whole-chicken-tikka',  // Giant Meal (a whole chicken, then shish tawook and kebab)
-  34818924: 'st-whole-chicken-tikka',  // Tikka Master (6 pieces)
-  23506608: 'st-chicken-tikka-breast', // Healthy Meal (2 chicken tikka breasts)
-  23506618: 'st-chicken-tikka-breast', // Employee Meal (1 piece)
-  23506833: 'st-chicken-tikka-breast', // Chicken Carnival Meal (1 piece, then shish tawook and kebab)
-  34818918: 'st-chicken-tikka-breast', // Chicken Carnival (1 piece, then shish tawook and kebab)
-  // The three meals only Talabat lists (22 December 2026): by the same rule, the Drive photo of the first dish each one names.
-  90000001: 'st-chicken-thigh',        // Thigh Meal (10 chicken tikka thighs)
-  90000002: 'st-shish-tawook-sandwich', // Mixed Tikka & Shish Bori Meal (a shish sandwich, then a tikka sandwich)
-  90000003: 'st-whole-chicken-tikka'   // Jm3at offer (16 pieces of tikka)
+  27243904: 'st-tahini-sauce'          // Tarator Sauce (tahini)
 };
 // Dishes with no photo in the Drive set and no fitting one to borrow show the photo from Al Mankal's own online shop: on the menu since 22 December 2026 these
 // are five drinks (the two diet Kinza cans, which the shop does not list, show the logo tile). Chicken Pouri is no longer drawn (Talabat does not list it).
 // A shop photo is shown whole on white, so a can or a bottle is never cut. A shop photo that is a photograph of the plate fills its frame like the Drive photos:
 // its dish id is listed here. A founder, 19 December 2026, of the Chicken Pouri card, where the photo sat small between white bars: "this image isnt in the right layout".
-// CONFIRM with the founders whether shop photos may stay at all under the Drive rule above; to show the logo tile instead, take the "img" lines out of menu-data.js.
+// 22 December 2026, a founder: "The only images we can use is from the Google drive". The shop's photos are no longer handed to the pages at all (menu-data.js
+// leaves "img" out of what it draws), so this list is at rest; it stays for the day the rule changes.
 const SHOP_FILL = [23508397];   // Chicken Pouri
 // The same dish under two names shares one photo. (Since 22 December 2026 the menu follows Talabat's list, which holds each dish once: see menu-data.js.)
 const SAME_DISH = { 34815875: 34818926 };
@@ -158,8 +141,9 @@ const SUFRA = [
 
 // The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id. Six dishes, six different Drive photos
 // (19 December 2026: Shish Tawook took Tikka Master's place. 22 December 2026: the Giant Meal took the Family Meal's place and its photo, because Talabat does
-// not list the Family Meal and marks the Giant Meal "Top rated"). CONFIRM the six with Al Mankal.
-const SIGNATURE = [23598066, 23359335, 34818920, 34818919, 23359364, 34818926];
+// not list the Family Meal and marks the Giant Meal "Top rated". Later that day the Giant Meal left: it has no photo of its own, and a signature plate without
+// its own picture is not one. Chicken tikka leads; Garlic Dip took the sixth place). CONFIRM the six with Al Mankal.
+const SIGNATURE = [23359335, 34818919, 34818920, 34818926, 23359364, 23359396];
 
 // The reels: the restaurant's own Instagram videos (assets/video); sec is each film's length in seconds. Sound is off until the visitor taps.
 const REELS = [
@@ -192,6 +176,26 @@ const FEED = [
   { img: 'ig-26', code: 'DeYpvcux2ZI' }, { img: 'ig-27', code: 'DeYpFWfxbVI' }, { img: 'ig-28', code: 'Dd_TyhiR0E4' }, { img: 'ig-29', code: 'Dd6L_mdRvfS' },
   { img: 'ig-30', code: 'DdrdIBYx4mR' }, { img: 'ig-31', code: 'DcvW73JR-Ut' }
 ];
+
+// The chosen site (template 3), "See it before you taste it": a short, chosen row of Al Mankal's own films of the food, in this order. No Instagram photo is in
+// it (the Drive rule of 22 December 2026 is about pictures; a founder, 19 December: "Videos will be very useful"). The two branch tours (reel-4, reel-8) are in
+// the branches part, reel-7 ends on a price, and reel-5 is a seasonal greeting with no food in its opening picture, so none of the four is here.
+// CONFIRM the choice and the order with a founder.
+const WATCH = ['reel-1', 'reel-3', 'reel-6', 'reel-2'];
+
+// One line under each section's name on the chosen site's home page, so a visitor can tell the sections apart before opening one. Each line only names dishes
+// that section lists (menu-data.js); change it when the section changes. DRAFT wording in both languages: CONFIRM with a founder, and a native read of the Arabic.
+const MENU_HINT = {
+  'meals': { en: 'Tikka, kebab or tawook with their sides, for one or to share', ar: 'تكا، كباب أو طاووق مع إضافاتها، لشخص أو للّمة' },
+  'chicken': { en: 'Tikka by the piece, kebab, tawook, curry and butter chicken', ar: 'تكا بالقطعة، كباب، طاووق، كاري وبتر تشكن' },
+  'sandwiches': { en: 'Tikka, kebab or tawook in fried puri bread', ar: 'تكا، كباب أو طاووق بخبز البوري المقلي' },
+  'diet-meal': { en: 'Chicken breast with rice and cucumber yoghurt', ar: 'صدر دجاج مع رز ولبن بخيار' },
+  'jm3at-offer': { en: 'One offer for a gathering', ar: 'عرض واحد للجَمعة' },
+  'hot-appetizers': { en: 'Puri bread, kibbeh, sambousek and fries', ar: 'خبز بوري، كبة، سمبوسك وبطاطا' },
+  'cold-appetizers': { en: 'Hummus, mutabbal and salads', ar: 'حمص، متبل وسلطات' },
+  'drinks': { en: 'Kinza, shaneeneh and water', ar: 'كنزا، شنينة ومي' },
+  'sauces': { en: 'Garlic dip: plain, spicy, smoked or with sumac', ar: 'مثومة: عادية، حارّة، مدخّنة أو بالسماق' }
+};
 
 // Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
 // (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
@@ -247,7 +251,7 @@ const TEXT = {
 
     film_eyebrow: 'The mankal', film_title: 'Cooked over charcoal',
     film_1_w: 'Coals', film_1_p: 'In Amman since 1985.',
-    film_2_w: 'Chicken', film_2_p: 'Chicken tikka by the piece: a quarter, a half, or a family meal.',
+    film_2_w: 'Chicken', film_2_p: 'Chicken tikka by the piece, chicken kebab and shish tawook.',
     film_3_w: 'Puri', film_3_p: 'Fried puri bread, in the sandwiches and with the meals.',
     film_4_w: 'Sides', film_4_p: 'Garlic dip, hummus, salad and biryani rice.',
 
@@ -270,8 +274,8 @@ const TEXT = {
     soc_instagram: 'Instagram', soc_facebook: 'Facebook', soc_tiktok: 'TikTok', soc_snapchat: 'Snapchat', soc_youtube: 'YouTube', soc_whatsapp: 'WhatsApp',
 
     br_eyebrow: 'Branches', br_title: 'Two grills in Amman',
-    br_gardens: 'Gardens', br_gardens_addr: 'Wasfi Al Tal Street',
-    br_sweifieh: 'Sweifieh', br_sweifieh_addr: 'Ali Al Sarayreh Street',
+    br_gardens: 'Gardens', br_gardens_addr: 'Wasfi Al Tal Street 59',
+    br_sweifieh: 'Sweifieh', br_sweifieh_addr: 'Ali Al Sarayreh Street 13',
     br_dir: 'Directions', br_all: 'All branch details', br_inside: 'Inside Al Mankal',
     // The branch tours (in each branch's card). Which film is which: a founder's word, 19 December 2026 (DH019FTsqHT is Sweifieh, the other Gardens).
     tour_chip: 'Tour', tour_play: 'Play the tour', tour_sweifieh_a: 'A tour of the Sweifieh branch', tour_gardens_a: 'A tour of the Gardens branch',
@@ -288,7 +292,7 @@ const TEXT = {
     fr_lead: 'Al Mankal is looking for partners who want to bring charcoal tikka to their own corner of the map.',
     fr_cta: 'Talk to us about a franchise',
 
-    sheet_title: 'Call Al Mankal', sheet_lead: 'One number for both branches. Say which branch when they answer.', close: 'Close', one_number: 'One number for both branches', ft_one: '· both branches',
+    sheet_title: 'Call Al Mankal', sheet_lead: 'For any question, or to reach either branch. One number for both.', close: 'Close', one_number: 'One number for both branches', ft_one: '· both branches',
 
     ft_made: 'Powered by FellowFlow', ft_preview: 'Preview, not yet public',
     bar_aria: 'Quick actions',
@@ -320,7 +324,7 @@ const TEXT = {
     // The fourth figure and the two graphs (19 December 2026). DRAFT words; the figures themselves are counted from the facts by enquiry.js.
     fq_f4_k: 'sections on the menu', fq_f4_p: 'From meals for the family to dips and drinks.',
     fq_g_since_t: 'From 1985 to today', fq_g_since_s: 'The years Al Mankal has been on the coals.',
-    fq_g_rated_t: 'Rated by guests on Google', fq_g_rated_s: 'Each branch on its own Google listing, out of 5. Read on 19 December 2026.', fq_rated_n: 'about {n} reviews', fq_rated_a: '{v} out of 5',
+    fq_g_rated_t: 'Rated by guests on Google', fq_g_rated_s: 'Each branch on its own Google listing, out of 5. Read on 22 December 2026.', fq_rated_n: 'about {n} reviews', fq_rated_a: '{v} out of 5',
     fq_how_t: 'How it goes',
     fq_s1: 'You tell us who you are and where you would open.',
     fq_s2: 'Al Mankal reads your enquiry and gets back to you.',
@@ -337,6 +341,18 @@ const TEXT = {
     fq_done_t: 'Sent. Thank you.', fq_done_p: 'Al Mankal has your enquiry.',
     fq_wa_t: 'WhatsApp is open with your enquiry written', fq_wa_p: 'Press send there to deliver it.',
     fq_alt: 'Prefer to talk?',
+
+    // The chosen site (template 3), 22 December 2026: the words added with the founders' review of that day. DRAFT wording: all three founders approve the
+    // client-facing text before launch.
+    explore_menu: 'Explore the menu', find_branch: 'Find a branch', whole_menu: 'Open the full menu',
+    ch_watch: 'Watch', watch_p: 'Short films from Al Mankal itself. Press one to play it.', watch_aria: 'Films from Al Mankal', watch_film: 'Film: {n}',
+    says_src: "Five-star reviews from the two branches' Google listings, word for word. Read on 20 December 2026.", says_prev: 'Earlier reviews', says_next: 'More reviews',
+    film_on_menu: '{s} on the menu',
+    map_open: 'Open in Google Maps',
+    st_then: 'Al Mankal opens in Amman, grilling chicken over charcoal.', st_guest_k: 'A guest remembers', st_guest: '{name}, in a Google review of the {b} branch',
+    st_today: 'Today', st_now: 'Two branches in Amman: Gardens and Sweifieh.',
+    photo_note3: "Photos are Al Mankal's own. A dish without one is listed by name.",
+    mn_found: '{n} found', mn_clear: 'Clear the search',
 
     nf_title: "This plate isn't on the menu.", nf_home: 'Back to Al Mankal'
   },
@@ -376,7 +392,7 @@ const TEXT = {
 
     film_eyebrow: 'المنقل', film_title: 'مشوي على الفحم',
     film_1_w: 'فحم', film_1_p: 'في عمّان من سنة ١٩٨٥.',
-    film_2_w: 'دجاج', film_2_p: 'تشكن تكا بالقطعة: ربع، نص، أو وجبة عائلية.',
+    film_2_w: 'دجاج', film_2_p: 'تشكن تكا بالقطعة، كباب دجاج وشيش طاووق.',
     film_3_w: 'بوري', film_3_p: 'خبز بوري مقلي، بالساندويشات ومع الوجبات.',
     film_4_w: 'مقبلات', film_4_p: 'مثومة، حمص، سلطة ورز برياني.',
 
@@ -396,8 +412,8 @@ const TEXT = {
     soc_instagram: 'انستغرام', soc_facebook: 'فيسبوك', soc_tiktok: 'تيك توك', soc_snapchat: 'سناب شات', soc_youtube: 'يوتيوب', soc_whatsapp: 'واتساب',
 
     br_eyebrow: 'الفروع', br_title: 'منقلين في عمّان',
-    br_gardens: 'الجاردنز', br_gardens_addr: 'شارع وصفي التل',
-    br_sweifieh: 'الصويفية', br_sweifieh_addr: 'شارع علي الصرايرة',
+    br_gardens: 'الجاردنز', br_gardens_addr: 'شارع وصفي التل ٥٩',
+    br_sweifieh: 'الصويفية', br_sweifieh_addr: 'شارع علي الصرايرة ١٣',
     br_dir: 'الاتجاهات', br_all: 'تفاصيل الفروع', br_inside: 'جوّا المنقل',
     tour_chip: 'جولة', tour_play: 'شغّل الجولة', tour_sweifieh_a: 'جولة بفرع الصويفية', tour_gardens_a: 'جولة بفرع الجاردنز',
     br_gardens_full: 'شارع وصفي التل، عمّان', br_sweifieh_full: 'شارع علي الصرايرة، الصويفية، عمّان',
@@ -413,7 +429,7 @@ const TEXT = {
     fr_lead: 'المنقل بدور على شركاء بدهم يوصّلوا تكا الفحم لزاويتهم على الخريطة.',
     fr_cta: 'احكي معنا عن الامتياز',
 
-    sheet_title: 'اتصل بالمنقل', sheet_lead: 'رقم واحد للفرعين. قول لهم أي فرع لما يردّوا.', close: 'إغلاق', one_number: 'رقم واحد للفرعين', ft_one: '· للفرعين',
+    sheet_title: 'اتصل بالمنقل', sheet_lead: 'لأي سؤال، أو لتحكي مع أي فرع. رقم واحد للفرعين.', close: 'إغلاق', one_number: 'رقم واحد للفرعين', ft_one: '· للفرعين',
 
     ft_made: 'Powered by FellowFlow', ft_preview: 'معاينة، غير منشور بعد',
     bar_aria: 'اختصارات',
@@ -442,7 +458,7 @@ const TEXT = {
     fq_f3_k: 'طبق على قائمة واحدة', fq_f3_p: 'تكا وكباب وطاووق على الفحم، مع خبز البوري والمثومة.',
     fq_f4_k: 'أقسام في القائمة', fq_f4_p: 'من وجبات العيلة للمقبلات والمشروبات.',
     fq_g_since_t: 'من ١٩٨٥ لليوم', fq_g_since_s: 'سنين المنقل على الفحم.',
-    fq_g_rated_t: 'تقييم الضيوف على جوجل', fq_g_rated_s: 'كل فرع على صفحته في جوجل، من ٥. بتاريخ ١٩ كانون الأول ٢٠٢٦.', fq_rated_n: 'حوالي {n} تقييم', fq_rated_a: '{v} من ٥',
+    fq_g_rated_t: 'تقييم الضيوف على جوجل', fq_g_rated_s: 'كل فرع على صفحته في جوجل، من ٥. بتاريخ ٢٢ كانون الأول ٢٠٢٦.', fq_rated_n: 'حوالي {n} تقييم', fq_rated_a: '{v} من ٥',
     fq_how_t: 'كيف بتمشي الأمور',
     fq_s1: 'بتحكيلنا مين إنت ووين بدك تفتح.',
     fq_s2: 'المنقل بيقرأ استفسارك وبيرجعلك.',
@@ -459,6 +475,17 @@ const TEXT = {
     fq_done_t: 'انبعت. شكراً إلك.', fq_done_p: 'استفسارك صار عند المنقل.',
     fq_wa_t: 'الواتساب انفتح واستفسارك مكتوب', fq_wa_p: 'اكبس إرسال هناك ليوصل.',
     fq_alt: 'بتفضّل تحكي؟',
+
+    // The chosen site (template 3), 22 December 2026. DRAFT wording: a native read, and all three founders approve the client-facing text before launch.
+    explore_menu: 'شوف القائمة', find_branch: 'وين فروعنا', whole_menu: 'افتح القائمة كاملة',
+    ch_watch: 'فيديو', watch_p: 'أفلام قصيرة من المنقل نفسه. اكبس على واحد ليشتغل.', watch_aria: 'أفلام من المنقل', watch_film: 'فيلم: {n}',
+    says_src: 'تقييمات بخمس نجوم من صفحتي الفرعين على جوجل، بكلمات أصحابها. بتاريخ ٢٠ كانون الأول ٢٠٢٦.', says_prev: 'الآراء السابقة', says_next: 'آراء أكثر',
+    film_on_menu: '{s} على القائمة',
+    map_open: 'افتح بخرائط جوجل',
+    st_then: 'المنقل بيفتح في عمّان، وبيشوي الدجاج على الفحم.', st_guest_k: 'ضيف بيتذكّر', st_guest: '{name}، في تقييم على جوجل لفرع {b}',
+    st_today: 'اليوم', st_now: 'فرعين في عمّان: الجاردنز والصويفية.',
+    photo_note3: 'الصور من المنقل نفسه. الطبق اللي ما إله صورة مكتوب باسمه.',
+    mn_found: '{n} نتيجة', mn_clear: 'امسح البحث',
 
     nf_title: 'هذا الطبق مش على القائمة.', nf_home: 'ارجع للمنقل'
   }

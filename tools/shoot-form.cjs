@@ -48,7 +48,7 @@ const ok = (c, m) => { if (!c) problems.push(m); };
       off: !document.getElementById('enq-off').hidden, fail: !document.getElementById('enq-fail').hidden, done: !document.getElementById('enq-done').hidden, wa: !document.getElementById('enq-wa').hidden,
       ticks: Array.from(document.querySelectorAll('.enq .in')).map((x) => x.classList.contains('ok') && getComputedStyle(x.querySelector('.tick')).opacity === '1'),
       errs: Array.from(document.querySelectorAll('.enq .err')).map((x) => !x.hidden), focus: document.activeElement ? document.activeElement.id : '',
-      fig: Array.from(document.querySelectorAll('.facts [data-fig] .fig-sr')).map((x) => x.textContent), over: document.documentElement.scrollWidth - innerWidth,
+      fig: Array.from(document.querySelectorAll('.facts [data-fig] .fig-sr, .facts .fact-n[data-still]')).map((x) => x.textContent.trim()), moving: document.querySelectorAll('.facts [data-fig]').length, over: document.documentElement.scrollWidth - innerWidth,
       fs: Array.from(document.querySelectorAll('.enq input[type=text], .enq input[type=tel], .enq textarea')).map((x) => parseFloat(getComputedStyle(x).fontSize)),
       hs: Array.from(document.querySelectorAll('.enq input[type=text], .enq input[type=tel], .enq-send, .pick span')).map((x) => Math.round(x.getBoundingClientRect().height)),
       named: Array.from(document.querySelectorAll('.enq input:not([type=radio]):not(.hp input), .enq textarea')).filter((x) => x.id !== 'enq-web').every((x) => !!document.querySelector(`label[for="${x.id}"]`))
@@ -64,6 +64,8 @@ const ok = (c, m) => { if (!c) problems.push(m); };
     const years = String(new Date().getFullYear() - 1985);
     const want = lang === 'ar' ? years.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : years;
     ok(s.fig[0] === want, `${T}: the years figure is "${s.fig[0]}", wanted "${want}"`);
+    // The chosen site's figures stand still (the founders' review, 22 December 2026: "Simplify the animated counters"); the other templates still count up.
+    ok(tag === 't3' ? s.moving === 0 && s.fig.length === 2 : s.moving > 0, `${T}: ${s.moving} counting figures and ${s.fig.length} figures in all`);
     await shot('0-empty');
 
     // 1. Send with nothing written.
