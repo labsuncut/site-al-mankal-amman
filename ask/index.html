@@ -16,20 +16,21 @@
   <link rel="apple-touch-icon" href="../assets/img/s/icon-180.png">
   <link rel="preload" href="../assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=7">
-  <link rel="stylesheet" href="ask.css?v=1">
+  <link rel="stylesheet" href="../assets/css/tpl-base.css?v=8">
+  <link rel="stylesheet" href="ask.css?v=2">
   <script src="../assets/js/lang.js?v=7"></script>
 </head>
 <body class="ask">
   <a class="skip" href="#main">Skip to the questions</a>
   <div class="ask-col">
     <header class="ask-top">
-      <span class="ask-brand"><img src="../assets/img/s/logo-124.webp" alt="" width="124" height="124"><b id="brand">Al Mankal</b></span>
+      <span class="ask-brand"><img src="../assets/img/s/logo-380.webp" alt="" width="380" height="380"><b id="brand">Al Mankal</b></span>
       <button class="ask-lang" type="button" id="lang" lang="ar">العربية</button>
     </header>
 
     <main id="main" tabindex="-1">
-      <!-- The way through the ten questions: ten coals, and one more catches with every answer. -->
+      <!-- One sheet of the restaurant's paper. On it the way through the ten questions: the mankal, cold at first; a tenth of it catches with every answer. -->
+      <div class="ask-sheet">
       <div class="coals" id="coals" role="img" aria-label="Ten questions"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <form class="ask-card" id="view" novalidate>
         <noscript>
@@ -38,10 +39,11 @@
           <p class="ask-hint" lang="ar" dir="rtl">هاي الصفحة بدها JavaScript عشان تعرض الأسئلة العشرة. إذا ضلّت فاضية، ابعتلنا رسالة وبنسألك وجهاً لوجه.</p>
         </noscript>
       </form>
+      </div>
     </main>
 
     <footer class="ask-foot"><p id="foot">Your answers stay on this device until you send them.</p></footer>
   </div>
-  <script src="ask.js?v=1" defer></script>
+  <script src="ask.js?v=2" defer></script>
 </body>
 </html>

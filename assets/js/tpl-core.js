@@ -132,7 +132,7 @@
   }
   const hhmm = (m) => { m %= 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
   // 11:30 PM, 11 AM: the way the branches' own listings write their times.
-  const clock = (m) => { m %= 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${t(h < 12 ? 'am' : 'pm')}`; };
+  const clock = (m) => { m %= 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}\u00A0${t(h < 12 ? 'am' : 'pm')}`; };   // the hour and its AM or PM stay on one line
   const sameDaily = (week) => week.every((d) => d && d[0] === week[0][0] && d[1] === week[0][1]);
   function hours() {
     $$('[data-hours]').forEach((el) => {
@@ -205,7 +205,7 @@
     video.addEventListener('error', () => { if (errs++ < 2) setTimeout(() => { video.src = src; video.load(); go(); }, 900); });
   }
   // A film's file. The opening reel and the shop film have a lighter cut for phones, as on the main site.
-  const SMALL = { 'hero-reel': 1, 'hero-plate': 1, shop: 1 };
+  const SMALL = { 'hero-reel': 1, 'hero-plate': 1, 'hero-wide': 1, shop: 1 };
   const film = (name) => { const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}`; };
 
   // ---------- a branch's own map: a small window. It loads when it comes near the screen. On a touch screen a press anywhere on it opens the branch in Google Maps
@@ -287,7 +287,7 @@
       btn.hidden = false;
       btn.addEventListener('click', () => {
         st.paused = !st.paused; btn.setAttribute('aria-pressed', String(st.paused));
-        btn.dataset.tAria = (kind === 'says' ? 'says' : 'feed') + (st.paused ? '_play' : '_pause'); btn.setAttribute('aria-label', t(btn.dataset.tAria));
+        btn.dataset.tAria = ({ says: 'says', films: 'watch' }[kind] || 'feed') + (st.paused ? '_play' : '_pause'); btn.setAttribute('aria-label', t(btn.dataset.tAria));
       });
     }
     return st;

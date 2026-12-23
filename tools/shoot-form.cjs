@@ -64,8 +64,9 @@ const ok = (c, m) => { if (!c) problems.push(m); };
     const years = String(new Date().getFullYear() - 1985);
     const want = lang === 'ar' ? years.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : years;
     ok(s.fig[0] === want, `${T}: the years figure is "${s.fig[0]}", wanted "${want}"`);
-    // The chosen site's figures stand still (the founders' review, 22 December 2026: "Simplify the animated counters"); the other templates still count up.
-    ok(tag === 't3' ? s.moving === 0 && s.fig.length === 2 : s.moving > 0, `${T}: ${s.moving} counting figures and ${s.fig.length} figures in all`);
+    // The figures count up when they come on screen. On the chosen site there are four of them, as on template 1 (Basha Kishtaini, 23 December 2026: "regarding the carry
+    // the fire, integrate what we did from the first template", "make numbers appear"; from 22 to 23 December they were two and stood still).
+    ok(tag === 't3' ? s.moving === 4 && s.fig.length === 4 : s.moving > 0, `${T}: ${s.moving} counting figures and ${s.fig.length} figures in all`);
     await shot('0-empty');
 
     // 1. Send with nothing written.

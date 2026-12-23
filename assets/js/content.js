@@ -155,7 +155,10 @@ const REELS = [
   // Reels 6 to 8: sent by a founder on 19 December 2026 (Instagram reels DhDxNXDxhYY, DgXrxSuxYPg, DH008SJMapP). DRAFT labels, CONFIRM with a founder.
   { file: 'reel-6', sec: 21, en: 'Ready to take home', ar: 'جاهز للبيت' },
   { file: 'reel-7', sec: 12, en: 'The table fills up', ar: 'السفرة تكمل' },
-  { file: 'reel-8', sec: 24, en: 'The way in', ar: 'المدخل' }
+  { file: 'reel-8', sec: 24, en: 'The way in', ar: 'المدخل' },
+  // reel-7a is reel-7 up to the moment before its price appears; reel-9 is the film a founder sent on 19 December 2026 of a guest and a boy at the table.
+  { file: 'reel-7a', sec: 7, en: 'The table fills up', ar: 'السفرة تكمل' },
+  { file: 'reel-9', sec: 11, en: 'At the table', ar: 'عالسفرة' }
 ];
 
 // The feed: Al Mankal's own Instagram posts and reels, in the order of the moving strip on the home page (a founder's note, 19 December 2026).
@@ -177,25 +180,11 @@ const FEED = [
   { img: 'ig-30', code: 'DdrdIBYx4mR' }, { img: 'ig-31', code: 'DcvW73JR-Ut' }
 ];
 
-// The chosen site (template 3), "See it before you taste it": a short, chosen row of Al Mankal's own films of the food, in this order. No Instagram photo is in
-// it (the Drive rule of 22 December 2026 is about pictures; a founder, 19 December: "Videos will be very useful"). The two branch tours (reel-4, reel-8) are in
-// the branches part, reel-7 ends on a price, and reel-5 is a seasonal greeting with no food in its opening picture, so none of the four is here.
-// CONFIRM the choice and the order with a founder.
-const WATCH = ['reel-1', 'reel-3', 'reel-6', 'reel-2'];
-
-// One line under each section's name on the chosen site's home page, so a visitor can tell the sections apart before opening one. Each line only names dishes
-// that section lists (menu-data.js); change it when the section changes. DRAFT wording in both languages: CONFIRM with a founder, and a native read of the Arabic.
-const MENU_HINT = {
-  'meals': { en: 'Tikka, kebab or tawook with their sides, for one or to share', ar: 'تكا، كباب أو طاووق مع إضافاتها، لشخص أو للّمة' },
-  'chicken': { en: 'Tikka by the piece, kebab, tawook, curry and butter chicken', ar: 'تكا بالقطعة، كباب، طاووق، كاري وبتر تشكن' },
-  'sandwiches': { en: 'Tikka, kebab or tawook in fried puri bread', ar: 'تكا، كباب أو طاووق بخبز البوري المقلي' },
-  'diet-meal': { en: 'Chicken breast with rice and cucumber yoghurt', ar: 'صدر دجاج مع رز ولبن بخيار' },
-  'jm3at-offer': { en: 'One offer for a gathering', ar: 'عرض واحد للجَمعة' },
-  'hot-appetizers': { en: 'Puri bread, kibbeh, sambousek and fries', ar: 'خبز بوري، كبة، سمبوسك وبطاطا' },
-  'cold-appetizers': { en: 'Hummus, mutabbal and salads', ar: 'حمص، متبل وسلطات' },
-  'drinks': { en: 'Kinza, shaneeneh and water', ar: 'كنزا، شنينة ومي' },
-  'sauces': { en: 'Garlic dip: plain, spicy, smoked or with sumac', ar: 'مثومة: عادية، حارّة، مدخّنة أو بالسماق' }
-};
+// The chosen site (template 3), "See it before you taste it": the reels from Al Mankal's own Instagram that pass by in the moving strip, in this order (Basha Kishtaini,
+// 23 December 2026: "bring back the auto scroll like they used to be", "show that its from instagram"). Films only, no Instagram photo: a founder, 22 December, "The only
+// images we can use is from the Google drive". Left out: reel-5 (a seasonal greeting), reel-7 (it ends on a price; reel-7a is its opening), and the two branch tours
+// (reel-4, reel-8), which stand with their branches. CONFIRM the choice and the order with a founder.
+const WATCH = ['reel-1', 'reel-9', 'reel-3', 'reel-7a', 'reel-6', 'reel-2'];
 
 // Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
 // (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
@@ -345,8 +334,10 @@ const TEXT = {
     // The chosen site (template 3), 22 December 2026: the words added with the founders' review of that day. DRAFT wording: all three founders approve the
     // client-facing text before launch.
     explore_menu: 'Explore the menu', find_branch: 'Find a branch', whole_menu: 'Open the full menu',
-    ch_watch: 'Watch', watch_p: 'Short films from Al Mankal itself. Press one to play it.', watch_aria: 'Films from Al Mankal', watch_film: 'Film: {n}',
-    says_src: "Five-star reviews from the two branches' Google listings, word for word. Read on 20 December 2026.", says_prev: 'Earlier reviews', says_next: 'More reviews',
+    watch_p: "Reels from the restaurant's own Instagram: the grill, the trays, the table.", watch_aria: "Reels from Al Mankal's Instagram", watch_film: 'Film: {n}', watch_pause: 'Stop the reels', watch_play: 'Move the reels',
+    ig_name: 'Al Mankal Chicken Tikka', ig_follow: 'Follow on Instagram', ig_corner: 'Al Mankal on Instagram',
+    sig_pause: 'Stop turning the dishes', sig_play: 'Turn the dishes', mn_foot: 'On the coals since 1985', mn_see: 'Tap to see the dish', says_rated: 'about {n} reviews on Google',
+    says_src: "Five-star reviews from the two branches' Google listings, word for word. Read on 20 December 2026, the ratings on 22 December 2026.",
     film_on_menu: '{s} on the menu',
     map_open: 'Open in Google Maps',
     st_then: 'Al Mankal opens in Amman, grilling chicken over charcoal.', st_guest_k: 'A guest remembers', st_guest: '{name}, in a Google review of the {b} branch',
@@ -478,8 +469,10 @@ const TEXT = {
 
     // The chosen site (template 3), 22 December 2026. DRAFT wording: a native read, and all three founders approve the client-facing text before launch.
     explore_menu: 'شوف القائمة', find_branch: 'وين فروعنا', whole_menu: 'افتح القائمة كاملة',
-    ch_watch: 'فيديو', watch_p: 'أفلام قصيرة من المنقل نفسه. اكبس على واحد ليشتغل.', watch_aria: 'أفلام من المنقل', watch_film: 'فيلم: {n}',
-    says_src: 'تقييمات بخمس نجوم من صفحتي الفرعين على جوجل، بكلمات أصحابها. بتاريخ ٢٠ كانون الأول ٢٠٢٦.', says_prev: 'الآراء السابقة', says_next: 'آراء أكثر',
+    watch_p: 'ريلز من انستغرام المطعم نفسه: المنقل، الصواني، والسفرة.', watch_aria: 'ريلز من انستغرام المنقل', watch_film: 'فيلم: {n}', watch_pause: 'وقّف الريلز', watch_play: 'حرّك الريلز',
+    ig_name: 'المنقل تشكن تكا', ig_follow: 'تابعنا على انستغرام', ig_corner: 'المنقل على انستغرام',
+    sig_pause: 'وقّف تقليب الأطباق', sig_play: 'قلّب الأطباق', mn_foot: 'على الفحم من سنة ١٩٨٥', mn_see: 'اكبس لتشوف الطبق', says_rated: 'حوالي {n} تقييم على جوجل',
+    says_src: 'تقييمات بخمس نجوم من صفحتي الفرعين على جوجل، بكلمات أصحابها. بتاريخ ٢٠ كانون الأول ٢٠٢٦، والتقييم العام بتاريخ ٢٢ كانون الأول ٢٠٢٦.',
     film_on_menu: '{s} على القائمة',
     map_open: 'افتح بخرائط جوجل',
     st_then: 'المنقل بيفتح في عمّان، وبيشوي الدجاج على الفحم.', st_guest_k: 'ضيف بيتذكّر', st_guest: '{name}، في تقييم على جوجل لفرع {b}',

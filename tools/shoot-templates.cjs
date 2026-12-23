@@ -6,11 +6,13 @@
 // Template 2 (the counter): the stage that holds one picture for the part being read, the menu eased into with its signature counter after its sections, the Instagram strip that moves by itself,
 // the two branches with Directions (each a row with its own tour film and its own smaller map, the two rows mirrored; template 2 on a laptop plays the tour on its stage),
 // the large picture a phone opens, the search, the call sheet, and the Franchising page (a call to action, four figures that count up, two graphs, three steps, the form on show).
-// Template 3 (the chapters; the one Al Mankal chose on 21 December 2026): the introduction with the film that opens and closes on the restaurant's own photo of the
-// chicken tikka and its two buttons (the menu, the branches), the menu as a contents page with the signature counter at its side, the reviews (they stand still and
-// level, moved by hand or by two arrows), the four grill films (one at a time), the short row of films that play only when pressed, the two branch maps, the story's
-// dated lines (no counter), franchising (two plain figures, the ratings, three steps, the form), the list of chapters down the side; and on the menu page every dish
-// with its words in full, the dish sheet, the section names that lead to their section, the search (which forgives spelling), the call sheet.
+// Template 3 (the chapters; the one Al Mankal chose on 21 December 2026, as Basha Kishtaini's notes of 23 December 2026 left it): the introduction with the restaurant's film
+// across the whole screen and its two buttons (the menu, the branches), the mankal at its foot, the menu printed on one sheet with every dish, the signature dishes that
+// turn by themselves beside it (they stop under the mouse and with their button), the reviews that pass by, the four charcoal films in one scene (one at a time), the reels
+// from Instagram (one plays at a time), the two branches, the story (the year is never shown as another), franchising (four figures that count up, the line of years, the
+// three steps, the form), the panel down the side (one style, six names, Instagram alone), and that a press on a name lands on its chapter while nothing else moves the
+// page; and on the menu page every dish with its words in full, the dish sheet, the section names that lead to their section, the search (which forgives spelling), the
+// call sheet.
 // Both: the socials at the top (Instagram among them), the branded foot with the number, both branches each with a pin and Directions (no map in the foot), and on a phone
 // the introduction's buttons above the bottom bar (also on a short screen, 667 high). It writes full-page JPEGs.
 // PAGES=t3/index.html,t3/menu.html limits a run to those pages (for work in progress; a run for a pull request checks every page).
@@ -122,12 +124,14 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
         if (t2 || t3) {
           const top = await page.evaluate(() => {
             const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-            const soc = Array.from(document.querySelectorAll('[data-socials="icons"] a')).filter(vis).map((a) => a.getAttribute('href'));
+            const soc = Array.from(document.querySelectorAll('[data-socials="icons"] a, nav.rail .rail-ig, .top-end a.soc')).filter(vis).map((a) => a.getAttribute('href'));
             const ft = document.querySelector('footer.ft');
             return { soc, ft: !!ft, num: ft ? (ft.querySelector('.ft-num') || { getAttribute() { return ''; } }).getAttribute('href') : '', br: ft ? ft.querySelectorAll('.ft-br').length : 0,
               dirs: ft ? Array.from(ft.querySelectorAll('.ft-br > a.btn')).map((a) => a.getAttribute('href')) : [], wheres: ft ? Array.from(ft.querySelectorAll('.ft-br a.ft-where')).map((a) => ({ h: a.getAttribute('href') || '', pin: !!a.querySelector('.ft-pin svg'), tall: Math.round(a.getBoundingClientRect().height) })) : [], follow: ft ? Array.from(ft.querySelectorAll('.ft-follow a')).map((a) => a.getAttribute('href')) : [] };
           });
-          if (!top.soc.some((h) => /instagram\.com\/almankal/.test(h)) || top.soc.length < 2) bad(`socials at the top are ${top.soc.join(' ') || 'missing'}`);
+          // Template 3 shows Instagram alone in its corner (Basha, 23 December 2026: "put the instagram in a corner on its own"); Facebook stands in the foot with it.
+          if (t2 ? !top.soc.some((h) => /instagram\.com\/almankal/.test(h)) || top.soc.length < 2 : top.soc.length !== 1 || !/instagram\.com\/almankal/.test(top.soc[0])) bad(`socials at the top are ${top.soc.join(' ') || 'missing'}`);
+          if (!top.follow.some((h) => /facebook\.com\/ALMANKAL/.test(h))) bad('Facebook is missing from the foot');
           if (!top.ft || top.num !== TEL || top.br !== 2) bad(`foot ${JSON.stringify({ ft: top.ft, num: top.num, br: top.br })}`);
           if (top.dirs.length !== 2 || top.dirs[0] === top.dirs[1] || !top.dirs.every((h) => /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=[^&]+&destination_place_id=[\w-]+$/.test(h))) bad(`foot Directions ${top.dirs.join(' ')}`);
           // Each branch in the foot is a pin that leads to where that branch is shown with its map (the Branches page in template 2, the Branches chapter in template 3).
@@ -141,10 +145,10 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
         }
         // What guests say: with reviews in REVIEWS (content.js) the part shows one slip for each, word for word with the guest's name and stars, nothing cut off; with
-        // no reviews the part stays hidden. In template 2 the slips pass by themselves. In template 3 (still: true) they stand still, level and equally tall, in the
-        // reading font at 16px or more, with where the reviews come from under the title; a phone moves the row by hand, a laptop also with two arrows that go one
-        // slip at a time and rest at each end (22 December 2026: a review must be readable to its end).
-        const says = async (still) => {
+        // no reviews the part stays hidden. The slips pass by themselves. In template 3 (own: true) they pass slowly enough to read, in the reading font at 16px or more,
+        // with where the reviews come from under them and the two branches' ratings over them, and they stop under the mouse and with their button (Basha, 23 December 2026:
+        // "bring back the auto scroll ... same goes with reviews"; Prince Weezy, 22 December 2026: a review must be readable to its end).
+        const says = async (own) => {
           await page.mouse.move(2, 2);
           const sy = await page.evaluate(async () => {
             const el = document.querySelector('#reviews'), box = el && el.closest('[data-strip-box]'), list = typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS.filter((r) => r && r.text && r.name) : [];
@@ -157,20 +161,20 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
               cut: slips.filter((x) => { const q = x.querySelector('blockquote'), s = x.querySelector('.slip').getBoundingClientRect(), b = q.getBoundingClientRect(); return q.scrollHeight > q.clientHeight + 1 || q.scrollWidth > q.clientWidth + 1 || b.bottom > s.bottom + 1 || b.right > s.right + 1 || b.left < s.left - 1; }).length,
               moved: slips.length ? Math.round(Math.abs(slips[0].getBoundingClientRect().left - x0)) : 0, over: document.documentElement.scrollWidth - innerWidth };
           });
-          if (sy.missing || (sy.want ? sy.hidden || sy.slips !== sy.want || sy.said !== sy.want || sy.cut || (still ? sy.moved > 1 : sy.moved < 4) || sy.over > 0 : !sy.hidden)) bad(`the reviews ${JSON.stringify(sy)}`);
-          if (still && sy.want && !sy.hidden) {
-            const read = () => page.evaluate(() => { const el = document.querySelector('#reviews'), b = (d) => document.querySelector(`[data-says="${d}"]`).getAttribute('aria-disabled'); return { x: Math.round(Math.abs(el.scrollLeft)), max: Math.round(el.scrollWidth - el.clientWidth), prev: b(-1), next: b(1), step: Math.round(el.querySelector('.say').getBoundingClientRect().width) }; });
-            const lv = await page.evaluate(() => { const el = document.querySelector('#reviews'), sl = Array.from(el.querySelectorAll('.slip')).map((x) => x.getBoundingClientRect()), q = el.querySelector('blockquote p'), cs = getComputedStyle(q), tf = getComputedStyle(el.querySelector('.slip')).transform, span = (k) => Math.round(Math.max.apply(null, sl.map((r) => r[k])) - Math.min.apply(null, sl.map((r) => r[k])));
-              return { tops: span('top'), talls: span('height'), size: parseFloat(cs.fontSize), caps: cs.textTransform, flat: tf === 'none' || tf === 'matrix(1, 0, 0, 1, 0, 0)', arrows: document.querySelector('#says-go').getClientRects().length > 0, src: document.querySelector('.says-src').textContent.trim().length > 20, moving: getComputedStyle(el.querySelector('.strip-row')).animationName }; });
-            if (lv.tops > 1 || lv.talls > 1 || lv.size < 16 || lv.caps !== 'none' || !lv.flat || lv.arrows === phone || !lv.src || lv.moving !== 'none') bad(`the reviews are not level and readable ${JSON.stringify(lv)}`);
+          if (sy.missing || (sy.want ? sy.hidden || sy.slips !== sy.want || sy.said !== sy.want || sy.cut || sy.moved < 4 || (own && sy.moved > 40) || sy.over > 0 : !sy.hidden)) bad(`the reviews ${JSON.stringify(sy)}`);
+          if (own && sy.want && !sy.hidden) {
+            const x = () => page.evaluate(() => document.querySelector('#reviews .say:not([data-copy])').getBoundingClientRect().left);
+            const lv = await page.evaluate(() => { const el = document.querySelector('#reviews'), q = el.querySelector('blockquote p'), cs = getComputedStyle(q), h = document.querySelector('.says .t'), hs = getComputedStyle(h);
+              return { size: parseFloat(cs.fontSize), caps: cs.textTransform, src: document.querySelector('.says-src').textContent.trim().length > 20, title: h.textContent.trim(), tall: parseFloat(hs.fontSize), rates: Array.from(document.querySelectorAll('.says-rate .rt-v')).filter((b) => /^[0-9٠-٩][.٫][0-9٠-٩]$/.test(b.textContent.trim())).length, stars: Math.round(el.querySelector('.say-stars svg').getBoundingClientRect().width) }; });
+            if (lv.size < 16 || lv.caps !== 'none' || !lv.src || !lv.title || lv.rates !== 2 || lv.stars < 18) bad(`the reviews are not plainly reviews, or not readable ${JSON.stringify(lv)}`);
+            const btn = '[data-strip="reviews"]';
+            await press(btn); await page.waitForTimeout(900); const c1 = await x(); await page.waitForTimeout(600); const c2 = await x();
+            if (Math.abs(c2 - c1) > 1.5 || (await page.getAttribute(btn, 'aria-pressed')) !== 'true') bad('the reviews do not stop with their button');
+            await press(btn); await page.waitForTimeout(200);
             if (!phone) {
-              const a = await read();
-              await page.click('[data-says="1"]'); await page.waitForTimeout(900); const b1 = await read();
-              for (let i = 0; i < sy.want; i++) { await page.click('[data-says="1"]', { force: true }); await page.waitForTimeout(450); }
-              await page.waitForTimeout(500); const c = await read();
-              await page.click('[data-says="-1"]'); await page.waitForTimeout(900); const d1 = await read();
-              if (a.x !== 0 || a.prev !== 'true' || a.next !== 'false' || Math.abs(b1.x - a.x - a.step) > 30 || b1.prev !== 'false' || c.x < c.max - 4 || c.next !== 'true' || c.prev !== 'false' || !(d1.x < c.x) || d1.next !== 'false') bad(`the reviews' arrows ${JSON.stringify({ a, b1, c, d1 })}`);
-              await page.evaluate(() => document.querySelector('#reviews').scrollTo({ left: 0, behavior: 'instant' })); await page.waitForTimeout(200);
+              await page.locator('#reviews').hover(); await page.waitForTimeout(900); const d1 = await x(); await page.waitForTimeout(600); const d2 = await x();
+              if (Math.abs(d2 - d1) > 1.5) bad('the reviews do not stop under the mouse');
+              await page.mouse.move(2, 2); await page.waitForTimeout(200);
             }
           }
           // The reviews close the menu part and stand before the charcoal part (a founder, 20 December 2026: the reviews under the menu's last row).
@@ -188,7 +192,7 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           const read = () => page.evaluate((i) => { const el = document.querySelector(i), R = el.getBoundingClientRect(); const first = el.querySelector('.tile:not([data-copy])').getBoundingClientRect();
             const xs = Array.from(el.querySelectorAll('.tile')).map((t) => t.getBoundingClientRect()).filter((r) => r.right > R.left && r.left < R.right).map((r) => [Math.max(R.left, r.left), Math.min(R.right, r.right)]).sort((a, b) => a[0] - b[0]);
             let at = R.left, gap = 0; for (const [l, r] of xs) { gap = Math.max(gap, l - at); at = Math.max(at, r); } gap = Math.max(gap, R.right - at);
-            return { on: el.classList.contains('on'), own: el.querySelectorAll('.tile:not([data-copy])').length, x: first.left, gap: Math.round(gap) }; }, id);
+            return { on: el.classList.contains('on'), own: Array.from(el.querySelectorAll('.tile')).filter((t) => !t.closest('[data-copy]')).length, x: first.left, gap: Math.round(gap) }; }, id);
           const a = await read(); await page.mouse.move(2, 2); await page.waitForTimeout(900); const b2 = await read();
           if (!a.on || a.own !== own) bad(`${id} strip ${JSON.stringify(a)}`);
           if (Math.abs(b2.x - a.x) < 4) bad(`${id} strip does not move by itself`);
@@ -219,7 +223,12 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
             if (stage ? m.fw !== 0 : (m.fw < 140 || m.fh < 250 || m.fh <= m.h)) bad(`the tour of ${m.k} is not the larger part ${JSON.stringify(m)}`);
           });
           // one right, one left: the two rows mirror each other
-          if (!stage && (!rows[0].side || rows[0].side === rows[1].side)) bad(`the two branches do not mirror each other ${JSON.stringify(rows.map((m) => m.side))}`);
+          if (t2 && !stage && (!rows[0].side || rows[0].side === rows[1].side)) bad(`the two branches do not mirror each other ${JSON.stringify(rows.map((m) => m.side))}`);
+          // Template 3: two slips of one build, side by side on a laptop and level, under one another on a phone; the tour never lies on the map (its name and terms stay readable).
+          if (t3) {
+            const two = await page.evaluate(() => { const b = (q) => Array.from(document.querySelectorAll(q)).map((x) => x.getBoundingClientRect()), p2 = b('.place'), m = b('.place-map'), t = b('.place-tour'); return { level: Math.round(Math.abs(p2[0].top - p2[1].top)), tall: Math.round(Math.abs(p2[0].height - p2[1].height)), beside: Math.min(p2[0].right, p2[1].right) <= Math.max(p2[0].left, p2[1].left), below: p2[1].top >= p2[0].bottom, on: m.filter((r, i) => t[i].left < r.right - 1 && t[i].right > r.left + 1 && t[i].top < r.bottom - 1 && t[i].bottom > r.top + 1).length }; });
+            if (two.on || (phone ? !two.below : two.level > 1 || two.tall > 1 || !two.beside)) bad(`the two slips ${JSON.stringify(two)}`);
+          }
           if (stage) {
             for (const [i, f] of [[1, 'reel-4'], [0, 'reel-8']]) {
               await page.locator('.place').nth(i).hover(); await page.waitForTimeout(650);
@@ -233,7 +242,7 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
         if (phone && (p === 't2/index.html' || p === 't3/index.html')) {
           for (const hh of [vp.height, 667]) {
             await page.setViewportSize({ width: vp.width, height: hh }); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(350);
-            const fs = await page.evaluate(() => { const as = Array.from(document.querySelectorAll('.intro a.btn')).map((a) => a.getBoundingClientRect()); const bar = document.querySelector('nav.bar'); return as.length && bar ? { n: as.length, end: Math.round(Math.max.apply(null, as.map((r) => r.bottom))), rows: new Set(as.map((r) => Math.round(r.top))).size, small: Math.round(Math.min.apply(null, as.map((r) => r.height))), bar: Math.round(bar.getBoundingClientRect().top) } : null; });
+            const fs = await page.evaluate(() => { const as = Array.from(document.querySelectorAll('.intro a.btn, .cover a.btn')).map((a) => a.getBoundingClientRect()); const bar = document.querySelector('nav.bar'); return as.length && bar ? { n: as.length, end: Math.round(Math.max.apply(null, as.map((r) => r.bottom))), rows: new Set(as.map((r) => Math.round(r.top))).size, small: Math.round(Math.min.apply(null, as.map((r) => r.height))), bar: Math.round(bar.getBoundingClientRect().top) } : null; });
             if (!fs || fs.end > fs.bar || fs.n !== (p === 't3/index.html' ? 2 : 1) || fs.rows !== 1 || fs.small < 48) bad(`first screen at ${hh} high: the introduction's buttons are under the bottom bar, or not side by side ${JSON.stringify(fs)}`);
           }
           await page.setViewportSize(vp); await page.waitForTimeout(250);
@@ -309,21 +318,19 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           if (fl.over > 0 || fl.lines.length !== 2 || fl.lines.some((x) => !x.lit || !x.full || x.off > 2 || x.h < 4 || x.h > 8 || !x.tip)) bad(`the fire lines ${JSON.stringify(fl)}`);
         }
         if (p === 't2/franchise.html' || p === 't3/index.html') {
-          // Franchising. Template 2: four figures that count up to the facts once they are on screen, two graphs (the years from 1985; each branch's Google rating as five stars, lit as far as the
-          // rating in content.js). Template 3 (22 December 2026: "Simplify the animated counters", and no counts of dishes and sections): two plain figures that stand still (the years since
-          // 1985, the two branches) and the ratings; no line of years. Both: three steps, the form on show (a yellow panel in template 2, a dark one on template 3's yellow chapter), and a call
-          // to action that leads to it. Template 3 shows that button on phones only (on a laptop the form stands beside the words); template 2 shows it at the top of the page on both.
+          // Franchising, on both pages: four figures that count up to the facts once they are on screen, the line of years from 1985, each branch's Google rating as five
+          // stars, lit as far as the rating in content.js (template 3 shows the ratings over the reviews), three steps, the form on show (a yellow panel in template 2, paper on
+          // template 3's yellow chapter), and a call to action that leads to it. (Template 3: "intergrate what we did from the first template" and "make numebrs appear", Basha
+          // Kishtaini, 23 December 2026.)
           const three = p === 't3/index.html';
-          // Template 3: a figure reads the same from the moment it comes on screen (it never runs through other numbers).
-          const seenFigs = [];
-          if (three) { await page.evaluate(() => document.querySelector('.facts').scrollIntoView({ block: 'center', behavior: 'instant' })); for (let i = 0; i < 8; i++) { seenFigs.push(await page.evaluate(() => Array.from(document.querySelectorAll('#franchise .facts .fact-n')).map((x) => x.textContent.trim()).join())); await page.waitForTimeout(90); } }
           await page.evaluate(() => document.querySelector('.facts').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2300);
+          await page.evaluate(() => document.querySelector('[data-since]').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(1700);
           await page.evaluate(() => document.querySelector('[data-rated]').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2300);
           const fr = await page.evaluate((three) => { const box = three ? document.querySelector('#franchise') : document.querySelector('main'); const cta = Array.from(box.querySelectorAll('a.btn[href="#enquire"]')); const f = document.querySelector('#enq'), lat = (x) => +String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
-            return { cta: cta.length, shown: cta.filter((a) => a.getClientRects().length > 0).length, figs: Array.from(box.querySelectorAll('.facts .fact-n')).map((x) => [lat((x.querySelector('.fig-v') || x).textContent), lat((x.querySelector('.fig-sr') || x).textContent)]), menu: [MENU.reduce((n, c) => n + c.items.length, 0), MENU.length], rated: Array.from(box.querySelectorAll('[data-rated] .rt')).map((b, i) => ({ k: b.querySelector('.rt-k').textContent.trim().length > 1, v: +b.querySelector('.rt-v').textContent.replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x0660).replace('٫', '.'), want: RATED.branches[i].stars, lit: +Array.from(b.querySelectorAll('.st-on')).reduce((n, s) => n + s.getBoundingClientRect().width / s.parentNode.getBoundingClientRect().width, 0).toFixed(2), seen: Array.from(b.querySelectorAll('.st-on')).every((s) => getComputedStyle(s).opacity === '1'), say: (b.querySelector('.rt-stars').getAttribute('aria-label') || '').length > 3, n: b.querySelector('.rt-n').textContent.trim().length > 3 })), drawn: !!box.querySelector('[data-rated].drawn'), counting: box.querySelectorAll('[data-fig], .fig-v').length, since: box.querySelectorAll('[data-since]').length, years: Array.from(box.querySelectorAll('[data-since] .since-ticks li')).map((x) => lat(x.textContent)), ran: !!box.querySelector('[data-since].drawn'), hidden: box.querySelectorAll('.graph[hidden]').length, panel: getComputedStyle(document.querySelector('#enquire')).backgroundColor, steps: box.querySelectorAll('.steps li').length, form: !!f && !f.hidden && box.contains(f) && f.getBoundingClientRect().height > 300, tel: Array.from(box.querySelectorAll('.enq-box a[href^="tel:"]')).length }; }, p === 't3/index.html');
+            return { cta: cta.length, shown: cta.filter((a) => a.getClientRects().length > 0).length, figs: Array.from(box.querySelectorAll('.facts .fact-n')).map((x) => [lat((x.querySelector('.fig-v') || x).textContent), lat((x.querySelector('.fig-sr') || x).textContent)]), menu: [MENU.reduce((n, c) => n + c.items.length, 0), MENU.length], rated: Array.from(document.querySelectorAll('main [data-rated] .rt')).map((b, i) => ({ k: b.querySelector('.rt-k').textContent.trim().length > 1, v: +b.querySelector('.rt-v').textContent.replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x0660).replace('٫', '.'), want: RATED.branches[i].stars, lit: +Array.from(b.querySelectorAll('.st-on')).reduce((n, s) => n + s.getBoundingClientRect().width / s.parentNode.getBoundingClientRect().width, 0).toFixed(2), seen: Array.from(b.querySelectorAll('.st-on')).every((s) => getComputedStyle(s).opacity === '1'), say: (b.querySelector('.rt-stars').getAttribute('aria-label') || '').length > 3, n: b.querySelector('.rt-n').textContent.trim().length > 3 })), drawn: !!document.querySelector('main [data-rated].drawn'), counting: box.querySelectorAll('[data-fig], .fig-v').length, since: box.querySelectorAll('[data-since]').length, years: Array.from(box.querySelectorAll('[data-since] .since-ticks li')).map((x) => lat(x.textContent)), ran: !!box.querySelector('[data-since].drawn'), hidden: box.querySelectorAll('.graph[hidden]').length, panel: getComputedStyle(document.querySelector('#enquire')).backgroundColor, steps: box.querySelectorAll('.steps li').length, form: !!f && !f.hidden && box.contains(f) && f.getBoundingClientRect().height > 300, tel: Array.from(box.querySelectorAll('.enq-box a[href^="tel:"]')).length }; }, p === 't3/index.html');
             const yrs = new Date().getFullYear() - 1985, sum = fr.menu[0];
-          const figsOk = three ? fr.figs.length === 2 && fr.figs[0][0] === yrs && fr.figs[1][0] === 2 && !fr.counting && !fr.since && new Set(seenFigs).size === 1 : fr.figs.length === 4 && !fr.figs.some((x) => !(x[0] > 0) || x[0] !== x[1]) && fr.figs[0][0] === yrs && fr.figs[1][0] === 2 && fr.figs[2][0] === sum && fr.figs[3][0] === fr.menu[1] && fr.menu[1] === 9 && fr.years[0] === 1985 && fr.years[fr.years.length - 1] === 1985 + yrs && fr.ran;
-          if (fr.cta !== 1 || fr.shown !== (three && !phone ? 0 : 1) || !figsOk || fr.rated.length !== 2 || fr.rated.some((b) => !b.k || b.v !== b.want || Math.abs(b.lit - b.want) > .06 || !b.seen || !b.say || !b.n) || !fr.drawn || fr.hidden || fr.panel !== (p === 't3/index.html' ? 'rgb(26, 20, 16)' : 'rgb(245, 197, 24)') || fr.steps !== 3 || !fr.form || !fr.tel) bad(`franchising ${JSON.stringify(fr)}`);
+          const figsOk = fr.figs.length === 4 && !fr.figs.some((x) => !(x[0] > 0) || x[0] !== x[1]) && fr.figs[0][0] === yrs && fr.figs[1][0] === 2 && fr.figs[2][0] === sum && fr.figs[3][0] === fr.menu[1] && fr.menu[1] === 9 && fr.years[0] === 1985 && fr.years[fr.years.length - 1] === 1985 + yrs && fr.ran;
+          if (fr.cta !== 1 || fr.shown !== 1 || !figsOk || fr.rated.length !== 2 || fr.rated.some((b) => !b.k || b.v !== b.want || Math.abs(b.lit - b.want) > .06 || !b.seen || !b.say || !b.n) || !fr.drawn || fr.hidden || fr.panel !== (three ? 'rgb(255, 252, 244)' : 'rgb(245, 197, 24)') || fr.steps !== 3 || !fr.form || !fr.tel) bad(`franchising ${JSON.stringify(fr)}`);
           // Back to the top, where the page stood before this walk (films that are off screen rest, and the checks below look at the first screen).
           await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
         }
@@ -335,93 +342,102 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
 
         // ----- template 3, the chapters -----
         if (p === 't3/index.html') {
-          // The order: the introduction, the menu with the signature counter, charcoal, the films to watch, the branches, the story, franchising.
+          // The order: the introduction, the menu with the signature dishes and the reviews, charcoal with the reels, the branches, the story, franchising.
           const order = await page.evaluate(() => Array.from(document.querySelectorAll('main > section')).map((x) => x.id).join());
-          if (order !== 'cover,menu,charcoal,watch,branches,story,franchise') bad(`order is ${order}`);
-          if (await n('#films .film video') !== 4) bad('not 4 grill films');
-          if (await n('#thumbs .thumb') !== 6) bad('signature is not 6 plates');
-          if (await n('#wall a') !== 9) bad('menu contents are not 9 sections');
-          // The introduction as on template 1: the title on two lines with one lit word, sized so its longer line fills its column (unless it has reached its largest
-          // size); the reel has no frame. Two ways on (22 December 2026): the menu on a red button, the branches on a lined one, never the same button twice.
-          const ttl = await page.evaluate(() => { const h = document.querySelector('#h-cover'), col = h.parentElement.getBoundingClientRect().width, ws = Array.from(h.querySelectorAll('.ln')).map((x) => x.getBoundingClientRect().width);
-            return { lines: ws.length, lit: h.querySelectorAll('.lit').length, fill: +(Math.max.apply(null, ws.concat([0])) / col).toFixed(3), capped: parseFloat(getComputedStyle(h).fontSize) >= parseFloat(getComputedStyle(document.documentElement).fontSize) * 7.19,
-              radius: getComputedStyle(document.querySelector('.intro-film .ph')).borderTopLeftRadius, label: h.getAttribute('aria-label'), go: Array.from(document.querySelectorAll('.intro a.btn')).map((a) => a.getAttribute('href')).join(), kinds: Array.from(document.querySelectorAll('.intro a.btn')).map((a) => a.className.replace(/^btn\s+/, '')).join(), words: Array.from(document.querySelectorAll('.intro a.btn span')).every((x) => x.textContent.trim().length > 3) }; });
-          if (ttl.lines !== 2 || ttl.lit !== 1 || !ttl.label || ttl.radius !== '0px' || ttl.go !== '#menu,#branches' || ttl.kinds !== 'btn-red,btn-line' || !ttl.words || (!ttl.capped && (ttl.fill < .95 || ttl.fill > 1.005))) bad(`introduction title ${JSON.stringify(ttl)}`);
-          // The mankal under the introduction: between the introduction and the menu, drawn and lit; on a laptop its drawing is gone at the end where the list of chapters
-          // stands; and the first screen reaches it: on a laptop at least 30px of it show at the foot of the window, on a phone its top is at or above the top of the
-          // bottom bar (how much shows there depends on the phone's height and on the language: Arabic words stand taller).
-          await page.waitForFunction(() => document.querySelector('#embers.drawn'), null, { timeout: 8000 }).catch(() => {});
+          if (order !== 'cover,menu,charcoal,branches,story,franchise') bad(`order is ${order}`);
+          if (await n('#fire-film video') !== 4 || await n('#beats .word') !== 4) bad('not 4 charcoal films');
+          if (await n('#plates .plate') !== 6) bad('signature is not 6 plates');
+          // The introduction: the title on two lines with one lit word, sized so its longer line fills its column (unless it has reached its largest size). Two ways on: the
+          // menu on a red button, the branches on a lined one, never the same button twice.
+          const ttl = await page.evaluate(() => { const h = document.querySelector('#h-cover'), col = h.parentElement.getBoundingClientRect().width, ws = Array.from(h.querySelectorAll('.ln')).map((x) => x.getBoundingClientRect().width), as = Array.from(document.querySelectorAll('.cover a.btn'));
+            return { lines: ws.length, lit: h.querySelectorAll('.lit').length, fill: +(Math.max.apply(null, ws.concat([0])) / col).toFixed(3), size: Math.round(parseFloat(getComputedStyle(h).fontSize)), label: h.getAttribute('aria-label'), go: as.map((a) => a.getAttribute('href')).join(), kinds: as.map((a) => a.className.replace(/^btn\s+/, '')).join(), words: as.every((a) => a.querySelector('span').textContent.trim().length > 3) }; });
+          if (ttl.lines !== 2 || ttl.lit !== 1 || !ttl.label || ttl.go !== '#menu,#branches' || ttl.kinds !== 'btn-red,btn-line' || !ttl.words || ttl.fill > 1.005 || (phone && ttl.fill < .9) || ttl.size < (phone ? 40 : 60)) bad(`introduction title ${JSON.stringify(ttl)}`);
+          // Its film ("more prominent"): Al Mankal's own film across the whole screen (on a laptop up to the side panel), forward, without sound, turning over by itself, with its
+          // first picture in place before it plays; it starts again after a stop.
+          const film = await page.evaluate(async () => { const v = document.querySelector('.cover-film video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); const f = v.getBoundingClientRect(), c = document.querySelector('#cover').getBoundingClientRect(), d = v.currentTime - a; return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, loop: v.loop, moved: d > 0 || v.currentTime < a, paused: v.paused, poster: (v.getAttribute('poster') || '').split('/').pop(), wide: +(f.width / c.width).toFixed(2), tall: +(f.height / innerHeight).toFixed(2) }; });
+          if (!film || !/^hero-wide/.test(film.src) || !film.muted || !film.loop || film.paused || !film.moved || !/^hero-wide(-sm)?\.webp$/.test(film.poster) || film.wide < (phone ? .98 : .7) || film.tall < (phone ? .45 : .75)) bad(`introduction film ${JSON.stringify(film)}`);
+          await filmBack('.cover-film video');
+          // The mankal at the introduction's foot: between the introduction and the menu, its picture loaded, as wide as the page beside the panel, and the first screen reaches it.
+          // (A browser with no graphics card, like this one, keeps the still picture; the living one is looked at by hand.)
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
-          const mk = await page.evaluate(() => { const e = document.querySelector('#embers'), c = e && e.querySelector('canvas'); if (!c) return null; const g = c.getContext('2d'), rtl = document.documentElement.dir === 'rtl';
-            const a = (x) => g.getImageData(Math.round((rtl ? 1 - x : x) * (c.width - 1)), Math.round(c.height * .6), 1, 1).data[3];
-            const bar = document.querySelector('nav.bar'), foot = getComputedStyle(bar).display === 'none' ? innerHeight : bar.getBoundingClientRect().top;
-            return { drawn: e.classList.contains('drawn'), coals: +e.dataset.coals, mid: a(.4), end: a(.985), peek: Math.round(foot - e.getBoundingClientRect().top), prev: e.previousElementSibling.id, next: e.nextElementSibling.id }; });
-          if (!mk || !mk.drawn || !(mk.coals >= 20) || mk.mid < 250 || (phone ? mk.end < 250 : mk.end !== 0) || mk.peek < (phone ? 0 : 30) || mk.prev !== 'cover' || mk.next !== 'menu') bad(`the mankal ${JSON.stringify(mk)}`);
+          const mk = await page.evaluate(() => { const e = document.querySelector('#mankal'), i = e && e.querySelector('img'); if (!i) return null; const r = e.getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect(), bar = document.querySelector('nav.bar'), foot = getComputedStyle(bar).display === 'none' ? innerHeight : bar.getBoundingClientRect().top; return { pic: i.naturalWidth, wide: Math.round(m.width - r.width), peek: Math.round(foot - r.top), prev: e.previousElementSibling.id, next: e.nextElementSibling.id }; });
+          if (!mk || mk.pic < 900 || Math.abs(mk.wide) > 1 || mk.peek < (phone ? 20 : 60) || mk.prev !== 'cover' || mk.next !== 'menu') bad(`the mankal ${JSON.stringify(mk)}`);
           // The order of sizes: the introduction's title is the largest words, every chapter's title is one size, and the names inside a chapter are smaller than it.
-          const fsz = await page.evaluate(() => { const f = (q) => Math.round(parseFloat(getComputedStyle(document.querySelector(q)).fontSize) * 10) / 10; return { h1: f('#h-cover'), menu: f('#h-menu'), fire: f('#h-fire'), br: f('#h-br'), st: f('#h-st'), fr: f('#h-fr'), wall: f('#wall a'), place: f('.place h3'), sig: f('#h-sig'), feed: f('#h-feed'), says: f('.says-t') }; });
-          if (!(fsz.h1 > fsz.menu && fsz.menu === fsz.fire && fsz.menu === fsz.br && fsz.menu === fsz.st && fsz.menu === fsz.fr && fsz.menu > fsz.wall * 1.25 && fsz.menu > fsz.place * 1.2 && fsz.menu > fsz.sig && fsz.menu === fsz.feed && fsz.menu > fsz.says)) bad(`order of sizes ${JSON.stringify(fsz)}`);
-          // The reviews start under the menu's list and under the signature box, also while the box is held in the window as the page moves (a laptop pins it beside
-          // the list; on 22 December 2026 the pinned box stood over the first reviews, because it was held to the whole chapter and not to its own row).
-          {
-            const under = [];
-            for (const at of ['start', 'center', 'end']) {
-              await page.evaluate((b) => document.querySelector('#menu .says').scrollIntoView({ block: b, behavior: 'instant' }), at); await page.waitForTimeout(300);
-              under.push(await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), y = r('#menu .says').top; return [Math.round(y - r('#menu .menu-tx').bottom), Math.round(y - r('#menu .sigbox').bottom)]; }));
-            }
-            if (under.some((u) => u[0] < 0 || u[1] < 0)) bad(`the reviews do not start under the menu's list and its signature box ${JSON.stringify(under)}`);
-            await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(350);
-          }
-          // The introduction's film: forward, without sound, turning over by itself. It is the cut that opens and closes on Al Mankal's own photo of the chicken tikka
-          // (hero-plate, 22 December 2026), and the same photo stands behind it and as its poster, so the finished food is there before, after and without the film.
-          const film = await page.evaluate(async () => { const v = document.querySelector('.intro-film video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, loop: v.loop, moved: v.currentTime - a, paused: v.paused, poster: (v.getAttribute('poster') || '').split('/').pop(), behind: /hero-plate\.webp/.test(getComputedStyle(v.parentElement).backgroundImage) }; });
-          if (!film || !/^hero-plate/.test(film.src) || !film.muted || !film.loop || film.paused || !(film.moved > 0) || film.poster !== 'hero-plate.webp' || !film.behind) bad(`introduction film ${JSON.stringify(film)}`);
-          await filmBack('.intro-film video');
-          // A small plate chooses the large one.
-          await page.evaluate(() => document.querySelector('#thumbs').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(500);
-          const before = await page.locator('#sig-now h3').textContent();
-          await press('#thumbs .thumb:nth-child(3)'); await page.waitForTimeout(300);
-          const sig = await page.evaluate(() => ({ name: document.querySelector('#sig-now h3').textContent.trim(), price: document.querySelector('#sig-now .sig-p').textContent.trim(), pressed: document.querySelectorAll('#thumbs .thumb')[2].getAttribute('aria-pressed') }));
-          if (sig.name === before.trim() || !/\d/.test(sig.price) || sig.pressed !== 'true') bad(`signature plate ${JSON.stringify(sig)}`);
-          // Every line of the contents goes to its section of the menu page and says how many dishes it holds: a number, or in Arabic the words for
-          // one dish and two dishes, which that language writes without a digit (22 December 2026: Talabat's menu has sections with a single dish).
-          const wall = await page.evaluate(() => Array.from(document.querySelectorAll('#wall a')).map((a) => [a.getAttribute('href'), (a.querySelector('small') || { textContent: '' }).textContent.trim()]));
-          const counted = (s) => /[\d\u0660-\u0669]/.test(s) || (l === 'ar' && (s === 'طبق واحد' || s === 'طبقان'));
-          if (!wall.every((w) => /^menu\.html#[\w-]+$/.test(w[0]) && counted(w[1]))) bad(`menu contents ${JSON.stringify(wall)}`);
-          // The words agree with the number: no "1 dishes".
-          if (wall.some((w) => /^1 dishes$/.test(w[1]))) bad(`menu contents say "1 dishes" ${JSON.stringify(wall)}`);
-          // The four grill films: one plays at a time (22 December 2026: films must not compete for the eye).
-          await page.evaluate(() => document.querySelector('#films').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(1600);
-          const grill = await page.evaluate(() => Array.from(document.querySelectorAll('#films video')).filter((v) => !v.paused).length);
-          if (grill !== 1) bad(`${grill} grill films play at once (one should)`);
-          // "See it before you taste it": the chosen films (WATCH in content.js), each with its name. Nothing plays by itself; a press plays one; a press on another stops
-          // the first; all rest once the row has left the screen. No still picture from Instagram stands in the chapter (only the films' own opening frames).
-          await page.evaluate(() => document.querySelector('#watch-row').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(1300);
-          const playing = () => page.evaluate(() => Array.from(document.querySelectorAll('#watch-row video')).map((v) => !v.paused));
-          const w0 = await page.evaluate(() => { const row = document.querySelector('#watch-row'), vs = Array.from(row.querySelectorAll('video')); return { n: vs.length, playing: vs.filter((v) => !v.paused).length, names: Array.from(row.querySelectorAll('.wt-n')).filter((x) => x.textContent.trim().length > 2).length, labels: Array.from(row.querySelectorAll('.reel-play')).filter((b) => (b.getAttribute('aria-label') || '').length > 4).length, imgs: document.querySelectorAll('#watch img').length, own: vs.every((v) => /assets\/video\/reel-\d+\.mp4$/.test(v.dataset.src || '')), moving: getComputedStyle(row).animationName, old: document.querySelectorAll('#feed, #instagram, #inside').length }; });
-          if (w0.n !== WATCH_N || w0.n < 3 || w0.n > 5 || w0.playing || w0.names !== w0.n || w0.labels !== w0.n || w0.imgs || !w0.own || w0.moving !== 'none' || w0.old) bad(`the films to watch ${JSON.stringify(w0)}`);
-          await press('#watch-row .wt:nth-child(1) .reel-play'); await page.waitForTimeout(1500); const w1 = await playing();
-          await press('#watch-row .wt:nth-child(2) .reel-play'); await page.waitForTimeout(1500); const w2 = await playing();
-          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(900); const w3 = await playing();
-          if (!w1[0] || w1.filter(Boolean).length !== 1 || !w2[1] || w2.filter(Boolean).length !== 1 || w3.some(Boolean)) bad(`the films to watch do not play one at a time ${JSON.stringify({ w1, w2, w3 })}`);
+          const fsz = await page.evaluate(() => { const f = (q) => Math.round(parseFloat(getComputedStyle(document.querySelector(q)).fontSize) * 10) / 10; return { h1: f('#h-cover'), menu: f('#h-menu'), fire: f('#h-fire'), feed: f('#h-feed'), says: f('.says .t'), br: f('#h-br'), st: f('#h-st'), fr: f('#h-fr'), sec: f('.psec h3'), place: f('.place h3'), sig: f('#h-sig'), dish: f('.pl .ln') }; });
+          if (!(fsz.h1 > fsz.menu && [fsz.fire, fsz.feed, fsz.says, fsz.br, fsz.st, fsz.fr].every((x) => x === fsz.menu) && fsz.menu > fsz.sec * 1.25 && fsz.menu > fsz.place * 1.1 && fsz.menu > fsz.sig && fsz.sec > fsz.dish && fsz.dish >= 16)) bad(`order of sizes ${JSON.stringify(fsz)}`);
+          // The menu, printed on one sheet: nine sections, every dish of menu-data.js with its price, no name cut off; a dish with its own photo opens it. A laptop shows all
+          // nine open; a phone opens a section at a tap (the first stands open), and every section's name is a thumb tall.
+          const sheet = await page.evaluate(() => { const lat = (x) => String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫', '.'), ls = Array.from(document.querySelectorAll('#wall .pl li')), all = MENU.reduce((a, c) => a.concat(c.items), []);
+            return { secs: document.querySelectorAll('#wall .psec').length, dishes: ls.length, right: ls.filter((x, i) => +lat(x.querySelector('.price').textContent.trim()) === +all[i].price && x.textContent.indexOf(all[i][document.documentElement.lang].split(' ')[0]) >= 0).length, open: Array.from(document.querySelectorAll('#wall .pl')).filter((x) => !x.hidden).length, wide: Array.from(document.querySelectorAll('#wall .ln')).filter((x) => x.scrollWidth > x.clientWidth + 1).length, small: Math.round(Math.min.apply(null, Array.from(document.querySelectorAll('#wall h3 button')).map((x) => x.getBoundingClientRect().height).concat([99]))), whole: document.querySelector('.paper-foot a.btn').getAttribute('href') }; });
+          if (sheet.secs !== 9 || sheet.dishes !== DISHES || sheet.right !== DISHES || sheet.open !== (phone ? 1 : 9) || sheet.wide || sheet.small < 44 || sheet.whole !== 'menu.html') bad(`the printed menu ${JSON.stringify(sheet)}`);
+          if (phone) { await press('#wall .psec:nth-child(2) h3 button'); await page.waitForTimeout(250); const o = await page.evaluate(() => Array.from(document.querySelectorAll('#wall .pl')).map((x) => !x.hidden).join()); if (!/^true,true,false/.test(o)) bad(`a section of the printed menu does not open at a tap (${o})`); }
+          await press('#wall button.ln'); await page.waitForTimeout(600);
+          const dish = await page.evaluate(() => ({ name: document.querySelector('#dish-title').textContent.trim(), price: document.querySelector('#dish-pr').textContent.trim(), pic: !!document.querySelector('#dish-ph img'), buttons: document.querySelectorAll('#dish-sheet button').length }));
+          if (!(await open('#dish-sheet')) || !dish.name || !/[\d٠-٩]/.test(dish.price) || !dish.pic || dish.buttons !== 1) bad(`a dish of the printed menu ${JSON.stringify(dish)}`);
+          await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+          if (!(await shut('#dish-sheet'))) bad('the dish did not close');
+          // The signature dishes: a press on a plate shows it; left alone they turn by themselves, one after the other; the mouse over them and their button both hold them.
+          await page.mouse.move(2, 2); await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); document.querySelector('#sig-ph').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await page.waitForTimeout(400);
+          const plate = () => page.evaluate(() => ({ i: Array.from(document.querySelectorAll('#plates .plate')).findIndex((b) => b.getAttribute('aria-pressed') === 'true'), name: document.querySelector('#sig-now h3').textContent.trim(), price: document.querySelector('#sig-now .sig-p').textContent.trim(), pics: document.querySelectorAll('#sig-ph img:not(.out)').length }));
+          const p0 = await plate(); await page.waitForTimeout(5600); const p1 = await plate();
+          if (p0.i === p1.i || p0.name === p1.name || !/[\d٠-٩]/.test(p1.price) || p1.pics !== 1) bad(`the signature dishes do not turn by themselves ${JSON.stringify({ p0, p1 })}`);
+          await press('#plates .plate:nth-child(5)'); await page.waitForTimeout(500); const p2 = await plate();
+          if (p2.i !== 4) bad(`a press on a signature plate shows another ${JSON.stringify(p2)}`);
+          await press('#sig-stop'); await page.mouse.move(2, 2); await page.waitForTimeout(phone ? 5400 : 400); const p3 = await plate();
+          if (p3.i !== 4 || (await page.getAttribute('#sig-stop', 'aria-pressed')) !== 'true') bad(`the signature dishes do not stop with their button ${JSON.stringify(p3)}`);
+          await press('#sig-stop');
+          if (!phone) { await page.hover('#sig-ph'); await page.waitForTimeout(150); if (await page.evaluate(() => { const b = document.querySelector('#plates .plate[aria-pressed="true"] i b'); return getComputedStyle(b).animationPlayState !== 'paused'; })) bad('the signature dishes do not wait under the mouse'); await page.mouse.move(2, 2); }
+          // Cooked over charcoal: one scene; one film plays at a time, a press on a word shows its film and its words, and a film that has ended hands over to the next.
+          await page.evaluate(() => document.querySelector('#fire-film').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(1500);
+          const fire = () => page.evaluate(() => { const on = (q) => Array.from(document.querySelectorAll(q)).map((x) => x.classList.contains('on') ? 1 : 0).join(''); return { film: on('#fire-film video'), word: on('#beats .word'), tx: on('#beat-tx > div'), back: on('.fire-back i'), plays: Array.from(document.querySelectorAll('#fire-film video')).map((v) => (v.paused ? 0 : 1)).join('') }; });
+          const same = (f, k) => [f.film, f.word, f.tx, f.back, f.plays].every((x) => x === '0000'.slice(0, k) + '1' + '0000'.slice(k + 1));
+          const f0 = await fire(); await press('#beats li:nth-child(3) .word'); await page.waitForTimeout(1500); const f1 = await fire();
+          await page.evaluate(() => { const v = document.querySelector('#fire-film video.on'); v.dispatchEvent(new Event('ended')); }); await page.waitForTimeout(1500); const f2 = await fire();
+          if (!same(f0, f0.film.indexOf('1')) || !same(f1, 2) || !same(f2, 3)) bad(`the charcoal scene ${JSON.stringify({ f0, f1, f2 })}`);
+          // "See it before you taste it": plainly from Instagram (the account by name with its way to follow), and the restaurant's own reels (WATCH in content.js) passing by, each
+          // with its name; one plays at a time, never two. No still picture taken from Instagram stands in the part (only the films' own opening frames).
+          await strip('#reels', WATCH_N);
+          const w0 = await page.evaluate(() => { const row = document.querySelector('#reels'), own = Array.from(row.querySelectorAll('.rl:not([data-copy])')), vs = own.map((x) => x.querySelector('video')), all = Array.from(row.querySelectorAll('video')), acct = Array.from(document.querySelectorAll('#watch a[href="https://www.instagram.com/almankal/"]')); return { n: own.length, playing: all.filter((v) => !v.paused).length, names: own.filter((x) => x.querySelector('p').textContent.trim().length > 2).length, labels: Array.from(row.querySelectorAll('.reel-play')).filter((b) => (b.getAttribute('aria-label') || '').length > 4).length === all.length, imgs: Array.from(document.querySelectorAll('#watch img')).filter((i) => !/logo-/.test(i.getAttribute('src'))).length, files: vs.every((v) => /assets\/video\/reel-\d+a?\.mp4$/.test(v.dataset.src || '')), links: acct.length, says: /instagram|انستغرام|إنستغرام/i.test(document.querySelector('#watch .insta-head').textContent) && /almankal/.test(document.querySelector('#watch .acct-who').textContent), tall: Math.round(row.querySelector('.tile').getBoundingClientRect().height), win: innerHeight }; });
+          if (w0.n !== WATCH_N || w0.n < 4 || w0.playing !== 1 || w0.names !== w0.n || !w0.labels || w0.imgs || !w0.files || w0.links !== 2 || !w0.says || w0.tall > w0.win * .5) bad(`the reels from Instagram ${JSON.stringify(w0)}`);
+          const most = []; for (let i = 0; i < 6; i++) { most.push(await page.evaluate(() => Array.from(document.querySelectorAll('#reels video')).filter((v) => !v.paused).length)); await page.waitForTimeout(500); }
+          if (Math.max.apply(null, most) > 1) bad(`more than one reel plays at once ${most.join()}`);
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(900);
+          if (await page.evaluate(() => Array.from(document.querySelectorAll('#reels video, #fire-film video')).some((v) => !v.paused))) bad('a film further down the page plays on while the first screen is read');
           await says(true);
           await places(false);
-          // The story chapter: the year stands still at 1985 from the moment it comes on screen (22 December 2026: the counter that ran through wrong years is gone),
-          // and the story so far is dated lines: the opening, a guest's own memory (the first sentence of a real review in REVIEWS, word for word, in the language it was
+          // The story chapter: the year is only ever 1985, also while its digits rise into their places (Prince Weezy, 22 December 2026: no counter that runs through wrong years), and
+          // the story so far is dated lines: the opening, a guest's own memory (the first sentence of a real review in REVIEWS, word for word, in the language it was
           // written in, with the year the guest names, the guest's first name and the branch), and today. With no such review the middle line stays hidden.
           await page.evaluate(() => document.querySelector('#story').scrollIntoView({ block: 'center', behavior: 'instant' }));
-          const yearSeen = []; for (let i = 0; i < 9; i++) { yearSeen.push(await page.evaluate(() => document.querySelector('.story-tx .year').textContent.trim())); await page.waitForTimeout(90); }
+          const yearSeen = []; for (let i = 0; i < 9; i++) { yearSeen.push(await page.evaluate(() => document.querySelector('#year').textContent.trim())); await page.waitForTimeout(90); }
+          await page.waitForTimeout(900);
           const sto = await page.evaluate(() => { const lat = (x) => String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)); const li = document.querySelector('#yr-guest'), r = (typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS : []).find((x) => x && x.name && (x.branch === 'gardens' || x.branch === 'sweifieh') && /^Since (19|20)\d\d\b/.test(x.text || '')), q = li.querySelector('blockquote p').textContent.replace(/\u00A0\u2026$/, '');
-            return { rows: Array.from(document.querySelectorAll('#years > li')).filter((x) => !x.hidden).length, year: lat(document.querySelector('.story-tx .year').textContent.trim()), then: lat(document.querySelector('#yr-then').textContent.trim()), counting: document.querySelectorAll('#story [data-countup]').length, media: document.querySelectorAll('#story img, #story video').length, review: !!r, shown: !li.hidden,
+            const box = document.querySelector('#year').getBoundingClientRect(), up = Array.from(document.querySelectorAll('#year i')).every((i) => { const b = i.getBoundingClientRect(); return b.top >= box.top - b.height * .3 && b.bottom <= box.bottom + b.height * .3; });
+            return { rows: Array.from(document.querySelectorAll('#years > li')).filter((x) => !x.hidden).length, year: lat(document.querySelector('#year').textContent.trim()), up, then: lat(document.querySelector('#yr-then').textContent.trim()), counting: document.querySelectorAll('#story [data-countup]').length, media: document.querySelectorAll('#story img, #story video').length, review: !!r, shown: !li.hidden,
               word: !!r && q.length > 20 && r.text.indexOf(q) === 0, yr: !!r && lat(li.querySelector('.yr').textContent.trim()) === r.text.match(/(19|20)\d\d/)[0], by: !!r && li.querySelector('.by').textContent.indexOf(r.name) >= 0, lang: li.querySelector('blockquote').getAttribute('lang') + ' ' + li.querySelector('blockquote').getAttribute('dir') }; });
-          if (new Set(yearSeen).size !== 1 || sto.year !== '1985' || sto.then !== '1985' || sto.counting || sto.media || (sto.review ? sto.rows !== 3 || !sto.shown || !sto.word || !sto.yr || !sto.by || sto.lang !== 'en ltr' : sto.rows !== 2 || sto.shown)) bad(`the story ${JSON.stringify({ yearSeen: Array.from(new Set(yearSeen)), sto })}`);
+          if (new Set(yearSeen).size !== 1 || sto.year !== '1985' || !sto.up || sto.then !== '1985' || sto.counting || sto.media || (sto.review ? sto.rows !== 3 || !sto.shown || !sto.word || !sto.yr || !sto.by || sto.lang !== 'en ltr' : sto.rows !== 2 || sto.shown)) bad(`the story ${JSON.stringify({ yearSeen: Array.from(new Set(yearSeen)), sto })}`);
+          // The page never moves by itself (Basha, 23 December 2026: "it like goes all over the places when u scroll"): no smooth scrolling set on the page, no row that snaps, and
+          // turning the wheel moves the page by what was turned, always forward.
+          const calm = await page.evaluate(() => ({ page: getComputedStyle(document.documentElement).scrollBehavior, snap: Array.from(document.querySelectorAll('*')).filter((e) => !/^none/.test(getComputedStyle(e).scrollSnapType)).map((e) => e.id || e.className), anchor: getComputedStyle(document.documentElement).overflowY }));
+          if (calm.page !== 'auto' || calm.snap.length) bad(`the page moves by itself ${JSON.stringify(calm)}`);
           if (!phone) {
-            // The list down the side: seven names and the socials; the chapter being read is the only one marked, and its mark is more than a colour of letters:
-            // a filled pill behind the name, which no other name has at rest; Menu and Branches, the two journeys most visitors come for, stand heavier and larger
-            // than the other names (22 December 2026).
-            await page.evaluate(() => document.querySelector('#story').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(500);
-            const rail = await page.evaluate(() => { const w = (a) => +getComputedStyle(a).fontWeight, clear = (a) => /^rgba\(\d+, \d+, \d+, 0\)$|^transparent$/.test(getComputedStyle(a).backgroundColor), as = Array.from(document.querySelectorAll('#rail li a')), cur = as.filter((a) => a.hasAttribute('aria-current')), rest = as.filter((a) => !a.classList.contains('main') && !a.hasAttribute('aria-current'));
-              return { links: as.length, soc: document.querySelectorAll('#rail .rail-soc a').length, cur: cur.map((a) => a.getAttribute('href')).join(), mains: as.filter((a) => a.classList.contains('main')).map((a) => a.getAttribute('href')).join(), heavy: as.filter((a) => a.classList.contains('main')).every((a) => w(a) > Math.max.apply(null, rest.map(w))), marked: cur.length === 1 && !clear(cur[0]) && as.filter((a) => a !== cur[0] && !a.classList.contains('dip')).every(clear) }; });
-            if (rail.links !== 7 || rail.soc < 2 || rail.cur !== '#story' || rail.mains !== '#menu,#branches' || !rail.heavy || !rail.marked) bad(`chapter list ${JSON.stringify(rail)}`);
+            await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.mouse.move(400, 400); await page.waitForTimeout(300);
+            let y0 = 0; const odd = [];
+            for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(60); const y = await page.evaluate(() => scrollY); if (y < y0 - 1 || y - y0 > 620) odd.push([Math.round(y0), Math.round(y)]); y0 = y; }
+            if (odd.length || y0 < 5000) bad(`the wheel does not move the page evenly ${JSON.stringify({ odd: odd.slice(0, 4), y0 })}`);
+          }
+          // A press on a name lands on its chapter: from the top of the page to one far down and back to a near one, the chapter's title stands in the upper part of the window.
+          const land = async (sel, id, h) => { await press(sel); await page.waitForTimeout(1500); const g = await page.evaluate(([i, q]) => { const r = document.querySelector(q).getBoundingClientRect(), v = document.querySelector('#veil'); return { top: Math.round(r.top), end: Math.round(r.bottom), win: innerHeight, veil: +getComputedStyle(v).opacity, cur: (document.querySelector(`#rail li a[href="#${i}"], nav.bar a[href="#${i}"]`) || { hasAttribute() { return true; } }).hasAttribute('aria-current') }; }, [id, h]); if (g.top < 0 || g.end > g.win * .75 || g.veil > .01 || !g.cur) bad(`a press on ${id} does not land on it ${JSON.stringify(g)}`); };
+          await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(400);
+          if (phone) { await land('nav.bar a[href="#franchise"]', 'franchise', '#h-fr'); await land('nav.bar a[href="#branches"]', 'branches', '#h-br'); }
+          else { await land('#rail li a[href="#branches"]', 'branches', '#h-br'); await land('#rail li a[href="#charcoal"]', 'charcoal', '#h-fire'); await land('#rail li a[href="#story"]', 'story', '#h-st'); await land('#rail li a[href="#menu"]', 'menu', '#h-menu'); }
+          if (!phone) {
+            // The panel down the side: six names in one style (one size, one weight, one colour at rest), no "Watch", the one being read on the yellow pill, the logo large at its
+            // top, and Instagram alone at its foot, away from the names (Basha, 23 December 2026: "unified ... remove the watch, put the instagram in a corner on its own").
+            await page.evaluate(() => document.querySelector('#story').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(700);
+            const rail = await page.evaluate(() => { const as = Array.from(document.querySelectorAll('#rail li a')), cur = as.filter((a) => a.hasAttribute('aria-current')), st = (a) => { const c = getComputedStyle(a); return [c.fontFamily, c.fontSize, c.fontWeight, c.textTransform].join('|'); }, rest = new Set(as.filter((a) => a !== cur[0]).map((a) => getComputedStyle(a).color)), R = document.querySelector('#rail').getBoundingClientRect(), ig = document.querySelector('.rail-ig').getBoundingClientRect(), foot = document.querySelector('.rail-foot').getBoundingClientRect(), logo = document.querySelector('.rail-brand img').getBoundingClientRect(), g = document.querySelector('#rail .glider');
+              return { hrefs: as.map((a) => a.getAttribute('href')).join(), styles: new Set(as.map(st)).size, colours: rest.size, cur: cur.map((a) => a.getAttribute('href')).join(), pill: !!g, ground: getComputedStyle(document.querySelector('#rail')).backgroundImage + getComputedStyle(document.querySelector('#rail')).backgroundColor, logo: Math.round(logo.width), apart: Math.round(ig.top - foot.bottom), low: Math.round(R.bottom - ig.bottom), side: document.documentElement.dir === 'rtl' ? Math.round(R.left) : Math.round(innerWidth - R.right), tall: Math.round(R.height - innerHeight) }; });
+            if (rail.hrefs !== '#cover,#menu,#charcoal,#branches,#story,#franchise' || rail.styles !== 1 || rail.colours !== 1 || rail.cur !== '#story' || !rail.pill || rail.logo < 110 || rail.apart < 8 || rail.low > 40 || rail.side !== 0 || rail.tall !== 0) bad(`the side panel ${JSON.stringify(rail)}`);
             await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(300);
           } else {
             // A phone's bar: Menu, Branches, Franchising and Call, each at least 44px tall; the chapter being read is marked on it.

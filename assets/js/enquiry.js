@@ -117,7 +117,7 @@
     rated.forEach((g) => g.rows.forEach((li, i) => {
       const r = RATES[i];
       $('.rt-k', li).textContent = W['br_' + r.key] || ''; $('.rt-v', li).textContent = dec(r.stars);
-      $('.rt-stars', li).setAttribute('aria-label', say('fq_rated_a', 'v', dec(r.stars))); $('.rt-n', li).textContent = r.about > 0 ? say('fq_rated_n', 'n', big(r.about)) : '';
+      $('.rt-stars', li).setAttribute('aria-label', say('fq_rated_a', 'v', dec(r.stars))); $('.rt-n', li).textContent = r.about > 0 ? say(li.parentNode.dataset.words || 'fq_rated_n', 'n', big(r.about)) : '';
     }));
     lines.forEach((l) => l.ticks.forEach((el, i) => { el.textContent = num(l.marks[i]); }));
   }

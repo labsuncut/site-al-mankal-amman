@@ -50,7 +50,7 @@
       Array.from(k.querySelectorAll('a, button')).forEach((x) => { x.tabIndex = -1; });
       row.appendChild(k);
     });
-    s.tiles = Array.from(row.children).map((n) => ({ n, o: n.offsetLeft - first, w: n.offsetWidth, sh: 0, vid: n.querySelector('video'), seen: false, img: s.zoom ? n.querySelector('img, video') : null, z: 1 }));
+    s.tiles = Array.from(row.children).map((n) => ({ n, fig: n.matches('.tile') ? n : n.querySelector('.tile.reel') || n, o: n.offsetLeft - first, w: n.offsetWidth, sh: 0, vid: n.querySelector('video'), seen: false, img: s.zoom ? n.querySelector('img, video') : null, z: 1 }));
     s.W = setW * (copies + 1);
   }
 
@@ -64,11 +64,32 @@
         const k = 1 - Math.min(1, Math.abs(t.o + sh - s.x + t.w / 2 - s.view / 2) / (s.view / 2 + t.w / 2)), z = 1 + s.zoom * k * k * (3 - 2 * k);
         if (Math.abs(z - t.z) > .0012) { t.z = z; t.img.style.transform = 'scale(' + z.toFixed(4) + ')'; }
       }
-      if (!t.vid) continue;
+      if (!t.vid || s.solo) continue;
       const l = t.o + sh - s.x, vis = (Math.min(s.view, l + t.w) - Math.max(0, l)) / t.w;
-      if (vis > .62 && !t.seen) { t.seen = true; if (!saver) { t.vid.muted = !t.n.classList.contains('sound'); playV(t.vid); } }
-      else if (vis < .12 && t.seen) { t.seen = false; t.vid.pause(); if (t.n.classList.contains('sound')) { setSound(t.n, false); s.hold = false; } }
+      if (vis > .62 && !t.seen) { t.seen = true; if (!saver) { t.vid.muted = !t.fig.classList.contains('sound'); playV(t.vid); } }
+      else if (vis < .12 && t.seen) { t.seen = false; t.vid.pause(); if (t.fig.classList.contains('sound')) { setSound(t.fig, false); s.hold = false; } }
     }
+    if (s.solo) one(s);
+  }
+  // A strip with data-solo (the reels of the chosen site) plays one film at a time: the one nearest the middle of the window, or the one a visitor pressed while it is in
+  // view. A film a visitor stopped stays still until another has had its turn. The rest wait on their first picture.
+  function one(s) {
+    if (!s.seen) return;   // a strip that is off the screen neither plays nor fetches a film
+    let best = null, far = Infinity;
+    for (let i = 0; i < s.tiles.length; i++) {
+      const t = s.tiles[i]; if (!t.vid) continue;
+      const l = t.o + t.sh - s.x, vis = (Math.min(s.view, l + t.w) - Math.max(0, l)) / t.w;
+      if (t === s.pick && vis < .35) s.pick = null;
+      if (t === s.cur && vis < .35) { s.cur = null; t.vid.pause(); if (t.fig.classList.contains('sound')) { setSound(t.fig, false); s.hold = false; } }
+      if (vis < .85) continue;
+      const d = Math.abs(l + t.w / 2 - s.view / 2) - (t === s.cur ? t.w * .3 : 0);   // the film that is playing keeps its place a little longer
+      if (d < far) { far = d; best = t; }
+    }
+    const want = s.pick || (s.cur && s.cur.fig.classList.contains('sound') ? s.cur : best);
+    if (!want || want === s.cur) return;
+    if (s.cur) s.cur.vid.pause();
+    s.cur = want; if (s.rest && s.rest !== want) s.rest = null;
+    if (!saver || want === s.pick) { want.vid.muted = !want.fig.classList.contains('sound'); if (s.rest !== want) playV(want.vid); }
   }
 
   function frame(now) {
@@ -89,7 +110,7 @@
   function go() { if (on || document.hidden) return; on = true; last = 0; requestAnimationFrame(frame); }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) { go(); return; }
-    all.forEach((s) => s.tiles.forEach((t) => { if (t.vid && t.seen) { t.seen = false; t.vid.pause(); } }));
+    all.forEach((s) => { s.cur = null; s.tiles.forEach((t) => { if (t.vid && (t.seen || s.solo)) { t.seen = false; t.vid.pause(); } }); });
   });
 
   // Makes el (.strip with one .strip-row of .tile children) move. opt: speed in px a second, way 1 (toward the left) or -1.
@@ -97,7 +118,7 @@
     opt = opt || {};
     const row = el.querySelector('.strip-row');
     if (!row || reduce || el._strip) return el._strip || null;
-    const s = { el, row, tiles: [], W: 0, view: 0, x: 0, v: 0, auto: 0, speed: opt.speed || 32, way: opt.way === -1 ? -1 : 1, zoom: el.classList.contains('joined') ? .09 : 0, paused: false, hover: false, focus: false, hold: false, seen: !hasIO, down: null, drag: false, moved: false, vel: 0, lx: 0, lt: 0 };
+    const s = { el, row, tiles: [], W: 0, view: 0, x: 0, v: 0, auto: 0, speed: opt.speed || 32, way: opt.way === -1 ? -1 : 1, zoom: el.classList.contains('joined') ? .09 : 0, solo: el.hasAttribute('data-solo'), cur: null, pick: null, rest: null, paused: false, hover: false, focus: false, hold: false, seen: !hasIO, down: null, drag: false, moved: false, vel: 0, lx: 0, lt: 0 };
     el.classList.add('on');
     measure(s);
     if (!s.W) { el.classList.remove('on'); return null; }
@@ -140,7 +161,7 @@
     el.addEventListener('scroll', () => { if (el.scrollLeft) el.scrollLeft = 0; });
     if (hasIO) new IntersectionObserver((es) => es.forEach((e) => {
       s.seen = e.isIntersecting;
-      if (s.seen) go(); else s.tiles.forEach((t) => { if (t.vid && t.seen) { t.seen = false; t.vid.pause(); } });
+      if (s.seen) go(); else { s.cur = null; s.tiles.forEach((t) => { if (t.vid && (t.seen || s.solo)) { t.seen = false; t.vid.pause(); if (s.solo && t.fig.classList.contains('sound')) { setSound(t.fig, false); s.hold = false; } } }); }
     }), { rootMargin: '80px 0px' }).observe(el);
     let rT = 0, vw = innerWidth;
     addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (innerWidth === vw) return; vw = innerWidth; const at = s.W ? s.x / s.W : 0; measure(s); s.x = at * s.W; if (s.W) place(s); }, 200); });
@@ -159,15 +180,22 @@
         const yes = !fig.classList.contains('sound');
         Array.from(el.querySelectorAll('.tile.reel.sound')).forEach((f) => { if (f !== fig) setSound(f, false); });
         setSound(fig, yes);
+        chose(el, fig, yes || !v.paused);
         if (yes && v.paused) playV(v);
         if (el._strip) el._strip.hold = yes;
         return;
       }
-      if (e.target.closest('.reel-play')) { if (v.paused) playV(v); else v.pause(); }
+      if (e.target.closest('.reel-play')) { const run = v.paused; chose(el, fig, run); if (run) playV(v); else v.pause(); }
     });
   }
+  // In a strip that plays one film at a time a press chooses the film, or lets the chosen one rest.
+  function chose(el, fig, run) {
+    const s = el._strip; if (!s || !s.solo) return;
+    const t = s.tiles.find((k) => k.fig === fig); if (!t) return;
+    if (run) { if (s.cur && s.cur !== t) { s.cur.vid.pause(); setSound(s.cur.fig, s.cur.fig === fig); } s.pick = s.cur = t; s.rest = null; } else { s.rest = s.cur = t; s.pick = null; }
+  }
 
-  // Draws a strip's tiles from content.js. kind 'feed': FEED (posts and reels); kind 'inside': INSIDE (the restaurant's photos). t is the page's own function for words.
+  // Draws a strip's tiles from content.js. kind 'feed': FEED (posts and reels); kind 'films': WATCH (reels alone); kind 'inside': INSIDE (the restaurant's photos). t is the page's own function for words.
   // Each label also carries data-t-aria, so a page that changes language can set it again.
   const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/js\/strip\.js.*$/, '') || 'assets/';
   const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -186,6 +214,13 @@
         return `<a class="tile post" href="https://www.instagram.com/p/${esc(f.code)}/" target="_blank" rel="noopener" draggable="false" ${label('feed_post')}><img src="${b}-400.webp" srcset="${b}-400.webp 400w, ${b}-720.webp 720w" sizes="(min-width: 1400px) 336px, (min-width: 834px) 24vw, 200px" alt="" width="720" height="900" loading="lazy" decoding="async" draggable="false"></a>`;
       }).join('');
       reels(el);
+    } else if (kind === 'films' && typeof WATCH !== 'undefined' && typeof REELS !== 'undefined') {
+      // The chosen site: the restaurant's reels alone (WATCH in content.js), each with its name under it in the page's language (data-n-en, data-n-ar; t3.js writes it).
+      row.innerHTML = WATCH.map((f) => REELS.find((r) => r.file === f)).filter(Boolean).map((r) => `<div class="rl" data-reel="${esc(r.file)}"><figure class="tile reel" style="background-image:url('${BASE}img/s/${r.file}.webp')"><video playsinline muted loop preload="none" poster="${BASE}img/s/${r.file}.webp" data-src="${BASE}video/${r.file}.mp4" width="540" height="960"></video>`
+        + `<button class="reel-play" type="button">${PLAY}</button><button class="reel-sound" type="button" aria-pressed="false">${SPEAKER}</button></figure><p></p></div>`).join('');
+      reels(el);
+      // One at a time, also where the strip does not move (Reduce Motion): starting a film stops the others.
+      el.addEventListener('play', (e) => Array.from(el.querySelectorAll('video')).forEach((v) => { if (v !== e.target && !v.paused) v.pause(); }), true);
     } else if (kind === 'inside' && typeof INSIDE !== 'undefined') {
       el.classList.add('joined');
       // A page that already shows the two tours (template 1's Branches page, in each branch's card: .place-tour) keeps them out of the band, so no film is on one page twice.

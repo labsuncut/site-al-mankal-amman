@@ -66,12 +66,13 @@
     place();
   }
   const GLIDES = [
-    ['div#rail', '.tab', 'pill'],               // template 1: the menu's categories (home and menu page); template 3's side rail is a nav and is left alone
+    ['div#rail', '.tab', 'pill'],               // template 1: the menu's categories (home and menu page)
     ['#chips', '.chip', 'pill'],                // template 2: the menu page's sections
     ['#tabs', 'a', 'line', 10],                 // template 3: the menu page's sections on a phone
     ['#counter, #thumbs', '.thumb', 'ring'],    // the six small signature plates (templates 2 and 3)
     ['.head-nav', 'a', 'pill'],                 // the top bar's pages (laptops): the pill rests on this page and glides to the link under the mouse (Basha, 19 Dec: "tab pill glides")
-    ['.bar', 'a, button', 'pill']               // the phone's bottom bar: the pill rests on this page and glides to the one tapped
+    ['.bar', 'a, button', 'pill'],              // the phone's bottom bar: the pill rests on this page and glides to the one tapped
+    ['nav.rail > ul', 'a', 'box']               // the chosen site's side panel (laptops): the yellow pill travels from name to name
   ];
   GLIDES.forEach(([rows, item, kind, pad]) => $$(rows).forEach((row) => glide(row, item, kind, pad || 0)));
 

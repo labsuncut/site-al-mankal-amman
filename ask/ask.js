@@ -157,6 +157,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ a, step: Math.max(0, Math.min(step, N)) })); } catch (e) { /* private mode: the answers live as long as the page */ } };
 
   const t = (k, n) => String(UI[lang][k]).replace('{n}', n);
+  const whole = (s) => s.replace(/Al Mankal/g, 'Al\u00A0Mankal');   // a title never breaks the name in two
   const key = (q, f) => q.id + '.' + f.k;
   const shown = (q, f) => !f.when || f.when(a);
   function yearOf(ans, q, f) {
@@ -293,7 +294,7 @@
     const s = el('div', { class: 'step in' });
     let h;
     if (step < 0) {
-      h = el('h1', { class: 'ask-q d', text: t('w_title'), tabIndex: -1 });
+      h = el('h1', { class: 'ask-q d', text: whole(t('w_title')), tabIndex: -1 });
       s.appendChild(h);
       s.appendChild(el('p', { class: 'ask-lead', text: t('w_lead') }));
       s.appendChild(el('ul', { class: 'ask-facts' }, ['w_f1', 'w_f2', 'w_f3'].map((k) => el('li', { text: t(k) }))));
@@ -309,7 +310,7 @@
     } else if (step < N) {
       const q = QS[step];
       s.appendChild(el('p', { class: 'ask-count', text: t('count', step + 1) }));
-      h = el('h1', { class: 'ask-q d', text: q[lang], tabIndex: -1 });
+      h = el('h1', { class: 'ask-q d', text: whole(q[lang]), tabIndex: -1 });
       s.appendChild(h);
       if (q.hint) s.appendChild(el('p', { class: 'ask-hint', text: q.hint[lang] }));
       q.fields.forEach((f) => s.appendChild(field(q, f)));
