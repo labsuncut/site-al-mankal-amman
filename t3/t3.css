@@ -10,11 +10,11 @@
    FOOD IS SHOWN CLEAN: no haze, blur or darkening lies over a film or a photo; words stand beside pictures, not on them.
    THE ORDER OF SIZES: the opening's title is the largest thing on the page; every chapter has one title of one size (.t); the names inside a chapter are always smaller.
    No masks, no blend modes (Safari). */
-/* --vh: a hundredth of the window's height as a phone shows it with its bars open. */
-:root { --railw: 0px; --vh: 1vh; }
+/* --vh: a hundredth of the window's height as a phone shows it with its bars open. --side: what a phone on its side keeps free for its camera (nothing anywhere else). */
+:root { --railw: 0px; --vh: 1vh; --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 @supports (height: 1svh) { :root { --vh: 1svh; } }
 body.t3 {
-  --air: 68px; --pad: var(--gutter); --deep: #8A0B20; --on-y: #3D2F10; --slip: #FFF7DF; --r: 14px;
+  --air: 68px; --pad: max(var(--gutter), var(--side)); --deep: #8A0B20; --on-y: #3D2F10; --slip: #FFF7DF; --r: 14px;
   --rule: rgba(36, 27, 21, .26);
   /* the torn edge: white, pointing down and up (full width), and the small teeth of the slips */
   --tear-dn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 0h22v1L11 13 0 1z' fill='%23fff'/%3E%3C/svg%3E");
@@ -42,8 +42,8 @@ body.t3 {
 .torn-up::before { bottom: calc(100% - 1px); background: var(--tear-up) 50% 0 / 22px 13px repeat-x; }
 
 @media (min-width: 900px) {
-  :root { --railw: clamp(172px, 14vw, 226px); }
-  body.t3 { --pad: clamp(30px, 4.6vw, 84px); --air: clamp(84px, 12.4vh, 128px); }
+  :root { --railw: calc(clamp(172px, 14vw, 226px) + var(--side)); }
+  body.t3 { --pad: max(clamp(30px, 4.6vw, 84px), var(--side)); --air: clamp(84px, 12.4vh, 128px); }
   .t3 main { margin-inline-end: var(--railw); }
 }
 
@@ -168,9 +168,9 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 @keyframes man-dance { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(-7deg) translateY(-1.2%); } 75% { transform: rotate(7deg) translateY(-1.2%); } }
 @keyframes man-sway { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(1.3deg); } 75% { transform: rotate(-1.3deg); } }
 @media (min-width: 900px) {
-  .rail { position: fixed; z-index: 40; top: 0; bottom: 0; inset-inline-end: 0; width: var(--railw); display: flex; flex-direction: column; align-items: stretch; padding: clamp(16px, 3.4vh, 36px) 16px clamp(12px, 2.2vh, 22px); color: #fff; background: var(--red); }
+  .rail { position: fixed; z-index: 40; top: 0; bottom: 0; inset-inline-end: 0; width: var(--railw); display: flex; flex-direction: column; align-items: stretch; padding: clamp(16px, 3.4vh, 36px) 16px clamp(12px, 2.2vh, 22px); padding-inline-end: calc(16px + var(--side)); color: #fff; background: var(--red); }
   .rail :focus-visible { outline-color: var(--yellow); }
-  .rail-brand { position: relative; display: block; align-self: center; width: min(var(--railw) - 48px, 19vh); border-radius: 50%; transition: transform 140ms var(--ease-out); }
+  .rail-brand { position: relative; display: block; align-self: center; width: min(var(--railw) - var(--side) - 48px, 19vh); border-radius: 50%; transition: transform 140ms var(--ease-out); }
   .rail-brand:active { transform: scale(.96); }
   .rail-brand b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .rail ul { flex: 0 1 auto; min-height: 0; display: grid; gap: clamp(0px, 1.1vh, 12px); margin: auto 0; }
@@ -186,7 +186,7 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
   .rail-ig { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--red); transition: transform 200ms var(--ease-out); }
   .rail-ig svg { width: 25px; height: 25px; }
   .rail-ig:active { transform: scale(.94); }
-  .t3[data-page="menu"] .rail-brand { width: min(var(--railw) - 64px, 14.5vh); }
+  .t3[data-page="menu"] .rail-brand { width: min(var(--railw) - var(--side) - 64px, 14.5vh); }
   .t3[data-page="menu"] .rail li a { min-height: clamp(33px, 4.7vh, 44px); font-size: 1.04rem; }
   .t3[data-page="menu"] .rail ul { gap: clamp(0px, .5vh, 6px); }
   /* The way home stands apart from the nine sections, by a perforation like the one between the sections themselves. */
@@ -806,7 +806,7 @@ html[dir="rtl"] .t3 .enq input[dir="ltr"] { padding: 0 14px 0 38px; }
    The whole menu on white paper. It comes out from under a yellow bar that stays at the top of the window, the way a receipt comes out of its printer: the bar's lower edge
    is the row of teeth the paper is torn on, so nothing fades over the dishes. Every dish is Al Mankal's photo of it, then its name and its price on one dotted line, then
    what is in it, in full. Three sizes of photo set the order of the menu: the meals, the dishes from the grill, the small plates and dips. */
-.t3[data-page="menu"] { --pad: var(--gutter); }
+.t3[data-page="menu"] { --pad: max(var(--gutter), var(--side)); }
 .t3[data-page="menu"] .veil { z-index: 5; }   /* a far jump changes the paper, not the bar */
 .mhead { padding: 0 var(--pad); background: var(--yellow); }
 .mhead .cover-top { position: static; padding-inline: 0; }
@@ -925,7 +925,7 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
   .solo .paper { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; padding: 30px 30px; font-size: 1.04rem; }
 }
 @media (min-width: 900px) {
-  .t3[data-page="menu"] { --pad: clamp(30px, 4.6vw, 84px); }
+  .t3[data-page="menu"] { --pad: max(clamp(30px, 4.6vw, 84px), var(--side)); }
   .mhead { padding-top: clamp(22px, 4.4vh, 46px); padding-bottom: 0; }
   .mhead h1 { margin-top: 0; font-size: clamp(3.4rem, 1.8rem + 3.4vw, 5.6rem); }
   .tabbar { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 12px var(--pad) 11px; }
@@ -963,6 +963,58 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
   button.dish:hover .nm { color: var(--red-d); }
   button.dish:hover .gap::before { border-color: var(--red-d); }
   .q-x:hover { background: var(--sand); }
+}
+
+/* ---------- low windows: a phone on its side, a page magnified on a laptop ----------
+   The pages keep their layout; what stands still in the window (the panel, the sheets) fits into the little height there is, so nothing lies over anything else. */
+@media (min-width: 900px) and (max-height: 559px) {
+  .rail { padding: 8px 10px; padding-inline-end: calc(10px + var(--side)); }
+  .rail .rail-brand { width: clamp(44px, 15vh, 84px); }
+  .rail ul { gap: 0; overflow-y: auto; scrollbar-width: none; }
+  .rail ul::-webkit-scrollbar { display: none; }
+  .rail li a { min-height: clamp(26px, 8.4vh, 42px); padding: 2px 4px 1px; font-size: 1.04rem; }
+  html[lang="ar"] .rail li a { font-size: 1.06rem; }
+  /* Call, the language and Instagram on one line: Call is its sign alone (its name is still read aloud). */
+  .rail-foot { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 2px; }
+  .rail-foot .btn { grid-column: auto; width: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+  .rail .rail-ig { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .rail-foot .btn svg { width: 22px; height: 22px; }
+  .rail-foot .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rail .lang { justify-self: center; min-width: 0; min-height: 44px; padding: 0 2px; }
+  html[lang="ar"] .rail .lang { font-size: .84rem; }
+  .t3[data-page="menu"] .rail li a, html[lang="ar"] .t3[data-page="menu"] .rail li a { min-height: clamp(24px, 7.3vh, 38px); font-size: .92rem; }
+  .t3[data-page="menu"] .rail ul { gap: 0; }
+  .rail .way-home { padding-bottom: 3px; margin-bottom: 3px; }
+  /* The opening: the words, both buttons and the mankal in one low window. */
+  .cover { padding-block: clamp(12px, 4vh, 26px); }
+  .t3 .still { margin-top: 8px; }
+  .intro-tx .lead { margin-top: 4px; font-size: 1.06rem; line-height: 1.4; }
+  .intro-tx .go2 { margin-top: 10px; gap: 8px; }
+  .go2 .btn { min-height: 48px; padding: 0 16px; font-size: .96rem; }
+  .mankal { inset-inline-start: calc(var(--cw) - var(--mw) - 8px); }
+}
+/* Ten names need the whole height: on the menu page the logo steps aside ("Home" stays the first name). */
+@media (min-width: 900px) and (max-height: 539px) { .t3[data-page="menu"] .rail-brand { display: none; } }
+/* The sheets: a dish's words stand beside its photo, and the two branches beside each other. */
+@media (min-width: 560px) and (max-height: 559px) {
+  #dish-sheet .sheet-panel { --w: min(100vw - 2 * var(--pad), 860px); --pw: min((100 * var(--vh) - 104px) * 1.3333, 453px, (var(--w) - 68px) * .54); width: var(--w); padding-bottom: 18px; overflow: hidden; }
+  .album-top { min-height: 54px; padding: 2px 22px 0; padding-inline-end: 8px; }
+  .album { gap: 44px; padding: 0 22px; scroll-padding-inline: 22px; }
+  .swipe.album > .shot { flex: 0 0 100%; display: grid; grid-template: auto minmax(0, 1fr) / var(--pw) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .shot .ph { grid-row: 1 / -1; width: var(--pw); }
+  #dish-sheet .shot h2 { margin-top: 2px; font-size: clamp(1.06rem, 2.7vw, 1.5rem); }
+  #dish-sheet .shot h2 .price { font-size: 1.08em; }
+  .shot > p { font-size: 1rem; }
+  #call-sheet .sheet-panel { max-width: 740px; }
+  #call-sheet .sheet-br { grid-template-columns: 1fr 1fr; }
+  #call-sheet .sheet-br li + li { border-top: 0; border-inline-start: 2px dashed var(--rule); }
+  #call-sheet .sheet-br li:first-child { padding-inline-end: 16px; }
+  #call-sheet .sheet-br li + li { padding-inline-start: 16px; }
+}
+@media (min-width: 900px) and (max-height: 559px) and (hover: hover) and (pointer: fine) {
+  #dish-sheet .sheet-panel { --w: min(100vw - 210px, 860px); overflow: visible; }
+  .album { overflow-y: hidden; }
+  .turn { top: calc(50% - 28px); }
 }
 
 /* ---------- the opening settles, once ----------

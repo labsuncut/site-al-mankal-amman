@@ -13,7 +13,7 @@
 // the story (the year is never shown as another; one coal for every year, the fire that runs along them and follows the mouse), franchising (four figures that count up, the form),
 // the panel down the side (one style, six names, Instagram alone in its corner, the man in the logo who nods and dances), and that a press on a name lands on its chapter while
 // nothing else moves the page; and on the menu page every dish with its words and its photo in full, its photo large, the section names that lead to their section, the search (which
-// forgives spelling), the call sheet.
+// forgives spelling), the call sheet. On a laptop's run both pages are also looked at in low windows (a big phone on its side): the panel and a large photo must fit there.
 // Both: the socials at the top (Instagram among them), the branded foot with the number, both branches each with a pin and Directions (no map in the foot), and on a phone
 // the introduction's buttons above the bottom bar (also on a short screen, 667 high). It writes full-page JPEGs.
 // PAGES=t3/index.html,t3/menu.html limits a run to those pages and RUNS=en-phone,ar-laptop to those languages and sizes, so that parts can run side by side (for a pull request every
@@ -115,8 +115,9 @@ const HISTORY_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').mat
         const swipeRow = async (sel, back) => {
           const b = await page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.max(120, Math.min(innerHeight - 160, r.top + r.height * .45)) }; }, sel), way = (l === 'ar' ? 1 : -1) * (back ? -1 : 1);
           if (phone) {
-            const cdp = await ctx.newCDPSession(page), touch = (type, dx) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: b.x + dx, y: b.y }] });
-            await touch('touchStart', 0); for (let i = 1; i <= 8; i++) { await touch('touchMove', way * i * 16); await page.waitForTimeout(16); } await touch('touchEnd', 0); await cdp.detach();
+            // The finger goes further than half a page, so the row turns by how far it went and not by how fast this machine happened to send it.
+            const cdp = await ctx.newCDPSession(page), touch = (type, dx) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: b.x - way * 110 + dx, y: b.y }] });
+            await touch('touchStart', 0); for (let i = 1; i <= 10; i++) { await touch('touchMove', way * i * 21); await page.waitForTimeout(16); } await touch('touchEnd', 0); await cdp.detach();
           } else {
             await page.mouse.move(b.x, b.y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(b.x + way * i * 24, b.y); await page.waitForTimeout(14); } await page.mouse.up(); await page.mouse.move(2, 2);
           }
@@ -433,7 +434,9 @@ const HISTORY_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').mat
           if (!(await shut('#dish-sheet'))) bad('the dish did not close');
           // The signature dishes: a press on a plate shows it; left alone they move on by themselves, one after the other; the mouse over them and their button both hold them.
           await page.mouse.move(2, 2); await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); document.querySelector('#sig-row').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await page.waitForTimeout(400);
-          const plate = () => page.evaluate(() => { const r = document.querySelector('#sig-row').getBoundingClientRect(), s = Array.from(document.querySelectorAll('#sig-row .sig')).find((x) => Math.abs(x.getBoundingClientRect().left - r.left) < 1.5), i = Array.from(document.querySelectorAll('#plates .plate')).findIndex((b) => b.getAttribute('aria-pressed') === 'true'), it = MK.SIG[i] || {}; return { i, name: s ? s.querySelector('.sig-n').textContent.trim() : '', price: s ? s.querySelector('.sig-p').textContent.trim() : '', same: !!s && s.querySelector('.sig-n').textContent.trim() === it[MK.lang] && s.querySelector('.sig-p').textContent.indexOf(MK.num(it.price)) === 0, pic: !!s && s.querySelector('img').naturalWidth > 600 }; });
+          const look = () => page.evaluate(() => { const r = document.querySelector('#sig-row').getBoundingClientRect(), s = Array.from(document.querySelectorAll('#sig-row .sig')).find((x) => Math.abs(x.getBoundingClientRect().left - r.left) < 1.5), i = Array.from(document.querySelectorAll('#plates .plate')).findIndex((b) => b.getAttribute('aria-pressed') === 'true'), it = MK.SIG[i] || {}; return { i, name: s ? s.querySelector('.sig-n').textContent.trim() : '', price: s ? s.querySelector('.sig-p').textContent.trim() : '', same: !!s && s.querySelector('.sig-n').textContent.trim() === it[MK.lang] && s.querySelector('.sig-p').textContent.indexOf(MK.num(it.price)) === 0, pic: !!s && s.querySelector('img').naturalWidth > 600 }; });
+          // Looked at while a dish slides in there is none at rest, so a look waits for one (a slide takes about half a second; after two seconds without a dish at rest it is a fault).
+          const plate = async () => { let x = await look(); for (let k = 0; k < 13 && !x.name; k++) { await page.waitForTimeout(150); x = await look(); } return x; };
           const p0 = await plate(); await page.waitForTimeout(5900); const p1 = await plate();
           if (p0.i === p1.i || p0.name === p1.name || !p0.same || !p1.same || !p1.pic) bad(`the signature dishes do not move on by themselves ${JSON.stringify({ p0, p1 })}`);
           await press('#plates .plate:nth-child(5)'); await page.waitForTimeout(1000); const p2 = await plate();
@@ -609,6 +612,43 @@ const HISTORY_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').mat
           if (p === 't2/index.html' || p === 't3/index.html') { await page.screenshot({ path: join(out, `${p.slice(0, 2)}-call-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++; }
           await page.keyboard.press('Escape'); await page.waitForTimeout(450);
           if (!(await shut('#call-sheet'))) bad('call sheet did not close');
+        }
+
+        // ----- template 3, low windows: a big phone on its side, a page magnified on a laptop -----
+        // What stands still in the window has to fit into it. In the panel no name, button or logo lies over another, none leaves the window and none is lower than 24px; the
+        // opening's two buttons end above the window's foot. On the menu page a large photo stands beside its words: its name and its price never touch, no words leave the sheet
+        // and the sheet does not leave the window (the 43 dishes with a photo, one by one; 844 x 390 is a phone on its side, where the bar at the foot stands in for the panel).
+        if (t3 && !phone) {
+          for (const [ww, hh] of [[932, 370], [1280, 520], [844, 390]]) {
+            await page.setViewportSize({ width: ww, height: hh }); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(450);
+            const low = await page.evaluate(() => {
+              const off = [], ps = Array.from(document.querySelectorAll('#rail .rail-brand, #rail li a, #rail .rail-foot > *')).filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => ({ n: (e.textContent.trim() || e.getAttribute('aria-label') || 'logo').slice(0, 20), r: e.getBoundingClientRect(), tight: e.scrollWidth > e.clientWidth + 1 }));
+              ps.forEach((x, i) => {
+                if (x.r.top < -.5 || x.r.bottom > innerHeight + .5 || x.r.height < 23.5 || x.tight) off.push(`${x.n} ${Math.round(x.r.top)}-${Math.round(x.r.bottom)}${x.tight ? ' too tight' : ''}`);
+                ps.slice(i + 1).forEach((y) => { if (x.r.left < y.r.right - 1 && y.r.left < x.r.right - 1 && x.r.top < y.r.bottom - 1 && y.r.top < x.r.bottom - 1) off.push(`${x.n} lies over ${y.n}`); });
+              });
+              if (innerWidth >= 900) document.querySelectorAll('.cover a.btn').forEach((b) => { if (b.getBoundingClientRect().bottom > innerHeight) off.push(`${b.textContent.trim()} is under the window's foot`); });
+              return { n: ps.length, off };
+            });
+            if (low.off.length || (ww >= 900 && low.n < 9)) bad(`the panel in a window of ${ww} x ${hh} (${low.n} parts): ${low.off.join(', ')}`);
+            if (p === 't3/menu.html') {
+              await page.evaluate(() => document.querySelector('.dish[data-id]').click()); await page.waitForTimeout(600);
+              const big = await page.evaluate(() => {
+                const off = [], sh = document.querySelector('#dish-sheet .sheet-panel').getBoundingClientRect(), al = document.querySelector('#dish-sheet .album').getBoundingClientRect(), shots = Array.from(document.querySelectorAll('#dish-sheet .shot'));
+                shots.forEach((x) => {
+                  const nm = x.querySelector('.nm'), p = x.querySelector('.price').getBoundingClientRect(), pic = x.querySelector('.ph').getBoundingClientRect(), tx = x.querySelector('p'), w = document.createTreeWalker(nm, NodeFilter.SHOW_TEXT), rs = []; let t;
+                  while ((t = w.nextNode())) { const g = document.createRange(); g.selectNodeContents(t); rs.push(...g.getClientRects()); }
+                  if (rs.some((r) => r.left < p.right - 1 && p.left < r.right - 1 && r.top < p.bottom - 2 && p.top < r.bottom - 2)) off.push(`${nm.textContent.trim()} touches its price`);
+                  if (Math.max(p.bottom, tx ? tx.getBoundingClientRect().bottom : 0) > al.bottom + 1) off.push(`${nm.textContent.trim()} runs out of the sheet`);
+                  if (pic.width < 220 || pic.bottom > al.bottom + 1) off.push(`${nm.textContent.trim()}: the photo is ${Math.round(pic.width)} wide`);
+                });
+                return { n: shots.length, off, sheet: [sh.left, sh.top, innerWidth - sh.right, innerHeight - sh.bottom].map(Math.round) };
+              });
+              if (big.n !== PHOTO_N || big.off.length || big.sheet.some((x) => x < 0)) bad(`a large photo in a window of ${ww} x ${hh} (${big.n} photos, sheet ${big.sheet.join()}): ${big.off.slice(0, 5).join(', ')}`);
+              await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+            }
+          }
+          await page.setViewportSize(vp); await page.waitForTimeout(500);
         }
 
         // ----- the full page, with every lazy image loaded -----
