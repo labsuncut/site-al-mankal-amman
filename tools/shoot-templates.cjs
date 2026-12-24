@@ -389,10 +389,18 @@ const HISTORY_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').mat
           if (!film || !/^hero-tall/.test(film.src) || !film.muted || !film.loop || film.paused || !film.moved || film.poster !== 'hero-tall.webp' || film.wide < (phone ? .98 : .55) || film.tall < (phone ? .3 : .75) || !film.clear) bad(`the opening's film ${JSON.stringify(film)}`);
           await filmBack('.cover-film video');
           // The mankal stands at the opening's foot, between the opening and the menu, its picture loaded; a laptop's first screen reaches it, a phone's nearly does.
-          // (A browser with no graphics card, like this one, keeps the still picture; the living one is looked at by hand.)
+          // (Where this browser can draw the living fire it does so here too, in software; how it looks on a real graphics card is looked at by hand.)
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
           const mk = await page.evaluate(() => { const st = document.querySelector('.stand'), e = document.querySelector('#mankal'), i = e && e.querySelector('img'); if (!i || !st) return null; const r = e.getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect(); return { pic: i.naturalWidth, off: Math.round(Math.max(0, m.left - r.left, r.right - m.right)), top: +(r.top / innerHeight).toFixed(2), prev: st.previousElementSibling.id, next: st.nextElementSibling.id }; });
           if (!mk || mk.pic < (phone ? 700 : 1000) || mk.off || mk.top > (phone ? 1 : .9) || mk.prev !== 'cover' || mk.next !== 'menu') bad(`the mankal ${JSON.stringify(mk)}`);
+          // Neither fire goes out, not even for a moment, while the window crosses the phone's width (a phone turned on its side) and takes its pictures in the other size.
+          if (!phone) {
+            await page.evaluate(() => { const o = (q) => { const e = document.querySelector(q); return e ? +getComputedStyle(e).opacity : 0; }, w = window.__fires = { word: 1, mankal: 1, on: true }; (function look() { w.word = Math.min(w.word, Math.max(o('.char .ov img'), o('.char .ov canvas'))); w.mankal = Math.min(w.mankal, Math.max(o('#mankal img'), o('#mankal canvas'))); if (w.on) requestAnimationFrame(look); })(); });
+            await page.setViewportSize({ width: 690, height: vp.height }); await page.waitForTimeout(700);
+            await page.setViewportSize(vp); await page.waitForTimeout(900);
+            const lit = await page.evaluate(() => { const w = window.__fires; w.on = false; return { word: +w.word.toFixed(2), mankal: +w.mankal.toFixed(2) }; });
+            if (lit.word < .9 || lit.mankal < .9) bad(`a fire goes out while the window is turned ${JSON.stringify(lit)}`);
+          }
           // The order of sizes: the opening's word is the largest, the chapters' titles are one size (two stand near it: the charcoal one in its narrow column, the story's beside
           // its year), and inside a chapter the page, the column and the dish follow, each smaller than the last.
           const fsz = await page.evaluate(() => { const f = (q) => Math.round(parseFloat(getComputedStyle(document.querySelector(q)).fontSize) * 10) / 10; return { h1: f('#h-cover .l2'), menu: f('#h-menu'), fire: f('#h-fire'), feed: f('#h-feed'), says: f('.says .t'), br: f('#h-br'), st: f('#h-st'), fr: f('#h-fr'), page: f('.mpage h3'), col: f('.mcol h4'), sig: f('#h-sig'), place: f('.place h3'), dish: f('.mcol .ln') }; });

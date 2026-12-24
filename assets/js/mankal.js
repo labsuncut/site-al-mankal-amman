@@ -95,10 +95,12 @@ void main(){
       if (flame && flame.paused) { const p = flame.play(); if (p && p.catch) p.catch(() => {}); }
       on = true; last = performance.now(); requestAnimationFrame(frame);
     }
-    const alive = () => { if (!ready || lost) return; size(); draw(); me.box.classList.add('live'); air = 0; go(); };
+    const alive = (same) => { if (!ready || lost) return; size(); draw(); me.box.classList.add('live'); if (!same) air = 0; go(); };
     // Fetch the three pictures (and the flame), and take over from the still picture when all of them are here.
     me.light = (box, name) => {
-      const id = ++load, dir = DIR + (small.matches ? 'sm-' : '') + name + '-'; me.box = box; ready = false; box.classList.remove('live');
+      // The same picture in its other size (a phone turned on its side): the fire burns on until the new one is here, so nothing goes out in between.
+      const id = ++load, dir = DIR + (small.matches ? 'sm-' : '') + name + '-', same = me.box === box && ready; me.box = box;
+      if (!same) { ready = false; box.classList.remove('live'); }
       const pics = Promise.all(['day', 'light', 'heat'].map((f) => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(i); i.onerror = no; i.decoding = 'async'; i.src = dir + f + '.webp'; })));
       const film = !set.film || flame ? Promise.resolve() : new Promise((yes, no) => {
         const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto';
@@ -106,7 +108,7 @@ void main(){
         v.addEventListener('playing', () => { flame = v; yes(); }, { once: true });
         const p = v.play(); if (p && p.catch) p.catch(no);   // a phone that saves power refuses to play films: the still picture, with its own flame, stays
       });
-      Promise.all([pics, film]).then((r) => { if (id !== load || lost) return; r[0].forEach((i, k) => put(k, i, k === 0)); ready = true; alive(); }).catch(() => {});
+      Promise.all([pics, film]).then((r) => { if (id !== load || lost) return; r[0].forEach((i, k) => put(k, i, k === 0)); ready = true; alive(same); }).catch(() => {});
     };
     me.fan = (x, y) => {                            // the pointer passes over the coals: they glow where it goes
       if (!ready || !seen) return; const r = cv.getBoundingClientRect(); if (!r.width) return;
@@ -129,7 +131,7 @@ void main(){
     const wc = document.createElement('canvas'), word = Fire(wc, { burn: 2.2 });
     if (word) {
       fires.push(word);
-      M.charWord = () => { const w = document.querySelector('.char'), ov = w && w.querySelector('.ov'); if (!ov) return; ov.appendChild(wc); word.light(w, 'word-' + M.lang); };
+      M.charWord = () => { const w = document.querySelector('.char'), ov = w && w.querySelector('.ov'); if (!ov) return; if (wc.parentNode !== ov) ov.appendChild(wc); word.light(w, 'word-' + M.lang); };
       M.charWord();
     }
     const again = () => { fires.forEach((f) => { if (f.cv === cv) f.light(box, 'grill'); }); if (M.charWord) M.charWord(); };
