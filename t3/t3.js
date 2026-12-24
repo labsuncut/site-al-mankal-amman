@@ -1,56 +1,79 @@
-// AL MANKAL, "The chapters": the design Al Mankal chose on 21 December 2026 (template 3 of the three that were shown), after Basha Kishtaini's notes of 23 December 2026.
-// The chapters, in order: 1 the opening (the film, the title, the mankal at its foot: assets/js/mankal.js), 2 the menu printed on a long sheet with the signature dishes
-// turning by themselves at its side, and what guests say, 3 cooked over charcoal (four films in one scene) and the reels from Instagram, 4 the two branches, 5 the story,
-// 6 franchising, then the foot.
+// AL MANKAL, "The chapters": the design Al Mankal chose on 21 December 2026 (template 3 of the three that were shown), after Basha Kishtaini's notes and his final
+// refinement brief of 24 December 2026 (DESIGN.md, section 19).
+// The chapters, in order: 1 the opening (the film, the title with the word "coals" in burning char, the mankal at its foot: assets/js/mankal.js), 2 the menu printed on a
+// card of four pages that is swiped like photos on a phone, with the signature dishes beside it, and what guests say, 3 cooked over charcoal (four films in one scene) and
+// the reels from Instagram, 4 the two branches, 5 the story with one coal for every year, 6 franchising, then the foot.
 // This script draws what each chapter needs from the same content.js and menu-data.js as the rest of the site (through tpl-core.js, window.MK), moves the visitor calmly
-// from one chapter to another, and draws the menu page: every dish with its full words, a search that forgives spelling, and the sections always within reach.
+// from one chapter to another, and draws the menu page: every dish with its photo and its full words, a search that forgives spelling, the sections always within reach,
+// and a dish's photo large, swiped to the next. The man in the logo nods at every new chapter.
 // Nothing here takes an order. No frameworks, no trackers.
 (function () {
   'use strict';
   const M = window.MK, { $, $$, esc, t } = M;
   const body = document.body, html = document.documentElement;
-  const wide = matchMedia('(min-width: 900px)'), columns = matchMedia('(min-width: 700px)');
+  const wide = matchMedia('(min-width: 900px)');
   const hasIO = 'IntersectionObserver' in window;
   const JD = () => `<small>${esc(t('jd'))}</small>`;
   const price = (item) => `${M.num(item.price)} ${JD()}`;
-  const desc = (item) => M.clean(M.lang === 'ar' ? item.dar : item.den);
+  // What is in a dish. A number stays on the line of what it counts ("500 g", "4 colas").
+  const desc = (item) => String(M.clean(M.lang === 'ar' ? item.dar : item.den) || '').replace(/([\d\u0660-\u0669]) (?=\S)/g, '$1\u00A0');
   // The portion note the restaurant's own list carries for a few dishes ("Half chicken", "3 pieces").
   const note = (item) => (item.label && item.label[M.lang]) || '';
-  // Only Al Mankal's own photos are shown (the set Saif sent on Google Drive). A dish without one is listed in words.
-  const own = (item) => { const p = M.photoOf(item); return !!(p && p.own); };
-  // A dish's name with its marks (the pepper, the photo): the marks stay on the line of the name's last word.
-  const named = (item, more) => { const name = item[M.lang], at = name.lastIndexOf(' ') + 1, marks = M.chilli(item) + (more || ''); return marks ? `${esc(name.slice(0, at))}<span class="nb">${esc(name.slice(at))}${marks}</span>` : esc(name); };
-  // The mark of a dish that has its own photo: a press opens it.
-  const SEE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 17 5-5 4 4 2.500-2.500L20 17"/><circle cx="15.500" cy="9.500" r="1.200" fill="currentColor"/></svg>';
-  const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-
-  // The call sheet, the sheet that shows a dish's photo large, and the veil that carries a far jump.
+  // A dish's photo (DISH_PHOTOS in content.js: 4:3, two sizes). A dish without one is set in words: never a borrowed picture, never the logo in a photo's place.
+  const shot = (item) => (typeof DISH_PHOTOS !== 'undefined' && DISH_PHOTOS[item.id]) || '';
+  const photo = (item, sizes) => { const b = `${M.ROOT}assets/img/m/${shot(item)}`; return `<picture><source type="image/avif" srcset="${b}-480.avif 480w, ${b}-960.avif 960w" sizes="${sizes}"><source type="image/webp" srcset="${b}-480.webp 480w, ${b}-960.webp 960w" sizes="${sizes}"><img src="${b}-480.webp" alt="" width="480" height="360" loading="lazy" decoding="async" draggable="false"></picture>`; };
+  // A dish's name with its mark (the pepper): the mark, and on the printed card the dots, stay on the line of the name's last word.
+  const named = (item) => { const name = item[M.lang], at = name.lastIndexOf(' ') + 1; return `${esc(name.slice(0, at))}<span class="nb">${esc(name.slice(at))}${M.chilli(item)}</span>`; };
+  // The name, the dots and the price of a dish on one line; the currency is written small beside the price where no note about it is in sight (jd).
+  const cost = (item, jd) => `<b class="price d">${jd ? price(item) : `${M.num(item.price)}<span class="sr"> ${esc(t('jd'))}</span>`}</b>`;
+  // The name runs over the whole width; its last word, its mark and the room for the price stay together on the line of dots (.gap, t3.css).
+  const title = (item, jd) => { const n = item[M.lang], at = n.lastIndexOf(' ') + 1; return `<span class="hd"><span class="nm">${esc(n.slice(0, at))}<span class="nb">${esc(n.slice(at))}${M.chilli(item)}<i class="gap" aria-hidden="true"></i></span></span>${cost(item, jd)}</span>`; };
+  // What is in a dish, in full, after its portion note.
+  const inside = (item) => [note(item), desc(item)].filter(Boolean).join('. ');
+  // The call sheet, the sheet that shows the dishes' photos large, and the veil that carries a far jump.
   body.insertAdjacentHTML('beforeend', `<div class="sheet" id="call-sheet" role="dialog" aria-modal="true" aria-labelledby="call-title" hidden>${M.callSheetHtml()}</div>
-    <div class="sheet" id="dish-sheet" role="dialog" aria-modal="true" aria-labelledby="dish-title" hidden><div class="sheet-back" data-close></div>
-      <div class="sheet-panel"><button class="sheet-x" type="button" data-close data-t-aria="close">${M.ICON.close}</button>
-        <div class="big-ph" id="dish-ph"></div><h2 id="dish-title"></h2><p class="lb" id="dish-lb"></p><p class="pr price" id="dish-pr"></p><p class="ds" id="dish-ds"></p></div></div>
+    <div class="sheet" id="dish-sheet" role="dialog" aria-modal="true" hidden><div class="sheet-back" data-close></div>
+      <div class="sheet-panel"><div class="album-top"><p class="d" id="album-sec"></p><button class="sheet-x" type="button" data-close data-t-aria="close">${M.ICON.close}</button></div>
+        <div class="swipe album" id="album" tabindex="0" role="group" data-t-aria="dish_photos"></div>
+        <button class="x turn prev" type="button" data-t-aria="prev">${M.ICON.arrow}</button><button class="x turn next" type="button" data-t-aria="next">${M.ICON.arrow}</button></div></div>
     <div class="veil" id="veil" aria-hidden="true"></div>`);
+  $('#call-sheet .sheet-note').remove();   // the number and the two streets say it already
+
+  // ---------- the man in the logo ----------
+  // Al Mankal's own logo in two layers on its yellow disc: his head, and the words in front of it. He nods when the page opens and at every new chapter, and dances for as
+  // long as a mouse is on him. A dance always ends upright: it stops at the end of its round.
+  const men = $$('.man');
+  function nod() { if (!M.reduce) men.forEach((m) => { if (m.offsetParent && !m.classList.contains('dance')) m.classList.add('nod'); }); }
+  men.forEach((m) => {
+    let over = false; const a = m.closest('a');
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || M.reduce) return; over = true; m.classList.remove('nod'); m.classList.add('dance'); });
+    a.addEventListener('pointerleave', () => { over = false; });
+    m.addEventListener('animationiteration', () => { if (!over) m.classList.remove('dance'); });
+    m.addEventListener('animationend', () => m.classList.remove('nod'));
+  });
 
   // ---------- which chapter is being read ----------
-  let parts = [], links = [], barLinks = [], spyTick = false, tabOn = null, probe = 0, bound = null, boundT = 0;
+  let parts = [], links = [], barLinks = [], spyTick = false, tabOn = null, bound = null, boundT = 0, rests = null, readOn = null;
   function measure() {
-    // A chapter begins where its own colour does: a chapter that opens with a melt carries that length as a negative scroll margin (t3.css).
-    parts = (M.page === 'home' ? $$('.ch') : $$('.msec').filter((x) => !x.hidden)).map((el) => ({ el, m: Math.max(0, -(parseFloat(getComputedStyle(el).scrollMarginTop) || 0)) }));
+    parts = (M.page === 'home' ? $$('.ch') : $$('.msec').filter((x) => !x.hidden)).map((el) => ({ el, m: 0 }));
+    // Two sections side by side (laptops, the menu page: the two of one dish each): the second is being read from half way down the pair.
+    parts.forEach((p, i) => { const b = parts[i - 1]; if (b && Math.abs(p.el.offsetTop - b.el.offsetTop) < 2) p.m = p.el.offsetHeight / 2; });
     links = $$('#rail li a[href^="#"], #tabs a');
-    barLinks = M.page === 'home' ? $$('.bar a[href^="#"]') : [];
-    // The line a chapter has to cross to count as the one being read: two fifths of the way down the window; on the menu page, just under the pinned bar.
-    probe = innerHeight * .4;
-    if (M.page === 'menu' && parts[0]) probe = (parseFloat(getComputedStyle(parts[0].el).scrollMarginTop) || 60) + 44;
+    barLinks = M.page === 'home' ? $$('.bar a') : [];   // the phone's bar opens the full menu, and marks that name while the menu's own chapter is being read
   }
   function spy() {
     if (spyTick) return; spyTick = true;
     requestAnimationFrame(() => {
       spyTick = false;
-      let cur = parts[0] || null;
-      for (let i = 0; i < parts.length; i++) if (parts[i].el.getBoundingClientRect().top + parts[i].m <= probe) cur = parts[i];
-      // On the way to a chapter the list marks that chapter at once, and not every one that goes by.
+      // The part that has crossed the line two fifths of the way down the window; at the very end of the page, the last one.
+      const line = innerHeight * .4; let cur = parts[0] || null;
+      for (let i = 0; i < parts.length; i++) if (parts[i].el.getBoundingClientRect().top + parts[i].m <= line) cur = parts[i];
+      if (parts.length && scrollY + innerHeight >= html.scrollHeight - 2) cur = parts[parts.length - 1];
+      // On the way to a chapter the list marks that chapter at once, and not every one that goes by; it stays marked until the visitor reads on from where the jump ended.
+      if (bound && rests !== null && Math.abs(scrollY - rests) > 48) free();
       const at = bound || (cur ? '#' + cur.el.id : '');
-      links.concat(barLinks).forEach((a) => { const is = !!at && a.getAttribute('href') === at; if (is !== a.hasAttribute('aria-current')) { if (is) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } });
+      if (at !== readOn) { if (readOn !== null && M.page === 'home') nod(); readOn = at; }
+      links.concat(barLinks).forEach((a) => { const is = !!at && (a.dataset.at || a.getAttribute('href')) === at; if (is !== a.hasAttribute('aria-current')) { if (is) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } });
       // Phones, the menu page: the row of names slides so the name of the section being read sits in its middle.
       const tab = $('#tabs a[aria-current]');
       if (tab && tab !== tabOn) { tabOn = tab; const row = $('#tabs'); row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: M.reduce ? 'auto' : 'smooth' }); }
@@ -64,14 +87,15 @@
   // the finger are never touched: the page scrolls as the browser scrolls it.
   const veil = $('#veil');
   const jumpTo = (top, how) => { try { scrollTo({ top, behavior: how }); } catch (e) { scrollTo(0, top); } };
-  const groundOf = (el) => { const sec = el.closest('.ch, .msec, main') || el; return sec.id === 'charcoal' ? '#1A1410' : sec.id === 'branches' ? '#8A0B20' : '#F5C518'; };
-  const free = () => { bound = null; clearTimeout(boundT); };
+  const GROUND = { cover: '#F5C518', charcoal: '#1A1410', branches: '#8A0B20', franchise: '#F5C518' };
+  const groundOf = (el) => { const sec = el.closest('.ch, .msec') || el; return GROUND[sec.id] || (sec.matches('.mhead') ? '#F5C518' : '#fff'); };
+  function free() { bound = rests = null; clearTimeout(boundT); }
   let trip = 0;
   function goTo(el, mark) {
     const r = el.getBoundingClientRect(), top = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(r.top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0))));
     const far = Math.abs(top - scrollY) > innerHeight * 1.3, me = ++trip;
-    if (mark) { bound = mark; spy(); }
-    const land = () => { clearTimeout(boundT); boundT = setTimeout(() => { if (me === trip) { free(); spy(); } }, 900); };
+    free(); bound = mark; spy();
+    const land = () => { clearTimeout(boundT); boundT = setTimeout(() => { if (me === trip) { rests = scrollY; spy(); } }, 900); };
     if (M.reduce || !veil) { jumpTo(top, 'instant'); land(); return; }
     if (!far) { jumpTo(top, 'smooth'); land(); return; }
     veil.style.backgroundColor = groundOf(el); veil.classList.add('on');
@@ -81,7 +105,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on')));
     }, 180);
   }
-  ['wheel', 'touchstart', 'pointerdown'].forEach((type) => addEventListener(type, () => { if (bound) free(); }, { passive: true }));
+  ['wheel', 'touchstart', 'pointerdown'].forEach((type) => addEventListener(type, () => { if (bound && rests === null) free(); }, { passive: true }));
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
@@ -96,78 +120,150 @@
     el.focus({ preventScroll: true });
   });
 
-  // ---------- chapter 2: the menu, printed on one sheet: nine sections, every dish on a dotted line with its price ----------
-  // From a small tablet up all nine stand open in two columns. On a phone a section opens at a tap, and the first one stands open.
-  let openKeys = null;
-  const line = (item) => {
-    const tx = `<span>${named(item, own(item) ? `<i class="see" role="img" aria-label="${esc(t('show_photo'))}">${SEE}</i>` : '')}</span><i aria-hidden="true"></i><b class="price">${M.num(item.price)}</b>`;
-    return `<li>${own(item) ? `<button class="ln" type="button" data-id="${item.id}">${tx}</button>` : `<span class="ln">${tx}</span>`}</li>`;
-  };
-  function drawPaper() {
-    const box = $('#wall'); if (!box) return;
-    if (!openKeys) openKeys = new Set([MENU[0].key]);
-    box.innerHTML = MENU.map((c) => {
-      const k = esc(c.key), name = esc(c[M.lang]), list = c.items.map(line).join('');
-      if (columns.matches) return `<div class="psec" data-key="${k}"><h3>${name}</h3><ul class="pl">${list}</ul></div>`;
-      const on = openKeys.has(c.key);
-      return `<div class="psec" data-key="${k}"><h3><button type="button" aria-expanded="${on}" aria-controls="p-${k}">${name}<small>${esc(M.count(c.items.length))}</small>${DOWN}</button></h3><ul class="pl" id="p-${k}"${on ? '' : ' hidden'}>${list}</ul></div>`;
-    }).join('');
-    const n = $('.paper-note', $('#paper')); if (n) n.innerHTML = `<span>${esc(t('mn_note'))}</span><span><i class="see" aria-hidden="true">${SEE}</i>${esc(t('mn_see'))}</span>`;
-  }
-  function paperEvents() {
-    $('#wall').addEventListener('click', (e) => {
-      const d = e.target.closest('button.ln'); if (d) { openDish(M.byId[d.dataset.id]); return; }
-      const b = e.target.closest('h3 button'); if (!b) return;
-      const key = b.closest('.psec').dataset.key, on = b.getAttribute('aria-expanded') !== 'true';
-      b.setAttribute('aria-expanded', String(on)); $('#p-' + key).hidden = !on;
-      if (on) openKeys.add(key); else openKeys.delete(key);
-      measure(); spy();
+  // ---------- swiping, the way photos are swiped on a phone ----------
+  // The menu's pages, the signature dishes and the dish photos opened large all move with this. The row is the browser's own sideways scrolling with a stop at every page, so
+  // a finger and a trackpad get the speed and the spring they know; a mouse can take hold of a page and throw it; go() carries one page at a time for the buttons, the
+  // arrow keys and the clock. While it moves, move(at) hears the place between two pages (1.4 = on the way from the second to the third) and turn(i) the page that is now
+  // the nearer one. With loop on, the pages stand there three times over and the row slips back to the middle set whenever it rests, so it has no end.
+  // It works the same from right to left: a page's place and scrollLeft are both negative there.
+  function swipe(el, opt) {
+    const s = { i: 0, el }, sets = opt.loop ? 3 : 1;
+    let raf = 0, tick = false, stillT = 0, finger = false, hold = null, threw = false, now = -1;
+    const kids = el.children, count = () => kids.length / sets, x = (k) => kids[k].offsetLeft - kids[0].offsetLeft;
+    const step = () => (kids.length > 1 && Math.abs(x(kids.length - 1)) / (kids.length - 1)) || el.clientWidth || 1;   // over the whole row: places are whole pixels, a page's width need not be
+    const at = () => { const p = Math.abs(el.scrollLeft) / step(), k = Math.round(p); return Math.abs(p - k) < .006 ? k : p; };
+    const clamp = (k) => Math.max(0, Math.min(kids.length - 1, k));
+    const loose = (yes) => el.classList.toggle('loose', yes);   // no stops while a page is being carried or held
+    function tell() {
+      tick = false; if (!kids.length || !el.clientWidth) return;
+      const p = at(), n = count(), i = ((Math.round(p) % n) + n) % n;
+      if (opt.move) opt.move(p, kids);
+      if (i !== now) { now = s.i = i; if (opt.turn) opt.turn(i); }
+    }
+    function rest() {
+      if (finger || hold || raf || !kids.length) return;
+      if (opt.loop) { const n = count(), k = Math.round(at()); if (k < n || k >= 2 * n) { el.scrollLeft = x(k < n ? k + n : k - n); tell(); } }
+    }
+    function set(k) { cancelAnimationFrame(raf); raf = 0; loose(false); el.scrollLeft = x(clamp(k)); tell(); }
+    // k: the place in the row. A quick start and a soft landing, like a page let go of.
+    function carry(k) {
+      k = clamp(k); cancelAnimationFrame(raf);
+      const from = el.scrollLeft, to = x(k); if (M.reduce || Math.abs(to - from) < 1.5) { set(k); return; }
+      const t0 = performance.now(), dur = 520; loose(true);
+      const run = (t1) => { const u = Math.min(1, (t1 - t0) / dur); el.scrollLeft = from + (to - from) * (1 - Math.pow(1 - u, 3.6)); if (u < 1) raf = requestAnimationFrame(run); else { raf = 0; set(k); rest(); } };
+      raf = requestAnimationFrame(run);
+    }
+    // The page asked for, by its own number; in a row without an end, the nearest of its three.
+    s.go = (i, still) => {
+      const n = count(); if (!n) return; let k = i;
+      if (opt.loop) { const p = Math.round(at()); k = [i, i + n, i + 2 * n].reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a)); if (still) k = i + n; }
+      if (still) set(k); else carry(k);
+    };
+    s.by = (d) => { if (finger || hold) return false; carry(Math.round(at()) + d); return true; };
+    s.redraw = () => { now = -1; s.go(Math.min(s.i, Math.max(0, count() - 1)), true); };
+    el.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(tell); } clearTimeout(stillT); stillT = setTimeout(rest, 120); }, { passive: true });
+    el.addEventListener('touchstart', () => { finger = true; if (raf) { cancelAnimationFrame(raf); raf = 0; loose(false); } if (opt.hand) opt.hand(); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach((type) => el.addEventListener(type, (e) => { finger = e.touches.length > 0; clearTimeout(stillT); stillT = setTimeout(rest, 160); }, { passive: true }));
+    // The mouse takes hold after six pixels; let go of with speed, the page goes on to the next one.
+    el.addEventListener('pointerdown', (e) => { threw = false; if (e.pointerType !== 'mouse' || e.button) return; hold = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, k: Math.round(at()), lx: e.clientX, lt: e.timeStamp, v: 0, on: false }; });
+    el.addEventListener('pointermove', (e) => {
+      if (!hold || e.pointerId !== hold.id) return; const d = e.clientX - hold.x;
+      if (!hold.on) { if (Math.abs(d) < 6) return; hold.on = threw = true; cancelAnimationFrame(raf); raf = 0; hold.left = el.scrollLeft; hold.x = e.clientX; loose(true); el.classList.add('held'); try { el.setPointerCapture(e.pointerId); } catch (err) {} if (opt.hand) opt.hand(); return; }
+      const ms = Math.max(1, e.timeStamp - hold.lt); hold.v = hold.v * .5 + ((e.clientX - hold.lx) / ms) * .5; hold.lx = e.clientX; hold.lt = e.timeStamp;
+      el.scrollLeft = hold.left - d;
     });
-    const again = () => { drawPaper(); measure(); spy(); };
-    if (columns.addEventListener) columns.addEventListener('change', again);
+    const drop = (e) => {
+      if (!hold) return; const h = hold; hold = null; if (!h.on) return; el.classList.remove('held');
+      const p = at(), v = e.type === 'pointerup' && e.timeStamp - h.lt < 90 ? h.v * (html.dir === 'rtl' ? 1 : -1) : 0;   // above zero: on toward the next page
+      let k = Math.round(p); if (v > .25) k = Math.ceil(p); else if (v < -.25) k = Math.floor(p);
+      carry(Math.max(h.k - 1, Math.min(h.k + 1, k)));
+    };
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+    el.addEventListener('click', (e) => { if (threw) { threw = false; e.preventDefault(); e.stopPropagation(); } }, true);   // a throw is not a press
+    ['dragstart', 'selectstart'].forEach((type) => el.addEventListener(type, (e) => { if (type === 'dragstart' || (hold && hold.on)) e.preventDefault(); }));
+    el.addEventListener('keydown', (e) => {
+      if (e.target !== el || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault(); if (opt.hand) opt.hand(); s.by((e.key === 'ArrowRight') === (html.dir !== 'rtl') ? 1 : -1);
+    });
+    let wide0 = 0; if ('ResizeObserver' in window) new ResizeObserver(() => { const w = el.clientWidth; if (!w || w === wide0) return; const first = !wide0; wide0 = w; if (!first || opt.loop) s.go(Math.max(0, s.i), true); }).observe(el);
+    return s;
   }
 
-  // ---------- chapter 2: the signature dishes turn by themselves ----------
+  // ---------- chapter 2: the menu, a printed card of four pages ----------
+  // Each page carries its red head with the dish itself, cut out of Al Mankal's own photo, and under it every dish on a dotted line with its price. The pages follow the
+  // restaurant's own sections (menu-data.js): no dish and no price is written here. A dish that has a photo opens it.
+  const PAGES = [
+    { plate: 'whole-chicken', h: 559, cols: [['meals', 9], ['meals', 'diet-meal', 'jm3at-offer']] },
+    { plate: 'butter-chicken', h: 579, cols: [['chicken'], ['sandwiches']], heads: true },
+    { plate: 'fattoush', h: 597, cols: [['cold-appetizers'], ['hot-appetizers']], heads: true },
+    { plate: 'smoked-garlic', h: 630, cols: [['drinks'], ['sauces']], heads: true }
+  ];
+  const sec = (key) => MENU.find((c) => c.key === key);
+  const line = (item) => {
+    const tx = `<span class="nm">${named(item)}</span><b class="price">${M.num(item.price)}</b>`;
+    return `<li>${shot(item) ? `<button class="ln" type="button" data-id="${item.id}">${tx}</button>` : `<span class="ln">${tx}</span>`}</li>`;
+  };
+  let card = null;
+  function drawCard() {
+    const box = $('#mpages'); if (!box) return;
+    box.innerHTML = PAGES.map((p, i) => {
+      const cut9 = p.cols[0][1], first = typeof cut9 === 'number';
+      const cols = first
+        ? [{ items: sec('meals').items.slice(0, cut9) }, { items: sec('meals').items.slice(cut9).concat(sec('diet-meal').items, sec('jm3at-offer').items) }]
+        : p.cols.map((keys) => ({ head: sec(keys[0])[M.lang], items: sec(keys[0]).items }));
+      const rows = Math.max(cols[0].items.length + (cols[0].head ? 1 : 0), 2 + cols[1].items.length + (cols[1].head ? 1 : 0)), all = cols.reduce((n, c) => n + c.items.length + (c.head ? 1 : 0), 0);
+      return `<section class="mpage" aria-labelledby="mp-${i + 1}" style="--n:${rows};--m:${all}"><div class="mhd"><h3 class="d" id="mp-${i + 1}">${esc(t('mn_page_' + (i + 1)))}</h3><img src="${M.ROOT}assets/img/s/plate-${p.plate}.webp" alt="" width="620" height="${p.h}" loading="lazy" decoding="async" draggable="false"></div>`
+        + `<div class="mcols">${cols.map((c) => `<div class="mcol">${c.head ? `<h4 class="d">${esc(c.head)}</h4>` : ''}<ul>${c.items.map(line).join('')}</ul></div>`).join('')}</div></section>`;
+    }).join('');
+    $('#mtabs').innerHTML = `<i class="mtab-on" aria-hidden="true"></i>` + PAGES.map((p, i) => `<button type="button" data-i="${i}">${esc(t('mn_tab_' + (i + 1)))}</button>`).join('');
+    if (card) card.redraw();
+  }
+  function cardEvents() {
+    const box = $('#mpages'), tabs = $('#mtabs'); if (!box) return;
+    card = swipe(box, {
+      // The red tab travels with the page, and the plate comes in a little ahead of its page.
+      move(p, kids) {
+        const on = $('.mtab-on', tabs), rtl = html.dir === 'rtl' ? -1 : 1; if (on) on.style.transform = `translateX(${(p * 100 * rtl).toFixed(2)}%)`;
+        if (!M.reduce) for (let k = 0; k < kids.length; k++) { const d = k - p, im = kids[k].querySelector('.mhd img'); if (im && Math.abs(d) < 1.2) im.style.transform = d ? `translateX(${(d * 34 * rtl).toFixed(2)}%)` : ''; }
+      },
+      turn(i) { $$('button', tabs).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
+    });
+    tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) card.go(+b.dataset.i); });
+    box.addEventListener('click', (e) => { const d = e.target.closest('button.ln'); if (d) openDish(M.byId[d.dataset.id]); });
+    card.redraw();
+  }
+
+  // ---------- chapter 2: the signature dishes, swiped the same way, and moving on by themselves ----------
   // The line under the chosen plate fills (CSS, t3.css); when it is full the next dish comes. It waits while a mouse is over the dishes, while the keyboard is in them,
   // while they are off the screen or the tab is behind another, and when the button says stop. A dish chosen by hand stays twice as long. With Reduce Motion on nothing
-  // turns: the six plates are chosen by hand.
+  // moves by itself: the dishes are swiped or chosen by hand.
   const CUT = { 23359335: 'chicken-2pc', 34818919: 'shish-tawook', 34818920: 'chicken-kebab', 34818926: 'tikka-sandwich', 23359364: 'puri-bread', 23359396: 'garlic-dip' };
   const cut = (item, small) => `${M.ROOT}assets/img/s/cut-${CUT[item.id]}${small ? '-sm' : ''}.webp`;
-  let sigI = 0, sigs = null;
-  const sigWords = (item) => { const lb = note(item); return `<h3 class="d sig-n">${named(item)}</h3><p class="price d sig-p">${price(item)}</p><p class="sig-d">${esc([lb, desc(item)].filter(Boolean).join('. '))}</p>`; };
-  function plateIn(item, turn) {
-    const ph = $('#sig-ph'), old = $$('img', ph), im = new Image(920, 666);
-    im.alt = ''; im.decoding = 'async'; im.src = cut(item);
-    old.forEach((o) => { if (!turn || M.reduce) { o.remove(); return; } o.className = 'out'; setTimeout(() => o.remove(), 460); });
-    if (turn) im.className = 'in';
-    ph.appendChild(im);
-  }
-  function drawSig(turn) {
-    const item = M.SIG[sigI]; if (!item) return;
-    plateIn(item, turn);
-    $('#sig-now').innerHTML = `<div class="sig-now">${sigWords(item)}</div>`;
-    $$('#plates .plate').forEach((b, i) => b.setAttribute('aria-pressed', String(i === sigI)));
-  }
-  function drawPlates() {
-    $('#plates').innerHTML = M.SIG.map((it, i) => `<button class="plate" type="button" data-i="${i}" aria-pressed="${i === sigI}" aria-label="${esc(it[M.lang])}"><img src="${cut(it, true)}" alt="" width="232" height="168" loading="lazy" decoding="async"><i aria-hidden="true"><b></b></i></button>`).join('');
-  }
-  // The words under the plate keep the room the longest of the six needs, so nothing under them moves when another dish comes.
-  function sigRoom() {
-    const now = $('#sig-now'); if (!now || !now.clientWidth) return;
-    const p = document.createElement('div'); p.className = 'sig-now probe'; p.style.width = now.clientWidth + 'px'; p.setAttribute('aria-hidden', 'true');
-    now.parentNode.appendChild(p);
-    let h = 0; M.SIG.forEach((item) => { p.innerHTML = sigWords(item); h = Math.max(h, p.offsetHeight); });
-    p.remove(); now.style.minHeight = h ? h + 'px' : '';
+  let sigs = null, dishes = null;
+  const sigWords = (item) => { const lb = note(item); return `<h4 class="d sig-n">${named(item)}</h4><p class="price d sig-p">${price(item)}</p><p class="sig-d">${esc([lb, desc(item)].filter(Boolean).join('. '))}</p>`; };
+  function drawSigs() {
+    const row = $('#sig-row'); if (!row) return;
+    const one = (item, copy) => `<div class="sig"${copy ? ' aria-hidden="true"' : ''}><div class="sig-ph"><img src="${cut(item)}" alt="" width="920" height="666" loading="lazy" decoding="async" draggable="false"></div><div class="sig-tx">${sigWords(item)}</div></div>`;
+    row.innerHTML = [true, false, true].map((copy) => M.SIG.map((item) => one(item, copy)).join('')).join('');
+    $('#plates').innerHTML = M.SIG.map((it, i) => `<button class="plate" type="button" data-i="${i}" aria-pressed="false" aria-label="${esc(it[M.lang])}"><img src="${cut(it, true)}" alt="" width="232" height="168" loading="lazy" decoding="async"><i aria-hidden="true"><b></b></i></button>`).join('');
+    if (dishes) dishes.redraw();
   }
   function sigEvents() {
-    sigs = $('#sigs'); const row = $('#plates'), btn = $('#sig-stop'), now = $('#sig-now');
-    const show = (i, byHand) => { if (i === sigI) return; sigI = i; sigs.style.setProperty('--sig-ms', byHand ? '10s' : '5s'); if (byHand) now.setAttribute('aria-live', 'polite'); else now.removeAttribute('aria-live'); drawSig(true); };
-    row.addEventListener('click', (e) => { const b = e.target.closest('.plate'); if (b) show(+b.dataset.i, true); });
+    sigs = $('#sigs'); const row = $('#sig-row'), thumbs = $('#plates'), btn = $('#sig-stop'); if (!row) return;
+    const hand = () => sigs.style.setProperty('--sig-ms', '10s');
+    dishes = swipe(row, {
+      loop: true, hand,
+      // A dish is largest in the middle and steps back a little on its way out.
+      move(p, kids) { if (!M.reduce) for (let k = 0; k < kids.length; k++) { const d = Math.min(1, Math.abs(k - p)); if (d < 1 || kids[k]._off !== true) { kids[k]._off = d === 1; kids[k].firstElementChild.firstElementChild.style.transform = d > .002 ? `scale(${(1 - d * .16).toFixed(3)})` : ''; } } },
+      turn(i) { $$('.plate', thumbs).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); }
+    });
+    thumbs.addEventListener('click', (e) => { const b = e.target.closest('.plate'); if (b) { hand(); dishes.go(+b.dataset.i); } });
+    dishes.redraw();
     if (M.reduce || !hasIO) return;
     let hover = false, keys = false;
     const hold = () => sigs.classList.toggle('hold', hover || keys || document.hidden);
     sigs.classList.add('run'); btn.hidden = false;
-    row.addEventListener('animationend', (e) => { if (e.animationName === 'sig-run') show((sigI + 1) % M.SIG.length, false); });
+    thumbs.addEventListener('animationend', (e) => { if (e.animationName === 'sig-run') { sigs.style.setProperty('--sig-ms', '5s'); if (!dishes.by(1)) { sigs.classList.remove('run'); void sigs.offsetWidth; sigs.classList.add('run'); } } });
     btn.addEventListener('click', () => {
       const run = sigs.classList.toggle('run'); btn.setAttribute('aria-pressed', String(!run));
       btn.dataset.tAria = run ? 'sig_pause' : 'sig_play'; btn.setAttribute('aria-label', t(btn.dataset.tAria));
@@ -177,16 +273,15 @@
     sigs.addEventListener('focusin', (e) => { let ring = true; try { ring = e.target.matches(':focus-visible'); } catch (err) { ring = true; } keys = ring; hold(); });
     sigs.addEventListener('focusout', () => { keys = false; hold(); });
     document.addEventListener('visibilitychange', hold);
-    // The next plates are fetched while the first one is being looked at, so a turn never waits for its picture.
-    new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; sigs.classList.toggle('seen', on); if (on && !sigs._warm) { sigs._warm = true; M.SIG.forEach((it) => { new Image().src = cut(it); }); } }, { threshold: .4 }).observe($('#sig-ph'));
+    new IntersectionObserver((es) => sigs.classList.toggle('seen', es[es.length - 1].isIntersecting), { threshold: .4 }).observe(row);
   }
 
   // ---------- chapter 3: cooked over charcoal: one scene, four films. Each plays through once and hands over to the next; a press on a word picks its film ----------
   let fireMark = () => {};
   function fireUp() {
     const sec = $('#charcoal'), film = $('#fire-film'); if (!sec || !film) return;
-    const vids = $$('video', film), backs = $$('.fire-back i', sec), words = $$('.word', sec), says = $$('#beat-tx > div', sec), coal = $('.coal', sec), lit = $('.lit', coal), tip = $('.tip', coal);
-    let beat = 0, seen = false, auto = 0, swapT = 0;
+    const vids = $$('video', film), words = $$('.word', sec), says = $$('#beat-tx > div', sec), coal = $('.coal', sec), lit = $('.lit', coal), tip = $('.tip', coal);
+    let beat = 0, seen = false, auto = 0, swapT = 0, turnT = 0;
     const want = () => seen && !document.hidden && !M.reduce;
     const load = (v) => { if (!v.src) v.src = M.film(v.dataset.film); };
     function play() {
@@ -201,20 +296,23 @@
     fireMark = mark;
     function set(i) {
       if (i === beat) { if (want()) play(); return; }
+      clearTimeout(turnT); turnT = 0;
       const prev = vids[beat]; beat = i;
       vids.forEach((v, k) => { v.classList.toggle('on', k === i); v.classList.toggle('was', v === prev); });
-      backs.forEach((b, k) => b.classList.toggle('on', k === i));
       words.forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       says.forEach((b, k) => b.classList.toggle('on', k === i));
       try { if (vids[i].currentTime) vids[i].currentTime = 0; } catch (e) {}
       if (want()) play();
-      clearTimeout(swapT); swapT = setTimeout(() => vids.forEach((v, k) => { v.classList.remove('was'); if (k !== beat && !v.paused) v.pause(); }), 760);
+      clearTimeout(swapT); swapT = setTimeout(() => vids.forEach((v, k) => { v.classList.remove('was'); if (k !== beat && !v.paused) v.pause(); }), 660);
       if (want()) { const next = vids[(i + 1) % vids.length]; next.preload = 'auto'; load(next); }   // the next film is ready before its turn
       mark();
     }
     words.forEach((b, k) => b.addEventListener('click', () => set(k)));
     vids.forEach((v, k) => {
-      v.addEventListener('ended', () => { if (k === beat && want()) set((k + 1) % vids.length); });
+      // It hands over while it is still moving: the change takes .62 s, so it begins that long before the film's last picture.
+      const on = () => { if (k === beat && want()) set((k + 1) % vids.length); };
+      v.addEventListener('timeupdate', () => { if (v.duration && v.duration - v.currentTime < .8 && !turnT) turnT = setTimeout(() => { turnT = 0; on(); }, Math.max(0, (v.duration - v.currentTime - .64) * 1000)); });
+      v.addEventListener('ended', on);
       // The phone stopped it by itself: it starts again, four times at most by itself, after that at the next touch.
       v.addEventListener('pause', () => setTimeout(() => { if (k !== beat || !want() || !v.paused || v.ended) return; if (auto++ < 4) play(); else M.again(v, () => { if (beat === k && want()) play(); }); }, 350));
     });
@@ -249,61 +347,120 @@
     }));
   }
 
-  // ---------- chapter 5: the story so far, as dated lines. The middle line is a guest's own memory: the first sentence of a real review (REVIEWS in content.js), word for
-  // word and in the language it was written in; its year is the year the guest names. With no such review the line stays hidden. Nothing here is made up. ----------
+  // ---------- chapter 5: the story, written along a row of charcoal: one coal for every year since 1985 ----------
+  // The row lies there unlit (two pictures, assets/img/k/years-a and years-b, the second one repeating to the end of the page); every year's coal burning is a small picture of
+  // its own over it (years-on: sixteen cells). to(k) sets the fire to year k. The dated lines are HISTORY in content.js: nothing here is made up.
+  const OPENED = 1985, THIS = Math.max(2026, new Date().getFullYear()), LAST = THIS - OPENED;
+  const upright = matchMedia('(max-width: 699px)');
+  let burnt = -1;   // the year the fire has reached
   function drawStory() {
-    const big = $('#year'), then = $('#yr-then');
-    if (big) big.innerHTML = [...M.digits(1985)].map((d, i) => `<span><i style="--i:${i}">${d}</i></span>`).join('');
-    if (then) then.textContent = M.digits(1985);
-    const li = $('#yr-guest'); if (!li) return;
-    const r = (typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS : []).find((x) => x && x.name && (x.branch === 'gardens' || x.branch === 'sweifieh') && /^Since (19|20)\d\d\b/.test(x.text || ''));
-    if (!r) { li.hidden = true; return; }
-    const first = (r.text.match(/^.*?[.!?](?=\s|$)/) || [r.text])[0];
-    $('.yr', li).textContent = M.digits(r.text.match(/(19|20)\d\d/)[0]);
-    // The three dots are ours: the guest wrote more than this sentence.
-    $('blockquote p', li).textContent = first + (first.length < r.text.length || r.more ? '\u00A0\u2026' : '');
-    $('.by', li).textContent = t('st_guest', { name: r.name, b: t('br_' + r.branch) });
-    li.hidden = false;
+    const big = $('#year'), box = $('#coals'), ol = $('#dates'); if (!ol) return;
+    big.innerHTML = [...M.digits(OPENED)].map((d, i) => `<span><i style="--i:${i}">${d}</i></span>`).join('');
+    const guest = (typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS : []).find((x) => x && x.name && /^Since (19|20)\d\d\b/.test(x.text || ''));
+    const rows = (typeof HISTORY !== 'undefined' ? HISTORY : []).map((h) => {
+      if (!h.guest) return { k: h.y === 'now' ? LAST : h.y - OPENED, now: h.y === 'now', tx: `<p>${esc(typeof h.say === 'string' ? t(h.say) : h.say[M.lang])}</p>` };
+      if (!guest) return null;
+      // The three dots are ours: the guest wrote more than this sentence.
+      const first = (guest.text.match(/^.*?[.!?](?=\s|$)/) || [guest.text])[0], more = first.length < guest.text.length || guest.more;
+      return { k: +guest.text.match(/(19|20)\d\d/)[0] - OPENED, tx: `<blockquote lang="en" dir="ltr"><p>${esc(first)}${more ? '\u00A0\u2026' : ''}</p></blockquote><p class="by">${esc(t('st_guest', { name: guest.name }))}</p>` };
+    }).filter((r) => r && r.k >= 0 && r.k <= LAST).sort((a, b) => a.k - b.k);
+    // Each line has the room up to the next one; the last one ends at today's coal.
+    ol.innerHTML = rows.map((r, i) => {
+      const next = rows[i + 1], end = !next ? 12 : Math.max(4, Math.min(13, (next.now ? LAST - 11 : next.k) - r.k - 1));
+      return `<li data-k="${r.k}" style="--k:${r.k};--w:${r.now ? 11 : end}"${r.now ? ' class="now"' : ''}><b class="d yr">${r.now ? esc(t('st_today')) : M.digits(OPENED + r.k)}</b>${r.tx}</li>`;
+    }).join('');
+    const tens = []; for (let y = Math.ceil((OPENED + 1) / 10) * 10; y < THIS - 2; y += 10) if (!rows.some((r) => Math.abs(r.k + OPENED - y) < 2 && r.k)) tens.push(y);
+    $('#tens').innerHTML = tens.map((y) => `<span style="--k:${y - OPENED}">${M.digits(y)}</span>`).join('');
+    if (!box.children.length) {
+      const cell = (k) => { const c = k < 2 ? 14 + k : k % 14; return `<i class="cl" style="--k:${k};background-position:${((c % 8) * 100 / 7).toFixed(3)}% ${c < 8 ? 0 : 100}%"></i>`; };
+      box.innerHTML = '<i class="ca"></i><i class="cb"></i><i class="cc"></i>' + Array.from({ length: LAST + 1 }, (x, k) => cell(k)).join('');
+      $('#years').style.setProperty('--n', LAST + 1);
+    }
+    to(burnt);
   }
-  // The four digits of the year rise into their places the first time they are seen.
-  function yearUp() {
-    const el = $('#year'); if (!el || M.reduce || !hasIO) return;
+  function to(k) {
+    burnt = k; $$('#coals .cl').forEach((c, i) => c.classList.toggle('on', i <= k));
+    $$('#dates li').forEach((li) => li.classList.toggle('yet', +li.dataset.k > k));
+  }
+  function storyUp() {
+    const box = $('#coals'), all = $('#years'), at = $('#yr-at'), el = $('#year'); if (!box) return;
+    if (M.reduce || !hasIO) { to(LAST); return; }
+    // The four digits of the year rise into their places the first time they are seen.
     el.classList.add('wait');
-    const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); el.classList.add('up'); el.classList.remove('wait'); }, { threshold: .55 });
-    io.observe(el);
+    const up = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; up.disconnect(); el.classList.add('up'); el.classList.remove('wait'); }, { threshold: .55 }); up.observe(el);
+    all.classList.add('cold');
+    let done = false;
+    const lit = () => { done = true; all.classList.remove('run'); all.classList.add('lit'); };
+    // Upright, the fire follows the reader down the page and never goes back; lying down, it runs along the row once, when most of the row is on the screen.
+    const read = () => {
+      if (done || !upright.matches) return; const p = pitch(), k = Math.floor((innerHeight * .74 - box.getBoundingClientRect().top) / p - 1.25);
+      if (k > burnt) to(Math.min(LAST, k)); if (burnt >= LAST) lit();
+    };
+    const pitch = () => parseFloat(getComputedStyle($('.cl', box)).width) / 4 || 1;
+    let wait = false; addEventListener('scroll', () => { if (wait || done) return; wait = true; requestAnimationFrame(() => { wait = false; read(); }); }, { passive: true });
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting) || upright.matches) { read(); return; }
+      io.disconnect(); all.classList.add('run'); to(LAST); setTimeout(lit, LAST * 32 + 700);
+    }, { threshold: [0, .7] });
+    io.observe(box);
+    // A mouse on the row: the fire goes back to the year under it, and the year rides above its coal.
+    box.addEventListener('pointermove', (e) => {
+      if (!done || upright.matches || e.pointerType === 'touch') return;
+      const r = box.getBoundingClientRect(), p = pitch(), rtl = html.dir === 'rtl', x = (rtl ? r.right - e.clientX : e.clientX - r.left) - p * 1.25, k = Math.max(0, Math.min(LAST, Math.floor(x / p)));
+      if (k !== burnt || !all.classList.contains('at')) { to(k); at.textContent = M.digits(OPENED + k); at.style.transform = `translateX(${((k + .5) * p * (rtl ? -1 : 1)).toFixed(1)}px) translateX(${rtl ? 50 : -50}%)`; all.classList.add('at'); }
+    });
+    box.addEventListener('pointerleave', () => { if (!done) return; all.classList.remove('at'); to(LAST); });
   }
 
   // ---------- the menu page ----------
+  // Every section of the menu, drawn from menu-data.js. A dish is Al Mankal's photo of it, under it the name and the price on one dotted line, as on the printed card of the
+  // home page, and what is in it, in full; a press opens the photo large. The sections come in three sizes: the meals, which need the most words, have the largest photos,
+  // then the dishes from the grill, then the small plates and the dips. A dish without a photo stands at the end of its section, what is in it printed on a slip like a
+  // receipt; a section without any photo (the drinks) is a printed list. In a section of one dish the title is the dish: it carries the price itself.
   let q = '';
-  // A dish: its name (and the portion note where the list has one), what is in it in full, its price. With one of Al Mankal's own photos the row is a button that
-  // opens the photo large. Without one it is plain words: in a section that has photos the row keeps its shape with the logo; a section with no photos at all is
-  // set like a printed menu.
-  function dishRow(item, plain) {
-    const lb = note(item), d = desc(item);
-    // the name and its price share one line, like a printed menu; the description runs under both, at full width
-    const tx = `<span class="tx"><span class="hd"><span class="nm"><b class="n">${named(item)}</b>${lb ? ` <span class="lb">${esc(lb)}</span>` : ''}</span><i aria-hidden="true"></i><span class="price d">${price(item)}</span></span>${d ? `<span class="s">${esc(d)}</span>` : ''}</span>`;
-    if (own(item)) return `<button class="dish" type="button" data-id="${item.id}">${M.media(item, '92px')}${tx}</button>`;
-    return plain ? `<div class="dish plain" data-id="${item.id}">${tx}</div>` : `<div class="dish nop" data-id="${item.id}">${M.logoTile()}${tx}</div>`;
+  const SIZE = { meals: 'big', 'hot-appetizers': 'small', 'cold-appetizers': 'small', sauces: 'small' };
+  const SIZES = { big: '(min-width: 1200px) 25vw, (min-width: 700px) 42vw, 38vw', mid: '(min-width: 1200px) 18vw, (min-width: 700px) 30vw, 46vw', small: '(min-width: 1200px) 14vw, (min-width: 700px) 22vw, 46vw' };
+  // On the slip every part of the meal has its own line, its number in front.
+  const slip = (item) => {
+    const lines = desc(item).split(/[,\u060C]\s*/).map((x) => x.match(/^(?:([\d\u0660-\u0669]+)\s+)?(.*)$/)), nums = lines.some((m) => m[1]);
+    return `<span class="paper${nums ? ' nums' : ''}">${lines.map((m) => `<span class="pl">${nums ? `<b>${m[1] || ''}</b> ` : ''}<span>${esc(m[2])}</span></span>`).join('')}</span>`;
+  };
+  function dish(item, size, solo) {
+    const tx = inside(item), pic = shot(item);
+    const box = pic ? `<span class="ph">${photo(item, SIZES[size])}</span>` : desc(item) ? slip(item) : '';
+    const words = `<span class="tx">${solo ? `<span class="sr">${esc(item[M.lang])}</span>` : title(item)}${tx ? `<span class="s">${esc(tx)}</span>` : ''}</span>`;
+    return pic ? `<button class="dish" type="button" data-id="${item.id}">${box}${words}</button>` : `<div class="dish${box ? ' onslip' : ' plain'}" data-id="${item.id}">${box}${words}</div>`;
   }
   function drawMenu() {
     $('#msecs').innerHTML = MENU.map((c) => {
-      const plain = !c.items.some(own), k = esc(c.key);
-      return `<section class="msec" id="${k}" aria-labelledby="h-${k}"><h2 class="d" id="h-${k}">${esc(c[M.lang])} <small>${esc(M.count(c.items.length))}</small></h2><div class="dishes">${c.items.map((i) => dishRow(i, plain)).join('')}</div></section>`;
+      const k = esc(c.key), one = c.items.length === 1 && c.items[0], size = SIZE[c.key] || 'mid';
+      const list = c.items.filter(shot).concat(c.items.filter((i) => !shot(i))), kind = one ? 'solo' : c.items.some(shot) ? size : 'list';
+      const head = one ? `<h2 class="d" id="h-${k}">${title(one)}</h2>` : `<h2 class="d" id="h-${k}">${esc(c[M.lang])}</h2>`;
+      return `<section class="msec ${kind}" id="${k}" aria-labelledby="h-${k}">${head}<div class="dishes">${list.map((i) => dish(i, one ? 'big' : size, !!one)).join('')}</div></section>`;
     }).join('');
     const names = MENU.map((c) => `<a href="#${esc(c.key)}">${esc(c[M.lang])}</a>`);
     $('#tabs').innerHTML = names.join('');
-    const rl = $('#rail-list'); rl.innerHTML = `<li><a href="index.html">${esc(t('nav_home'))}</a></li>` + names.map((a) => `<li>${a}</li>`).join('');
-    $('#legend-ch').innerHTML = M.chilli({ spicy: true }) + ' ';
-    M.guard($('#msecs')); tabOn = null; filter();
+    const rl = $('#rail-list'); rl.innerHTML = `<li class="way-home"><a href="index.html">${esc(t('nav_home'))}</a></li>` + names.map((a) => `<li>${a}</li>`).join('');
+    $$('.lg-ch').forEach((x) => { x.innerHTML = M.chilli({ spicy: true }); });
+    tabOn = null; filter();
   }
+  // ---------- a dish's photo, large: every dish that has one, in the menu's order, swiped from one to the next like the photos on a phone ----------
+  let album = null, inAlbum = [];
+  const frame = (item) => `<div class="shot" role="group" aria-label="${esc(item[M.lang])}"><span class="ph">${photo(item, '(min-width: 700px) 760px, 88vw')}</span><h2 class="d">${title(item, true)}</h2>${inside(item) ? `<p>${esc(inside(item))}</p>` : ''}</div>`;
   function openDish(item) {
-    const box = $('#dish-ph');
-    box.innerHTML = M.media(item, '(min-width: 700px) 600px, 92vw', true); M.guard(box);
-    $('#dish-title').innerHTML = esc(item[M.lang]) + M.chilli(item); $('#dish-pr').innerHTML = price(item);
-    const lb = note(item), d = desc(item);
-    $('#dish-lb').textContent = lb; $('#dish-lb').hidden = !lb;
-    $('#dish-ds').textContent = d; $('#dish-ds').hidden = !d;
-    M.openSheet($('#dish-sheet'), '.sheet-x');
+    const sheet = $('#dish-sheet'), row = $('#album'), found = M.page === 'menu' && q ? new Set($$('.dish[data-id]').filter((d) => !d.hidden && !d.closest('[hidden]')).map((d) => d.dataset.id)) : null;
+    inAlbum = MENU.reduce((all, c) => all.concat(c.items.filter((i) => shot(i) && (!found || found.has(String(i.id))))), []);
+    const at = Math.max(0, inAlbum.indexOf(item));
+    row.innerHTML = inAlbum.map(frame).join('');
+    if (!album) {
+      album = swipe(row, { turn(i) {
+        Array.from(row.children).forEach((f, k) => { if (k === i) f.removeAttribute('aria-hidden'); else f.setAttribute('aria-hidden', 'true'); if (Math.abs(k - i) < 2) $('img', f).loading = 'eager'; });
+        if (inAlbum[i]) { sheet.setAttribute('aria-label', inAlbum[i][M.lang]); $('#album-sec').textContent = MENU.find((c) => c.items.includes(inAlbum[i]))[M.lang]; } $('.prev', sheet).disabled = i === 0; $('.next', sheet).disabled = i === inAlbum.length - 1;
+      } });
+      $('.prev', sheet).addEventListener('click', () => album.by(-1)); $('.next', sheet).addEventListener('click', () => album.by(1));
+      sheet.addEventListener('keydown', (e) => { if (e.target === row || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; e.preventDefault(); album.by((e.key === 'ArrowRight') === (html.dir !== 'rtl') ? 1 : -1); });
+    }
+    M.openSheet(sheet, '.sheet-x'); album.i = at; album.redraw();
   }
 
   // The search forgives how a word is written. Every dish is known by the words of its two names, its two descriptions, its portion note and its section. What is
@@ -321,7 +478,7 @@
     'kebab kabab kabob kebob kebap kabeb كباب', 'puri poori pouri bouri bori boori boury pury بوري', 'hummus humus hommos hommus houmous homos حمص',
     'mutabbal mutabal moutabal moutabbal mtabbal متبل', 'kibbeh kibbe kibe kebe kubba kubbe kubbeh kebbeh kebbe كبه', 'sambousek sambosa samosa sambusa sambousak sambosek sambusek سمبوسك سمبوسه',
     'fattoush fatoush fattouch fatouch فتوش', 'tabbouleh tabouleh taboule tabouli tabbouli tabule تبوله', 'biryani biriani briyani breyani برياني',
-    'yoghurt yogurt yogourt laban لبن', 'garlic toum toom thoum mtawmeh ثوم توم مثومه ثوميه', 'sumac sumak summac sumakye sumakiyeh سماق سماقيه',
+    'yoghurt yogurt yogourt laban لبن', 'garlic toum toom thoum thum thom toumeh mtawmeh ثوم توم مثومه ثوميه', 'sumac sumak summac sumakye sumakiyeh سماق سماقيه',
     'fries chips potato potatoes batata بطاطا بطاطس فرايز', 'chicken chiken dajaj djaj دجاج دجاجه جاج تشكن تشيكن', 'cola kola كولا',
     'sandwich sandwiches sandwish sandwitch ساندويش سندويش ساندويشات ساندويتش سندويتش', 'meal meals وجبه وجبات', 'salad salads salata سلطه سلطات',
     'sauce sauces dip dips صوص صوصات', 'spicy spice chili chilli حار حاره', 'water مياه ماء مي ميه', 'coleslaw colslaw slaw ملفوف كولسلو',
@@ -356,11 +513,11 @@
     return p1[m] <= max;
   }
   // typed: the word as the visitor wrote it (it may still be growing, so even one letter finds the words it begins). Another spelling of it that is
-  // shorter than three letters has to be the whole word, or it would find half the menu.
+  // shorter than three letters has to be the whole word, and one of three letters has to begin it, or "water" would find every creamy dish in Arabic.
   function meets(a, tok, typed) {
     if (tok === a) return true;
     if ((typed || a.length >= 3) && tok.indexOf(a) === 0) return true;
-    if (a.length >= 3 && tok.indexOf(a) > 0) return true;
+    if (a.length >= (typed ? 3 : 4) && tok.indexOf(a) > 0) return true;
     if (a.length < 5) return false;
     const max = a.length >= 8 ? 2 : 1;
     return near(a, tok, max) || (tok.length > a.length && (near(a, tok.slice(0, a.length), max) || near(a, tok.slice(0, a.length + 1), max)));
@@ -409,38 +566,38 @@
     bar.classList.toggle('tuck', on);
     const tabs = $('#tabs');
     // How far the bar steps up, and where a section stops under what is left of the bar.
-    if (tabs && tabs.offsetTop) { bar.style.setProperty('--sh', tabs.offsetTop + 'px'); $('#msecs').style.setProperty('--smt', (busy ? bar.offsetHeight + 4 : bar.offsetHeight - tabs.offsetTop + 2) + 'px'); }
+    if (tabs && tabs.offsetTop) { bar.style.setProperty('--sh', tabs.offsetTop + 'px'); $('#msecs').style.setProperty('--smt', (bar.offsetHeight - (busy ? 0 : tabs.offsetTop) - 2) + 'px'); }
   }
   const jump = () => { jumping = true; clearTimeout(jumpT); jumpT = setTimeout(() => { jumping = false; }, 1000); tuck(0); };
 
-  // ---------- the introduction's title: two lines, the word "coals" lit from below (each letter its own ember; the Arabic word stays one piece, because its
-  // letters join), sized so the longer line fills its column ----------
+  // ---------- the opening's title: one block of three lines of one width: "on the", the word "coals" as burning char, "since 1985". The word stays in the text (for reading,
+  // for search); its picture stands exactly on its letters, and assets/js/mankal.js brings the fire in it to life. ----------
   function litTitle() {
     const h = $('#h-cover'); if (!h) return;
-    const lines = t(h.dataset.lit).split('|'), word = M.lang === 'ar' ? 'الفحم' : 'coals';
-    h.innerHTML = lines.map((ln) => {
-      const i = ln.toLowerCase().indexOf(word);
-      if (i < 0) return `<span class="ln">${esc(ln)}</span>`;
-      const w = ln.slice(i, i + word.length);
-      const letters = M.lang === 'ar' ? `<i data-ch="${esc(w)}" style="--i:0">${esc(w)}</i>` : [...w].map((ch, k) => `<i data-ch="${esc(ch)}" style="--i:${k}">${esc(ch)}</i>`).join('');
-      return `<span class="ln">${esc(ln.slice(0, i))}<span class="lit">${letters}</span>${esc(ln.slice(i + word.length))}</span>`;
-    }).join(' ');
+    const ar = M.lang === 'ar', lines = t(h.dataset.lit).split('|'), word = ar ? 'الفحم' : 'coals';
+    const i = lines[0].toLowerCase().indexOf(word), w = lines[0].slice(i, i + word.length), dir = `${M.ROOT}assets/img/k/`;
+    const pic = `<picture><source media="(max-width: 699px)" srcset="${dir}sm-word-${M.lang}.webp"><img src="${dir}word-${M.lang}.webp" alt="" width="${ar ? 912 : 974}" height="498" decoding="async"></picture>`;
+    h.innerHTML = `<span class="ln l1">${esc(lines[0].slice(0, i).trim())}</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true">${pic}</i>${esc(w)}</span></span> <span class="ln l3">${esc(lines[1] || '')}</span>`;
     h.setAttribute('aria-label', lines.join(' '));
-    fitTitle();
+    // The letters under the picture step back once the picture is there.
+    const box = $('.char', h), im = $('img', box), there = () => { if (im.naturalWidth) box.classList.add('pic'); };
+    if (im.complete) there(); im.addEventListener('load', there);
+    fitTitle(); if (M.charWord) M.charWord();
   }
-  // The title's size is its column's width divided by --fit: the width of its longer line measured in ems. Measured again when the fonts arrive.
+  // Each line's size is the block's width divided by the line's own width in ems: measured here, and again when the fonts arrive.
   function fitTitle() {
     const h = $('#h-cover'); if (!h) return;
-    const fs = parseFloat(getComputedStyle(h).fontSize); let w = 0;
-    $$('.ln', h).forEach((l) => { w = Math.max(w, l.getBoundingClientRect().width); });
-    if (fs > 0 && w > 0) h.style.setProperty('--fit', (w / fs + .03).toFixed(3));
+    [['.l1', '--e1', M.lang === 'ar' ? .29 : .455], ['.l3', '--e3', 1]].forEach((x) => {
+      const l = $(x[0], h); if (!l) return; const r = document.createRange(); r.selectNodeContents(l);
+      const fs = parseFloat(getComputedStyle(l).fontSize), wide = r.getBoundingClientRect().width; if (fs > 0 && wide > 0) h.style.setProperty(x[1], (wide / fs / x[2]).toFixed(3));
+    });
   }
 
   // ---------- drawing, and drawing again when the language changes ----------
-  const settle = () => { fitTitle(); sigRoom(); fireMark(); if (M.page === 'menu') tuck(0); measure(); spy(); };
+  const settle = () => { fitTitle(); fireMark(); if (M.page === 'menu') tuck(0); measure(); spy(); };
   M.onLang(() => {
     if (M.page === 'home') {
-      litTitle(); drawPaper(); drawPlates(); drawSig(false); nameReels(); drawStory();
+      litTitle(); drawCard(); drawSigs(); nameReels(); drawStory();
       // Under a grill film's words: the way to that part of the menu, by the section's own name.
       $$('.film-go').forEach((a) => { const c = MENU.find((x) => x.key === a.dataset.sec); a.hidden = !c; if (c) a.textContent = t('film_on_menu', { s: c[M.lang] }); });
     }
@@ -462,14 +619,13 @@
   };
 
   if (M.page === 'home') {
-    // The opening's film plays, silent, while it is on screen; with Reduce Motion on it rests on its first picture. A phone gets the upright cut and its own first picture.
+    // The opening's film plays, silent, while it is on screen; with Reduce Motion on it rests on its first picture.
     const hero = $('.cover-film video');
-    if (hero && innerWidth < 700) hero.poster = hero.poster.replace('hero-wide.webp', 'hero-wide-sm.webp');
     M.stripUp($('#reviews'), 'says', 26); M.stripUp($('#reels'), 'films', 30);
     const watch = $('#watch'); if (watch) watch.hidden = false;   // with Reduce Motion on the reels are a plain row that is moved by hand
     const guests = $('#guests'); if (guests && $('#reviews .say')) guests.hidden = false;
     M.applyLang();
-    paperEvents(); sigEvents(); fireUp(); toursUp(); yearUp();
+    cardEvents(); sigEvents(); fireUp(); toursUp(); storyUp();
     if (hero) M.playSeen(hero, M.film(hero.dataset.film), .12);
   }
   if (M.page === 'menu') {
@@ -494,5 +650,5 @@
   settle();
   // The Call buttons ring when they come into view.
   M.ringCalls();
-  requestAnimationFrame(() => { body.classList.add('lit'); });
+  requestAnimationFrame(() => { body.classList.add('lit'); setTimeout(nod, 700); });
 })();

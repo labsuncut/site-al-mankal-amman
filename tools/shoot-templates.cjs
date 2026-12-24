@@ -6,16 +6,18 @@
 // Template 2 (the counter): the stage that holds one picture for the part being read, the menu eased into with its signature counter after its sections, the Instagram strip that moves by itself,
 // the two branches with Directions (each a row with its own tour film and its own smaller map, the two rows mirrored; template 2 on a laptop plays the tour on its stage),
 // the large picture a phone opens, the search, the call sheet, and the Franchising page (a call to action, four figures that count up, two graphs, three steps, the form on show).
-// Template 3 (the chapters; the one Al Mankal chose on 21 December 2026, as Basha Kishtaini's notes of 23 December 2026 left it): the introduction with the restaurant's film
-// across the whole screen and its two buttons (the menu, the branches), the mankal at its foot, the menu printed on one sheet with every dish, the signature dishes that
-// turn by themselves beside it (they stop under the mouse and with their button), the reviews that pass by, the four charcoal films in one scene (one at a time), the reels
-// from Instagram (one plays at a time), the two branches, the story (the year is never shown as another), franchising (four figures that count up, the line of years, the
-// three steps, the form), the panel down the side (one style, six names, Instagram alone), and that a press on a name lands on its chapter while nothing else moves the
-// page; and on the menu page every dish with its words in full, the dish sheet, the section names that lead to their section, the search (which forgives spelling), the
-// call sheet.
+// Template 3 (the chapters; the one Al Mankal chose on 21 December 2026, as the round of 24 December 2026 left it: DESIGN.md, section 19): flat grounds, the opening (the title of three
+// lines with its burning word, the film in its own colours, the two buttons), the mankal at its foot, the menu's card of four pages that are swiped (a tab, the arrow keys, a finger,
+// the mouse) with every dish and price of menu-data.js, a dish's photo large and the next one after it, the signature dishes that move on by themselves (they stop under the mouse and
+// with their button), the reviews that pass by, the four charcoal films in one scene (one at a time), the reels from Instagram (one plays at a time), the two branches on their slips,
+// the story (the year is never shown as another; one coal for every year, the fire that runs along them and follows the mouse), franchising (four figures that count up, the form),
+// the panel down the side (one style, six names, Instagram alone in its corner, the man in the logo who nods and dances), and that a press on a name lands on its chapter while
+// nothing else moves the page; and on the menu page every dish with its words and its photo in full, its photo large, the section names that lead to their section, the search (which
+// forgives spelling), the call sheet.
 // Both: the socials at the top (Instagram among them), the branded foot with the number, both branches each with a pin and Directions (no map in the foot), and on a phone
 // the introduction's buttons above the bottom bar (also on a short screen, 667 high). It writes full-page JPEGs.
-// PAGES=t3/index.html,t3/menu.html limits a run to those pages (for work in progress; a run for a pull request checks every page).
+// PAGES=t3/index.html,t3/menu.html limits a run to those pages and RUNS=en-phone,ar-laptop to those languages and sizes, so that parts can run side by side (for a pull request every
+// page is checked in all four; the last line says when a run was limited).
 // The enquiry form itself (mistakes, ticks, Send to Sent, a refusal, the WhatsApp route) has its own tool: tools/shoot-form.cjs.
 const { chromium } = require('playwright');
 const { createServer } = require('http');
@@ -33,6 +35,10 @@ const FEED_N = (readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/
 // The films of "See it before you taste it", counted from WATCH in content.js.
 const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/const WATCH = \[([^\]]*)\]/) || ['', ''])[1].match(/'[\w-]+'/g) || []).length;
 
+// The dishes that have a photo (DISH_PHOTOS) and the dated lines of the story (HISTORY), counted there too.
+const PHOTO_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/const DISH_PHOTOS = \{([\s\S]*?)\n\};/) || ['', ''])[1].match(/\b\d+: '/g) || []).length;
+const HISTORY_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match(/const HISTORY = \[([\s\S]*?)\];/) || ['', ''])[1].match(/\{ (?:y|guest):/g) || []).length;
+
 (async () => {
   const server = createServer((req, res) => {
     let file = join(root, decodeURIComponent(req.url.split('?')[0]));
@@ -46,10 +52,12 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
   const all = ['templates.html', 't2/index.html', 't2/menu.html', 't2/branches.html', 't2/franchise.html', 't3/index.html', 't3/menu.html'];
   const pages = process.env.PAGES ? all.filter((x) => process.env.PAGES.split(',').includes(x)) : all;
   const sizes = { phone: { width: 375, height: 740 }, laptop: { width: 1280, height: 800 } };
+  const runs = process.env.RUNS ? process.env.RUNS.split(',') : null;
   const problems = []; let shots = 0;
 
   for (const l of ['en', 'ar']) {
     for (const [sz, vp] of Object.entries(sizes)) {
+      if (runs && !runs.includes(`${l}-${sz}`)) continue;
       const phone = sz === 'phone';
       const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, locale: l === 'ar' ? 'ar-JO' : 'en-US', isMobile: phone, hasTouch: phone });
       await ctx.addInitScript((lang) => { try { localStorage.setItem('mankal-lang', lang); } catch (e) {} }, l);
@@ -103,6 +111,17 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
         if (facts.stored.length) bad(`stores ${facts.stored.join(', ')} on the device`);
         for (const u of facts.local) { const r = await page.request.get(u); if (!r.ok()) bad(`dead link ${u.replace(base, '')}`); }
 
+        // A finger on a phone, the mouse on a laptop: one page of a swiped row on (or back) in the direction the page is read.
+        const swipeRow = async (sel, back) => {
+          const b = await page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.max(120, Math.min(innerHeight - 160, r.top + r.height * .45)) }; }, sel), way = (l === 'ar' ? 1 : -1) * (back ? -1 : 1);
+          if (phone) {
+            const cdp = await ctx.newCDPSession(page), touch = (type, dx) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: b.x + dx, y: b.y }] });
+            await touch('touchStart', 0); for (let i = 1; i <= 8; i++) { await touch('touchMove', way * i * 16); await page.waitForTimeout(16); } await touch('touchEnd', 0); await cdp.detach();
+          } else {
+            await page.mouse.move(b.x, b.y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(b.x + way * i * 24, b.y); await page.waitForTimeout(14); } await page.mouse.up(); await page.mouse.move(2, 2);
+          }
+        };
+
         // ----- page by page -----
         const n = (sel) => page.locator(sel).count();
         const open = (id) => page.evaluate((i) => { const el = document.querySelector(i); return !!el && !el.hidden && el.classList.contains('open'); }, id);
@@ -146,8 +165,9 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
         }
         // What guests say: with reviews in REVIEWS (content.js) the part shows one slip for each, word for word with the guest's name and stars, nothing cut off; with
         // no reviews the part stays hidden. The slips pass by themselves. In template 3 (own: true) they pass slowly enough to read, in the reading font at 16px or more,
-        // with where the reviews come from under them and the two branches' ratings over them, and they stop under the mouse and with their button (Basha, 23 December 2026:
-        // "bring back the auto scroll ... same goes with reviews"; Prince Weezy, 22 December 2026: a review must be readable to its end).
+        // each with the listing it stands on and its branch, with the two branches' ratings beside the title, and they stop under the mouse and with their button (Basha, 23
+        // December 2026: "bring back the auto scroll ... same goes with reviews"; Prince Weezy, 22 December 2026: a review must be readable to its end). The sentence that
+        // explained the reviews is gone (Basha, 24 December 2026: "ofc itll be word for word"), so the listing on every slip is what says where they come from.
         const says = async (own) => {
           await page.mouse.move(2, 2);
           const sy = await page.evaluate(async () => {
@@ -165,8 +185,8 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           if (own && sy.want && !sy.hidden) {
             const x = () => page.evaluate(() => document.querySelector('#reviews .say:not([data-copy])').getBoundingClientRect().left);
             const lv = await page.evaluate(() => { const el = document.querySelector('#reviews'), q = el.querySelector('blockquote p'), cs = getComputedStyle(q), h = document.querySelector('.says .t'), hs = getComputedStyle(h);
-              return { size: parseFloat(cs.fontSize), caps: cs.textTransform, src: document.querySelector('.says-src').textContent.trim().length > 20, title: h.textContent.trim(), tall: parseFloat(hs.fontSize), rates: Array.from(document.querySelectorAll('.says-rate .rt-v')).filter((b) => /^[0-9٠-٩][.٫][0-9٠-٩]$/.test(b.textContent.trim())).length, stars: Math.round(el.querySelector('.say-stars svg').getBoundingClientRect().width) }; });
-            if (lv.size < 16 || lv.caps !== 'none' || !lv.src || !lv.title || lv.rates !== 2 || lv.stars < 18) bad(`the reviews are not plainly reviews, or not readable ${JSON.stringify(lv)}`);
+              return { size: parseFloat(cs.fontSize), caps: cs.textTransform, src: Array.from(el.querySelectorAll('.say:not([data-copy])')).filter((x, i) => { const r = REVIEWS.filter((y) => y && y.text && y.name)[i], w = Array.from(x.querySelectorAll('figcaption span i')).map((y) => y.textContent.trim()); return !r || !r.source || w[0] !== r.source || (!!r.branch && !w[1]); }).length, title: h.textContent.trim(), tall: parseFloat(hs.fontSize), rates: Array.from(document.querySelectorAll('.says-rate .rt-v')).filter((b) => /^[0-9٠-٩][.٫][0-9٠-٩]$/.test(b.textContent.trim())).length, stars: Math.round(el.querySelector('.say-stars svg').getBoundingClientRect().width) }; });
+            if (lv.size < 16 || lv.caps !== 'none' || lv.src || !lv.title || lv.rates !== 2 || lv.stars < 18) bad(`the reviews are not plainly reviews, or not readable ${JSON.stringify(lv)}`);
             const btn = '[data-strip="reviews"]';
             await press(btn); await page.waitForTimeout(900); const c1 = await x(); await page.waitForTimeout(600); const c2 = await x();
             if (Math.abs(c2 - c1) > 1.5 || (await page.getAttribute(btn, 'aria-pressed')) !== 'true') bad('the reviews do not stop with their button');
@@ -220,14 +240,16 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           rows.forEach((m, i) => {
             if (!/^https:\/\/www\.google\.com\/maps\?cid=\d+&output=embed$/.test(m.src) || !m.title || m.w < (phone ? 240 : 160) || m.h < 150 || !/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=[^&]+&query_place_id=[\w-]+$/.test(m.tap) || !m.named || m.layer !== phone || !m.wait || m.chip !== phone) bad(`the map of ${m.k} ${JSON.stringify(m)}`);
             if (m.film !== ['reel-8.mp4', 'reel-4.mp4'][i] || m.pick || m.on) bad(`the tour of ${m.k} ${JSON.stringify(m)}`);
-            if (stage ? m.fw !== 0 : (m.fw < 140 || m.fh < 250 || m.fh <= m.h)) bad(`the tour of ${m.k} is not the larger part ${JSON.stringify(m)}`);
+            if (stage ? m.fw !== 0 : (m.fw < 140 || m.fh < 250 || (t3 ? m.fh < m.h : m.fh <= m.h))) bad(`the tour of ${m.k} is not the larger part ${JSON.stringify(m)}`);
           });
           // one right, one left: the two rows mirror each other
           if (t2 && !stage && (!rows[0].side || rows[0].side === rows[1].side)) bad(`the two branches do not mirror each other ${JSON.stringify(rows.map((m) => m.side))}`);
-          // Template 3: two slips of one build, side by side on a laptop and level, under one another on a phone; the tour never lies on the map (its name and terms stay readable).
+          // Template 3: two slips of one build and one size, one under the other on every screen (Basha, 24 December 2026: "make them undereachother just like you did it on teh
+          // phone"). On a laptop the tour, the words and the map stand in one row on each, the two pictures level and equally tall; the tour never lies on the map (its name and
+          // terms stay readable) and nothing leaves its slip.
           if (t3) {
-            const two = await page.evaluate(() => { const b = (q) => Array.from(document.querySelectorAll(q)).map((x) => x.getBoundingClientRect()), p2 = b('.place'), m = b('.place-map'), t = b('.place-tour'); return { level: Math.round(Math.abs(p2[0].top - p2[1].top)), tall: Math.round(Math.abs(p2[0].height - p2[1].height)), beside: Math.min(p2[0].right, p2[1].right) <= Math.max(p2[0].left, p2[1].left), below: p2[1].top >= p2[0].bottom, on: m.filter((r, i) => t[i].left < r.right - 1 && t[i].right > r.left + 1 && t[i].top < r.bottom - 1 && t[i].bottom > r.top + 1).length }; });
-            if (two.on || (phone ? !two.below : two.level > 1 || two.tall > 1 || !two.beside)) bad(`the two slips ${JSON.stringify(two)}`);
+            const two = await page.evaluate(() => { const b = (q) => Array.from(document.querySelectorAll(q)).map((x) => x.getBoundingClientRect()), p2 = b('.place'), m = b('.place-map'), t = b('.place-tour'), w = b('.place-what'), hit = (r, q) => q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; return { below: p2[1].top >= p2[0].bottom, same: Math.round(Math.max(Math.abs(p2[0].left - p2[1].left), Math.abs(p2[0].width - p2[1].width), Math.abs(p2[0].height - p2[1].height))), on: m.filter((r, i) => hit(r, t[i]) || hit(r, w[i]) || hit(t[i], w[i])).length, out: [m, t, w].reduce((n, a) => n + a.filter((r, i) => r.left < p2[i].left - 1 || r.right > p2[i].right + 1 || r.top < p2[i].top - 1 || r.bottom > p2[i].bottom + 1).length, 0), row: m.filter((r, i) => Math.abs(r.top - t[i].top) <= 1 && Math.abs(r.height - t[i].height) <= 1 && w[i].top < r.bottom && w[i].bottom > r.top).length }; });
+            if (!two.below || two.same > 1 || two.on || two.out || (!phone && two.row !== 2)) bad(`the two slips ${JSON.stringify(two)}`);
           }
           if (stage) {
             for (const [i, f] of [[1, 'reel-4'], [0, 'reel-8']]) {
@@ -238,12 +260,17 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           }
         };
         // A phone's first screen: every button of the introduction sits fully above the bottom bar, at the tool's size and on a short phone (667 high). Template 3 has two
-        // (the menu, the branches), side by side.
+        // (the menu, the branches), side by side, and is measured on four more windows, as phones show them with the browser's own bars
+        // open (390 x 664, 360 x 640, 375 x 553, 320 x 568): its whole logo is to be seen there too, and nothing reaches past the window's sides.
         if (phone && (p === 't2/index.html' || p === 't3/index.html')) {
-          for (const hh of [vp.height, 667]) {
-            await page.setViewportSize({ width: vp.width, height: hh }); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(350);
+          for (const [ww, hh] of [[vp.width, vp.height], [vp.width, 667]].concat(t3 ? [[390, 664], [360, 640], [375, 553], [320, 568]] : [])) {
+            await page.setViewportSize({ width: ww, height: hh }); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(350);
             const fs = await page.evaluate(() => { const as = Array.from(document.querySelectorAll('.intro a.btn, .cover a.btn')).map((a) => a.getBoundingClientRect()); const bar = document.querySelector('nav.bar'); return as.length && bar ? { n: as.length, end: Math.round(Math.max.apply(null, as.map((r) => r.bottom))), rows: new Set(as.map((r) => Math.round(r.top))).size, small: Math.round(Math.min.apply(null, as.map((r) => r.height))), bar: Math.round(bar.getBoundingClientRect().top) } : null; });
-            if (!fs || fs.end > fs.bar || fs.n !== (p === 't3/index.html' ? 2 : 1) || fs.rows !== 1 || fs.small < 48) bad(`first screen at ${hh} high: the introduction's buttons are under the bottom bar, or not side by side ${JSON.stringify(fs)}`);
+            if (!fs || fs.end > fs.bar || fs.n !== (p === 't3/index.html' ? 2 : 1) || fs.rows !== 1 || fs.small < 48) bad(`first screen at ${ww} x ${hh}: the introduction's buttons are under the bottom bar, or not side by side ${JSON.stringify(fs)}`);
+            if (p === 't3/index.html') {
+              const lg = await page.evaluate(() => { const m = document.querySelector('.cover-top .man'), i = m && Array.from(m.querySelectorAll('img')); if (!m) return null; const r = m.getBoundingClientRect(), s = getComputedStyle(m); return { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), pics: i.length && i.every((x) => x.complete && x.naturalWidth > 0 && x.getBoundingClientRect().width > 40), shown: s.visibility === 'visible' && +s.opacity === 1 && (s.clipPath === 'none' || !s.clipPath), hit: m.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)), wide: document.documentElement.scrollWidth - innerWidth }; });
+              if (!lg || lg.w < 60 || lg.h < 60 || lg.top < 0 || lg.left < 0 || lg.right > ww || !lg.pics || !lg.shown || !lg.hit || lg.wide > 0) bad(`first screen at ${ww} x ${hh}: the logo is not all there, or the page is wider than the window ${JSON.stringify(lg)}`);
+            }
           }
           await page.setViewportSize(vp); await page.waitForTimeout(250);
         }
@@ -318,19 +345,19 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           if (fl.over > 0 || fl.lines.length !== 2 || fl.lines.some((x) => !x.lit || !x.full || x.off > 2 || x.h < 4 || x.h > 8 || !x.tip)) bad(`the fire lines ${JSON.stringify(fl)}`);
         }
         if (p === 't2/franchise.html' || p === 't3/index.html') {
-          // Franchising, on both pages: four figures that count up to the facts once they are on screen, the line of years from 1985, each branch's Google rating as five
-          // stars, lit as far as the rating in content.js (template 3 shows the ratings over the reviews), three steps, the form on show (a yellow panel in template 2, paper on
-          // template 3's yellow chapter), and a call to action that leads to it. (Template 3: "intergrate what we did from the first template" and "make numebrs appear", Basha
-          // Kishtaini, 23 December 2026.)
+          // Franchising, on both pages: four figures that count up to the facts once they are on screen, each branch's Google rating as five stars, lit as far as the rating in
+          // content.js (template 3 shows the ratings beside the title of the reviews), the form on show (a yellow panel in template 2, paper on template 3's yellow chapter), and a
+          // call to action that leads to it (not drawn where the form itself stands beside the title: template 3 on a laptop). Template 2 also draws the line of years from 1985 and three steps; in template 3 the years are the coals of the story, and the steps
+          // and the sentences under the figures are gone (Basha Kishtaini, 24 December 2026: "remove any unnessary sentences").
           const three = p === 't3/index.html';
           await page.evaluate(() => document.querySelector('.facts').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2300);
-          await page.evaluate(() => document.querySelector('[data-since]').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(1700);
+          if (!three) { await page.evaluate(() => document.querySelector('[data-since]').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(1700); }
           await page.evaluate(() => document.querySelector('[data-rated]').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2300);
           const fr = await page.evaluate((three) => { const box = three ? document.querySelector('#franchise') : document.querySelector('main'); const cta = Array.from(box.querySelectorAll('a.btn[href="#enquire"]')); const f = document.querySelector('#enq'), lat = (x) => +String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
-            return { cta: cta.length, shown: cta.filter((a) => a.getClientRects().length > 0).length, figs: Array.from(box.querySelectorAll('.facts .fact-n')).map((x) => [lat((x.querySelector('.fig-v') || x).textContent), lat((x.querySelector('.fig-sr') || x).textContent)]), menu: [MENU.reduce((n, c) => n + c.items.length, 0), MENU.length], rated: Array.from(document.querySelectorAll('main [data-rated] .rt')).map((b, i) => ({ k: b.querySelector('.rt-k').textContent.trim().length > 1, v: +b.querySelector('.rt-v').textContent.replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x0660).replace('٫', '.'), want: RATED.branches[i].stars, lit: +Array.from(b.querySelectorAll('.st-on')).reduce((n, s) => n + s.getBoundingClientRect().width / s.parentNode.getBoundingClientRect().width, 0).toFixed(2), seen: Array.from(b.querySelectorAll('.st-on')).every((s) => getComputedStyle(s).opacity === '1'), say: (b.querySelector('.rt-stars').getAttribute('aria-label') || '').length > 3, n: b.querySelector('.rt-n').textContent.trim().length > 3 })), drawn: !!document.querySelector('main [data-rated].drawn'), counting: box.querySelectorAll('[data-fig], .fig-v').length, since: box.querySelectorAll('[data-since]').length, years: Array.from(box.querySelectorAll('[data-since] .since-ticks li')).map((x) => lat(x.textContent)), ran: !!box.querySelector('[data-since].drawn'), hidden: box.querySelectorAll('.graph[hidden]').length, panel: getComputedStyle(document.querySelector('#enquire')).backgroundColor, steps: box.querySelectorAll('.steps li').length, form: !!f && !f.hidden && box.contains(f) && f.getBoundingClientRect().height > 300, tel: Array.from(box.querySelectorAll('.enq-box a[href^="tel:"]')).length }; }, p === 't3/index.html');
+            return { cta: cta.length, shown: cta.filter((a) => a.getClientRects().length > 0).length, beside: (() => { const h = document.querySelector('#h-fr'), e = document.querySelector('.enq-box'); if (!h || !e) return false; const a = h.getBoundingClientRect(), b = e.getBoundingClientRect(); return b.top < a.bottom && b.bottom > a.top && (b.left >= a.right || b.right <= a.left); })(), figs: Array.from(box.querySelectorAll('.facts .fact-n')).map((x) => [lat((x.querySelector('.fig-v') || x).textContent), lat((x.querySelector('.fig-sr') || x).textContent)]), menu: [MENU.reduce((n, c) => n + c.items.length, 0), MENU.length], rated: Array.from(document.querySelectorAll('main [data-rated] .rt')).map((b, i) => ({ k: b.querySelector('.rt-k').textContent.trim().length > 1, v: +b.querySelector('.rt-v').textContent.replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x0660).replace('٫', '.'), want: RATED.branches[i].stars, lit: +Array.from(b.querySelectorAll('.st-on')).reduce((n, s) => n + s.getBoundingClientRect().width / s.parentNode.getBoundingClientRect().width, 0).toFixed(2), seen: Array.from(b.querySelectorAll('.st-on')).every((s) => getComputedStyle(s).opacity === '1'), say: (b.querySelector('.rt-stars').getAttribute('aria-label') || '').length > 3, n: b.querySelector('.rt-n').textContent.trim().length > 3 })), drawn: !!document.querySelector('main [data-rated].drawn'), counting: box.querySelectorAll('[data-fig], .fig-v').length, since: box.querySelectorAll('[data-since]').length, years: Array.from(box.querySelectorAll('[data-since] .since-ticks li')).map((x) => lat(x.textContent)), ran: !!box.querySelector('[data-since].drawn'), hidden: box.querySelectorAll('.graph[hidden]').length, panel: getComputedStyle(document.querySelector('#enquire')).backgroundColor, steps: box.querySelectorAll('.steps li').length, form: !!f && !f.hidden && box.contains(f) && f.getBoundingClientRect().height > 300, tel: Array.from(box.querySelectorAll('.enq-box a[href^="tel:"]')).length }; }, p === 't3/index.html');
             const yrs = new Date().getFullYear() - 1985, sum = fr.menu[0];
-          const figsOk = fr.figs.length === 4 && !fr.figs.some((x) => !(x[0] > 0) || x[0] !== x[1]) && fr.figs[0][0] === yrs && fr.figs[1][0] === 2 && fr.figs[2][0] === sum && fr.figs[3][0] === fr.menu[1] && fr.menu[1] === 9 && fr.years[0] === 1985 && fr.years[fr.years.length - 1] === 1985 + yrs && fr.ran;
-          if (fr.cta !== 1 || fr.shown !== 1 || !figsOk || fr.rated.length !== 2 || fr.rated.some((b) => !b.k || b.v !== b.want || Math.abs(b.lit - b.want) > .06 || !b.seen || !b.say || !b.n) || !fr.drawn || fr.hidden || fr.panel !== (three ? 'rgb(255, 252, 244)' : 'rgb(245, 197, 24)') || fr.steps !== 3 || !fr.form || !fr.tel) bad(`franchising ${JSON.stringify(fr)}`);
+          const figsOk = fr.figs.length === 4 && !fr.figs.some((x) => !(x[0] > 0) || x[0] !== x[1]) && fr.figs[0][0] === yrs && fr.figs[1][0] === 2 && fr.figs[2][0] === sum && fr.figs[3][0] === fr.menu[1] && fr.menu[1] === 9 && (three ? !fr.since : fr.years[0] === 1985 && fr.years[fr.years.length - 1] === 1985 + yrs && fr.ran);
+          if (fr.cta !== 1 || (fr.shown !== 1 && !(three && fr.beside)) || !figsOk || fr.rated.length !== 2 || fr.rated.some((b) => !b.k || b.v !== b.want || Math.abs(b.lit - b.want) > .06 || !b.seen || !b.say || !b.n) || !fr.drawn || fr.hidden || fr.panel !== (three ? 'rgb(255, 247, 223)' : 'rgb(245, 197, 24)') || fr.steps !== (three ? 0 : 3) || !fr.form || !fr.tel) bad(`franchising ${JSON.stringify(fr)}`);
           // Back to the top, where the page stood before this walk (films that are off screen rest, and the checks below look at the first screen).
           await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
         }
@@ -340,85 +367,119 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           if (await n('#chips .chip') !== 9) bad('not 9 section names');
         }
 
-        // ----- template 3, the chapters -----
+        // ----- template 3, the chapters (the round of 24 December 2026: DESIGN.md, section 19) -----
         if (p === 't3/index.html') {
-          // The order: the introduction, the menu with the signature dishes and the reviews, charcoal with the reels, the branches, the story, franchising.
+          // The order: the opening, the menu with the signature dishes and the reviews, charcoal with the reels, the branches, the story, franchising.
           const order = await page.evaluate(() => Array.from(document.querySelectorAll('main > section')).map((x) => x.id).join());
           if (order !== 'cover,menu,charcoal,branches,story,franchise') bad(`order is ${order}`);
           if (await n('#fire-film video') !== 4 || await n('#beats .word') !== 4) bad('not 4 charcoal films');
           if (await n('#plates .plate') !== 6) bad('signature is not 6 plates');
-          // The introduction: the title on two lines with one lit word, sized so its longer line fills its column (unless it has reached its largest size). Two ways on: the
-          // menu on a red button, the branches on a lined one, never the same button twice.
-          const ttl = await page.evaluate(() => { const h = document.querySelector('#h-cover'), col = h.parentElement.getBoundingClientRect().width, ws = Array.from(h.querySelectorAll('.ln')).map((x) => x.getBoundingClientRect().width), as = Array.from(document.querySelectorAll('.cover a.btn'));
-            return { lines: ws.length, lit: h.querySelectorAll('.lit').length, fill: +(Math.max.apply(null, ws.concat([0])) / col).toFixed(3), size: Math.round(parseFloat(getComputedStyle(h).fontSize)), label: h.getAttribute('aria-label'), go: as.map((a) => a.getAttribute('href')).join(), kinds: as.map((a) => a.className.replace(/^btn\s+/, '')).join(), words: as.every((a) => a.querySelector('span').textContent.trim().length > 3) }; });
-          if (ttl.lines !== 2 || ttl.lit !== 1 || !ttl.label || ttl.go !== '#menu,#branches' || ttl.kinds !== 'btn-red,btn-line' || !ttl.words || ttl.fill > 1.005 || (phone && ttl.fill < .9) || ttl.size < (phone ? 40 : 60)) bad(`introduction title ${JSON.stringify(ttl)}`);
-          // Its film ("more prominent"): Al Mankal's own film across the whole screen (on a laptop up to the side panel), forward, without sound, turning over by itself, with its
-          // first picture in place before it plays; it starts again after a stop.
-          const film = await page.evaluate(async () => { const v = document.querySelector('.cover-film video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); const f = v.getBoundingClientRect(), c = document.querySelector('#cover').getBoundingClientRect(), d = v.currentTime - a; return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, loop: v.loop, moved: d > 0 || v.currentTime < a, paused: v.paused, poster: (v.getAttribute('poster') || '').split('/').pop(), wide: +(f.width / c.width).toFixed(2), tall: +(f.height / innerHeight).toFixed(2) }; });
-          if (!film || !/^hero-wide/.test(film.src) || !film.muted || !film.loop || film.paused || !film.moved || !/^hero-wide(-sm)?\.webp$/.test(film.poster) || film.wide < (phone ? .98 : .7) || film.tall < (phone ? .45 : .75)) bad(`introduction film ${JSON.stringify(film)}`);
+          // The grounds are flat (Basha Kishtaini, 24 December 2026: the sunset gradients take "away from teh clean look", and white is the answer to them): no chapter, no
+          // stand and no foot has a gradient for its ground, and the menu, Instagram and the story stand on white.
+          const flat = await page.evaluate(() => Array.from(document.querySelectorAll('.stand, .ch, .says, .insta, footer.ft, #rail')).map((e) => { const c = getComputedStyle(e); return { k: e.id || e.className, g: c.backgroundImage, c: c.backgroundColor }; }));
+          if (flat.some((x) => x.g !== 'none') || ['menu', 'watch', 'story'].some((k) => (flat.find((x) => x.k === k) || {}).c !== 'rgb(255, 255, 255)')) bad(`a ground is not flat, or not white ${JSON.stringify(flat)}`);
+          // The opening's title is one block of three lines: "on the", the word "coals" and "since 1985", the second and the third as wide as the block. The word is a picture of
+          // burning char that stands exactly on its own letters; the letters stay in the text. Two ways on: the menu on a red button, the branches on a lined one.
+          const ttl = await page.evaluate(() => { const h = document.querySelector('#h-cover'), W = h.getBoundingClientRect(), ink = (l) => { const r = document.createRange(); r.selectNodeContents(l); return r.getBoundingClientRect(); }, ls = Array.from(h.querySelectorAll('.ln')), ch = h.querySelector('.char'), im = ch && ch.querySelector('img'), pic = im ? im.getBoundingClientRect() : { left: 0, right: 0 }, w2 = ch.getBoundingClientRect(), as = Array.from(document.querySelectorAll('.cover a.btn'));
+            return { lines: ls.length, wide: ls.map((l) => +(ink(l).width / W.width).toFixed(3)), size: Math.round(parseFloat(getComputedStyle(ls[1]).fontSize)), word: ch.textContent.trim(), burns: !!im && im.naturalWidth >= 600 && ch.classList.contains('pic') && pic.left <= w2.left + 2 && pic.right >= w2.right - 2, label: h.getAttribute('aria-label'), go: as.map((a) => a.getAttribute('href')).join(), kinds: as.map((a) => a.className.replace(/^btn\s+/, '')).join(), words: as.every((a) => a.querySelector('span').textContent.trim().length > 3) }; });
+          if (ttl.lines !== 3 || ttl.wide.some((x) => x > 1.02) || ttl.wide[1] < .94 || ttl.wide[2] < .98 || ttl.wide[0] > .55 || !ttl.word || !ttl.burns || !ttl.label || ttl.label.indexOf(ttl.word) < 0 || ttl.go !== '#menu,#branches' || ttl.kinds !== 'btn-red,btn-line' || !ttl.words || ttl.size < (phone ? 90 : 130)) bad(`the opening's title ${JSON.stringify(ttl)}`);
+          // Its film: Al Mankal's own film beside the words (a phone: over them), in its own colours, forward, without sound, turning over by itself, with its first picture in
+          // place before it plays; it starts again after a stop.
+          const film = await page.evaluate(async () => { const v = document.querySelector('.cover-film video'); if (!v) return null; const a = v.currentTime; await new Promise((r) => setTimeout(r, 900)); const f = v.getBoundingClientRect(), c = document.querySelector('#cover').getBoundingClientRect(), d = v.currentTime - a, s = getComputedStyle(v); return { src: (v.currentSrc || '').split('/').pop(), muted: v.muted, loop: v.loop, moved: d > 0 || v.currentTime < a, paused: v.paused, poster: (v.getAttribute('poster') || '').split('/').pop(), wide: +(f.width / c.width).toFixed(2), tall: +(f.height / innerHeight).toFixed(2), clear: s.filter === 'none' && s.opacity === '1' && s.mixBlendMode === 'normal' }; });
+          if (!film || !/^hero-tall/.test(film.src) || !film.muted || !film.loop || film.paused || !film.moved || film.poster !== 'hero-tall.webp' || film.wide < (phone ? .98 : .55) || film.tall < (phone ? .3 : .75) || !film.clear) bad(`the opening's film ${JSON.stringify(film)}`);
           await filmBack('.cover-film video');
-          // The mankal at the introduction's foot: between the introduction and the menu, its picture loaded, as wide as the page beside the panel, and the first screen reaches it.
+          // The mankal stands at the opening's foot, between the opening and the menu, its picture loaded; a laptop's first screen reaches it, a phone's nearly does.
           // (A browser with no graphics card, like this one, keeps the still picture; the living one is looked at by hand.)
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(250);
-          const mk = await page.evaluate(() => { const e = document.querySelector('#mankal'), i = e && e.querySelector('img'); if (!i) return null; const r = e.getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect(), bar = document.querySelector('nav.bar'), foot = getComputedStyle(bar).display === 'none' ? innerHeight : bar.getBoundingClientRect().top; return { pic: i.naturalWidth, wide: Math.round(m.width - r.width), peek: Math.round(foot - r.top), prev: e.previousElementSibling.id, next: e.nextElementSibling.id }; });
-          if (!mk || mk.pic < 900 || Math.abs(mk.wide) > 1 || mk.peek < (phone ? 20 : 60) || mk.prev !== 'cover' || mk.next !== 'menu') bad(`the mankal ${JSON.stringify(mk)}`);
-          // The order of sizes: the introduction's title is the largest words, every chapter's title is one size, and the names inside a chapter are smaller than it.
-          const fsz = await page.evaluate(() => { const f = (q) => Math.round(parseFloat(getComputedStyle(document.querySelector(q)).fontSize) * 10) / 10; return { h1: f('#h-cover'), menu: f('#h-menu'), fire: f('#h-fire'), feed: f('#h-feed'), says: f('.says .t'), br: f('#h-br'), st: f('#h-st'), fr: f('#h-fr'), sec: f('.psec h3'), place: f('.place h3'), sig: f('#h-sig'), dish: f('.pl .ln') }; });
-          if (!(fsz.h1 > fsz.menu && [fsz.fire, fsz.feed, fsz.says, fsz.br, fsz.st, fsz.fr].every((x) => x === fsz.menu) && fsz.menu > fsz.sec * 1.25 && fsz.menu > fsz.place * 1.1 && fsz.menu > fsz.sig && fsz.sec > fsz.dish && fsz.dish >= 16)) bad(`order of sizes ${JSON.stringify(fsz)}`);
-          // The menu, printed on one sheet: nine sections, every dish of menu-data.js with its price, no name cut off; a dish with its own photo opens it. A laptop shows all
-          // nine open; a phone opens a section at a tap (the first stands open), and every section's name is a thumb tall.
-          const sheet = await page.evaluate(() => { const lat = (x) => String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫', '.'), ls = Array.from(document.querySelectorAll('#wall .pl li')), all = MENU.reduce((a, c) => a.concat(c.items), []);
-            return { secs: document.querySelectorAll('#wall .psec').length, dishes: ls.length, right: ls.filter((x, i) => +lat(x.querySelector('.price').textContent.trim()) === +all[i].price && x.textContent.indexOf(all[i][document.documentElement.lang].split(' ')[0]) >= 0).length, open: Array.from(document.querySelectorAll('#wall .pl')).filter((x) => !x.hidden).length, wide: Array.from(document.querySelectorAll('#wall .ln')).filter((x) => x.scrollWidth > x.clientWidth + 1).length, small: Math.round(Math.min.apply(null, Array.from(document.querySelectorAll('#wall h3 button')).map((x) => x.getBoundingClientRect().height).concat([99]))), whole: document.querySelector('.paper-foot a.btn').getAttribute('href') }; });
-          if (sheet.secs !== 9 || sheet.dishes !== DISHES || sheet.right !== DISHES || sheet.open !== (phone ? 1 : 9) || sheet.wide || sheet.small < 44 || sheet.whole !== 'menu.html') bad(`the printed menu ${JSON.stringify(sheet)}`);
-          if (phone) { await press('#wall .psec:nth-child(2) h3 button'); await page.waitForTimeout(250); const o = await page.evaluate(() => Array.from(document.querySelectorAll('#wall .pl')).map((x) => !x.hidden).join()); if (!/^true,true,false/.test(o)) bad(`a section of the printed menu does not open at a tap (${o})`); }
-          await press('#wall button.ln'); await page.waitForTimeout(600);
-          const dish = await page.evaluate(() => ({ name: document.querySelector('#dish-title').textContent.trim(), price: document.querySelector('#dish-pr').textContent.trim(), pic: !!document.querySelector('#dish-ph img'), buttons: document.querySelectorAll('#dish-sheet button').length }));
-          if (!(await open('#dish-sheet')) || !dish.name || !/[\d٠-٩]/.test(dish.price) || !dish.pic || dish.buttons !== 1) bad(`a dish of the printed menu ${JSON.stringify(dish)}`);
+          const mk = await page.evaluate(() => { const st = document.querySelector('.stand'), e = document.querySelector('#mankal'), i = e && e.querySelector('img'); if (!i || !st) return null; const r = e.getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect(); return { pic: i.naturalWidth, off: Math.round(Math.max(0, m.left - r.left, r.right - m.right)), top: +(r.top / innerHeight).toFixed(2), prev: st.previousElementSibling.id, next: st.nextElementSibling.id }; });
+          if (!mk || mk.pic < (phone ? 700 : 1000) || mk.off || mk.top > (phone ? 1 : .9) || mk.prev !== 'cover' || mk.next !== 'menu') bad(`the mankal ${JSON.stringify(mk)}`);
+          // The order of sizes: the opening's word is the largest, the chapters' titles are one size (two stand near it: the charcoal one in its narrow column, the story's beside
+          // its year), and inside a chapter the page, the column and the dish follow, each smaller than the last.
+          const fsz = await page.evaluate(() => { const f = (q) => Math.round(parseFloat(getComputedStyle(document.querySelector(q)).fontSize) * 10) / 10; return { h1: f('#h-cover .l2'), menu: f('#h-menu'), fire: f('#h-fire'), feed: f('#h-feed'), says: f('.says .t'), br: f('#h-br'), st: f('#h-st'), fr: f('#h-fr'), page: f('.mpage h3'), col: f('.mcol h4'), sig: f('#h-sig'), place: f('.place h3'), dish: f('.mcol .ln') }; });
+          if (!(fsz.h1 > fsz.menu * 1.5 && [fsz.feed, fsz.says, fsz.br, fsz.fr].every((x) => x === fsz.menu) && [fsz.fire, fsz.st].every((x) => x > fsz.menu * .75 && x < fsz.menu * 1.15) && fsz.menu > fsz.page * 1.25 && fsz.menu > fsz.place * 1.25 && fsz.menu > fsz.sig * 1.25 && fsz.page > fsz.col && fsz.col > fsz.dish && fsz.dish >= 16)) bad(`order of sizes ${JSON.stringify(fsz)}`);
+          // The menu, printed on one card of four pages: every dish of menu-data.js by its full name and its price, in the restaurant's own order, no name cut off and no price on
+          // a line of its own; four tabs, each a thumb tall; a page's own plate loaded; the way to the whole menu under it.
+          await page.evaluate(() => document.querySelector('#mcard').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(700);
+          const sheet = await page.evaluate(() => { const L = document.documentElement.lang, by = (k) => MENU.find((c) => c.key === k).items, want = ['meals', 'diet-meal', 'jm3at-offer', 'chicken', 'sandwiches', 'cold-appetizers', 'hot-appetizers', 'drinks', 'sauces'].reduce((a, k) => a.concat(by(k)), []), ls = Array.from(document.querySelectorAll('#mpages .mcol li')), box = document.querySelector('#mpages').getBoundingClientRect(), pg = document.querySelector('#mpages .mpage').getBoundingClientRect();
+            return { pages: document.querySelectorAll('#mpages .mpage').length, fits: Math.abs(pg.width - box.width) <= 1, dishes: ls.length, all: want.length, right: ls.filter((x, i) => want[i] && x.querySelector('.nm').textContent.trim() === want[i][L] && +x.querySelector('.price').textContent.trim() === +want[i].price).length, wide: ls.filter((x) => { const l = x.firstElementChild, nb = l.querySelector('.nm').getClientRects(), pr = l.querySelector('.price').getBoundingClientRect(), last = nb[nb.length - 1]; return l.scrollWidth > l.clientWidth + 1 || Math.abs((pr.top + pr.height / 2) - (last.top + last.height / 2)) > last.height * .75; }).map((x) => x.textContent.trim()), tabs: Array.from(document.querySelectorAll('#mtabs button')).filter((x) => x.textContent.trim().length > 2).length, small: Math.round(Math.min.apply(null, Array.from(document.querySelectorAll('#mtabs button, #mpages button.ln')).map((x) => x.getBoundingClientRect().height).concat([99]))), whole: document.querySelector('.mfoot a.btn').getAttribute('href') }; });
+          if (sheet.pages !== 4 || !sheet.fits || sheet.dishes !== DISHES || sheet.all !== DISHES || sheet.right !== DISHES || sheet.wide.length || sheet.tabs !== 4 || sheet.small < (phone ? 44 : 40) || sheet.whole !== 'menu.html') bad(`the menu's card ${JSON.stringify(sheet)}`);
+          // Its pages are swiped like photos on a phone: one page shows at a time and rests exactly in the card, its tab is the marked one, and it is reached with a tab, with the
+          // arrow keys, with a finger and with the mouse; a throw of the mouse is not a press on the dish under it.
+          const onPage = () => page.evaluate(() => { const b = document.querySelector('#mpages'), r = b.getBoundingClientRect(), ps = Array.from(b.children).map((x) => x.getBoundingClientRect()), i = ps.findIndex((x) => Math.abs(x.left - r.left) < 1.5), tabs = Array.from(document.querySelectorAll('#mtabs button')), red = document.querySelector('#mtabs .mtab-on').getBoundingClientRect(), t = tabs.findIndex((x) => x.hasAttribute('aria-current')); return { i, t, marks: tabs.filter((x) => x.hasAttribute('aria-current')).length, red: t < 0 ? 99 : Math.round(Math.abs((red.left + red.width / 2) - (tabs[t].getBoundingClientRect().left + tabs[t].getBoundingClientRect().width / 2))) }; });
+          const atPage = async (how, i) => { await page.waitForTimeout(1000); const g = await onPage(); if (g.i !== i || g.t !== i || g.marks !== 1 || g.red > 3) bad(`the menu's card, ${how}: page ${i + 1} does not rest in it ${JSON.stringify(g)}`); };
+          await atPage('at rest', 0);
+          await press('#mtabs button:nth-of-type(3)'); await atPage('a press on the third tab', 2);
+          await page.focus('#mpages'); await page.keyboard.press(l === 'ar' ? 'ArrowRight' : 'ArrowLeft'); await atPage('an arrow key back', 1);
+          await swipeRow('#mpages'); await atPage(phone ? 'a finger' : 'the mouse', 2);
+          if (await page.evaluate(() => !document.querySelector('#dish-sheet').hidden)) bad('a swipe of the menu\'s page opened a dish');
+          await press('#mtabs button:nth-of-type(1)'); await atPage('a press on the first tab', 0);
+          // A dish of the card that has a photo opens it large; from there every photo of the menu is one swipe, one press or one arrow key away.
+          const large = () => page.evaluate(() => { const s = document.querySelector('#dish-sheet'), f = s.querySelector('.shot:not([aria-hidden])'), im = f && f.querySelector('img'), r = f ? f.getBoundingClientRect() : { left: 0, right: 0 }, row = document.querySelector('#album'), b = row.getBoundingClientRect(), side = parseFloat(getComputedStyle(row).paddingInlineStart), in_ = document.documentElement.dir === 'rtl' ? b.right - r.right : r.left - b.left; return { open: !s.hidden && s.classList.contains('open'), one: s.querySelectorAll('.shot:not([aria-hidden])').length, all: s.querySelectorAll('.shot').length, name: f ? f.querySelector('.nm').textContent.trim() : '', price: f ? f.querySelector('.price').textContent.trim() : '', sec: document.querySelector('#album-sec').textContent.trim(), pic: !!im && im.complete && im.naturalWidth > 100 && /\/assets\/img\/m\//.test(im.currentSrc), rests: !!f && Math.abs(in_ - side) < 2, buttons: s.querySelectorAll('button').length }; });
+          const first = await page.evaluate(() => document.querySelector('#mpages button.ln .nm').textContent.trim());
+          await press('#mpages button.ln'); await page.waitForTimeout(900); const g0 = await large();
+          if (!g0.open || g0.one !== 1 || g0.all !== PHOTO_N || g0.name !== first || !/\d/.test(g0.price) || !g0.sec || !g0.pic || !g0.rests || g0.buttons !== 3) bad(`a dish of the card, large ${JSON.stringify({ first, g0 })}`);
+          if (phone) await swipeRow('#album'); else await press('#dish-sheet .next'); await page.waitForTimeout(1000); const g1 = await large();
+          if (phone) await swipeRow('#album', true); else await page.keyboard.press(l === 'ar' ? 'ArrowRight' : 'ArrowLeft'); await page.waitForTimeout(1000); const g2 = await large();
+          if (g1.one !== 1 || g1.name === g0.name || !g1.pic || !g1.rests || g2.name !== g0.name) bad(`the large photos do not follow one another ${JSON.stringify({ g0: g0.name, g1, g2: g2.name })}`);
           await page.keyboard.press('Escape'); await page.waitForTimeout(450);
           if (!(await shut('#dish-sheet'))) bad('the dish did not close');
-          // The signature dishes: a press on a plate shows it; left alone they turn by themselves, one after the other; the mouse over them and their button both hold them.
-          await page.mouse.move(2, 2); await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); document.querySelector('#sig-ph').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await page.waitForTimeout(400);
-          const plate = () => page.evaluate(() => ({ i: Array.from(document.querySelectorAll('#plates .plate')).findIndex((b) => b.getAttribute('aria-pressed') === 'true'), name: document.querySelector('#sig-now h3').textContent.trim(), price: document.querySelector('#sig-now .sig-p').textContent.trim(), pics: document.querySelectorAll('#sig-ph img:not(.out)').length }));
-          const p0 = await plate(); await page.waitForTimeout(5600); const p1 = await plate();
-          if (p0.i === p1.i || p0.name === p1.name || !/[\d٠-٩]/.test(p1.price) || p1.pics !== 1) bad(`the signature dishes do not turn by themselves ${JSON.stringify({ p0, p1 })}`);
-          await press('#plates .plate:nth-child(5)'); await page.waitForTimeout(500); const p2 = await plate();
-          if (p2.i !== 4) bad(`a press on a signature plate shows another ${JSON.stringify(p2)}`);
+          // The signature dishes: a press on a plate shows it; left alone they move on by themselves, one after the other; the mouse over them and their button both hold them.
+          await page.mouse.move(2, 2); await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); document.querySelector('#sig-row').scrollIntoView({ block: 'center', behavior: 'instant' }); }); await page.waitForTimeout(400);
+          const plate = () => page.evaluate(() => { const r = document.querySelector('#sig-row').getBoundingClientRect(), s = Array.from(document.querySelectorAll('#sig-row .sig')).find((x) => Math.abs(x.getBoundingClientRect().left - r.left) < 1.5), i = Array.from(document.querySelectorAll('#plates .plate')).findIndex((b) => b.getAttribute('aria-pressed') === 'true'), it = MK.SIG[i] || {}; return { i, name: s ? s.querySelector('.sig-n').textContent.trim() : '', price: s ? s.querySelector('.sig-p').textContent.trim() : '', same: !!s && s.querySelector('.sig-n').textContent.trim() === it[MK.lang] && s.querySelector('.sig-p').textContent.indexOf(MK.num(it.price)) === 0, pic: !!s && s.querySelector('img').naturalWidth > 600 }; });
+          const p0 = await plate(); await page.waitForTimeout(5900); const p1 = await plate();
+          if (p0.i === p1.i || p0.name === p1.name || !p0.same || !p1.same || !p1.pic) bad(`the signature dishes do not move on by themselves ${JSON.stringify({ p0, p1 })}`);
+          await press('#plates .plate:nth-child(5)'); await page.waitForTimeout(1000); const p2 = await plate();
+          if (p2.i !== 4 || !p2.same) bad(`a press on a signature plate shows another ${JSON.stringify(p2)}`);
           await press('#sig-stop'); await page.mouse.move(2, 2); await page.waitForTimeout(phone ? 5400 : 400); const p3 = await plate();
           if (p3.i !== 4 || (await page.getAttribute('#sig-stop', 'aria-pressed')) !== 'true') bad(`the signature dishes do not stop with their button ${JSON.stringify(p3)}`);
           await press('#sig-stop');
-          if (!phone) { await page.hover('#sig-ph'); await page.waitForTimeout(150); if (await page.evaluate(() => { const b = document.querySelector('#plates .plate[aria-pressed="true"] i b'); return getComputedStyle(b).animationPlayState !== 'paused'; })) bad('the signature dishes do not wait under the mouse'); await page.mouse.move(2, 2); }
-          // Cooked over charcoal: one scene; one film plays at a time, a press on a word shows its film and its words, and a film that has ended hands over to the next.
+          if (!phone) { await page.hover('#sig-row'); await page.waitForTimeout(150); if (await page.evaluate(() => { const b = document.querySelector('#plates .plate[aria-pressed="true"] i b'); return getComputedStyle(b).animationPlayState !== 'paused'; })) bad('the signature dishes do not wait under the mouse'); await page.mouse.move(2, 2); }
+          // Cooked over charcoal: one scene; one film plays at a time, in its own colours with nothing laid over it but the dark at its inner edge; a press on a word shows its film
+          // and its words, and a film that has ended hands over to the next.
           await page.evaluate(() => document.querySelector('#fire-film').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(1500);
-          const fire = () => page.evaluate(() => { const on = (q) => Array.from(document.querySelectorAll(q)).map((x) => x.classList.contains('on') ? 1 : 0).join(''); return { film: on('#fire-film video'), word: on('#beats .word'), tx: on('#beat-tx > div'), back: on('.fire-back i'), plays: Array.from(document.querySelectorAll('#fire-film video')).map((v) => (v.paused ? 0 : 1)).join('') }; });
-          const same = (f, k) => [f.film, f.word, f.tx, f.back, f.plays].every((x) => x === '0000'.slice(0, k) + '1' + '0000'.slice(k + 1));
+          const fire = () => page.evaluate(() => { const on = (q) => Array.from(document.querySelectorAll(q)).map((x) => x.classList.contains('on') ? 1 : 0).join(''), v = document.querySelector('#fire-film video.on'), s = getComputedStyle(v); return { film: on('#fire-film video'), word: on('#beats .word'), tx: on('#beat-tx > div'), plays: Array.from(document.querySelectorAll('#fire-film video')).map((x) => (x.paused ? 0 : 1)).join(''), clear: s.filter === 'none' && +s.opacity > .99 && s.mixBlendMode === 'normal' }; });
+          const same = (f, k) => f.clear && [f.film, f.word, f.tx, f.plays].every((x) => x === '0000'.slice(0, k) + '1' + '0000'.slice(k + 1));
           const f0 = await fire(); await press('#beats li:nth-child(3) .word'); await page.waitForTimeout(1500); const f1 = await fire();
           await page.evaluate(() => { const v = document.querySelector('#fire-film video.on'); v.dispatchEvent(new Event('ended')); }); await page.waitForTimeout(1500); const f2 = await fire();
           if (!same(f0, f0.film.indexOf('1')) || !same(f1, 2) || !same(f2, 3)) bad(`the charcoal scene ${JSON.stringify({ f0, f1, f2 })}`);
-          // "See it before you taste it": plainly from Instagram (the account by name with its way to follow), and the restaurant's own reels (WATCH in content.js) passing by, each
-          // with its name; one plays at a time, never two. No still picture taken from Instagram stands in the part (only the films' own opening frames).
+          // "See it before you taste it": plainly from Instagram (the account by name, its picture large, its way to follow), and the restaurant's own reels (WATCH in content.js)
+          // passing by, each with its name; one plays at a time, never two. No still picture taken from Instagram stands in the part (only the films' own opening frames).
           await strip('#reels', WATCH_N);
-          const w0 = await page.evaluate(() => { const row = document.querySelector('#reels'), own = Array.from(row.querySelectorAll('.rl:not([data-copy])')), vs = own.map((x) => x.querySelector('video')), all = Array.from(row.querySelectorAll('video')), acct = Array.from(document.querySelectorAll('#watch a[href="https://www.instagram.com/almankal/"]')); return { n: own.length, playing: all.filter((v) => !v.paused).length, names: own.filter((x) => x.querySelector('p').textContent.trim().length > 2).length, labels: Array.from(row.querySelectorAll('.reel-play')).filter((b) => (b.getAttribute('aria-label') || '').length > 4).length === all.length, imgs: Array.from(document.querySelectorAll('#watch img')).filter((i) => !/logo-/.test(i.getAttribute('src'))).length, files: vs.every((v) => /assets\/video\/reel-\d+a?\.mp4$/.test(v.dataset.src || '')), links: acct.length, says: /instagram|انستغرام|إنستغرام/i.test(document.querySelector('#watch .insta-head').textContent) && /almankal/.test(document.querySelector('#watch .acct-who').textContent), tall: Math.round(row.querySelector('.tile').getBoundingClientRect().height), win: innerHeight }; });
-          if (w0.n !== WATCH_N || w0.n < 4 || w0.playing !== 1 || w0.names !== w0.n || !w0.labels || w0.imgs || !w0.files || w0.links !== 2 || !w0.says || w0.tall > w0.win * .5) bad(`the reels from Instagram ${JSON.stringify(w0)}`);
+          const w0 = await page.evaluate(() => { const row = document.querySelector('#reels'), own = Array.from(row.querySelectorAll('.rl:not([data-copy])')), vs = own.map((x) => x.querySelector('video')), all = Array.from(row.querySelectorAll('video')), acct = Array.from(document.querySelectorAll('#watch a[href="https://www.instagram.com/almankal/"]')), files = vs.map((v) => (v.dataset.src || '').split('/').pop()); return { n: own.length, playing: all.filter((v) => !v.paused).length, names: own.filter((x) => x.querySelector('p').textContent.trim().length > 2).length, labels: Array.from(row.querySelectorAll('.reel-play')).filter((b) => (b.getAttribute('aria-label') || '').length > 4).length === all.length, imgs: Array.from(document.querySelectorAll('#watch img')).filter((i) => !/logo-/.test(i.getAttribute('src'))).length, files: files.every((f) => /^reel-\d+a?\.mp4$/.test(f)) && new Set(files).size === files.length, links: acct.filter((a) => !a.hasAttribute('aria-hidden')).length, ring: Math.round(document.querySelector('#watch .acct-ring').getBoundingClientRect().width), follow: Math.round(document.querySelector('#watch .acct-go').getBoundingClientRect().height), says: /instagram|انستغرام|إنستغرام/i.test(document.querySelector('#watch .insta-head').textContent) && /almankal/.test(document.querySelector('#watch .acct-who').textContent), tall: Math.round(row.querySelector('.tile').getBoundingClientRect().height), win: innerHeight }; });
+          if (w0.n !== WATCH_N || w0.n < 4 || w0.playing !== 1 || w0.names !== w0.n || !w0.labels || w0.imgs || !w0.files || w0.links !== 2 || w0.ring < (phone ? 84 : 120) || w0.follow < 48 || !w0.says || w0.tall > w0.win * .5) bad(`the reels from Instagram ${JSON.stringify(w0)}`);
           const most = []; for (let i = 0; i < 6; i++) { most.push(await page.evaluate(() => Array.from(document.querySelectorAll('#reels video')).filter((v) => !v.paused).length)); await page.waitForTimeout(500); }
           if (Math.max.apply(null, most) > 1) bad(`more than one reel plays at once ${most.join()}`);
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(900);
           if (await page.evaluate(() => Array.from(document.querySelectorAll('#reels video, #fire-film video')).some((v) => !v.paused))) bad('a film further down the page plays on while the first screen is read');
           await says(true);
           await places(false);
-          // The story chapter: the year is only ever 1985, also while its digits rise into their places (Prince Weezy, 22 December 2026: no counter that runs through wrong years), and
-          // the story so far is dated lines: the opening, a guest's own memory (the first sentence of a real review in REVIEWS, word for word, in the language it was
-          // written in, with the year the guest names, the guest's first name and the branch), and today. With no such review the middle line stays hidden.
-          await page.evaluate(() => document.querySelector('#story').scrollIntoView({ block: 'center', behavior: 'instant' }));
+          // The story: the year is only ever 1985, also while its digits rise into their places (Prince Weezy, 22 December 2026: no counter that runs through wrong years). Beside
+          // it lies a row of charcoal with one coal for every year since: the fire runs along it once, up to today (a phone: down the page, as far as it is read), and under a
+          // mouse it goes back to the year it points at. At their own coals stand the dated lines of HISTORY in content.js: the opening, a guest's own memory (the first sentence
+          // of a real review in REVIEWS, word for word, in the language it was written in, with the year the guest names and the guest's first name), and today.
+          await page.evaluate(() => document.querySelector('#story').scrollIntoView({ block: 'start', behavior: 'instant' }));
           const yearSeen = []; for (let i = 0; i < 9; i++) { yearSeen.push(await page.evaluate(() => document.querySelector('#year').textContent.trim())); await page.waitForTimeout(90); }
-          await page.waitForTimeout(900);
-          const sto = await page.evaluate(() => { const lat = (x) => String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)); const li = document.querySelector('#yr-guest'), r = (typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS : []).find((x) => x && x.name && (x.branch === 'gardens' || x.branch === 'sweifieh') && /^Since (19|20)\d\d\b/.test(x.text || '')), q = li.querySelector('blockquote p').textContent.replace(/\u00A0\u2026$/, '');
+          await page.evaluate(() => document.querySelector('#coals').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(500);
+          if (phone) for (let i = 0; i < 14; i++) { await page.evaluate(() => scrollBy({ top: 160, behavior: 'instant' })); await page.waitForTimeout(80); }
+          await page.waitForTimeout(phone ? 700 : 2600);
+          const sto = await page.evaluate(() => { const lat = (x) => String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)), li = Array.from(document.querySelectorAll('#dates > li')), g = li.find((x) => x.querySelector('blockquote')), r = (typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS : []).find((x) => x && x.name && /^Since (19|20)\d\d\b/.test(x.text || '')), q = g ? g.querySelector('blockquote p').textContent.replace(/\u00A0\u2026$/, '') : '', cl = Array.from(document.querySelectorAll('#coals .cl'));
             const box = document.querySelector('#year').getBoundingClientRect(), up = Array.from(document.querySelectorAll('#year i')).every((i) => { const b = i.getBoundingClientRect(); return b.top >= box.top - b.height * .3 && b.bottom <= box.bottom + b.height * .3; });
-            return { rows: Array.from(document.querySelectorAll('#years > li')).filter((x) => !x.hidden).length, year: lat(document.querySelector('#year').textContent.trim()), up, then: lat(document.querySelector('#yr-then').textContent.trim()), counting: document.querySelectorAll('#story [data-countup]').length, media: document.querySelectorAll('#story img, #story video').length, review: !!r, shown: !li.hidden,
-              word: !!r && q.length > 20 && r.text.indexOf(q) === 0, yr: !!r && lat(li.querySelector('.yr').textContent.trim()) === r.text.match(/(19|20)\d\d/)[0], by: !!r && li.querySelector('.by').textContent.indexOf(r.name) >= 0, lang: li.querySelector('blockquote').getAttribute('lang') + ' ' + li.querySelector('blockquote').getAttribute('dir') }; });
-          if (new Set(yearSeen).size !== 1 || sto.year !== '1985' || !sto.up || sto.then !== '1985' || sto.counting || sto.media || (sto.review ? sto.rows !== 3 || !sto.shown || !sto.word || !sto.yr || !sto.by || sto.lang !== 'en ltr' : sto.rows !== 2 || sto.shown)) bad(`the story ${JSON.stringify({ yearSeen: Array.from(new Set(yearSeen)), sto })}`);
-          // The page never moves by itself (Basha, 23 December 2026: "it like goes all over the places when u scroll"): no smooth scrolling set on the page, no row that snaps, and
-          // turning the wheel moves the page by what was turned, always forward.
-          const calm = await page.evaluate(() => ({ page: getComputedStyle(document.documentElement).scrollBehavior, snap: Array.from(document.querySelectorAll('*')).filter((e) => !/^none/.test(getComputedStyle(e).scrollSnapType)).map((e) => e.id || e.className), anchor: getComputedStyle(document.documentElement).overflowY }));
+            // each dated line stands at its own coal: along the row where it lies down, beside it where it runs down the page
+            const down = document.querySelector('#coals').getBoundingClientRect().height > document.querySelector('#coals').getBoundingClientRect().width, rtl = document.documentElement.dir === 'rtl', near = li.filter((x) => { const c = cl[+x.dataset.k], a = c && c.getBoundingClientRect(), b = x.querySelector('.yr').getBoundingClientRect(); if (!a) return false; if (down) return Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < a.height; const s = x.classList.contains('now') ? (rtl ? Math.abs(a.left - x.getBoundingClientRect().left) : Math.abs(a.right - x.getBoundingClientRect().right)) : (rtl ? Math.abs(a.right - b.right) : Math.abs(a.left - b.left)); return s < a.width; }).length;
+            return { year: lat(document.querySelector('#year').textContent.trim()), up, coals: cl.length, lit: cl.filter((x) => x.classList.contains('on')).length, rows: li.length, near, first: lat(li[0].querySelector('.yr').textContent.trim()), last: li[li.length - 1].classList.contains('now'), waits: li.filter((x) => x.classList.contains('yet')).length, counting: document.querySelectorAll('#story [data-countup]').length, review: !!r, shown: !!g, word: !!r && q.length > 20 && r.text.indexOf(q) === 0, yr: !!r && !!g && lat(g.querySelector('.yr').textContent.trim()) === r.text.match(/(19|20)\d\d/)[0], by: !!r && !!g && g.querySelector('.by').textContent.indexOf(r.name) >= 0, lang: g ? g.querySelector('blockquote').getAttribute('lang') + ' ' + g.querySelector('blockquote').getAttribute('dir') : '' }; });
+          const yearsOn = new Date().getFullYear() - 1985 + 1;
+          if (new Set(yearSeen).size !== 1 || sto.year !== '1985' || !sto.up || sto.coals !== yearsOn || sto.lit !== yearsOn || sto.first !== '1985' || !sto.last || sto.near !== sto.rows || sto.waits || sto.counting || sto.shown !== sto.review || (sto.review && (!sto.word || !sto.yr || !sto.by || sto.lang !== 'en ltr')) || sto.rows !== HISTORY_N - (sto.review ? 0 : 1)) bad(`the story ${JSON.stringify({ yearSeen: Array.from(new Set(yearSeen)), yearsOn, sto })}`);
+          if (!phone) {
+            await page.evaluate(() => document.querySelector('#coals').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(250);
+            const c20 = await page.evaluate(() => { const r = document.querySelectorAll('#coals .cl')[20].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+            await page.mouse.move(c20.x, c20.y, { steps: 6 }); await page.waitForTimeout(250);
+            const at = await page.evaluate(() => ({ year: document.querySelector('#yr-at').textContent.replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)), lit: document.querySelectorAll('#coals .cl.on').length }));
+            await page.mouse.move(2, 2); await page.waitForTimeout(250); const back = await page.evaluate(() => document.querySelectorAll('#coals .cl.on').length);
+            if (!(+at.year >= 2003 && +at.year <= 2007) || at.lit !== +at.year - 1985 + 1 || back !== yearsOn) bad(`the fire does not follow the mouse along the years ${JSON.stringify({ at, back })}`);
+          }
+          // The page never moves by itself (Basha, 23 December 2026: "it like goes all over the places when u scroll"): no smooth scrolling set on the page and nothing on it that
+          // snaps downward (the swiped rows alone stop at each of their pages, and only sideways); turning the wheel moves the page by what was turned, always forward.
+          const calm = await page.evaluate(() => ({ page: getComputedStyle(document.documentElement).scrollBehavior, snap: Array.from(document.querySelectorAll('*')).filter((e) => { const s = getComputedStyle(e).scrollSnapType; return !/^none/.test(s) && !(e.classList.contains('swipe') && /^x mandatory$/.test(s)); }).map((e) => e.id || e.className) }));
           if (calm.page !== 'auto' || calm.snap.length) bad(`the page moves by itself ${JSON.stringify(calm)}`);
           if (!phone) {
             await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.mouse.move(400, 400); await page.waitForTimeout(300);
@@ -430,20 +491,27 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           const land = async (sel, id, h) => { await press(sel); await page.waitForTimeout(1500); const g = await page.evaluate(([i, q]) => { const r = document.querySelector(q).getBoundingClientRect(), v = document.querySelector('#veil'); return { top: Math.round(r.top), end: Math.round(r.bottom), win: innerHeight, veil: +getComputedStyle(v).opacity, cur: (document.querySelector(`#rail li a[href="#${i}"], nav.bar a[href="#${i}"]`) || { hasAttribute() { return true; } }).hasAttribute('aria-current') }; }, [id, h]); if (g.top < 0 || g.end > g.win * .75 || g.veil > .01 || !g.cur) bad(`a press on ${id} does not land on it ${JSON.stringify(g)}`); };
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(400);
           if (phone) { await land('nav.bar a[href="#franchise"]', 'franchise', '#h-fr'); await land('nav.bar a[href="#branches"]', 'branches', '#h-br'); }
-          else { await land('#rail li a[href="#branches"]', 'branches', '#h-br'); await land('#rail li a[href="#charcoal"]', 'charcoal', '#h-fire'); await land('#rail li a[href="#story"]', 'story', '#h-st'); await land('#rail li a[href="#menu"]', 'menu', '#h-menu'); }
+          else {
+            // On the way the man in the logo nods (Basha, 24 December 2026: "make the logo move, make it dance"); under a mouse he dances, and stops upright when it leaves.
+            await page.evaluate(() => { const m = document.querySelector('.rail-brand .man'); window.nods = 0; new MutationObserver(() => { if (m.classList.contains('nod')) window.nods++; }).observe(m, { attributes: true, attributeFilter: ['class'] }); });
+            await land('#rail li a[href="#branches"]', 'branches', '#h-br'); await land('#rail li a[href="#charcoal"]', 'charcoal', '#h-fire'); await land('#rail li a[href="#story"]', 'story', '#h-st'); await land('#rail li a[href="#menu"]', 'menu', '#h-menu');
+            const nods = await page.evaluate(() => window.nods), man = () => page.evaluate(() => { const m = document.querySelector('.rail-brand .man'), h = m.querySelector('.man-head'); return { dance: m.classList.contains('dance'), move: getComputedStyle(h).animationName !== 'none', still: /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(getComputedStyle(h).transform) }; });
+            await page.hover('.rail-brand'); await page.waitForTimeout(400); const m1 = await man(); await page.mouse.move(400, 400); await page.waitForTimeout(1900); const m2 = await man();
+            if (nods < 3 || !m1.dance || !m1.move || m2.dance || !m2.still) bad(`the man in the logo ${JSON.stringify({ nods, m1, m2 })}`);
+          }
           if (!phone) {
             // The panel down the side: six names in one style (one size, one weight, one colour at rest), no "Watch", the one being read on the yellow pill, the logo large at its
-            // top, and Instagram alone at its foot, away from the names (Basha, 23 December 2026: "unified ... remove the watch, put the instagram in a corner on its own").
+            // top, and Instagram alone in its bottom corner, away from the names (Basha, 23 December 2026: "unified ... remove the watch, put the instagram in a corner on its own").
             await page.evaluate(() => document.querySelector('#story').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(700);
-            const rail = await page.evaluate(() => { const as = Array.from(document.querySelectorAll('#rail li a')), cur = as.filter((a) => a.hasAttribute('aria-current')), st = (a) => { const c = getComputedStyle(a); return [c.fontFamily, c.fontSize, c.fontWeight, c.textTransform].join('|'); }, rest = new Set(as.filter((a) => a !== cur[0]).map((a) => getComputedStyle(a).color)), R = document.querySelector('#rail').getBoundingClientRect(), ig = document.querySelector('.rail-ig').getBoundingClientRect(), foot = document.querySelector('.rail-foot').getBoundingClientRect(), logo = document.querySelector('.rail-brand img').getBoundingClientRect(), g = document.querySelector('#rail .glider');
-              return { hrefs: as.map((a) => a.getAttribute('href')).join(), styles: new Set(as.map(st)).size, colours: rest.size, cur: cur.map((a) => a.getAttribute('href')).join(), pill: !!g, ground: getComputedStyle(document.querySelector('#rail')).backgroundImage + getComputedStyle(document.querySelector('#rail')).backgroundColor, logo: Math.round(logo.width), apart: Math.round(ig.top - foot.bottom), low: Math.round(R.bottom - ig.bottom), side: document.documentElement.dir === 'rtl' ? Math.round(R.left) : Math.round(innerWidth - R.right), tall: Math.round(R.height - innerHeight) }; });
-            if (rail.hrefs !== '#cover,#menu,#charcoal,#branches,#story,#franchise' || rail.styles !== 1 || rail.colours !== 1 || rail.cur !== '#story' || !rail.pill || rail.logo < 110 || rail.apart < 8 || rail.low > 40 || rail.side !== 0 || rail.tall !== 0) bad(`the side panel ${JSON.stringify(rail)}`);
+            const rail = await page.evaluate(() => { const as = Array.from(document.querySelectorAll('#rail li a')), cur = as.filter((a) => a.hasAttribute('aria-current')), st = (a) => { const c = getComputedStyle(a); return [c.fontFamily, c.fontSize, c.fontWeight, c.textTransform].join('|'); }, rest = new Set(as.filter((a) => a !== cur[0]).map((a) => getComputedStyle(a).color)), R = document.querySelector('#rail').getBoundingClientRect(), ig = document.querySelector('.rail-ig').getBoundingClientRect(), last = as[as.length - 1].getBoundingClientRect(), logo = document.querySelector('.rail-brand .man').getBoundingClientRect(), g = document.querySelector('#rail .glider'), rtl = document.documentElement.dir === 'rtl';
+              return { hrefs: as.map((a) => a.getAttribute('href')).join(), styles: new Set(as.map(st)).size, colours: rest.size, cur: cur.map((a) => a.getAttribute('href')).join(), pill: !!g, logo: Math.round(logo.width), apart: Math.round(ig.top - last.bottom), low: Math.round(R.bottom - ig.bottom), corner: Math.round(rtl ? ig.left - R.left : R.right - ig.right), side: rtl ? Math.round(R.left) : Math.round(innerWidth - R.right), tall: Math.round(R.height - innerHeight) }; });
+            if (rail.hrefs !== '#cover,#menu,#charcoal,#branches,#story,#franchise' || rail.styles !== 1 || rail.colours !== 1 || rail.cur !== '#story' || !rail.pill || rail.logo < 110 || rail.apart < 40 || rail.low > 40 || rail.corner > 40 || rail.side !== 0 || rail.tall !== 0) bad(`the side panel ${JSON.stringify(rail)}`);
             await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(300);
           } else {
-            // A phone's bar: Menu, Branches, Franchising and Call, each at least 44px tall; the chapter being read is marked on it.
-            await page.evaluate(() => document.querySelector('#branches').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(500);
-            const bar = await page.evaluate(() => { const it = Array.from(document.querySelectorAll('nav.bar > a, nav.bar > button')); return { hrefs: it.map((a) => a.getAttribute('href') || 'call').join(), small: Math.round(Math.min.apply(null, it.map((a) => a.getBoundingClientRect().height))), cur: (document.querySelector('nav.bar a[aria-current]') || { getAttribute() { return ''; } }).getAttribute('href') }; });
-            if (bar.hrefs !== 'menu.html,#branches,#franchise,call' || bar.small < 44 || bar.cur !== '#branches') bad(`the phone's bar ${JSON.stringify(bar)}`);
+            // A phone's bar: Menu, Branches, Franchising and Call, each at least 44px tall; the chapter being read is marked on it (Menu too, though it opens the whole menu).
+            const bar = async (id) => { await page.evaluate((i) => document.querySelector(i).scrollIntoView({ behavior: 'instant' }), id); await page.waitForTimeout(1200); return page.evaluate(() => { const it = Array.from(document.querySelectorAll('nav.bar > a, nav.bar > button')); return { hrefs: it.map((a) => a.getAttribute('href') || 'call').join(), small: Math.round(Math.min.apply(null, it.map((a) => a.getBoundingClientRect().height))), cur: Array.from(document.querySelectorAll('nav.bar a[aria-current]')).map((a) => a.getAttribute('href')).join() }; }); };
+            const b1 = await bar('#branches'), b2 = await bar('#menu');
+            if (b1.hrefs !== 'menu.html,#branches,#franchise,call' || b1.small < 44 || b1.cur !== '#branches' || b2.cur !== 'menu.html') bad(`the phone's bar ${JSON.stringify({ b1, b2 })}`);
             await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(300);
           }
         }
@@ -451,14 +519,19 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           if (await n('.msec') !== 9) bad('menu is not 9 sections');
           if (await n('.dish') !== DISHES) bad(`menu holds ${await n('.dish')} dishes, not ${DISHES}`);
           if (phone ? await n('#tabs a') !== 9 : await n('#rail-list li a') !== 10) bad('section names are missing');
-          // Every dish is written in full (22 December 2026): no description is cut or clamped, each name starts with a capital or a number, every price has one form
-          // (0.00 JD; in Arabic with the dinar's sign), and no two dishes share a photo. A dish with one of Al Mankal's own photos is a button; a dish without one is
-          // plain words, never a button that opens nothing.
-          const full = await page.evaluate((ar) => { const d = Array.from(document.querySelectorAll('.dish')), ph = Array.from(document.querySelectorAll('button.dish img')).map((i) => (i.getAttribute('src') || '').split('/').pop());
-            return { cut: d.filter((x) => { const sx = x.querySelector('.s'); if (!sx) return false; const cs = getComputedStyle(sx); return sx.scrollHeight > sx.clientHeight + 1 || sx.scrollWidth > sx.clientWidth + 1 || cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || cs.overflow !== 'visible'; }).length,
-              names: d.filter((x) => { const nm = x.querySelector('.n').textContent.trim(); return !nm || (!ar && !/^[A-Z0-9]/.test(nm)); }).length, prices: Array.from(new Set(d.map((x) => x.querySelector('.price').textContent.trim().replace(/[0-9٠-٩]/g, '9')))), wide: d.filter((x) => x.querySelector('.hd').scrollWidth > x.querySelector('.hd').clientWidth + 1).length,
-              photos: ph.length, shared: ph.filter((x, i) => ph.indexOf(x) !== i), kinds: [document.querySelectorAll('button.dish').length, document.querySelectorAll('div.dish.plain').length, document.querySelectorAll('div.dish.nop').length], dead: document.querySelectorAll('button.dish:not(:has(img)), div.dish[role="button"], div.dish[tabindex]').length }; }, l === 'ar');
-          if (full.cut || full.names || full.prices.length > 2 || !full.prices.every((x) => /^9{1,2}\.99 \S+$/.test(x)) || full.wide || full.shared.length || full.photos !== full.kinds[0] || full.kinds[0] + full.kinds[1] + full.kinds[2] !== DISHES || full.dead) bad(`the dishes are not written in full and alike ${JSON.stringify(full)}`);
+          // Every dish is written in full (22 December 2026), as it stands in menu-data.js: its name, its price in one form (0.00), and all its words, nothing cut or clamped. A
+          // dish with one of Al Mankal's own photos (DISH_PHOTOS in content.js) is a button that carries that photo, uncropped at 4:3, and no two dishes share one; a dish
+          // without one is a slip or plain words, never a button that opens nothing. In a section of one dish the title is the dish.
+          await page.evaluate(async () => { const h = document.documentElement.scrollHeight; for (let y = 0; y < h; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+          await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
+          const full = await page.evaluate((ar) => { const L = ar ? 'ar' : 'en', d = Array.from(document.querySelectorAll('.dish')), by = {}, plain = (x) => String(x || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim(), has = (id) => !!DISH_PHOTOS[id];
+            MENU.forEach((c) => c.items.forEach((i) => { by[i.id] = i; }));
+            const name = (x) => { const s = x.querySelector('.hd .nm') || x.querySelector('.tx > .sr'); return plain(s && s.textContent); }, head = (x) => x.querySelector('.hd') || x.closest('.msec').querySelector('h2 .hd');
+            return { cut: d.filter((x) => { const s = x.querySelector('.s'); if (!s) return false; const cs = getComputedStyle(s); return s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1 || cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || cs.overflow !== 'visible'; }).length,
+              names: d.filter((x) => name(x) !== plain(by[x.dataset.id][L]) || plain(head(x).querySelector('.nm').textContent) !== name(x)).map(name), caps: ar ? 0 : d.filter((x) => !/^[A-Z0-9]/.test(name(x))).length, prices: d.filter((x) => { const m = plain(head(x).querySelector('.price').textContent).match(/^(\d{1,2}\.\d\d) (\S+)$/); return !m || +m[1] !== +by[x.dataset.id].price; }).map(name),
+              words: d.filter((x) => { const it = by[x.dataset.id], want = plain(MK.clean(it[ar ? 'dar' : 'den'])), got = plain((x.querySelector('.s') || { textContent: '' }).textContent); return want && got.indexOf(want) < 0; }).map(name), wide: Array.from(document.querySelectorAll('.hd')).filter((x) => x.scrollWidth > x.clientWidth + 1).length,
+              pics: d.filter((x) => { const im = x.querySelector('.ph img'); return has(x.dataset.id) !== !!im || (!!im && (!im.naturalWidth || (im.currentSrc || im.src).indexOf(`/m/${DISH_PHOTOS[x.dataset.id]}-`) < 0 || Math.abs(im.clientWidth / im.clientHeight - 4 / 3) > .02 || Math.abs(im.naturalWidth / im.naturalHeight - 4 / 3) > .02)); }).map(name), photos: d.filter((x) => x.matches('button') && x.querySelector('.ph img')).length, shared: Object.values(DISH_PHOTOS).filter((x, i, a) => a.indexOf(x) !== i), dead: d.filter((x) => x.matches('button') !== has(x.dataset.id) || (!x.matches('button') && (x.hasAttribute('role') || x.hasAttribute('tabindex')))).length }; }, l === 'ar');
+          if (full.cut || full.names.length || full.caps || full.prices.length || full.words.length || full.wide || full.pics.length || full.photos !== PHOTO_N || full.shared.length || full.dead) bad(`the dishes are not written in full and alike ${JSON.stringify(full)}`);
           // A section's name leads straight to its section: after a press (a phone: the row of names; a laptop: the list down the side) the section's heading stands
           // just under the pinned bar, in the window, and its name is the one marked. The same when the page is opened at a section from the home page (menu.html#section).
           const lands = async (how) => { await page.waitForTimeout(1100); const g = await page.evaluate(() => { const h = document.querySelector('#sandwiches h2').getBoundingClientRect(), bar = document.querySelector('#tabbar').getBoundingClientRect(), cur = document.querySelector('#tabs a[aria-current], #rail-list a[aria-current]'); return { top: Math.round(h.top), bar: Math.round(Math.max(0, bar.bottom)), cur: cur ? cur.getAttribute('href') : '' }; }); if (g.top < g.bar - 1 || g.top > g.bar + 90 || g.cur !== '#sandwiches') bad(`${how}: the section is not at the top of the window ${JSON.stringify(g)}`); };
@@ -466,11 +539,14 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
           await page.goto(base + 't3/index.html', { waitUntil: 'load' }); await page.waitForTimeout(500);
           await page.goto(base + p + '#sandwiches', { waitUntil: 'load' }); await lands('the page opened at a section');
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(400);
-          // A dish with a photo opens large with its name and price, and nothing to order.
-          await press('button.dish'); await page.waitForTimeout(600);
-          const dish = await page.evaluate(() => ({ name: document.querySelector('#dish-title').textContent.trim(), price: document.querySelector('#dish-pr').textContent.trim(), buttons: document.querySelectorAll('#dish-sheet button').length }));
-          if (!(await open('#dish-sheet')) || !dish.name || !/\d/.test(dish.price) || dish.buttons !== 1) bad(`dish sheet ${JSON.stringify(dish)}`);
+          // A dish with a photo opens large with its name, its price and all its words, and nothing to order; the next photo follows with a press, a key or a swipe.
+          const large = () => page.evaluate(() => { const s = document.querySelector('#dish-sheet'), f = s.querySelector('.shot:not([aria-hidden])'), im = f && f.querySelector('img'); return { all: s.querySelectorAll('.shot').length, one: s.querySelectorAll('.shot:not([aria-hidden])').length, name: f ? f.querySelector('.nm').textContent.trim() : '', price: f ? f.querySelector('.price').textContent.trim() : '', pic: !!im && im.complete && im.naturalWidth > 100 && /\/assets\/img\/m\//.test(im.currentSrc), buttons: s.querySelectorAll('button').length }; });
+          const first = await page.evaluate(() => document.querySelector('button.dish .nm').textContent.trim());
+          await press('button.dish'); await page.waitForTimeout(900); const d0 = await large();
+          if (!(await open('#dish-sheet')) || d0.all !== PHOTO_N || d0.one !== 1 || d0.name !== first || !/\d/.test(d0.price) || !d0.pic || d0.buttons !== 3) bad(`dish sheet ${JSON.stringify({ first, d0 })}`);
           await page.screenshot({ path: join(out, `t3-dish-${l}-${sz}.jpg`), type: 'jpeg', quality: 80 }); shots++;
+          await swipeRow('#album'); await page.waitForTimeout(1000); const d1 = await large();
+          if (d1.one !== 1 || !d1.name || d1.name === d0.name || !d1.pic) bad(`the next photo ${JSON.stringify(d1)}`);
           await page.keyboard.press('Escape'); await page.waitForTimeout(450);
           if (!(await shut('#dish-sheet'))) bad('dish sheet did not close');
         }
@@ -490,7 +566,7 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
         // must find the dishes whose names hold the word it stands for, and "water" must find the water alone. The line above the list says how many were found. Typed
         // far down the page, the answer is brought into the window, under the pinned bar. The search field and the section names stay within reach all the way down.
         if (p === 't3/menu.html') {
-          const shown = () => page.evaluate(() => Array.from(document.querySelectorAll('.dish')).filter((e) => e.offsetParent !== null).map((e) => e.querySelector('.n').textContent.trim()));
+          const shown = () => page.evaluate(() => Array.from(document.querySelectorAll('.dish')).filter((e) => e.offsetParent !== null).map((e) => (e.querySelector('.hd .nm') || e.querySelector('.tx > .sr')).textContent.trim()));
           const want = l === 'ar' ? [['تكه', /تكا/], ['طاوق', /طاووق/], ['كبه', /كب[ةه]/], ['حمص', /حمص/], ['ثوميه', /ثوم|مثوم/]] : [['tika', /tikka/i], ['tawouk', /tawook/i], ['hommos', /hummus/i], ['kibe', /kibbeh/i], ['boori', /puri/i], ['fatoush', /fattoush/i], ['tabouli', /tabbouleh/i], ['garlik', /garlic/i]];
           for (const [typed, name] of want) {
             await page.fill('#q', typed); await page.waitForTimeout(220);
@@ -532,7 +608,7 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
         await page.waitForFunction(() => Array.from(document.images).every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(900);
         // The small details (assets/js/polish.js): after a walk down the page no title is left waiting to rise, the year reads 1985, no picture is held back behind its sweep,
-        // and each gliding highlight (the six plates, the menu page's sections, the top bar's pages) sits exactly on its chosen item.
+        // and each gliding highlight (the panel's chapters, the menu page's sections, the top bar's pages) sits exactly on its chosen item.
         if (t2 || t3) {
           // The walk above is faster than a heavy page paints, so a title it flew past is still waiting: each one is visited the way a reader would meet it, and must then rise.
           for (let i = 0; i < 12; i++) {
@@ -571,6 +647,6 @@ const WATCH_N = ((readFileSync(join(root, 'assets/js/content.js'), 'utf8').match
     }
   }
   await browser.close(); server.close();
-  console.log(`${shots} captures in ${out}`);
+  console.log(`${shots} captures in ${out}${runs || process.env.PAGES ? ` (only ${runs ? runs.join(' ') : 'all sizes'}, ${pages.join(' ')})` : ''}`);
   console.log(problems.length ? problems.join('\n') : 'no problems');
 })();

@@ -77,6 +77,11 @@ const REVIEWS = [
   { text: 'staff is very welcoming and helpful. great food.', name: 'Jana', stars: 5, source: 'Google', branch: 'sweifieh', lang: 'en', more: true },
   { text: 'It was great experience and it\u2019s a must try, fresh stuff and clean chicken!', name: 'Big Ham', stars: 5, source: 'Google', branch: 'sweifieh', lang: 'en', more: true }
 ];
+// The story on the chosen site: the lines that stand at their years along the row of coals, oldest first (t3.js draws one coal for every year since 1985). Only facts Al Mankal has
+// confirmed: Saif's answers to the story questions go here, one line each, for example { y: 1998, say: { en: '...', ar: '...' } }. say may also be the name of a line in the words
+// below. y: the year, or 'now' for today. guest: the year and the sentence come from the review above that begins with "Since", word for word and in its own language.
+const HISTORY = [{ y: 1985, say: 'st_then' }, { guest: true }, { y: 'now', say: 'st_now' }];
+
 // How guests rate each branch on Google: what the branch's own Google listing showed on 19 December 2026 (a founder's screenshot of Google that day; Google wrote the
 // counts as "1K" and "3K", so they are "about"). These move with time: read them again and CONFIRM with Al Mankal before launch, and change the date in the words
 // (fq_g_rated_s) with them. Drawn on the Franchising part of every template. A branch left out of this list is not drawn; an empty list hides the graph.
@@ -122,6 +127,24 @@ const PHOTOS = {
   34802919: 'st-sumac-garlic-dip',     // Sumakye (sumac garlic)
   27243904: 'st-tahini-sauce'          // Tarator Sauce (tahini)
 };
+// THE CHOSEN SITE'S DISH PHOTOS (template 3; assets/img/m/<name>-480 and -960, .avif and .webp, every one 4:3 with the plate at the same size, so the menu reads evenly).
+// Two sources, and only these two: Al Mankal's own studio photos from the Drive set of 10 December 2026, and, for the dishes that set does not have, the restaurant's
+// Talabat pictures that a founder sent on 24 December 2026 for exactly this ("all the missing items so i can screenshot it from talabat and send it to you").
+// CONFIRM with Al Mankal that its Talabat pictures may stand on its own site, and ask for the studio photos: the Rashmi Meal picture carries the mark of an AI
+// picture tool, and four of the meals on the wooden table look computer-made too.
+// STILL WITHOUT A PHOTO (listed by name, never with a borrowed picture): Jm3at Offer, Chicken Puri Mix, Mixed Tikka & Shish Puri Meal, and the seven drinks.
+const DISH_PHOTOS = {
+  // Al Mankal's studio photos (Drive)
+  23359335: 'half-chicken', 23359337: 'breast', 34818923: 'chicken-curry', 34818933: 'butter-chicken', 34818920: 'chicken-kebab', 34818919: 'shish-tawook',
+  34818926: 'tikka-sandwich', 34818928: 'kebab-sandwich', 34818927: 'tawook-sandwich', 23359364: 'puri-bread', 23359360: 'biryani-rice', 23359377: 'french-fries',
+  23359368: 'fried-kibbeh', 23359370: 'cheese-sambousek', 23359382: 'turkish-salad', 23359384: 'fattoush', 23359386: 'tabbouleh', 23359387: 'rocca-salad',
+  23359388: 'coleslaw', 23359390: 'baqdounsieh', 23359391: 'mutabbal', 27194244: 'beetroot', 23359392: 'hummus', 23359393: 'cucumber-yoghurt', 23359380: 'curry-sauce',
+  23359396: 'garlic-dip', 23359397: 'spicy-garlic', 23359398: 'smoked-garlic', 34802919: 'sumac-garlic',
+  // Al Mankal's Talabat pictures (sent by a founder, 24 December 2026)
+  23504857: 'meal-single', 23505187: 'meal-rashmi', 23598066: 'meal-giant', 34818918: 'meal-carnival', 23513825: 'meal-double', 34818917: 'meal-value',
+  34818916: 'meal-combo', 34818915: 'meal-tawook-fries', 34818913: 'meal-tawook-biryani', 34818922: 'meal-kebab-fries', 34818921: 'meal-kebab-biryani',
+  90000001: 'meal-thigh', 34818931: 'meal-tikka', 34818925: 'meal-diet'
+};
 // Dishes with no photo in the Drive set and no fitting one to borrow show the photo from Al Mankal's own online shop: on the menu since 22 December 2026 these
 // are five drinks (the two diet Kinza cans, which the shop does not list, show the logo tile). Chicken Pouri is no longer drawn (Talabat does not list it).
 // A shop photo is shown whole on white, so a can or a bottle is never cut. A shop photo that is a photograph of the plate fills its frame like the Drive photos:
@@ -158,7 +181,11 @@ const REELS = [
   { file: 'reel-8', sec: 24, en: 'The way in', ar: 'المدخل' },
   // reel-7a is reel-7 up to the moment before its price appears; reel-9 is the film a founder sent on 19 December 2026 of a guest and a boy at the table.
   { file: 'reel-7a', sec: 7, en: 'The table fills up', ar: 'السفرة تكمل' },
-  { file: 'reel-9', sec: 11, en: 'At the table', ar: 'عالسفرة' }
+  { file: 'reel-9', sec: 11, en: 'At the table', ar: 'عالسفرة' },
+  // reel-10 and reel-11: two more of the restaurant's own reels (Instagram Da5lpfyxEs8, DTmx0yCCHlf), from the films a founder put in the project folder on 19 December
+  // 2026; each ends just before its own fade to black. DRAFT labels, CONFIRM with a founder.
+  { file: 'reel-10', sec: 5, en: 'The secret', ar: 'السرّ' },
+  { file: 'reel-11', sec: 14, en: 'The family table', ar: 'سفرة العيلة' }
 ];
 
 // The feed: Al Mankal's own Instagram posts and reels, in the order of the moving strip on the home page (a founder's note, 19 December 2026).
@@ -184,7 +211,8 @@ const FEED = [
 // 23 December 2026: "bring back the auto scroll like they used to be", "show that its from instagram"). Films only, no Instagram photo: a founder, 22 December, "The only
 // images we can use is from the Google drive". Left out: reel-5 (a seasonal greeting), reel-7 (it ends on a price; reel-7a is its opening), and the two branch tours
 // (reel-4, reel-8), which stand with their branches. CONFIRM the choice and the order with a founder.
-const WATCH = ['reel-1', 'reel-9', 'reel-3', 'reel-7a', 'reel-6', 'reel-2'];
+// Eight since 24 December 2026, so that no reel is on the screen twice at once.
+const WATCH = ['reel-1', 'reel-9', 'reel-3', 'reel-10', 'reel-7a', 'reel-6', 'reel-11', 'reel-2'];
 
 // Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
 // (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
@@ -336,11 +364,14 @@ const TEXT = {
     explore_menu: 'Explore the menu', find_branch: 'Find a branch', whole_menu: 'Open the full menu',
     watch_p: "Reels from the restaurant's own Instagram: the grill, the trays, the table.", watch_aria: "Reels from Al Mankal's Instagram", watch_film: 'Film: {n}', watch_pause: 'Stop the reels', watch_play: 'Move the reels',
     ig_name: 'Al Mankal Chicken Tikka', ig_follow: 'Follow on Instagram', ig_corner: 'Al Mankal on Instagram',
-    sig_pause: 'Stop turning the dishes', sig_play: 'Turn the dishes', mn_foot: 'On the coals since 1985', mn_see: 'Tap to see the dish', says_rated: 'about {n} reviews on Google',
+    sig_pause: 'Stop the dishes', sig_play: 'Let the dishes move', mn_foot: 'On the coals since 1985', mn_see: 'Tap to see the dish', says_rated: 'about {n} Google reviews, Dec 2026',
     says_src: "Five-star reviews from the two branches' Google listings, word for word. Read on 20 December 2026, the ratings on 22 December 2026.",
     film_on_menu: '{s} on the menu',
+    // The printed menu on the home page: four pages, swiped like photos (24 December 2026). The short names stand on the tabs, the full ones on the pages.
+    mn_pages: 'Pages of the menu', mn_tab_1: 'Meals', mn_tab_2: 'Chicken', mn_tab_3: 'Appetizers', mn_tab_4: 'Drinks',
+    mn_page_1: 'Meals', mn_page_2: 'Chicken & sandwiches', mn_page_3: 'Appetizers', mn_page_4: 'Drinks & sauces', sig_title: 'Signature dishes', dish_photos: 'Photos of the dishes',
     map_open: 'Open in Google Maps',
-    st_then: 'Al Mankal opens in Amman, grilling chicken over charcoal.', st_guest_k: 'A guest remembers', st_guest: '{name}, in a Google review of the {b} branch',
+    st_then: 'Al Mankal opens in Amman, grilling chicken over charcoal.', st_guest: '{name}, on Google',
     st_today: 'Today', st_now: 'Two branches in Amman: Gardens and Sweifieh.',
     photo_note3: "Photos are Al Mankal's own. A dish without one is listed by name.",
     mn_found: '{n} found', mn_clear: 'Clear the search',
@@ -354,7 +385,7 @@ const TEXT = {
     title_branches: 'الفروع | المنقل تشكن تكا',
     title_franchise: 'الامتياز التجاري | المنقل تشكن تكا',
     skip: 'روح للقائمة', skip_main: 'روح للمحتوى',
-    brand: 'المنقل', brand_sub: 'تشكن تكا · عمّان',
+    brand: 'المنقل', brand_sub: 'دجاج تكا · عمّان',
     nav_menu: 'القائمة', nav_branches: 'الفروع', nav_franchise: 'الامتياز', nav_story: 'القصة',
     still_on: 'لليوم',
 
@@ -383,7 +414,7 @@ const TEXT = {
 
     film_eyebrow: 'المنقل', film_title: 'مشوي على الفحم',
     film_1_w: 'فحم', film_1_p: 'في عمّان من سنة ١٩٨٥.',
-    film_2_w: 'دجاج', film_2_p: 'تشكن تكا بالقطعة، كباب دجاج وشيش طاووق.',
+    film_2_w: 'دجاج', film_2_p: 'دجاج تكا بالقطعة، كباب دجاج وشيش طاووق.',
     film_3_w: 'بوري', film_3_p: 'خبز بوري مقلي، بالساندويشات ومع الوجبات.',
     film_4_w: 'مقبلات', film_4_p: 'مثومة، حمص، سلطة ورز برياني.',
 
@@ -439,7 +470,7 @@ const TEXT = {
     bp_open: 'افتح فرع {b} في خرائط جوجل',
 
     fp_eyebrow: 'الامتياز التجاري', fp_title: 'احمل الشعلة',
-    fp_lead: 'تشكن تكا على الفحم في عمّان من سنة ١٩٨٥. المنقل الجاي ممكن يكون إلك.',
+    fp_lead: 'دجاج تكا على الفحم في عمّان من سنة ١٩٨٥. المنقل الجاي ممكن يكون إلك.',
     fp_fb: 'راسلنا على فيسبوك',
     fp_note: 'الأرقام والشروط بتنحكى بالمقابلة.',
     fq_cta: 'ابعت استفسارك', fq_or_call: 'أو اتصل',
@@ -471,11 +502,13 @@ const TEXT = {
     explore_menu: 'شوف القائمة', find_branch: 'وين فروعنا', whole_menu: 'افتح القائمة كاملة',
     watch_p: 'ريلز من انستغرام المطعم نفسه: المنقل، الصواني، والسفرة.', watch_aria: 'ريلز من انستغرام المنقل', watch_film: 'فيلم: {n}', watch_pause: 'وقّف الريلز', watch_play: 'حرّك الريلز',
     ig_name: 'المنقل تشكن تكا', ig_follow: 'تابعنا على انستغرام', ig_corner: 'المنقل على انستغرام',
-    sig_pause: 'وقّف تقليب الأطباق', sig_play: 'قلّب الأطباق', mn_foot: 'على الفحم من سنة ١٩٨٥', mn_see: 'اكبس لتشوف الطبق', says_rated: 'حوالي {n} تقييم على جوجل',
+    sig_pause: 'وقّف حركة الأطباق', sig_play: 'خلّي الأطباق تتحرّك', mn_foot: 'على الفحم من سنة ١٩٨٥', mn_see: 'اكبس لتشوف الطبق', says_rated: 'حوالي {n} تقييم على جوجل، كانون الأول ٢٠٢٦',
     says_src: 'تقييمات بخمس نجوم من صفحتي الفرعين على جوجل، بكلمات أصحابها. بتاريخ ٢٠ كانون الأول ٢٠٢٦، والتقييم العام بتاريخ ٢٢ كانون الأول ٢٠٢٦.',
     film_on_menu: '{s} على القائمة',
+    mn_pages: 'صفحات القائمة', mn_tab_1: 'الوجبات', mn_tab_2: 'الدجاج', mn_tab_3: 'المقبلات', mn_tab_4: 'المشروبات',
+    mn_page_1: 'الوجبات', mn_page_2: 'الدجاج والساندويشات', mn_page_3: 'المقبلات', mn_page_4: 'المشروبات والصوصات', sig_title: 'الأطباق المميّزة', dish_photos: 'صور الأطباق',
     map_open: 'افتح بخرائط جوجل',
-    st_then: 'المنقل بيفتح في عمّان، وبيشوي الدجاج على الفحم.', st_guest_k: 'ضيف بيتذكّر', st_guest: '{name}، في تقييم على جوجل لفرع {b}',
+    st_then: 'المنقل بيفتح في عمّان، وبيشوي الدجاج على الفحم.', st_guest: '{name}، على جوجل',
     st_today: 'اليوم', st_now: 'فرعين في عمّان: الجاردنز والصويفية.',
     photo_note3: 'الصور من المنقل نفسه. الطبق اللي ما إله صورة مكتوب باسمه.',
     mn_found: '{n} نتيجة', mn_clear: 'امسح البحث',

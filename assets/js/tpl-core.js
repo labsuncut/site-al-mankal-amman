@@ -134,17 +134,25 @@
   // 11:30 PM, 11 AM: the way the branches' own listings write their times.
   const clock = (m) => { m %= 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}\u00A0${t(h < 12 ? 'am' : 'pm')}`; };   // the hour and its AM or PM stay on one line
   const sameDaily = (week) => week.every((d) => d && d[0] === week[0][0] && d[1] === week[0][1]);
+  // A line with data-two (the chosen site) stands as two parts, the state now and the times, so neither ever breaks in the middle.
+  const sayHours = (el, s) => {
+    const at = el.hasAttribute('data-two') ? s.indexOf(' \u00B7 ') : -1;
+    if (at < 0) { el.textContent = s; return; }
+    const parts = [s.slice(0, at), s.slice(at + 3)], own = Array.from(el.children);
+    if (own.length === 2) { own.forEach((x, i) => { if (x.textContent !== parts[i]) x.textContent = parts[i]; }); return; }
+    el.replaceChildren(...parts.map((x, i) => { const e = document.createElement(i ? 'span' : 'b'); e.className = i ? 'hr-when' : 'hr-now'; e.textContent = x; return e; }));
+  };
   function hours() {
     $$('[data-hours]').forEach((el) => {
       const week = HOURS[el.dataset.hours];
-      if (!week) { el.dataset.state = 'tbc'; el.textContent = t('hours_tbc'); return; }
+      if (!week) { el.dataset.state = 'tbc'; sayHours(el, t('hours_tbc')); return; }
       const now = ammanNow(), today = week[now.day], yest = week[(now.day + 6) % 7];
       let open = false, until = 0;
       if (today && now.min >= today[0] && now.min < today[1]) { open = true; until = today[1]; }
       else if (yest && yest[1] > 1440 && now.min < yest[1] - 1440) { open = true; until = yest[1]; }
       el.dataset.state = open ? 'open' : 'closed';
-      if (sameDaily(week)) { el.textContent = t(open ? 'open_daily' : 'closed_daily', { a: clock(week[0][0]), b: clock(week[0][1]) }); return; }
-      el.textContent = open ? t('open_now', { t: hhmm(until) }) : t('closed_now', { t: today ? hhmm(today[0]) : '' });
+      if (sameDaily(week)) { sayHours(el, t(open ? 'open_daily' : 'closed_daily', { a: clock(week[0][0]), b: clock(week[0][1]) })); return; }
+      sayHours(el, open ? t('open_now', { t: hhmm(until) }) : t('closed_now', { t: today ? hhmm(today[0]) : '' }));
     });
   }
   // The line follows the clock while the page stays open: it is read again every minute, and when the visitor comes back to the tab.
@@ -205,7 +213,7 @@
     video.addEventListener('error', () => { if (errs++ < 2) setTimeout(() => { video.src = src; video.load(); go(); }, 900); });
   }
   // A film's file. The opening reel and the shop film have a lighter cut for phones, as on the main site.
-  const SMALL = { 'hero-reel': 1, 'hero-plate': 1, 'hero-wide': 1, shop: 1 };
+  const SMALL = { 'hero-reel': 1, 'hero-plate': 1, 'hero-wide': 1, 'hero-tall': 1, 'char-coals': 1, 'char-chicken': 1, 'char-puri': 1, 'char-sides': 1, shop: 1 };
   const film = (name) => { const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}`; };
 
   // ---------- a branch's own map: a small window. It loads when it comes near the screen. On a touch screen a press anywhere on it opens the branch in Google Maps
