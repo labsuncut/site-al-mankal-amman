@@ -62,9 +62,9 @@ body.t3 {
 .t3 .cover-top .soc.ico, .t3 .cover-top .lang { background: #fff; }
 .intro-tx { position: relative; z-index: 3; margin-top: -9px; container-type: inline-size; }
 /* The title is one block of three lines of one width. Each line's size is the block's width (--tw) divided by the line's own width in ems, so the block is square at
-   both sides in both languages. The word COALS is a picture of char with its fire (assets/img/k/word-*; assets/js/mankal.js lights it), standing exactly on its letters. */
-.lock { --tw: calc(100vw - 2 * var(--gutter)); --e1: 7.1; --e2: 2.95; --e3: 4.985; width: var(--tw); color: var(--red-d); font-size: calc(var(--tw) / var(--e1)); }
-@supports (font-size: 1cqi) { .lock { --tw: 100cqi; } }
+   both sides in both languages; --full is all the width there is (a phone that stopped at iOS 15 knows no cqi and takes it from the window). The word COALS is a picture of char with its fire (assets/img/k/word-*; assets/js/mankal.js lights it), standing exactly on its letters. */
+.lock { --full: calc(100vw - 2 * var(--pad)); --tw: var(--full); --e1: 7.1; --e2: 2.95; --e3: 4.985; width: var(--tw); color: var(--red-d); font-size: calc(var(--tw) / var(--e1)); }
+@supports (font-size: 1cqi) { .lock { --full: 100cqi; } }
 .lock .ln { display: block; white-space: nowrap; }
 .lock .l1 { font-size: calc(var(--tw) / var(--e1)); line-height: .9; }
 .lock .l2 { font-size: calc(var(--tw) / var(--e2)); line-height: .86; }
@@ -97,7 +97,7 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
   .cover { --k: .606; --most: 1; --rest: 176px; --low: 26 * var(--vh); --room: (100 * var(--vh) - var(--barh) - env(safe-area-inset-bottom, 0px) - var(--rest));
     --film: clamp(var(--low), var(--room) - (100vw - 2 * var(--gutter)) * var(--k) * var(--most), 54 * var(--vh)); }
   html[lang="ar"] .cover { --k: .812; --most: .9; --rest: 190px; }
-  .lock, html[lang="ar"] .lock { --tw: clamp(66cqi, (var(--room) - var(--low)) / var(--k), 100cqi * var(--most)); }
+  .lock, html[lang="ar"] .lock { --tw: clamp(var(--full) * .66, (var(--room) - var(--low)) / var(--k), var(--full) * var(--most)); }
 }
 @media (max-width: 559px) and (max-height: 599px) { .cover { --low: 20 * var(--vh); } }
 @media (max-width: 359px) { .cover { --rest: 202px; } }
@@ -116,8 +116,8 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
   .cover, .stand { --mw: min(62vw, 560px); }
   .cover { --film: max(40 * var(--vh), 210px); }
   .intro-tx { margin-top: 8px; }
-  .lock { --tw: min(100cqi, max(49 * var(--vh), 300px)); }
-  html[lang="ar"] .lock { --tw: min(100cqi, max(43 * var(--vh), 300px)); }
+  .lock { --tw: min(var(--full), max(49 * var(--vh), 300px)); }
+  html[lang="ar"] .lock { --tw: min(var(--full), max(43 * var(--vh), 300px)); }
   .intro-tx .lead { max-width: none; }
   .go2 .btn { flex: 0 0 auto; padding: 0 26px; }
 }
