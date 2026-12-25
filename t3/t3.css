@@ -53,7 +53,10 @@ body.t3 {
 .cover { --mw: min(88vw, 430px); display: flex; flex-direction: column; padding-top: 0; padding-bottom: calc(var(--mw) * .41 + 6px); background: var(--yellow); overflow: hidden; overflow: clip; }
 .cover-film { position: relative; height: var(--film); margin: 0 calc(var(--pad) * -1); overflow: hidden; background: var(--char); }
 .cover-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-.cover-sun { position: absolute; z-index: 1; left: 50%; top: calc(var(--film) - max(40px, 7.6vw)); width: 340vw; height: 340vw; margin-left: -170vw; border-radius: 50%; background: var(--yellow); }
+/* On a phone the disc has no edge: over its last 66 pixels the yellow lets more and more of the film through, so the film runs out into the page. */
+.cover-sun { --f: min(66px, var(--film) * .32); position: absolute; z-index: 1; left: 50%; top: calc(var(--film) - max(30px, 6vw) - var(--f)); width: calc(340vw + 2 * var(--f)); height: calc(340vw + 2 * var(--f)); margin-left: calc(-170vw - var(--f));
+  background: radial-gradient(closest-side, #F5C518 calc(100% - var(--f)), rgba(245, 197, 24, .93) calc(100% - var(--f) * .86), rgba(245, 197, 24, .78) calc(100% - var(--f) * .7), rgba(245, 197, 24, .52) calc(100% - var(--f) * .5),
+    rgba(245, 197, 24, .26) calc(100% - var(--f) * .3), rgba(245, 197, 24, .09) calc(100% - var(--f) * .14), rgba(245, 197, 24, 0)); }
 .cover-top { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: max(10px, env(safe-area-inset-top)) var(--pad) 0; }
 .t3 .cover-top .brand .man { width: 84px; }
 .t3 .cover-top .brand:active .man { transform: scale(.95); }
@@ -131,7 +134,7 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
   .cover-film video { object-position: 50% 58%; }
   html[dir="rtl"] .cover-film video { transform: scaleX(-1); }
   /* The logo's disc, a true circle, far larger than the window: only its edge is seen, behind the words. */
-  .cover-sun { left: auto; inset-inline-end: 48.6%; top: calc(52% - var(--cw) * .82); width: calc(var(--cw) * 1.64); height: calc(var(--cw) * 1.64); margin: 0; }
+  .cover-sun { left: auto; inset-inline-end: 48.6%; top: calc(52% - var(--cw) * .82); width: calc(var(--cw) * 1.64); height: calc(var(--cw) * 1.64); margin: 0; border-radius: 50%; background: var(--yellow); }
   .intro-tx { container-type: normal; margin-top: 0; width: max-content; max-width: calc(var(--cw) * .5); }
   .lock { --tw: min(var(--cw) * .43, 64 * var(--vh)); }
   html[lang="ar"] .lock { --tw: min(var(--cw) * .41, 57 * var(--vh)); }
