@@ -121,54 +121,52 @@
   });
 
   // ---------- swiping, the way photos are swiped on a phone ----------
-  // The menu's pages, the signature dishes and the dish photos opened large all move with this. The row is the browser's own sideways scrolling with a stop at every page, so
-  // a finger and a trackpad get the speed and the spring they know; a mouse can take hold of a page and throw it; go() carries one page at a time for the buttons, the
-  // arrow keys and the clock. While it moves, move(at) hears the place between two pages (1.4 = on the way from the second to the third) and turn(i) the page that is now
-  // the nearer one. With loop on, the pages stand there three times over and the row slips back to the middle set whenever it rests, so it has no end.
-  // It works the same from right to left: a page's place and scrollLeft are both negative there.
+  // The menu's pages, the signature dishes and the dish photos opened large all move with this. The row is the browser's own sideways scrolling with a stop at every page, and
+  // every movement in it is the browser's own too: the finger, the trackpad, a press on a tab, the arrow keys and the clock. The browser carries the row beside this script and
+  // at the screen's own speed, so nothing in a row is moved by the script while it travels: what is printed on a page travels with its page. (Until 25 December 2026 the script
+  // pushed the row itself, and a tab and a plate after it; on a phone those came a moment late.) turn(i) names the page: the one that was asked for, at once, and under a
+  // finger the one that is now the nearer one. A mouse can take hold of a page and throw it. With loop on, the pages stand there three times over and the row slips back to
+  // the middle set whenever it rests, so it has no end. It works the same from right to left: a page's place and scrollLeft are both negative there.
+  const glides = 'scrollBehavior' in html.style;   // a phone too old for it (before iOS 15.4) changes the page without the glide
   function swipe(el, opt) {
     const s = { i: 0, el }, sets = opt.loop ? 3 : 1;
-    let raf = 0, tick = false, stillT = 0, finger = false, hold = null, threw = false, now = -1;
+    let tick = false, stillT = 0, finger = false, hold = null, threw = false, now = -1, aim = null;   // aim: the page on its way in
     const kids = el.children, count = () => kids.length / sets, x = (k) => kids[k].offsetLeft - kids[0].offsetLeft;
     const step = () => (kids.length > 1 && Math.abs(x(kids.length - 1)) / (kids.length - 1)) || el.clientWidth || 1;   // over the whole row: places are whole pixels, a page's width need not be
     const at = () => { const p = Math.abs(el.scrollLeft) / step(), k = Math.round(p); return Math.abs(p - k) < .006 ? k : p; };
-    const clamp = (k) => Math.max(0, Math.min(kids.length - 1, k));
-    const loose = (yes) => el.classList.toggle('loose', yes);   // no stops while a page is being carried or held
-    function tell() {
-      tick = false; if (!kids.length || !el.clientWidth) return;
-      const p = at(), n = count(), i = ((Math.round(p) % n) + n) % n;
-      if (opt.move) opt.move(p, kids);
-      if (i !== now) { now = s.i = i; if (opt.turn) opt.turn(i); }
-    }
+    const clamp = (k) => Math.max(0, Math.min(kids.length - 1, k)), nth = (k) => { const n = count(); return ((k % n) + n) % n; };
+    const loose = (yes) => el.classList.toggle('loose', yes);   // no stops while a page is held or thrown by a mouse
+    const name = (i) => { if (i !== now) { now = s.i = i; if (opt.turn) opt.turn(i); } };
+    function tell() { tick = false; M.busy = performance.now() + 180; if (aim === null && kids.length && el.clientWidth) name(nth(Math.round(at()))); }   // busy: the fires wait (mankal.js)
     function rest() {
-      if (finger || hold || raf || !kids.length) return;
-      if (opt.loop) { const n = count(), k = Math.round(at()); if (k < n || k >= 2 * n) { el.scrollLeft = x(k < n ? k + n : k - n); tell(); } }
+      if (finger || hold || !kids.length) return; aim = null; loose(false);
+      if (opt.loop) { const n = count(), k = Math.round(at()); if (k < n || k >= 2 * n) el.scrollLeft = x(k < n ? k + n : k - n); }
+      if (!tick) tell();
     }
-    function set(k) { cancelAnimationFrame(raf); raf = 0; loose(false); el.scrollLeft = x(clamp(k)); tell(); }
-    // k: the place in the row. A quick start and a soft landing, like a page let go of.
+    const later = (ms) => { clearTimeout(stillT); stillT = setTimeout(rest, ms); };
+    function set(k) { aim = null; loose(false); el.scrollLeft = x(clamp(k)); tell(); }
+    // k: the place in the row.
     function carry(k) {
-      k = clamp(k); cancelAnimationFrame(raf);
-      const from = el.scrollLeft, to = x(k); if (M.reduce || Math.abs(to - from) < 1.5) { set(k); return; }
-      const t0 = performance.now(), dur = 520; loose(true);
-      const run = (t1) => { const u = Math.min(1, (t1 - t0) / dur); el.scrollLeft = from + (to - from) * (1 - Math.pow(1 - u, 3.6)); if (u < 1) raf = requestAnimationFrame(run); else { raf = 0; set(k); rest(); } };
-      raf = requestAnimationFrame(run);
+      k = clamp(k); const to = x(k); if (M.reduce || !glides || Math.abs(to - el.scrollLeft) < 1.5) { set(k); return; }
+      aim = k; name(nth(k)); el.scrollTo({ left: to, behavior: 'smooth' }); later(900);
     }
+    const here = () => (aim === null ? Math.round(at()) : aim);
     // The page asked for, by its own number; in a row without an end, the nearest of its three.
     s.go = (i, still) => {
       const n = count(); if (!n) return; let k = i;
-      if (opt.loop) { const p = Math.round(at()); k = [i, i + n, i + 2 * n].reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a)); if (still) k = i + n; }
+      if (opt.loop) { const p = here(); k = [i, i + n, i + 2 * n].reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a)); if (still) k = i + n; }
       if (still) set(k); else carry(k);
     };
-    s.by = (d) => { if (finger || hold) return false; carry(Math.round(at()) + d); return true; };
+    s.by = (d) => { if (finger || hold) return false; carry(here() + d); return true; };
     s.redraw = () => { now = -1; s.go(Math.min(s.i, Math.max(0, count() - 1)), true); };
-    el.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(tell); } clearTimeout(stillT); stillT = setTimeout(rest, 120); }, { passive: true });
-    el.addEventListener('touchstart', () => { finger = true; if (raf) { cancelAnimationFrame(raf); raf = 0; loose(false); } if (opt.hand) opt.hand(); }, { passive: true });
-    ['touchend', 'touchcancel'].forEach((type) => el.addEventListener(type, (e) => { finger = e.touches.length > 0; clearTimeout(stillT); stillT = setTimeout(rest, 160); }, { passive: true }));
+    el.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(tell); } later(120); }, { passive: true });
+    el.addEventListener('touchstart', () => { finger = true; aim = null; loose(false); if (opt.hand) opt.hand(); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach((type) => el.addEventListener(type, (e) => { finger = e.touches.length > 0; later(160); }, { passive: true }));
     // The mouse takes hold after six pixels; let go of with speed, the page goes on to the next one.
-    el.addEventListener('pointerdown', (e) => { threw = false; if (e.pointerType !== 'mouse' || e.button) return; hold = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, k: Math.round(at()), lx: e.clientX, lt: e.timeStamp, v: 0, on: false }; });
+    el.addEventListener('pointerdown', (e) => { threw = false; if (e.pointerType !== 'mouse' || e.button) return; hold = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, k: here(), lx: e.clientX, lt: e.timeStamp, v: 0, on: false }; });
     el.addEventListener('pointermove', (e) => {
       if (!hold || e.pointerId !== hold.id) return; const d = e.clientX - hold.x;
-      if (!hold.on) { if (Math.abs(d) < 6) return; hold.on = threw = true; cancelAnimationFrame(raf); raf = 0; hold.left = el.scrollLeft; hold.x = e.clientX; loose(true); el.classList.add('held'); try { el.setPointerCapture(e.pointerId); } catch (err) {} if (opt.hand) opt.hand(); return; }
+      if (!hold.on) { if (Math.abs(d) < 6) return; hold.on = threw = true; aim = null; loose(true); hold.left = el.scrollLeft; el.scrollLeft = hold.left; hold.x = e.clientX; el.classList.add('held'); try { el.setPointerCapture(e.pointerId); } catch (err) {} if (opt.hand) opt.hand(); return; }
       const ms = Math.max(1, e.timeStamp - hold.lt); hold.v = hold.v * .5 + ((e.clientX - hold.lx) / ms) * .5; hold.lx = e.clientX; hold.lt = e.timeStamp;
       el.scrollLeft = hold.left - d;
     });
@@ -188,6 +186,8 @@
     let wide0 = 0; if ('ResizeObserver' in window) new ResizeObserver(() => { const w = el.clientWidth; if (!w || w === wide0) return; const first = !wide0; wide0 = w; if (!first || opt.loop) s.go(Math.max(0, s.i), true); }).observe(el);
     return s;
   }
+  // The pictures of a row are fetched and unpacked when the row comes near the window, so the first turn does not wait for one.
+  const ready = (row) => { if (hasIO) new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); $$('img', row).forEach((im) => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); }, { rootMargin: '70% 0px' }).observe(row); };
 
   // ---------- chapter 2: the menu, a printed card of four pages ----------
   // Each page carries its red head with the dish itself, cut out of Al Mankal's own photo, and under it every dish on a dotted line with its price. The pages follow the
@@ -216,18 +216,14 @@
         + `<div class="mcols">${cols.map((c) => `<div class="mcol">${c.head ? `<h4 class="d">${esc(c.head)}</h4>` : ''}<ul>${c.items.map(line).join('')}</ul></div>`).join('')}</div></section>`;
     }).join('');
     $('#mtabs').innerHTML = `<i class="mtab-on" aria-hidden="true"></i>` + PAGES.map((p, i) => `<button type="button" data-i="${i}">${esc(t('mn_tab_' + (i + 1)))}</button>`).join('');
-    if (card) card.redraw();
+    ready(box); if (card) card.redraw();
   }
   function cardEvents() {
     const box = $('#mpages'), tabs = $('#mtabs'); if (!box) return;
-    card = swipe(box, {
-      // The red tab travels with the page, and the plate comes in a little ahead of its page.
-      move(p, kids) {
-        const on = $('.mtab-on', tabs), rtl = html.dir === 'rtl' ? -1 : 1; if (on) on.style.transform = `translateX(${(p * 100 * rtl).toFixed(2)}%)`;
-        if (!M.reduce) for (let k = 0; k < kids.length; k++) { const d = k - p, im = kids[k].querySelector('.mhd img'); if (im && Math.abs(d) < 1.2) im.style.transform = d ? `translateX(${(d * 34 * rtl).toFixed(2)}%)` : ''; }
-      },
-      turn(i) { $$('button', tabs).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
-    });
+    card = swipe(box, { turn(i) {
+      $('.mtab-on', tabs).style.transform = `translateX(${i * (html.dir === 'rtl' ? -100 : 100)}%)`;
+      $$('button', tabs).forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    } });
     tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) card.go(+b.dataset.i); });
     box.addEventListener('click', (e) => { const d = e.target.closest('button.ln'); if (d) openDish(M.byId[d.dataset.id]); });
     card.redraw();
@@ -246,16 +242,15 @@
     const one = (item, copy) => `<div class="sig"${copy ? ' aria-hidden="true"' : ''}><div class="sig-ph"><img src="${cut(item)}" alt="" width="920" height="666" loading="lazy" decoding="async" draggable="false"></div><div class="sig-tx">${sigWords(item)}</div></div>`;
     row.innerHTML = [true, false, true].map((copy) => M.SIG.map((item) => one(item, copy)).join('')).join('');
     $('#plates').innerHTML = M.SIG.map((it, i) => `<button class="plate" type="button" data-i="${i}" aria-pressed="false" aria-label="${esc(it[M.lang])}"><img src="${cut(it, true)}" alt="" width="232" height="168" loading="lazy" decoding="async"><i aria-hidden="true"><b></b></i></button>`).join('');
-    if (dishes) dishes.redraw();
+    ready(row); if (dishes) dishes.redraw();
   }
   function sigEvents() {
     sigs = $('#sigs'); const row = $('#sig-row'), thumbs = $('#plates'), btn = $('#sig-stop'); if (!row) return;
     const hand = () => sigs.style.setProperty('--sig-ms', '10s');
     dishes = swipe(row, {
       loop: true, hand,
-      // A dish is largest in the middle and steps back a little on its way out.
-      move(p, kids) { if (!M.reduce) for (let k = 0; k < kids.length; k++) { const d = Math.min(1, Math.abs(k - p)); if (d < 1 || kids[k]._off !== true) { kids[k]._off = d === 1; kids[k].firstElementChild.firstElementChild.style.transform = d > .002 ? `scale(${(1 - d * .16).toFixed(3)})` : ''; } } },
-      turn(i) { $$('.plate', thumbs).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); }
+      // The dish that is looked at is the largest; the others stand a step back (all three copies of a dish alike).
+      turn(i) { $$('.plate', thumbs).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); Array.from(row.children).forEach((d, k) => d.classList.toggle('on', k % M.SIG.length === i)); }
     });
     thumbs.addEventListener('click', (e) => { const b = e.target.closest('.plate'); if (b) { hand(); dishes.go(+b.dataset.i); } });
     dishes.redraw();

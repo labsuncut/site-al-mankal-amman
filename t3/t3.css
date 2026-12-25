@@ -212,7 +212,7 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 
 /* ---------- chapter 2: the menu ----------
    The restaurant's printed card on white: four index tabs, a red head in which the page's name and the dish itself stand, and under it every dish on a dotted line with its
-   price. The red head stays where it is while the pages pass; the tab under the finger travels with them. */
+   price. The red tab goes to the page that comes. */
 .menuc { --card: #FCF1CD; --card-2: #F0DFAA; --rowh: 47px; --head: 112px; --gap: 0px; background: #fff; padding-top: 34px; }
 .menu-two { display: grid; row-gap: 20px; }
 .menu-two .t { color: var(--red-d); }
@@ -222,14 +222,15 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 .mtabs button { position: relative; min-width: 0; min-height: 50px; padding: 3px 2px 0; border: 0; border-radius: 12px 12px 0 0; background: none; color: var(--on-y); font: 600 clamp(.8rem, 3.5vw, .94rem)/1.1 var(--text); text-align: center; cursor: pointer; transition: color 180ms var(--ease); }
 .mtabs::before { content: ''; position: absolute; inset: 4px 0 0; border-radius: 12px 12px 0 0; background: var(--card-2); }
 .mtabs button[aria-current] { color: #FFF7DF; }
-.mtab-on { position: absolute; left: 0; top: 0; bottom: -1px; width: 25%; border-radius: 12px 12px 0 0; background: var(--red); }
+.mtab-on { position: absolute; left: 0; top: 0; bottom: -1px; width: 25%; border-radius: 12px 12px 0 0; background: var(--red); transition: transform 380ms var(--ease-out); }
 html[dir="rtl"] .mtab-on { left: auto; right: 0; }
-.mpages { background: linear-gradient(var(--red) 0 var(--head), var(--card) var(--head)); }
-.mpage { --rh: max(var(--rowh), calc(799px / var(--m))); display: flex; flex-direction: column; }
+/* Every page is one whole sheet, with its own paper, ready drawn before it is turned to. */
+.mpages, .mpage { background: linear-gradient(var(--red) 0 var(--head), var(--card) var(--head)); }
+.mpage { --rh: max(var(--rowh), calc(799px / var(--m))); display: flex; flex-direction: column; will-change: transform; }
 .mhd { position: relative; z-index: 1; flex: none; height: var(--head); display: flex; align-items: center; padding: 0 20px; }
 .mhd h3 { width: 56%; color: var(--yellow); font-size: clamp(1.75rem, 1.05rem + 3.2vw, 3rem); line-height: .96; text-wrap: balance; }
 html[lang="ar"] .mhd h3 { font-size: clamp(1.5rem, .85rem + 2.8vw, 2.8rem); line-height: 1.1; }
-.mhd img { position: absolute; inset-inline-end: 6px; top: 4px; width: min(43%, 172px); height: auto; will-change: transform; }
+.mhd img { position: absolute; inset-inline-end: 6px; top: 4px; width: min(43%, 172px); height: auto; }
 .mcols { flex: 1; padding: 16px 20px 8px; }
 .mcol { min-width: 0; }
 .mcol h4 { display: flex; align-items: flex-end; min-height: var(--rh); padding-bottom: 9px; font-size: 1.42rem; line-height: 1; color: var(--red-d); }
@@ -252,7 +253,8 @@ html[lang="ar"] .mhd h3 { font-size: clamp(1.5rem, .85rem + 2.8vw, 2.8rem); line
 .sig-row { margin: 0 calc(var(--pad) * -1); cursor: grab; }
 .sig { display: flex; flex-direction: column; padding: 0 var(--pad); }
 .sig-ph { position: relative; aspect-ratio: 920 / 700; }
-.sig-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.sig-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scale(.88); transition: transform 460ms var(--ease-out); }
+.sig.on .sig-ph img { transform: none; }
 .sig-tx { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; row-gap: 4px; margin-top: 8px; }
 .sig-n { font-size: clamp(1.6rem, .9rem + 1vw, 2.1rem); text-wrap: balance; }
 .sig-n .chilli { width: .72em; height: .72em; vertical-align: 0; }

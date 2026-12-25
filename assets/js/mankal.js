@@ -86,7 +86,7 @@ void main(){
       if (!on) return;
       if (!seen || document.hidden || lost || !ready) { on = false; if (flame) flame.pause(); return; }
       requestAnimationFrame(frame);
-      if (now - last < 31) return;                 // about thirty pictures a second is all a calm fire needs
+      if (now - last < 31 || now < (M.busy || 0)) return;   // about thirty pictures a second is all a calm fire needs; it holds still while a page or a photo is being turned
       const dt = Math.min(.06, (now - last) / 1000); last = now; clock += dt; air += dt * .72; hz += (want - hz) * Math.min(1, dt * (want > hz ? 7 : 1.6)); want *= Math.pow(.2, dt);
       draw();
     }
