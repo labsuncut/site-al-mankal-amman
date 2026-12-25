@@ -408,36 +408,117 @@
   }
 
   // ---------- the menu page ----------
-  // Every section of the menu, drawn from menu-data.js. A dish is Al Mankal's photo of it, under it the name and the price on one dotted line, as on the printed card of the
-  // home page, and what is in it, in full; a press opens the photo large. The sections come in three sizes: the meals, which need the most words, have the largest photos,
-  // then the dishes from the grill, then the small plates and the dips. A dish without a photo stands at the end of its section, what is in it printed on a slip like a
-  // receipt; a section without any photo (the drinks) is a printed list. In a section of one dish the title is the dish: it carries the price itself.
+  // Every section of the menu, drawn from menu-data.js: a printed list (the name and the price on one dotted line, as on the card of the home page, and what is in the dish, in
+  // full), and beside it, or over it on a phone, the dishes' photos in one row that walks along (walkUp, below). A press on a dish or on its photo opens the photo large. A dish
+  // without a photo stands at the end of its section, what is in it printed on a slip like a receipt; a section without any photo (the drinks) is the list alone. In a section
+  // of one dish the title is the dish: it carries the price itself.
   let q = '';
-  const SIZE = { meals: 'big', 'hot-appetizers': 'small', 'cold-appetizers': 'small', sauces: 'small' };
-  const SIZES = { big: '(min-width: 1200px) 25vw, (min-width: 700px) 42vw, 38vw', mid: '(min-width: 1200px) 18vw, (min-width: 700px) 30vw, 46vw', small: '(min-width: 1200px) 14vw, (min-width: 700px) 22vw, 46vw' };
+  const SIZES = { walk: '(min-width: 700px) 42vw, 70vw', solo: '(min-width: 1200px) 25vw, (min-width: 700px) 42vw, 92vw' };
   // On the slip every part of the meal has its own line, its number in front.
   const slip = (item) => {
     const lines = desc(item).split(/[,\u060C]\s*/).map((x) => x.match(/^(?:([\d\u0660-\u0669]+)\s+)?(.*)$/)), nums = lines.some((m) => m[1]);
     return `<span class="paper${nums ? ' nums' : ''}">${lines.map((m) => `<span class="pl">${nums ? `<b>${m[1] || ''}</b> ` : ''}<span>${esc(m[2])}</span></span>`).join('')}</span>`;
   };
-  function dish(item, size, solo) {
-    const tx = inside(item), pic = shot(item);
-    const box = pic ? `<span class="ph">${photo(item, SIZES[size])}</span>` : desc(item) ? slip(item) : '';
+  const face = (item, sizes) => (shot(item) ? `<span class="ph">${photo(item, sizes)}</span>` : desc(item) ? slip(item) : '');
+  function dish(item, solo) {
+    const tx = inside(item), box = solo ? face(item, SIZES.solo) : '';
     const words = `<span class="tx">${solo ? `<span class="sr">${esc(item[M.lang])}</span>` : title(item)}${tx ? `<span class="s">${esc(tx)}</span>` : ''}</span>`;
-    return pic ? `<button class="dish" type="button" data-id="${item.id}">${box}${words}</button>` : `<div class="dish${box ? ' onslip' : ' plain'}" data-id="${item.id}">${box}${words}</div>`;
+    return shot(item) ? `<button class="dish" type="button" data-id="${item.id}">${box}${words}</button>` : `<div class="dish${box ? ' onslip' : ' plain'}" data-id="${item.id}">${box}${words}</div>`;
   }
   function drawMenu() {
     $('#msecs').innerHTML = MENU.map((c) => {
-      const k = esc(c.key), one = c.items.length === 1 && c.items[0], size = SIZE[c.key] || 'mid';
-      const list = c.items.filter(shot).concat(c.items.filter((i) => !shot(i))), kind = one ? 'solo' : c.items.some(shot) ? size : 'list';
+      const k = esc(c.key), one = c.items.length === 1 && c.items[0], list = c.items.filter(shot).concat(c.items.filter((i) => !shot(i))), kind = one ? 'solo' : c.items.some(shot) ? 'walk' : 'list';
       const head = one ? `<h2 class="d" id="h-${k}">${title(one)}</h2>` : `<h2 class="d" id="h-${k}">${esc(c[M.lang])}</h2>`;
-      return `<section class="msec ${kind}" id="${k}" aria-labelledby="h-${k}">${head}<div class="dishes">${list.map((i) => dish(i, one ? 'big' : size, !!one)).join('')}</div></section>`;
+      const show = kind === 'walk' ? `<div class="show" aria-hidden="true"><div class="frame"><div class="belt">${list.map((i) => `<div class="leaf" data-id="${i.id}">${face(i, SIZES.walk)}</div>`).join('')}</div></div></div>` : '';
+      return `<section class="msec ${kind}" id="${k}" aria-labelledby="h-${k}">${head}${show}<div class="dishes">${list.map((i) => dish(i, !!one)).join('')}</div></section>`;
     }).join('');
     const names = MENU.map((c) => `<a href="#${esc(c.key)}">${esc(c[M.lang])}</a>`);
     $('#tabs').innerHTML = names.join('');
     const rl = $('#rail-list'); rl.innerHTML = `<li class="way-home"><a href="index.html">${esc(t('nav_home'))}</a></li>` + names.map((a) => `<li>${a}</li>`).join('');
     $$('.lg-ch').forEach((x) => { x.innerHTML = M.chilli({ spicy: true }); });
-    tabOn = null; filter();
+    walkUp(); tabOn = null; filter();
+  }
+
+  // ---------- the menu page: the photos walk along ----------
+  // The photos of a section stand in one row, and the row stays in the window while the list goes by. It turns, one photo after the other like the photos on a phone, to the
+  // dish that is being read: on a phone, where the row stands over the list with the last and the next photo at its sides, the dish right under it; on wider windows, where
+  // one large photo stands beside the list, the dish at the height of the photo. A finger or the mouse on the photo turns it by hand and the list follows; a mouse or the
+  // keyboard on a dish calls its photo. The marked dish is the one in the photo. The row is there for the eye alone: everything it does, the list does too.
+  const over = matchMedia('(max-width: 699px)');   // the photos stand over the list
+  let walks = [], walkTick = false;
+  function walkUp() {
+    walks = $$('.msec.walk').map((el) => {
+      const show = $('.show', el), belt = $('.belt', el), list = $('.dishes', el), w = { el, show, belt, list, pics: Array.from(belt.children), rows: Array.from(list.children), i: -1, lead: -1, on: false, y0: 0 };
+      const call = (row, on) => { w.on = on; w.y0 = scrollY; if (row) { w.lead = w.rows.indexOf(row); turnTo(w, w.lead); } };
+      list.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') { const d = e.target.closest('.dish'); if (d) call(d, true); } });
+      list.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') call(null, false); });
+      list.addEventListener('focusin', (e) => { let ring = true; try { ring = e.target.matches(':focus-visible'); } catch (err) { ring = true; } if (ring) call(e.target.closest('.dish'), true); });
+      list.addEventListener('focusout', () => call(null, false));
+      hands(w); return w;
+    });
+  }
+  // Places are measured once, and again when the window, the fonts or the search change them; while the page scrolls only the section's own place is read.
+  function sizeWalks() {
+    if (!walks.length) return;
+    const low = $('.bar'), step = $('#tabbar .tabs'), under = $('#tabbar').offsetHeight - (step ? step.offsetTop : 0), foot = low && low.offsetParent !== null || (low && getComputedStyle(low).display !== 'none') ? low.offsetHeight : 0, H = innerHeight - foot;
+    let tall = 0; walks.forEach((w) => { tall = tall || w.show.offsetHeight; });
+    if (!over.matches && tall) $('#msecs').style.setProperty('--st', Math.round(Math.max(under + 18, (under + H - tall) / 2)) + 'px');
+    walks.forEach((w) => {
+      w.pics.forEach((p, k) => { p.hidden = w.rows[k].hidden; }); w.live = w.rows.map((r, k) => k).filter((k) => !w.rows[k].hidden); if (!w.live.length) return;
+      const top = w.el.getBoundingClientRect().top, wide1 = w.show.clientWidth;
+      w.at = w.rows.map((r) => { const b = r.getBoundingClientRect(); return [b.top - top, b.height]; }); w.x = w.pics.map((p) => (wide1 - p.offsetWidth) / 2 - p.offsetLeft - (p.offsetParent === w.belt ? w.belt.offsetLeft : 0));
+      const cs = getComputedStyle(w.el); w.pad = parseFloat(cs.paddingTop) || 0; w.all = w.el.offsetHeight; w.tall = w.show.offsetHeight;
+      const first = w.at[w.live[0]], last = w.at[w.live[w.live.length - 1]]; w.from = first[0]; w.long = last[0] + last[1] - first[0];
+      // Beside the list: from the moment the whole photo can be seen until it leaves, the line of reading goes from the first dish to the last.
+      // (A section that stands at the top of the page begins with its first dish, and one at its foot ends with its last.)
+      const pin = parseFloat(getComputedStyle(w.show).top) || 0, spare = Math.max(0, H - under - w.tall - 30) * .45, still = top + scrollY + w.pad, end = html.scrollHeight - innerHeight;
+      w.a = Math.min(pin + spare, still); w.b = Math.min(w.a - 1, Math.max(pin - Math.max(0, w.all - w.pad - (parseFloat(cs.paddingBottom) || 0) - w.tall) - spare, still - end));
+      const k = w.i >= 0 && !w.rows[w.i].hidden ? w.i : w.live[0]; w.i = -1; turnTo(w, k);
+    });
+    walkOn();
+  }
+  function reading(w, top) {
+    const line = over.matches ? w.show.getBoundingClientRect().bottom - top : w.from + w.long * Math.max(0, Math.min(1, (w.a - top - w.pad) / Math.max(1, w.a - w.b)));
+    for (let n = 0; n < w.live.length; n++) { const r = w.at[w.live[n]]; if (r[0] + (over.matches ? 24 : r[1]) > line) return w.live[n]; }   // under the photos: while its name can be read
+    return w.live[w.live.length - 1];
+  }
+  function walkOn() {
+    walkTick = false;
+    walks.forEach((w) => {
+      if (!w.live || !w.live.length || w.held) return; const top = w.el.getBoundingClientRect().top; if (top > innerHeight || top + w.all < 0) return;
+      // A photo turned by hand stays until the visitor reads on.
+      if (w.lead >= 0 && (w.on || Math.abs(scrollY - w.y0) < 60)) return;
+      w.lead = -1; turnTo(w, reading(w, top));
+    });
+  }
+  const lay = (w, by) => { w.belt.style.transform = `translate3d(${(w.x[w.i] + (by || 0)).toFixed(1)}px, 0, 0)`; };
+  function turnTo(w, k) {
+    if (k === w.i || !w.x) return; w.i = k; lay(w);
+    w.pics.forEach((p, n) => { p.classList.toggle('on', n === k); w.rows[n].classList.toggle('on', n === k); if (Math.abs(n - k) < 4) { const im = $('img', p); if (im) im.loading = 'eager'; } });
+  }
+  // The photo in the hand: it follows the finger, turns to the next one when it is let go of with speed or past a quarter of its width, and gives way a little at both ends.
+  function hands(w) {
+    let g = null, held = false;
+    const next = (d) => { const n = w.live.indexOf(w.i) + d; return n < 0 || n >= w.live.length ? -1 : w.live[n]; }, way = () => (html.dir === 'rtl' ? 1 : -1);
+    w.show.addEventListener('pointerdown', (e) => { held = false; if (e.button || !w.live) return; g = { id: e.pointerId, x: e.clientX, lx: e.clientX, lt: e.timeStamp, v: 0, on: false }; });
+    w.show.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return; let d = e.clientX - g.x;
+      if (!g.on) { if (Math.abs(d) < 7) return; g.on = held = w.held = true; g.x = e.clientX; w.belt.classList.add('held'); try { w.show.setPointerCapture(e.pointerId); } catch (err) {} return; }
+      const ms = Math.max(1, e.timeStamp - g.lt); g.v = g.v * .5 + ((e.clientX - g.lx) / ms) * .5; g.lx = e.clientX; g.lt = e.timeStamp; g.d = d;
+      if (next(d * way() > 0 ? 1 : -1) < 0) d *= .3; lay(w, d);
+    });
+    const drop = (e) => {
+      if (!g) return; const h = g; g = null; if (!h.on) return; w.held = false; w.belt.classList.remove('held');
+      const d = (h.d || 0) * way(), v = e.type === 'pointerup' && e.timeStamp - h.lt < 90 ? h.v * way() : 0, go = v > .25 || d > w.pics[w.i].offsetWidth * .25 ? 1 : v < -.25 || d < -w.pics[w.i].offsetWidth * .25 ? -1 : 0, k = go ? next(go) : -1;
+      if (k < 0) { lay(w); return; }
+      w.lead = k; w.on = false; w.y0 = scrollY; turnTo(w, k);
+      // The dish has to be in sight: the page follows when it is not.
+      const r = w.rows[k].getBoundingClientRect(), hi = over.matches ? w.show.getBoundingClientRect().bottom : $('#tabbar').offsetHeight + 16, lo = innerHeight - (wide.matches ? 12 : $('.bar').offsetHeight + 8), by = r.top < hi ? r.top - hi - 2 : r.bottom > lo ? r.bottom - lo : 0;
+      if (by) { w.y0 = scrollY + by; w.on = true; jumpTo(scrollY + by, M.reduce ? 'instant' : 'smooth'); setTimeout(() => { w.on = false; }, 700); }
+    };
+    w.show.addEventListener('pointerup', drop); w.show.addEventListener('pointercancel', drop);
+    w.show.addEventListener('dragstart', (e) => e.preventDefault());
+    w.show.addEventListener('click', (e) => { if (held) { held = false; return; } const p = e.target.closest('.leaf'); if (!p) return; const k = w.pics.indexOf(p); if (k !== w.i) { w.lead = k; w.on = false; w.y0 = scrollY; turnTo(w, k); } else if (shot(M.byId[p.dataset.id])) openDish(M.byId[p.dataset.id]); });
   }
   // ---------- a dish's photo, large: every dish that has one, in the menu's order, swiped from one to the next like the photos on a phone ----------
   let album = null, inAlbum = [];
@@ -544,7 +625,7 @@
     $('#empty').hidden = total > 0;
     const f = $('#found'); f.textContent = asked.length && total ? t('mn_found', { n: M.digits(total) }) : ''; f.hidden = !f.textContent;
     $('#q-x').hidden = !q;
-    tabOn = null; measure(); spy(); tuck(0);
+    tabOn = null; measure(); spy(); tuck(0); sizeWalks();
   }
 
   // Phones: the pinned bar holds the search over the row of sections. While the menu is read downward the search steps up out of the way (the row of sections
@@ -561,7 +642,7 @@
     bar.classList.toggle('tuck', on);
     const tabs = $('#tabs');
     // How far the bar steps up, and where a section stops under what is left of the bar.
-    if (tabs && tabs.offsetTop) { bar.style.setProperty('--sh', tabs.offsetTop + 'px'); $('#msecs').style.setProperty('--smt', (bar.offsetHeight - (busy ? 0 : tabs.offsetTop) - 2) + 'px'); }
+    if (tabs && tabs.offsetTop) { bar.style.setProperty('--sh', tabs.offsetTop + 'px'); $('#msecs').style.setProperty('--smt', (bar.offsetHeight - (busy ? 0 : tabs.offsetTop) - 2) + 'px'); $('#msecs').style.setProperty('--bt', (bar.offsetHeight - (on ? tabs.offsetTop : 0)) + 'px'); }
   }
   const jump = () => { jumping = true; clearTimeout(jumpT); jumpT = setTimeout(() => { jumping = false; }, 1000); tuck(0); };
 
@@ -589,7 +670,7 @@
   }
 
   // ---------- drawing, and drawing again when the language changes ----------
-  const settle = () => { fitTitle(); fireMark(); if (M.page === 'menu') tuck(0); measure(); spy(); };
+  const settle = () => { fitTitle(); fireMark(); if (M.page === 'menu') { tuck(0); sizeWalks(); } measure(); spy(); };
   M.onLang(() => {
     if (M.page === 'home') {
       litTitle(); drawCard(); drawSigs(); nameReels(); drawStory();
@@ -638,7 +719,7 @@
     $('#q-x').addEventListener('click', () => { q = qEl.value = ''; filter(); toList(); qEl.focus(); });
     $('#msecs').addEventListener('click', (e) => { const d = e.target.closest('button.dish'); if (d) openDish(M.byId[d.dataset.id]); });
     document.addEventListener('click', (e) => { if (e.target.closest('#tabs a, #rail-list a[href^="#"]')) jump(); }, true);
-    addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 6) return; tuck(y > lastY ? 1 : -1); lastY = y; }, { passive: true });
+    addEventListener('scroll', () => { if (!walkTick) { walkTick = true; requestAnimationFrame(walkOn); } const y = scrollY; if (Math.abs(y - lastY) < 6) return; tuck(y > lastY ? 1 : -1); lastY = y; }, { passive: true });
   }
   landOn(); addEventListener('load', landOn);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { settle(); landOn(); });

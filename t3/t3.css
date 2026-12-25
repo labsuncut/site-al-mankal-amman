@@ -809,8 +809,8 @@ html[dir="rtl"] .t3 .enq input[dir="ltr"] { padding: 0 14px 0 38px; }
 
 /* ---------- the menu page ----------
    The whole menu on white paper. It comes out from under a yellow bar that stays at the top of the window, the way a receipt comes out of its printer: the bar's lower edge
-   is the row of teeth the paper is torn on, so nothing fades over the dishes. Every dish is Al Mankal's photo of it, then its name and its price on one dotted line, then
-   what is in it, in full. Three sizes of photo set the order of the menu: the meals, the dishes from the grill, the small plates and dips. */
+   is the row of teeth the paper is torn on, so nothing fades over the dishes. Every section is a printed list (the name and the price on one dotted line, then what is in the
+   dish, in full) with the dishes' photos in one row that walks along and turns to the dish being read. */
 .t3[data-page="menu"] { --pad: max(var(--gutter), var(--side)); }
 .t3[data-page="menu"] .veil { z-index: 5; }   /* a far jump changes the paper, not the bar */
 .mhead { padding: 0 var(--pad); background: var(--yellow); }
@@ -859,24 +859,43 @@ html[lang="ar"] .tabs a { text-transform: none; letter-spacing: 0; font-size: 1.
 .msec h2 { font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.4rem); color: var(--red-d); }
 
 /* One dish. The dots run from the end of the name's last word to the price, also when a long name takes two lines. */
-.dishes { --c: 2; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); gap: 28px 14px; align-items: start; margin-top: 18px; }
-.dish { display: block; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+.dishes { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; margin-top: 14px; }
+.dish { position: relative; display: block; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
 button.dish { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.dish .ph { aspect-ratio: 4 / 3; border-radius: 10px; }
-.dish .tx { display: block; margin-top: 9px; }
+.dish .tx { position: relative; display: block; }
 .hd { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; align-items: last baseline; }
 .hd > * { grid-area: 1 / 1; }
 .hd .nm { overflow: hidden; padding-bottom: .35em; margin-bottom: -.35em; }
 .hd .gap { position: relative; display: inline-block; width: 3.5em; }
 .hd .gap::before { content: ''; position: absolute; inset-inline-start: 7px; bottom: 3px; width: 100vw; border-bottom: 2px dotted rgba(36, 27, 21, .36); }
 .hd .price { position: relative; justify-self: end; padding-inline-start: 7px; background: #fff; }   /* the dots end at the price */
-.dish .nm { font-weight: 600; font-size: 1.02rem; line-height: 1.24; }
-.dish .price { font-size: 1.14rem; color: var(--red-d); }
-.dish .s { display: block; margin-top: 4px; color: var(--muted); font-size: .92rem; line-height: 1.42; }
+.dish .nm { font-weight: 600; font-size: 1.08rem; line-height: 1.24; }
+.dish .price { font-size: 1.22rem; color: var(--red-d); }
+.dish .s { display: block; margin-top: 4px; color: var(--muted); font-size: .94rem; line-height: 1.42; }
 html[lang="ar"] .dish .s { line-height: 1.6; }
 
+/* The photos walk along (t3.js, walkUp). The row stays in the window while the list goes by, and turns to the dish that is being read; that dish is marked in the yellow of
+   the sign. On a phone the row stands over the list, right under the bar, the last and the next photo at its sides. */
+.show { --pw: min(70vw, 40 * var(--vh)); position: sticky; z-index: 3; top: var(--bt, 52px); margin: 10px calc(var(--pad) * -1) 0; padding: 20px 0 8px; background: #fff; touch-action: pan-y pinch-zoom; cursor: grab; transition: top 240ms var(--ease-out); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.frame { overflow: hidden; }
+.show::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px; background: linear-gradient(#fff, rgba(255, 255, 255, 0)); pointer-events: none; }   /* the list goes under the photos softly */
+.belt { display: flex; gap: 12px; width: max-content; will-change: transform; transition: transform 520ms var(--ease-out); }
+.belt.held { transition: none; cursor: grabbing; }
+.leaf { position: relative; flex: none; width: var(--pw); aspect-ratio: 4 / 3; opacity: .5; transform: scale(.9); transition: transform 520ms var(--ease-out), opacity 320ms var(--ease); }
+.leaf[hidden] { display: none; }
+.leaf.on { opacity: 1; transform: none; }
+.leaf .ph, .leaf .paper { position: absolute; inset: 0; border-radius: 12px; }
+.leaf .paper { border-radius: 0; aspect-ratio: auto; }
+.walk .dishes { position: relative; margin-top: 4px; align-content: start; }
+.walk .dish { padding: 11px 0 12px; scroll-margin-top: calc(var(--bt, 52px) + min(52.5vw, 30 * var(--vh)) + 40px); }
+.walk .dish::before { content: ''; position: absolute; inset: 0 -10px; border-radius: 10px; background: var(--yellow); opacity: 0; transition: opacity 200ms var(--ease); }
+.walk .dish.on::before { opacity: 1; }
+.walk .hd .price { transition: background-color 200ms var(--ease); }
+.walk .dish.on .price { background: var(--yellow); }
+.walk .dish.on .s { color: var(--ink); }
+
 /* A dish without a photo: what is in it, printed on a slip that stands where the photo would. */
-.paper { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; aspect-ratio: 4 / 3; margin-block: 0; padding: 12px 14px; background: #FCF1CD; color: var(--ink); font-size: .84rem; font-weight: 500; line-height: 1.25; }
+.paper { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; margin-block: 0; padding: 12px 18px; background: #FCF1CD; color: var(--ink); font-size: .94rem; font-weight: 500; line-height: 1.25; }
 .paper::before, .paper::after { content: ''; position: absolute; left: 0; right: 0; height: 8px; background: 50% 0 / 14px 8px repeat-x; }
 .paper::before { top: -1px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 0h14v1L7 8 0 1z' fill='%23fff'/%3E%3C/svg%3E"); }
 .paper::after { bottom: -1px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 8h14V7L7 0 0 7z' fill='%23fff'/%3E%3C/svg%3E"); }
@@ -886,48 +905,47 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
 .onslip .s { display: none; }
 
 /* A section without photos: the printed list. */
-.list .dishes { --c: 1; gap: 0 clamp(28px, 4vw, 64px); margin-top: 12px; }
-.list .dish .tx { margin: 0; padding: 9px 0; }
-.list .dish .nm { font-size: 1.08rem; }
+.list .dishes { gap: 0 clamp(28px, 4vw, 64px); margin-top: 12px; }
+.list .dish .tx { padding: 9px 0; }
 
 /* A section of one dish: the title carries the dots and the price. */
 .solo h2 .price { color: var(--red-d); }
 .solo h2 .gap { width: 2.4em; }
 .solo h2 .gap::before { inset-inline-start: 12px; border-bottom-width: 3px; }
 .solo h2 .price { padding-inline-start: 12px; }
-.solo .dishes { --c: 1; }
+.solo .dishes { margin-top: 18px; }
+.solo .dish .ph { aspect-ratio: 4 / 3; border-radius: 12px; }
+.solo .dish .tx { margin-top: 10px; }
 .solo .dish .s { font-size: 1rem; }
+.solo .onslip .tx { margin: 0; }
+.solo .paper { padding: 22px 20px; font-size: 1rem; gap: 5px; }
 
-@media (max-width: 699px) {
-  /* The meals have the most words, so on a phone each one is a row: the photo at its side. */
-  .big .dishes { --c: 1; row-gap: 22px; }
-  .big .dish { display: grid; grid-template-columns: 38% minmax(0, 1fr); column-gap: 14px; align-items: start; }
-  .big .dish .tx { margin-top: 0; }
-  .big .dish .nm { font-size: 1.08rem; }
-  .big .dish .price { font-size: 1.22rem; }
-  .big .onslip { display: block; }
-  .big .paper { display: none; }
-  .big .onslip .s { display: block; }
-  .solo .paper { aspect-ratio: auto; padding: 22px 20px; font-size: 1rem; gap: 5px; }
-}
 @media (min-width: 700px) {
   .mhead { padding-bottom: 4px; }
   .mbody { padding-bottom: 84px; }
   .msec { padding: 46px 0 56px; }
-  .dishes { --c: 3; gap: 36px 22px; margin-top: 24px; }
-  .big .dishes { --c: 2; gap: 42px 28px; }
-  .dish .ph { border-radius: 12px; }
-  .dish .tx { margin-top: 12px; }
-  .big .dish .nm { font-size: 1.24rem; }
-  .big .dish .price { font-size: 1.5rem; }
-  .big .dish .s { font-size: 1rem; }
-  .big .paper { padding: 20px 26px; font-size: 1.04rem; gap: 6px; }
-  .list .dishes { --c: 2; }
-  .solo .dishes { --c: 1; }
+  /* One large photo at the side of the list: it stands in the middle of the window for as long as its section goes by. */
+  .walk { display: grid; grid-template: auto 1fr / minmax(0, 1.08fr) minmax(0, 1fr); column-gap: clamp(26px, 4vw, 66px); }
+  .walk h2 { grid-area: 1 / 2; }
+  .walk .dishes { grid-area: 2 / 2; margin-top: 14px; }
+  .show { --pw: min(100%, (100 * var(--vh) - 194px) * 1.3333, 700px); grid-area: 1 / 1 / 3 / 2; align-self: start; top: max(var(--st, 110px), var(--bt, 52px) + 12px); width: var(--pw); margin: 0; padding: 0; }
+  .show::after { display: none; }
+  .frame { border-radius: var(--r); }
+  .belt { gap: 16px; width: 100%; }
+  .leaf { width: 100%; opacity: 1; transform: none; }
+  .leaf .ph { border-radius: var(--r); }
+  .leaf .paper { padding: 26px 34px; font-size: clamp(1rem, .6rem + 1vw, 1.3rem); gap: 9px; }
+  .walk .dish { padding: 13px 0 14px; scroll-margin-block: 110px 90px; }
+  .walk .dish::before { inset: 0 -16px; border-radius: 12px; }
+  .dish .nm { font-size: 1.2rem; }
+  .dish .price { font-size: 1.42rem; }
+  .dish .s { font-size: 1rem; }
+  .list .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+  .solo .dishes { margin-top: 24px; }
   .solo .dish { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: center; }
   .solo .dish .tx { margin-top: 0; }
   .solo .onslip { display: block; }
-  .solo .paper { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; padding: 30px 30px; font-size: 1.04rem; }
+  .solo .paper { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; padding: 30px 30px; font-size: 1.04rem; }
 }
 @media (min-width: 900px) {
   .t3[data-page="menu"] { --pad: max(clamp(30px, 4.6vw, 84px), var(--side)); }
@@ -946,17 +964,7 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
   .of-bar { flex: none; display: flex; gap: 28px; white-space: nowrap; }
 }
 @media (min-width: 1200px) {
-  .dishes { --c: 4; gap: 40px clamp(20px, 2vw, 32px); }
-  .big .dishes { --c: 3; gap: 46px clamp(26px, 2.6vw, 42px); }
-  .small .dishes { --c: 5; gap: 34px clamp(16px, 1.5vw, 24px); }
-  .list .dishes { --c: 3; }
-  .dish .ph { border-radius: var(--r); }
-  .dish .nm { font-size: 1.1rem; }
-  .dish .price { font-size: 1.28rem; }
-  .big .dish .nm { font-size: 1.2rem; }
-  .small .dish .nm { font-size: 1.02rem; }
-  .small .dish .price { font-size: 1.16rem; }
-  .paper { padding: 16px 20px; font-size: .96rem; gap: 5px; }
+  .list .dishes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* The two sections of one dish stand side by side, a perforation between them. */
   .solo { flex: 1 1 40%; }
   .solo h2 { font-size: clamp(2rem, 1.2rem + 1.4vw, 2.7rem); }
