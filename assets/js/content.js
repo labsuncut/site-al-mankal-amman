@@ -57,7 +57,7 @@ const ENQUIRY = { whatsapp: '', endpoint: '' };
 // A meal has no studio photo of its own, and since 22 December 2026 it borrows none (see PHOTOS below).
 // Studio photos without a dish of their own on the menu, kept for later: st-whole-chicken-tikka (the chosen site's opening screen shows it, as the picture of
 // Al Mankal's chicken tikka, not as a dish), st-chicken-thigh, st-chicken-masala, st-turkish-salad, st-pickles, st-hot-sauce.
-// What guests say: the reviews that pass by on the home page of every template (a founder, 19 December 2026: "the best reviews ... in a way where it automatically
+// What guests say: the reviews that pass by on the home page (a founder, 19 December 2026: "the best reviews ... in a way where it automatically
 // scrolls", as on the site we built for Apollo). ONLY real reviews go here: word for word as the guest wrote them, in the language they wrote them, with the guest's
 // first name and where the review stands (Google, Facebook), so anyone can check it. Never write one, never tidy one up, never translate one.
 // While this list is empty the part does not show at all.
@@ -77,17 +77,19 @@ const REVIEWS = [
   { text: 'staff is very welcoming and helpful. great food.', name: 'Jana', stars: 5, source: 'Google', branch: 'sweifieh', lang: 'en', more: true },
   { text: 'It was great experience and it\u2019s a must try, fresh stuff and clean chicken!', name: 'Big Ham', stars: 5, source: 'Google', branch: 'sweifieh', lang: 'en', more: true }
 ];
-// The story on the chosen site: the lines that stand at their years along the row of coals, oldest first (t3.js draws one coal for every year since 1985). Only facts Al Mankal has
+// The story on the chosen site: the lines that stand at their years along the row of coals, oldest first (main.js draws one coal for every year since 1985). Only facts Al Mankal has
 // confirmed: Saif's answers to the story questions go here, one line each, for example { y: 1998, say: { en: '...', ar: '...' } }. say may also be the name of a line in the words
 // below. y: the year, or 'now' for today. guest: the year and the sentence come from the review above that begins with "Since", word for word and in its own language.
 const HISTORY = [{ y: 1985, say: 'st_then' }, { guest: true }, { y: 'now', say: 'st_now' }];
 
 // How guests rate each branch on Google: what the branch's own Google listing showed on 19 December 2026 (a founder's screenshot of Google that day; Google wrote the
 // counts as "1K" and "3K", so they are "about"). These move with time: read them again and CONFIRM with Al Mankal before launch, and change the date in the words
-// (fq_g_rated_s) with them. Drawn on the Franchising part of every template. A branch left out of this list is not drawn; an empty list hides the graph.
+// (fq_g_rated_s) with them. Drawn in the Franchising chapter. A branch left out of this list is not drawn; an empty list hides the graph.
 // Read again on 22 December 2026 from Google's own map of each listing: Sweifieh 4.3 on 1,015 reviews, Gardens 4.1 on 2,990 reviews.
 const RATED = { by: 'Google', on: '2026-12-22', branches: [{ key: 'sweifieh', stars: 4.3, about: 1000 }, { key: 'gardens', stars: 4.1, about: 3000 }] };
 
+// AT REST since 25 December 2026: no page draws from this list any more (the designs that did have left the site). It stays as the record of which Drive photo is which dish.
+// THE PAGES DRAW DISH_PHOTOS, further down.
 const PHOTOS = {
   // 22 December 2026, a founder: "The only images we can use is from the Google drive", and the review of the chosen site the same day: no identical picture for
   // different meals. So each line here is a dish's OWN studio photo from the set Saif sent on Google Drive (10 Dec 2026, the 'st-' files), and nothing is borrowed:
@@ -127,7 +129,7 @@ const PHOTOS = {
   34802919: 'st-sumac-garlic-dip',     // Sumakye (sumac garlic)
   27243904: 'st-tahini-sauce'          // Tarator Sauce (tahini)
 };
-// THE CHOSEN SITE'S DISH PHOTOS (template 3; assets/img/m/<name>-480 and -960, .avif and .webp, every one 4:3 with the plate at the same size, so the menu reads evenly).
+// THE SITE'S DISH PHOTOS (assets/img/m/<name>-480 and -960, .avif and .webp, every one 4:3 with the plate at the same size, so the menu reads evenly).
 // Two sources, and only these two: Al Mankal's own studio photos from the Drive set of 10 December 2026, and, for the dishes that set does not have, the restaurant's
 // Talabat pictures that a founder sent on 24 December 2026 for exactly this ("all the missing items so i can screenshot it from talabat and send it to you").
 // CONFIRM with Al Mankal that its Talabat pictures may stand on its own site, and ask for the studio photos: the Rashmi Meal picture carries the mark of an AI
@@ -145,23 +147,6 @@ const DISH_PHOTOS = {
   34818916: 'meal-combo', 34818915: 'meal-tawook-fries', 34818913: 'meal-tawook-biryani', 34818922: 'meal-kebab-fries', 34818921: 'meal-kebab-biryani',
   90000001: 'meal-thigh', 34818931: 'meal-tikka', 34818925: 'meal-diet'
 };
-// Dishes with no photo in the Drive set and no fitting one to borrow show the photo from Al Mankal's own online shop: on the menu since 22 December 2026 these
-// are five drinks (the two diet Kinza cans, which the shop does not list, show the logo tile). Chicken Pouri is no longer drawn (Talabat does not list it).
-// A shop photo is shown whole on white, so a can or a bottle is never cut. A shop photo that is a photograph of the plate fills its frame like the Drive photos:
-// its dish id is listed here. A founder, 19 December 2026, of the Chicken Pouri card, where the photo sat small between white bars: "this image isnt in the right layout".
-// 22 December 2026, a founder: "The only images we can use is from the Google drive". The shop's photos are no longer handed to the pages at all (menu-data.js
-// leaves "img" out of what it draws), so this list is at rest; it stays for the day the rule changes.
-const SHOP_FILL = [23508397];   // Chicken Pouri
-// The same dish under two names shares one photo. (Since 22 December 2026 the menu follows Talabat's list, which holds each dish once: see menu-data.js.)
-const SAME_DISH = { 34815875: 34818926 };
-
-// The sufra: three rows, each a list of dish ids (single dishes with a studio photo), shown as plates with names and prices.
-const SUFRA = [
-  { key: 's1', ids: [23359335, 23359337, 34818919, 34818920, 34818933, 34818923] },
-  { key: 's2', ids: [23359364, 23359396, 34802919, 23359398, 23359397, 23359380] },   // Tarator Sauce left this row on 22 December 2026: Talabat does not list it
-  { key: 's3', ids: [23359392, 23359384, 23359377, 23359386, 23359391, 23359382, 23359388, 23359360] }
-];
-
 // The signature plates: the first rail tab on the home page and the top row of the menu page, by MakanE id. Six dishes, six different Drive photos
 // (19 December 2026: Shish Tawook took Tikka Master's place. 22 December 2026: the Giant Meal took the Family Meal's place and its photo, because Talabat does
 // not list the Family Meal and marks the Giant Meal "Top rated". Later that day the Giant Meal left: it has no photo of its own, and a signature plate without
@@ -207,18 +192,18 @@ const FEED = [
   { img: 'ig-30', code: 'DdrdIBYx4mR' }, { img: 'ig-31', code: 'DcvW73JR-Ut' }
 ];
 
-// The chosen site (template 3), "See it before you taste it": the reels from Al Mankal's own Instagram that pass by in the moving strip, in this order (Basha Kishtaini,
+// "See it before you taste it": the reels from Al Mankal's own Instagram that pass by in the moving strip, in this order (Basha Kishtaini,
 // 23 December 2026: "bring back the auto scroll like they used to be", "show that its from instagram"). Films only, no Instagram photo: a founder, 22 December, "The only
 // images we can use is from the Google drive". Left out: reel-5 (a seasonal greeting), reel-7 (it ends on a price; reel-7a is its opening), and the two branch tours
 // (reel-4, reel-8), which stand with their branches. CONFIRM the choice and the order with a founder.
 // Eight since 24 December 2026, so that no reel is on the screen twice at once.
 const WATCH = ['reel-1', 'reel-9', 'reel-3', 'reel-10', 'reel-7a', 'reel-6', 'reel-11', 'reel-2'];
 
-// Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of the moving strip on the Branches page
+// Inside Al Mankal: the restaurant's own photos of the place and the table, in the order of a moving strip that stands on no page today
 // (assets/img/s/<img>-480 and -960, .avif and .webp); w and h are each photo's shape. No photo says which branch it shows.
 // A film is one of Al Mankal's two branch tours (its Instagram reels of 30 March 2025; reel-4 was on the site already, reel-8 came from a founder on 19 December 2026):
-// assets/video/<film>.mp4 with its first picture at assets/img/s/<film>.webp, played in the band without sound. Template 1's Branches page shows the two tours in a part of its own
-// ("Take the tour"), so its band leaves the films out (strip.js); template 2's band keeps them. reel-8 is Gardens and reel-4 is Sweifieh (a founder's word, 19 December 2026); say is the name read to screen readers.
+// assets/video/<film>.mp4 with its first picture at assets/img/s/<film>.webp, played in the band without sound. A page that shows the two
+// tours in a part of its own leaves the films out of the band (strip.js). reel-8 is Gardens and reel-4 is Sweifieh (a founder's word, 19 December 2026); say is the name read to screen readers.
 const INSIDE = [
   { img: 'storefront', w: 720, h: 800 }, { film: 'reel-8', say: 'tour_gardens_a' }, { img: 'dining-1', w: 720, h: 900 }, { img: 'grill-rows', w: 720, h: 720 }, { img: 'tray-hands', w: 960, h: 890 },
   { film: 'reel-4', say: 'tour_sweifieh_a' }, { img: 'dining-2', w: 720, h: 900 }, { img: 'rice-legs', w: 960, h: 889 }, { img: 'kebab-hand', w: 960, h: 890 }, { img: 'kibbeh', w: 960, h: 888 }, { img: 'dip-hand', w: 960, h: 890 }
@@ -246,7 +231,7 @@ const TEXT = {
 
     hero_eyebrow: 'Gardens · Sweifieh · Amman',
     hero_title: 'On the coals since 1985',
-    // The home title on two lines ("|" is the line break) and the words beside the coal bar ({n} = years since 1985, counted by site.js).
+    // The home title on two lines ("|" is the line break) and the words beside the coal bar ({n} = years since 1985, counted by core.js).
     hero_lines: 'On the coals|since 1985',
     years_on: '{n} years, still on',
     lead: 'Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.',
@@ -281,7 +266,7 @@ const TEXT = {
     says_title: 'What guests say', says_aria: 'Reviews from guests', says_pause: 'Stop the reviews', says_play: 'Move the reviews',
     stars5: '5 out of 5 stars', stars4: '4 out of 5 stars', stars3: '3 out of 5 stars', stars2: '2 out of 5 stars', stars1: '1 out of 5 stars',
     feed_pause: 'Stop the photos', feed_play: 'Move the photos', reels_sound: 'Sound', inside_aria: 'Photos of Al Mankal', inside_film: 'A walk through Al Mankal',
-    // What each reel says about Al Mankal while it plays: a big line and a small one, in the order of REELS. {n} = dishes on the menu, counted by site.js.
+    // What each reel says about Al Mankal while it plays: a big line and a small one, in the order of REELS. {n} = dishes on the menu, counted by core.js.
     // DRAFT wording from facts already on the site; Al Mankal and the founders approve it before launch.
     reel_say_1: 'Puri and garlic', reel_note_1: 'Fried puri bread and garlic dip go with the chicken.',
     reel_say_2: 'Two branches', reel_note_2: 'Gardens and Sweifieh, both in Amman.',
@@ -359,7 +344,7 @@ const TEXT = {
     fq_wa_t: 'WhatsApp is open with your enquiry written', fq_wa_p: 'Press send there to deliver it.',
     fq_alt: 'Prefer to talk?',
 
-    // The chosen site (template 3), 22 December 2026: the words added with the founders' review of that day. DRAFT wording: all three founders approve the
+    // 22 December 2026: the words added with the founders' review of that day. DRAFT wording: all three founders approve the
     // client-facing text before launch.
     explore_menu: 'Explore the menu', find_branch: 'Find a branch', whole_menu: 'Open the full menu',
     watch_p: "Reels from the restaurant's own Instagram: the grill, the trays, the table.", watch_aria: "Reels from Al Mankal's Instagram", watch_film: 'Film: {n}', watch_pause: 'Stop the reels', watch_play: 'Move the reels',
@@ -498,7 +483,7 @@ const TEXT = {
     fq_wa_t: 'الواتساب انفتح واستفسارك مكتوب', fq_wa_p: 'اكبس إرسال هناك ليوصل.',
     fq_alt: 'بتفضّل تحكي؟',
 
-    // The chosen site (template 3), 22 December 2026. DRAFT wording: a native read, and all three founders approve the client-facing text before launch.
+    // 22 December 2026. DRAFT wording: a native read, and all three founders approve the client-facing text before launch.
     explore_menu: 'شوف القائمة', find_branch: 'وين فروعنا', whole_menu: 'افتح القائمة كاملة',
     watch_p: 'ريلز من انستغرام المطعم نفسه: المنقل، الصواني، والسفرة.', watch_aria: 'ريلز من انستغرام المنقل', watch_film: 'فيلم: {n}', watch_pause: 'وقّف الريلز', watch_play: 'حرّك الريلز',
     ig_name: 'المنقل تشكن تكا', ig_follow: 'تابعنا على انستغرام', ig_corner: 'المنقل على انستغرام',

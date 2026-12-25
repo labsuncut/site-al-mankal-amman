@@ -1,4 +1,5 @@
-// AL MANKAL: a strip of pictures that moves by itself. It carries the Instagram feed on the home page and "Inside Al Mankal" on the Branches page, in all three templates.
+// AL MANKAL: a strip that moves by itself. On the home page it carries the reels from Instagram (kind 'films') and what guests say (kind 'says'); two more kinds, the whole feed with
+// its photos ('feed') and the photos and films of the two branches ('inside'), are ready but stand on no page today.
 // The row drifts sideways without an end (a tile that leaves one edge comes back at the other), stops under a mouse and under keyboard focus, and a finger or a mouse can drag it
 // and let it glide. A reel in the row plays without sound while most of it is on screen; its speaker button turns the sound on and holds the strip still while it plays.
 // "Inside Al Mankal" is one joined band: its pictures touch each other, and each one grows a little as it crosses the middle of the window and settles back as it leaves.
@@ -215,7 +216,7 @@
       }).join('');
       reels(el);
     } else if (kind === 'films' && typeof WATCH !== 'undefined' && typeof REELS !== 'undefined') {
-      // The chosen site: the restaurant's reels alone (WATCH in content.js), each with its name under it in the page's language (data-n-en, data-n-ar; t3.js writes it).
+      // The chosen site: the restaurant's reels alone (WATCH in content.js), each with its name under it in the page's language (data-n-en, data-n-ar; main.js writes it).
       row.innerHTML = WATCH.map((f) => REELS.find((r) => r.file === f)).filter(Boolean).map((r) => `<div class="rl" data-reel="${esc(r.file)}"><figure class="tile reel" style="background-image:url('${BASE}img/s/${r.file}.webp')"><video playsinline muted loop preload="none" poster="${BASE}img/s/${r.file}.webp" data-src="${BASE}video/${r.file}.mp4" width="540" height="960"></video>`
         + `<button class="reel-play" type="button">${PLAY}</button><button class="reel-sound" type="button" aria-pressed="false">${SPEAKER}</button></figure><p></p></div>`).join('');
       reels(el);
@@ -223,7 +224,7 @@
       el.addEventListener('play', (e) => Array.from(el.querySelectorAll('video')).forEach((v) => { if (v !== e.target && !v.paused) v.pause(); }), true);
     } else if (kind === 'inside' && typeof INSIDE !== 'undefined') {
       el.classList.add('joined');
-      // A page that already shows the two tours (template 1's Branches page, in each branch's card: .place-tour) keeps them out of the band, so no film is on one page twice.
+      // A page that already shows the two tours (each on its branch's card: .place-tour) keeps them out of the band, so no film is on one page twice.
       const list = document.querySelector('.place-tour') ? INSIDE.filter((f) => !f.film) : INSIDE;
       row.innerHTML = list.map((f) => {
         // A walk through a branch (the restaurant's own film, played here without sound): it plays while most of it is on screen, and a tap stops or starts it.

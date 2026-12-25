@@ -1,5 +1,5 @@
 /* AL MANKAL, the Franchising enquiry (a founder's note of 19 December 2026: "an organized and extremely convenient, presentable way of allowing leads to get in contact";
-   "a form like we did with Beat FM"; "what Al Mankal has to offer as well as calling for action"). Shared by the three templates; each template's own sheet places the parts.
+   "a form like we did with Beat FM"; "what Al Mankal has to offer as well as calling for action"). main.css places the parts on the page.
    Four parts:  .facts  what a partner would carry (true figures that count up when they come on screen),  .graph  two graphs (the years as a line, each branch's Google rating as stars),
    .steps  how it goes (a real sequence),  .enq-box  the form.
    The evening of 19 December 2026 (a founder's notes): "make the numbers move, like when you enter it starts counting, put more numbers up, use graphs if possible",
@@ -24,9 +24,6 @@ html[lang="ar"] .fact .n { text-transform: none; letter-spacing: 0; line-height:
 /* ---------- the graphs: the same facts, drawn. One colour (the brand red), words in the text colours, each figure at its mark. ----------
    --g-mark: the colour of the marks; --g-rule: the colour of the empty track; --g-soft: the small words. A page on the brand yellow sets them darker. */
 .graph { margin-top: 30px; }
-.g-t { margin: 0; font: 400 1.5rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
-html[lang="ar"] .g-t { text-transform: none; letter-spacing: 0; line-height: 1.3; font-size: 1.6rem; }
-.g-s { margin: 4px 0 0; color: var(--g-soft, var(--muted)); font-size: .98rem; line-height: 1.45; }
 /* How guests rate each branch on Google: a row for each branch: its name, five stars (pale; the red ones light one after another, the last only as far as the
    rating goes), the rating, and under them about how many reviews it stands on. */
 .rated { display: grid; gap: 16px; margin-top: 16px; }
@@ -70,14 +67,11 @@ html[dir="rtl"] .since-ticks li { transform: translateX(50%); }
 .steps li::before { content: counter(st); display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: var(--yellow); font: 400 1.3rem/1 var(--display); }
 html[lang="ar"] .steps li::before { content: counter(st, arabic-indic); padding-top: 3px; }
 
-/* The one call to action at the top of the page, and the number under it for those who would sooner talk. */
-.fr-or { margin: 12px 0 0; font-weight: 500; }
-.fr-or a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 .btn .down { width: 20px; height: 20px; flex: none; }
 
 /* ---------- the form ----------
    The panel wears the site's own look: the brand yellow with a hard lower edge (like the yellow buttons), the title in the display face, white fields with an ink line,
-   ink pills, and the red Send button. Its colours are a small set of variables, so a page that is already yellow (template 3) turns the panel to the dark ground of the foot:
+   ink pills, and the red Send button. Its colours are a small set of variables, so on a part of the page that is already yellow the box turns the panel to the dark ground of the foot:
    --bx the panel, --bx-ink its words, --bx-soft its small words, --bx-rule its hairline, --bx-edge its lower edge, --bx-title its title, --e its links and focus,
    --bx-err a mistake's words, --bx-line a field's line, --on / --on-ink a chosen pill and the finished marks. */
 .enq-box { --bx: var(--yellow, #F5C518); --bx-ink: var(--ink, #241B15); --bx-soft: #3D2F10; --bx-rule: rgba(36, 27, 21, .24); --bx-edge: #A47F06; --bx-title: var(--ink, #241B15); --e: #8A0B20; --bx-err: #8A0B20;
@@ -87,12 +81,10 @@ html[lang="ar"] .steps li::before { content: counter(st, arabic-indic); padding-
   --bx-line: #FFFCF4; --on: var(--yellow, #F5C518); --on-ink: var(--ink, #241B15); --on-edge: #A47F06; }
 .enq-t { margin: 0; color: var(--bx-title); font: 400 clamp(1.9rem, 1.4rem + 1.9vw, 2.6rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
 html[lang="ar"] .enq-t { text-transform: none; letter-spacing: 0; line-height: 1.25; }
-.enq-p { margin: 6px 0 0; color: var(--bx-soft); }
 /* The box carries Al Mankal's logo as a stamp (a founder, 20 December 2026: "make this logo bigger and like on teh corner ... a stamp like"): large, on the box's
    top corner at the end of the title's line, half over the edge and a little turned, the way a rubber stamp lands on a form. A paper-white ring and a red line round
    it set the yellow disc off the yellow box; its shadow is the same solid step the buttons stand on. The title keeps clear of it. */
 .enq-head { display: block; padding-inline-end: 96px; min-height: 58px; }
-.enq-head-tx { min-width: 0; }
 .enq-logo { position: absolute; z-index: 2; top: -34px; inset-inline-end: 12px; width: 104px; height: 104px; border-radius: 50%; transform: rotate(-9deg); box-shadow: 0 0 0 5px #FFFCF4, 0 0 0 7px var(--red, #C8102E), 0 5px 0 7px var(--e, #8A0B20); }
 html[dir="rtl"] .enq-logo { transform: rotate(9deg); }
 .enq-box.dark .enq-logo { box-shadow: 0 0 0 5px #FFFCF4, 0 0 0 7px var(--red, #C8102E), 0 5px 0 7px #6E0A1B; }
@@ -175,7 +167,7 @@ html[lang="ar"] .enq-done-t { text-transform: none; letter-spacing: 0; line-heig
 }
 @media (hover: hover) and (pointer: fine) {
   .pick:hover input:not(:checked) + span { background: #FFF3C4; }
-  .fr-or a:hover, .enq-alt a:hover, .enq-msg a:hover { text-decoration-thickness: 3px; }
+  .enq-alt a:hover, .enq-msg a:hover { text-decoration-thickness: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .enq, .enq .tick, .pick span, .btn.enq-send, .enq-send .l { transition-duration: 1ms; }

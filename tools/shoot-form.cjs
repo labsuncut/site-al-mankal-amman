@@ -1,6 +1,6 @@
-// Checks of the Franchising enquiry form in the three templates, on a phone (390), English and Arabic.
+// Checks of the Franchising enquiry form of the home page, on a phone (390), English and Arabic.
 //   NODE_PATH=$(npm root -g) node tools/shoot-form.cjs [outdir]
-// Serves the repo on a local port and blocks every outside request. For each template and language it checks that the form is on show, that every field's text is at
+// Serves the repo on a local port (tools/pages.cjs) and blocks every outside request. For each language it checks that the form is on show, that every field's text is at
 // least 16 px (so iPhone Safari does not zoom in) and every control at least 48 px tall, that the figures are filled in the language's own digits, and then walks the form:
 //   1. Send with nothing written names the three mistakes and puts the cursor in the first field.
 //   2. A good answer gets its tick at once and its mistake leaves; a two-digit phone is refused; a phone in Arabic digits is accepted and sent in Latin digits.
@@ -11,38 +11,29 @@
 //   7. The WhatsApp route opens wa.me with the enquiry written and sends nothing through the site.
 // With an outdir it also saves a capture of each state. Prints "no problems" when everything holds.
 const { chromium } = require('playwright');
-const { createServer } = require('http');
-const { readFileSync, existsSync, mkdirSync } = require('fs');
-const { join, extname } = require('path');
+const { existsSync, mkdirSync } = require('fs');
+const { join } = require('path');
+const { serve } = require('./pages.cjs');
 
-const root = join(__dirname, '..');
 const out = process.argv[2] || '';
 if (out) mkdirSync(out, { recursive: true });
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm' };
-const PAGES = [['franchise.html', 't1'], ['t2/franchise.html', 't2'], ['t3/index.html', 't3']];
 const problems = [];
 const ok = (c, m) => { if (!c) problems.push(m); };
 (async () => {
-  const server = createServer((req, res) => {
-    let file = join(root, decodeURIComponent(req.url.split('?')[0]));
-    if (req.url.split('?')[0].endsWith('/')) file = join(file, 'index.html');
-    if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' }); res.end(readFileSync(file));
-  }).listen(0);
-  const port = server.address().port;
+  const site = await serve(join(__dirname, '..'));
   const launch = existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {};
   const browser = await chromium.launch(launch);
-  for (const lang of ['en', 'ar']) for (const [path, tag] of PAGES) {
+  for (const lang of ['en', 'ar']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: lang === 'ar' ? 'ar-JO' : 'en-US' });
     await ctx.addInitScript((l) => { try { localStorage.setItem('mankal-lang', l); } catch (e) {} }, lang);
     const sent = []; let mode = 200, waUrl = '';
-    await ctx.route(/^(?!http:\/\/localhost)/, (r) => { if (/wa\.me/.test(r.request().url())) waUrl = r.request().url(); r.abort(); });
+    await ctx.route((url) => url.origin !== new URL(site.base).origin, (r) => { if (/wa\.me/.test(r.request().url())) waUrl = r.request().url(); r.abort(); });
     await ctx.route('**/api/franchise', async (r) => { sent.push(r.request().postDataJSON()); await new Promise((go) => setTimeout(go, 120)); r.fulfill({ status: mode, contentType: 'application/json', body: '{"ok":true}' }); });
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    const T = `${lang} ${tag}`;
-    const open = async () => { await page.goto(`http://localhost:${port}/${path}`, { waitUntil: 'load' }); await page.waitForTimeout(900); await page.locator('#enquire').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); };
-    const shot = async (n) => { if (out) await page.screenshot({ path: join(out, `form-${tag}-${lang}-${n}.png`) }); };
+    const T = lang;
+    const open = async () => { await page.goto(site.base, { waitUntil: 'load' }); await page.waitForTimeout(900); await page.locator('#enquire').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); };
+    const shot = async (n) => { if (out) await page.screenshot({ path: join(out, `form-${lang}-${n}.png`) }); };
     const st = () => page.evaluate(() => ({
       formHidden: document.getElementById('enq').hidden, state: document.querySelector('.enq-send').dataset.state,
       off: !document.getElementById('enq-off').hidden, fail: !document.getElementById('enq-fail').hidden, done: !document.getElementById('enq-done').hidden, wa: !document.getElementById('enq-wa').hidden,
@@ -64,9 +55,9 @@ const ok = (c, m) => { if (!c) problems.push(m); };
     const years = String(new Date().getFullYear() - 1985);
     const want = lang === 'ar' ? years.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : years;
     ok(s.fig[0] === want, `${T}: the years figure is "${s.fig[0]}", wanted "${want}"`);
-    // The figures count up when they come on screen. On the chosen site there are four of them, as on template 1 (Basha Kishtaini, 23 December 2026: "regarding the carry
-    // the fire, integrate what we did from the first template", "make numbers appear"; from 22 to 23 December they were two and stood still).
-    ok(tag === 't3' ? s.moving === 4 && s.fig.length === 4 : s.moving > 0, `${T}: ${s.moving} counting figures and ${s.fig.length} figures in all`);
+    // The four figures count up when they come on screen (Basha Kishtaini, 23 December 2026: "regarding the carry the fire, integrate what we did from the first template",
+    // "make numbers appear"; from 22 to 23 December they were two and stood still).
+    ok(s.moving === 4 && s.fig.length === 4, `${T}: ${s.moving} counting figures and ${s.fig.length} figures in all`);
     await shot('0-empty');
 
     // 1. Send with nothing written.
@@ -135,6 +126,6 @@ const ok = (c, m) => { if (!c) problems.push(m); };
     ok(errs.length === 0, `${T}: script errors: ${errs.join(' | ')}`);
     await ctx.close();
   }
-  await browser.close(); server.close();
+  await browser.close(); site.close();
   console.log(problems.length ? problems.join('\n') : 'no problems');
 })();

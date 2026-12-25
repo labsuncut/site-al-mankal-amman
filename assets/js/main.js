@@ -1,9 +1,9 @@
-// AL MANKAL, "The chapters": the design Al Mankal chose on 21 December 2026 (template 3 of the three that were shown), after Basha Kishtaini's notes and his final
-// refinement brief of 24 December 2026 (DESIGN.md, section 19).
+// AL MANKAL, "The chapters": the design Al Mankal chose on 21 December 2026 from the three it was shown, after Basha Kishtaini's notes and final refinement brief of
+// 24 December 2026 and the notes of 25 December (DESIGN.md, sections 19 and 20).
 // The chapters, in order: 1 the opening (the film, the title with the word "coals" in burning char, the mankal at its foot: assets/js/mankal.js), 2 the menu printed on a
 // card of four pages that is swiped like photos on a phone, with the signature dishes beside it, and what guests say, 3 cooked over charcoal (four films in one scene) and
 // the reels from Instagram, 4 the two branches, 5 the story with one coal for every year, 6 franchising, then the foot.
-// This script draws what each chapter needs from the same content.js and menu-data.js as the rest of the site (through tpl-core.js, window.MK), moves the visitor calmly
+// This script draws what each chapter needs from the same content.js and menu-data.js for every page (through core.js, window.MK), moves the visitor calmly
 // from one chapter to another, and draws the menu page: every dish with its photo and its full words, a search that forgives spelling, the sections always within reach,
 // and a dish's photo large, swiped to the next. The man in the logo nods at every new chapter.
 // Nothing here takes an order. No frameworks, no trackers.
@@ -26,7 +26,7 @@
   const named = (item) => { const name = item[M.lang], at = name.lastIndexOf(' ') + 1; return `${esc(name.slice(0, at))}<span class="nb">${esc(name.slice(at))}${M.chilli(item)}</span>`; };
   // The name, the dots and the price of a dish on one line; the currency is written small beside the price where no note about it is in sight (jd).
   const cost = (item, jd) => `<b class="price d">${jd ? price(item) : `${M.num(item.price)}<span class="sr"> ${esc(t('jd'))}</span>`}</b>`;
-  // The name runs over the whole width; its last word, its mark and the room for the price stay together on the line of dots (.gap, t3.css).
+  // The name runs over the whole width; its last word, its mark and the room for the price stay together on the line of dots (.gap, main.css).
   const title = (item, jd) => { const n = item[M.lang], at = n.lastIndexOf(' ') + 1; return `<span class="hd"><span class="nm">${esc(n.slice(0, at))}<span class="nb">${esc(n.slice(at))}${M.chilli(item)}<i class="gap" aria-hidden="true"></i></span></span>${cost(item, jd)}</span>`; };
   // What is in a dish, in full, after its portion note.
   const inside = (item) => [note(item), desc(item)].filter(Boolean).join('. ');
@@ -110,7 +110,7 @@
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+    if (!M.here(url)) return;
     const id = decodeURIComponent(url.hash.slice(1)), el = id ? document.getElementById(id) : $('.ch, .mhead'); if (!el || a.classList.contains('skip')) return;
     e.preventDefault();
     goTo(el, el.matches('.ch, .msec') ? '#' + el.id : null);
@@ -230,7 +230,7 @@
   }
 
   // ---------- chapter 2: the signature dishes, swiped the same way, and moving on by themselves ----------
-  // The line under the chosen plate fills (CSS, t3.css); when it is full the next dish comes. It waits while a mouse is over the dishes, while the keyboard is in them,
+  // The line under the chosen plate fills (CSS, main.css); when it is full the next dish comes. It waits while a mouse is over the dishes, while the keyboard is in them,
   // while they are off the screen or the tab is behind another, and when the button says stop. A dish chosen by hand stays twice as long. With Reduce Motion on nothing
   // moves by itself: the dishes are swiped or chosen by hand.
   const CUT = { 23359335: 'chicken-2pc', 34818919: 'shish-tawook', 34818920: 'chicken-kebab', 34818926: 'tikka-sandwich', 23359364: 'puri-bread', 23359396: 'garlic-dip' };
@@ -434,7 +434,7 @@
     }).join('');
     const names = MENU.map((c) => `<a href="#${esc(c.key)}">${esc(c[M.lang])}</a>`);
     $('#tabs').innerHTML = names.join('');
-    const rl = $('#rail-list'); rl.innerHTML = `<li class="way-home"><a href="index.html">${esc(t('nav_home'))}</a></li>` + names.map((a) => `<li>${a}</li>`).join('');
+    const rl = $('#rail-list'); rl.innerHTML = `<li class="way-home"><a href="${M.ROOT}index.html">${esc(t('nav_home'))}</a></li>` + names.map((a) => `<li>${a}</li>`).join('');
     $$('.lg-ch').forEach((x) => { x.innerHTML = M.chilli({ spicy: true }); });
     walkUp(); tabOn = null; filter();
   }
@@ -721,6 +721,7 @@
     document.addEventListener('click', (e) => { if (e.target.closest('#tabs a, #rail-list a[href^="#"]')) jump(); }, true);
     addEventListener('scroll', () => { if (!walkTick) { walkTick = true; requestAnimationFrame(walkOn); } const y = scrollY; if (Math.abs(y - lastY) < 6) return; tuck(y > lastY ? 1 : -1); lastY = y; }, { passive: true });
   }
+  if (M.page === 'lost') M.applyLang();   // the page for a lost address (404.html): only its words are drawn
   landOn(); addEventListener('load', landOn);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { settle(); landOn(); });
   settle();

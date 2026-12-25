@@ -1,12 +1,10 @@
-// AL MANKAL, the small details all three templates share. Each one answers something the visitor does or waits for:
-//   1. The highlight glides: one shape sits behind the chosen tab or the chosen signature plate, and slides to the next one. It does not jump.
+// AL MANKAL, the small details. Each one answers something the visitor does or waits for:
+//   1. The highlight glides: one shape sits behind the chosen name of a list and slides to the next one. It does not jump.
 //   2. Pictures sweep in: a frame whose picture is still on its way carries a light sweep, and the picture fades in when it lands. Only while it is really loading.
-//   3. The year counts up into view, once (templates 2 and 3; template 1 does its own in site.js).
-//   4. A section's title rises once as it scrolls into view (templates 2 and 3; template 1 marks its own with .ap).
-//   5. Call stays within reach on a laptop (template 1's top bar): it shows whenever no other Call button or number is on screen.
-//   6. Films wake: a film the phone would not start by itself starts at the visitor's first touch.
-// Only transform and opacity move. With Reduce Motion on nothing travels: the highlight is simply where it belongs, pictures appear, the year is the year.
-// Without this script every page works and looks as it did: the chosen tab carries its own ground. The styles are in assets/css/polish.css.
+//   3. A section's title rises once as it scrolls into view.
+//   4. Films wake: a film the phone would not start by itself starts at the visitor's first touch.
+// Only transform and opacity move. With Reduce Motion on nothing travels: the highlight is simply where it belongs, and pictures appear.
+// Without this script every page works and looks as it did: the chosen name carries its own ground. The styles are in assets/css/polish.css.
 // No frameworks, no trackers. Nothing here takes an order.
 (function () {
   'use strict';
@@ -19,9 +17,9 @@
   // ---------- 1. the highlight glides ----------
   // A row marks its chosen item itself (aria-selected, aria-current, aria-pressed or .on); this only follows. The shape is drawn once per row and moved with transform:
   //   pill: two round ends and a middle that stretches between them, so the ends stay round while the width changes (three pieces, transform only);
-  //   line: a short bar under a name;  box and ring: a shape the size of the item (its size is set at once, only its place travels).
+  //   line: a short bar under a name;  box: a shape the size of the item (its size is set at once, only its place travels).
   const ON = '[aria-selected="true"], [aria-current="true"], [aria-current="page"], [aria-pressed="true"], .on';
-  // A row can ask the shape to visit another item for a moment (the link under the mouse, the link just pressed): .glide-to wins over the chosen item.
+  // A row can ask the shape to visit another item for a moment (the link just pressed): .glide-to wins over the chosen item.
   function glide(row, itemSel, kind, pad) {
     if (!row || row._glide) return;
     const g = d.createElement('i'); g.className = 'glider g-' + kind; g.setAttribute('aria-hidden', 'true');
@@ -66,22 +64,11 @@
     place();
   }
   const GLIDES = [
-    ['div#rail', '.tab', 'pill'],               // template 1: the menu's categories (home and menu page)
-    ['#chips', '.chip', 'pill'],                // template 2: the menu page's sections
-    ['#tabs', 'a', 'line', 10],                 // template 3: the menu page's sections on a phone
-    ['#counter, #thumbs', '.thumb', 'ring'],    // the six small signature plates (templates 2 and 3)
-    ['.head-nav', 'a', 'pill'],                 // the top bar's pages (laptops): the pill rests on this page and glides to the link under the mouse (Basha, 19 Dec: "tab pill glides")
+    ['#tabs', 'a', 'line', 10],                 // the menu page's sections on a phone
     ['.bar', 'a, button', 'pill'],              // the phone's bottom bar: the pill rests on this page and glides to the one tapped
-    ['nav.rail > ul', 'a', 'box']               // the chosen site's side panel (laptops): the yellow pill travels from name to name
+    ['nav.rail > ul', 'a', 'box']               // the side panel (laptops): the yellow pill travels from name to name
   ];
   GLIDES.forEach(([rows, item, kind, pad]) => $$(rows).forEach((row) => glide(row, item, kind, pad || 0)));
-
-  // The top bar's pages follow the mouse: the pill visits the link under it (dark, the brand's ink) and goes home to this page's link when the mouse leaves the row.
-  $$('.head-nav').forEach((row) => {
-    const to = (a) => { $$('.glide-to', row).forEach((x) => { if (x !== a) x.classList.remove('glide-to'); }); if (a) a.classList.add('glide-to'); row.classList.toggle('roam', !!a && !a.matches('[aria-current="page"]')); };
-    row.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const a = e.target.closest('a'); if (a && row.contains(a)) to(a); });
-    row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !row.classList.contains('going')) to(null); });
-  });
 
   // ---------- 1b. a press you can see, then the page ----------
   // Basha, 19 December 2026: "when clicking on a button make it look like it's being clicked, it just takes me to the page". A link to another page of this site is
@@ -95,20 +82,20 @@
     if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
-    if (url.pathname === location.pathname && url.search === location.search) return;   // a place on this page: the page's own scroll handles it
+    if (window.MK.here(url) && url.search === location.search) return;   // a place on this page: the page's own scroll handles it (main.js)
     if (reduce) return;
     e.preventDefault();
     a.classList.add('pressing');
-    const row = a.closest('.gl'); if (row) { row.classList.add('going'); $$('.glide-to', row).forEach((x) => x.classList.remove('glide-to')); a.classList.add('glide-to'); }
+    const row = a.closest('.gl'); if (row) { $$('.glide-to', row).forEach((x) => x.classList.remove('glide-to')); a.classList.add('glide-to'); }
     setTimeout(() => { location.href = url.href; }, 190);
   });
   // Back from the next page (the browser kept this one): nothing stays pressed.
-  addEventListener('pageshow', (e) => { if (!e.persisted) return; $$('.pressing, .glide-to').forEach((x) => x.classList.remove('pressing', 'glide-to')); $$('.going, .roam').forEach((x) => x.classList.remove('going', 'roam')); });
+  addEventListener('pageshow', (e) => { if (!e.persisted) return; $$('.pressing, .glide-to').forEach((x) => x.classList.remove('pressing', 'glide-to')); });
 
   // ---------- 2. pictures sweep in ----------
   // A picture that is already there (the browser kept it) shows at once, with no sweep and no fade. Only a picture still on its way after a short moment gets the sweep.
   // Only that one picture is held back (img.ld-w), never the frame's next one; and after twelve seconds the sweep gives up, so no picture is ever left hidden.
-  const FRAME = '.card-ph, .ph, .tile, .plate .dish';
+  const FRAME = '.ph, .tile';
   if (hasIO && !reduce) {
     const state = new WeakMap();   // frame -> { img, t }
     const landed = (frame, st) => {
@@ -150,24 +137,10 @@
     }))).observe(d.body, { childList: true, subtree: true });
   }
 
-  // ---------- 3. the year counts up into view, once ----------
-  $$('[data-countup]').forEach((el) => {
-    const end = +el.dataset.countup;
-    if (!hasIO || reduce || !end) return;
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      const from = end - 60, t0 = performance.now(), dur = 1500;
-      const step = (now) => { const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3); el.textContent = String(Math.round(from + (end - from) * e)); if (u < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    }, { threshold: .6 });
-    io.observe(el);
-  });
-
-  // ---------- 4. a section's title rises once as it scrolls into view (templates 2 and 3) ----------
+  // ---------- 3. a section's title rises once as it scrolls into view ----------
   // Only titles that start below the first screen are held back, so nothing on the first screen ever blinks; a line of introduction right under a title follows it.
   if (hasIO && !reduce) {
-    const heads = $$('.t2 .blk h2, .t3 .ch h2.t').filter((h) => h.getBoundingClientRect().top > innerHeight);
+    const heads = $$('.mk .ch h2.t').filter((h) => h.getBoundingClientRect().top > innerHeight);
     if (heads.length) {
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (!e.isIntersecting) return;
@@ -181,25 +154,9 @@
     }
   }
 
-  // ---------- 5. Call within reach on a laptop (template 1's top bar; phones carry Call in the bottom bar) ----------
-  // The same button never stands twice on one screen: the top bar's Call shows only while no other Call button and no phone number is in view.
-  const hc = $('.head-call');
-  if (hc && hasIO) {
-    hc.hidden = false;
-    const seen = new Set();
-    const others = $$('[data-call], a[href^="tel:"]').filter((el) => el !== hc && !el.closest('.bar, .sheet, .head'));
-    const set = () => {
-      const show = seen.size === 0; if (show === hc.classList.contains('show')) return;
-      hc.classList.toggle('show', show);
-    };
-    const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); set(); }, { rootMargin: '-90px 0px 0px 0px', threshold: .5 });
-    others.forEach((el) => io.observe(el));
-    if (!others.length) set();
-  }
-
-  // ---------- 6. Films wake ----------
+  // ---------- 4. films wake ----------
   // A phone in Low Power Mode, or an app's own browser, may refuse to start a film by itself. Every film that was refused waits for "filmwake" and then asks again
-  // (site.js, tpl-core.js, strip.js, enquiry.js, t2.js). The wake goes out at the visitor's touch, click or key, because inside it the phone allows a film to start;
+  // (core.js, strip.js, mankal.js). The wake goes out at the visitor's touch, click or key, because inside it the phone allows a film to start;
   // twice shortly after the page opens; and when the page comes back to the front. A touch on a reel, which has its own play and sound buttons, is left to those buttons.
   // While no film is waiting, nobody listens and nothing happens.
   const wake = () => d.dispatchEvent(new Event('filmwake'));

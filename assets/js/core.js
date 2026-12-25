@@ -1,6 +1,5 @@
-// AL MANKAL, templates 2 and 3: the shared core. The same words, facts, menu and photos as the main site (content.js, menu-data.js),
-// and the same touches (the magnet on buttons, the ringing Call), so the three templates differ in FORMAT only.
-// Each template adds its own script (t2/t2.js, t3/t3.js) and stylesheet.
+// AL MANKAL, the core of every page: the words in two languages, the menu and its photos, the icons, opening hours, the call sheet, films that wait for the screen, the
+// branches' tours and maps, the foot, the moving strips, the magnet on buttons and the ringing Call. What stands on a page is drawn by assets/js/main.js with these (window.MK).
 // Nothing here takes an order. No frameworks, no trackers.
 (function () {
   'use strict';
@@ -9,8 +8,12 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  const ROOT = body.dataset.root || '../';
+  const ROOT = body.dataset.root || '';   // where the site's files lie, seen from the page: beside it, or, on the page for a lost address, data-root="/"
   const page = body.dataset.page || '';
+  // The host shows index.html at "/" and menu.html at "/menu", so an address with or without the file's ending is the same page: here(url) says whether a link leads to
+  // a place on the page that is open (then the page glides there) or to another page (then that page opens).
+  const bare = (path) => path.replace(/(^|\/)index(\.html)?$/, '$1').replace(/\.html$/, '');
+  const here = (url) => url.origin === location.origin && bare(url.pathname) === bare(location.pathname);
 
   // ---------- films that the phone would not start ----------
   // A phone in Low Power Mode, or an app's own browser, may refuse to start a film by itself, and a phone may stop one. A film that was refused waits for "filmwake" and
@@ -26,10 +29,10 @@
   };
 
   // ---------- words ----------
-  // The few words the templates need that the main site does not have.
+  // The few words that are not in content.js.
   const EXTRA = {
-    en: { nav_home: 'Home', tpl_of: 'Template {n} of 3', tpl_all: 'See all three', show_photo: 'Photo', sections: 'Sections', nav_open: 'Open the list of pages', prev: 'Previous', next: 'Next', stage_aria: 'A picture of what you are reading', chapters: 'Chapters', pages: 'Pages', ch_fire: 'Charcoal', ch_feed: 'Instagram', ig_handle: '@almankal' },
-    ar: { nav_home: 'الرئيسية', tpl_of: 'القالب {n} من ٣', tpl_all: 'شوف الثلاثة', show_photo: 'الصورة', sections: 'الأقسام', nav_open: 'افتح قائمة الصفحات', prev: 'السابق', next: 'التالي', stage_aria: 'صورة للي عم تقرأ عنه', chapters: 'الفصول', pages: 'الصفحات', ch_fire: 'عالفحم', ch_feed: 'انستغرام', ig_handle: '@almankal' }
+    en: { nav_home: 'Home', prev: 'Previous', next: 'Next', chapters: 'Chapters', ch_fire: 'Charcoal' },
+    ar: { nav_home: 'الرئيسية', prev: 'السابق', next: 'التالي', chapters: 'الفصول', ch_fire: 'عالفحم' }
   };
   let lang = html.lang === 'ar' ? 'ar' : 'en';
   function t(key, vars) {
@@ -58,31 +61,6 @@
   // ---------- menu data and photos ----------
   const byId = {}; MENU.forEach((c) => c.items.forEach((i) => { byId[i.id] = i; }));
   const SIG = SIGNATURE.map((id) => byId[id]).filter(Boolean);
-  function photoOf(item) {
-    const id = SAME_DISH[item.id] && byId[SAME_DISH[item.id]] ? SAME_DISH[item.id] : item.id;
-    if (PHOTOS[id]) return { own: PHOTOS[id] };
-    const src = byId[id].img || item.img;
-    return src ? { store: src, fill: typeof SHOP_FILL !== 'undefined' && SHOP_FILL.indexOf(+id) >= 0 } : null;
-  }
-  function pic(name, sizes, eager) {
-    const b = `${ROOT}assets/img/s/${name}`;
-    return `<picture><source type="image/avif" srcset="${b}-480.avif 480w, ${b}-960.avif 960w" sizes="${sizes}"><source type="image/webp" srcset="${b}-480.webp 480w, ${b}-960.webp 960w" sizes="${sizes}"><img src="${b}-480.webp" alt="" width="480" height="444" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
-  }
-  const logoTile = () => `<span class="ph none"><img src="${ROOT}assets/img/s/logo-380.webp" alt="" width="380" height="380" loading="lazy" decoding="async"></span>`;
-  // A dish's picture: the restaurant's own photo, else its store photo, else the logo on yellow.
-  function media(item, sizes, eager) {
-    const p = photoOf(item);
-    if (!p) return logoTile();
-    if (p.own) return `<span class="ph">${pic(p.own, sizes, eager)}</span>`;
-    return `<span class="ph"><img class="store${p.fill ? ' fill' : ''}" src="${esc(p.store)}" alt="" width="640" height="640" loading="lazy" decoding="async"></span>`;
-  }
-  // A photo that fails to load (a store photo, mostly) gives way to the logo tile.
-  function guard(root) {
-    $$('img', root).forEach((img) => {
-      const fail = () => { const ph = img.closest('.ph'); if (ph && !ph.classList.contains('none')) ph.outerHTML = logoTile(); };
-      if (img.complete && img.naturalWidth === 0 && img.currentSrc) fail(); else img.addEventListener('error', fail, { once: true });
-    });
-  }
   const CHILLI = '<svg viewBox="0 0 24 24"><path d="M12.2 5.9c.2-1.9 1.4-3.3 3.3-3.9.6-.2 1.1.5.7 1-1 1.1-1.5 2-1.7 3.1" fill="none" stroke="#3b8f3b" stroke-width="1.9" stroke-linecap="round"/><path d="M14.3 5.6c-2.5 3.6-3.4 8.5-7.4 11.2-1.8 1.2-3.9 1.6-5.7 1.3-.6-.1-.9.6-.4 1 2.6 2.1 6.4 2.6 9.8 1.2 4.3-1.8 7.3-6 7.6-10.7.1-1.8-.4-3.3-1.4-4.3-.8-.8-2-.6-2.5.3Z" fill="#d7262d"/></svg>';
   const chilli = (item) => (item.spicy ? `<i class="chilli" role="img" aria-label="${esc(t('mn_spicy'))}" title="${esc(t('mn_spicy'))}">${CHILLI}</i>` : '');
 
@@ -212,7 +190,7 @@
     video.addEventListener('pause', () => setTimeout(() => { if (!asked || !video.paused) return; if (auto++ < 4) go(); else again(video, go); }, 350));
     video.addEventListener('error', () => { if (errs++ < 2) setTimeout(() => { video.src = src; video.load(); go(); }, 900); });
   }
-  // A film's file. The opening reel and the shop film have a lighter cut for phones, as on the main site.
+  // A film's file. The opening's film and the charcoal films have a lighter cut for phones.
   const SMALL = { 'hero-reel': 1, 'hero-plate': 1, 'hero-wide': 1, 'hero-tall': 1, 'char-coals': 1, 'char-chicken': 1, 'char-puri': 1, 'char-sides': 1, shop: 1 };
   const film = (name) => { const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}`; };
 
@@ -235,7 +213,6 @@
     if (go) go.insertAdjacentHTML('beforebegin', mapHtml(b, 'place-map')); else pl.insertAdjacentHTML('beforeend', mapHtml(b, 'place-map'));
   });
   // A tour plays without sound while most of it is on screen and stops when it leaves. With Reduce Motion on, or Save-Data, it waits for a tap.
-  // (Template 2 on a laptop does not show the film in the row: its stage plays it, large.)
   function tours() {
     const figs = $$('.place-tour'); if (!figs.length || !window.Strip) return;
     $$('.places').forEach((box) => window.Strip.reels(box));
@@ -257,28 +234,17 @@
 
   // ---------- the foot of every page: the sign again, the one number, both branches (a pin that leads to the branch's map on the Branches part, the street, Directions),
   // the accounts, and the preview notes. No map here: the maps live where the branches are shown. ----------
-  const footHtml = (n) => `<div class="ft-top">
-      <a class="brand" href="index.html"><img src="${ROOT}assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand"></b><small data-t="brand_sub"></small></span></a>
+  const footHtml = () => `<div class="ft-top">
+      <a class="brand" href="${ROOT}index.html"><img src="${ROOT}assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand"></b><small data-t="brand_sub"></small></span></a>
       <p class="ft-call"><span data-t="one_number"></span><a class="ft-num" dir="ltr" href="tel:${BUSINESS.phone}"><i>${ICON.phone}</i><b>${BUSINESS.phoneDisplay}</b></a></p>
     </div>
     <div class="ft-grid">${BUSINESS.branches.map((b) => `
-      <div class="ft-br"><a class="ft-where" href="${n === '3' ? 'index.html#branches' : 'branches.html#' + esc(b.key)}"><i class="ft-pin">${ICON.pin}</i><div><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p></div></a><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div>`).join('')}
+      <div class="ft-br"><a class="ft-where" href="${ROOT}index.html#branches"><i class="ft-pin">${ICON.pin}</i><div><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p></div></a><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div>`).join('')}
       <div class="ft-follow"><h2 data-t="reels_follow"></h2><div class="socials" data-socials></div></div>
     </div>
-    <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span>${n === '3' ? '' : `<span data-t="tpl_of" data-n="${esc(n)}"></span><a href="${ROOT}templates.html" data-t="tpl_all"></a>`}</p>`;
-  $$('[data-foot]').forEach((el) => { el.innerHTML = footHtml(el.dataset.foot); });
-  // The fire line along the edges of a band of photos: drawn once, when the band comes on screen (along the top, then back along the bottom).
-  // Without this, or with Reduce Motion on, the two lines simply stand lit.
-  function fireLines() {
-    const lines = $$('.emberline');
-    if (!lines.length || reduce || !('IntersectionObserver' in window)) return;
-    lines.forEach((l) => l.classList.add('wait'));
-    new IntersectionObserver((es, o) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      o.disconnect(); lines.forEach((l) => { l.classList.remove('wait'); l.classList.add('on'); });
-    }), { threshold: .4 }).observe(lines[0].parentElement);
-  }
-  lazyMaps(); tours(); fireLines();
+    <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span></p>`;
+  $$('[data-foot]').forEach((el) => { el.innerHTML = footHtml(); });
+  lazyMaps(); tours();
 
   // ---------- the moving strips (strip.js): the Instagram feed, "Inside Al Mankal" and what guests say. The button beside a strip's title stops it and starts it again.
   // The reviews (kind 'says') draw nothing while REVIEWS in content.js is empty, and then their part of the page stays hidden. ----------
@@ -316,7 +282,7 @@
     $$('[data-map-open]').forEach((el) => { el.setAttribute('aria-label', t('bp_open', { b: t('br_' + el.dataset.mapOpen) })); });
     $$('[data-years]').forEach((el) => { el.textContent = t('years_on', { n: lang === 'ar' ? arDigits(YEARS) : YEARS }); });
     strips.forEach((st) => { st.way = html.dir === 'rtl' ? -1 : 1; });
-    const titles = { home: 'title_home', menu: 'title_menu', branches: 'title_branches', franchise: 'title_franchise' };
+    const titles = { home: 'title_home', menu: 'title_menu' };
     if (titles[page]) document.title = t(titles[page]);
     hours(); socials();
   }
@@ -364,7 +330,7 @@
   }
 
   // ---------- Call rings: the handset shakes twice each time a Call button comes into view; on phones, once the page's own Call is out of sight, the Call in the bottom bar takes it up.
-  // (Under a mouse it also rings while the pointer is on it: that part is CSS.) Called by each template once its page is drawn. ----------
+  // (Under a mouse it also rings while the pointer is on it: that part is CSS.) Called by main.js once the page is drawn. ----------
   function ringCalls() {
     if (reduce || !('IntersectionObserver' in window)) return;
     const ringIt = (b) => { if (!b || b.offsetParent === null) return; b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); };
@@ -378,10 +344,10 @@
   }
 
   window.MK = {
-    $, $$, esc, num, clean, count, arDigits, digits, YEARS, DISHES, fine, reduce, ROOT, page, t, byId, SIG, photoOf, pic, media, guard, chilli, logoTile, ICON,
-    openSheet, closeSheet, callSheetHtml, playSeen, film, again, applyLang, ringCalls, dirUrl, stripUp,
+    $, $$, esc, num, clean, count, arDigits, digits, YEARS, DISHES, fine, reduce, ROOT, page, t, byId, SIG, chilli, ICON,
+    here, openSheet, closeSheet, callSheetHtml, playSeen, film, again, applyLang, ringCalls, dirUrl, stripUp,
     get lang() { return lang; },
-    // A template registers what it must draw again when the language changes.
+    // main.js registers here what it must draw again when the language changes.
     onLang(fn) { renders.push(fn); }
   };
 })();

@@ -2,6 +2,8 @@
 
 The rules every page of this site follows, so each refining round builds on the same ground.
 
+**How to read this file (25 December 2026).** The site is one design, "The chapters", which Al Mankal chose on 21 December 2026 out of three. **Section 20 is how it stands now; section 19 is the refinement just before it.** Sections 1 to 9 and 11 hold the fundamentals and the small details; sections 10 and 12 to 18 are the history that led here. Where two sections disagree, the later one stands. Until 25 December this design was "template 3" and lay in `t3/`: `t3/index.html` is now `index.html`, `t3/menu.html` is `menu.html`, `t3/t3.css` is `assets/css/main.css`, `t3/t3.js` is `assets/js/main.js`, `tpl-base.css` is `base.css` and `tpl-core.js` is `core.js`. Templates 1 ("The story") and 2 ("The counter") left the site that day; both stand in commit `a8e8ebd`.
+
 **Status.** Written by Claude in round 1 (18 December 2026) from Basha Kishtaini's notes of that day, rewritten in round 2 (19 December 2026, night) from his notes on the first build, and again in round 3 (19 December 2026, midday) from his nine notes on round 2. The directions below marked *proposed* are Claude's reading of those notes; they stand once Basha says yes in writing, and change when he says so.
 
 **Order of authority.** Saif's asks and the founders' notes first, then this file, then the design skills (used as checklists, never as the brief).
@@ -425,3 +427,40 @@ Basha Kishtaini sent thirteen notes with pictures (09:17), the restaurant's Tala
 **The check tools changed on purpose**, because the design they described changed: `tools/shoot-templates.cjs` now asks the chosen site for flat grounds, the three-line title, the card's four pages by tab, key, finger and mouse, large photos that follow one another, one coal for every year, the nod and the dance, every photo on the menu page against `DISH_PHOTOS`, a phone's first screen at six window sizes with the whole logo in it, and three low windows (932 x 370, 1280 x 520, 844 x 390) in which nothing in the panel lies over anything else and no large photo's name touches its price. `RUNS=en-phone,ar-laptop` limits a run to some languages and sizes, so parts can run side by side.
 
 **Not checked by this round** (a founder looks): Safari on a Mac and a real iPhone; the living mankal on a real graphics card; the maps' own tiles; the new Arabic by a native reader. **Waiting for Al Mankal:** the facts marked CONFIRM, the differences between its store and Talabat, real photos in place of the Talabat pictures that look computer-made, and Saif's story.
+
+## 20. The coals, the pages that turn, and the main address (25 December 2026)
+
+Basha Kishtaini's notes of that night, sent one by one from the phone, and a founder's yes ("Do both") to moving the chosen design to the main address and giving shared links a picture. Each part is a commit of its own, so each can be taken back alone.
+
+| The note | What the page does |
+| --- | --- |
+| "redo the mankal. I dont want it to be literally like the inspo, i like the idea of it being at the bottom of the page with coal and fire and all that underneath in a clean suitable way" | The mankal runs along the whole foot of the first page, from one edge to the other: a straight black steel edge, the grill, and the coals and the fire under it. No legs, no handles, no box. It is part of the first screen on every size. |
+| "Everything regarding the coals in the website isnt really perfected, play with volume, make it suitable ... adjust it to brand identity not a old video game" | One new family of coals everywhere, see below. |
+| "in the phone version first ever page, make it opacity, just a bit so that it is seamless" | On a phone the film runs out into the yellow over its last 66 px (fewer on a short phone). Laptops keep the disc's clean edge. |
+| "When flipping in the pages of the menu, transition seem laggy ish very minor. Make it smooth" | The menu card and the signature dishes are carried by the browser itself, as one sheet. |
+| "In the open full menu take a bit of an idea how to make the images flip through and like walk through the page" | On the full menu a section's photos stand in one row that stays in the window while the list goes by, and turns to the dish that is being read. |
+
+**The coals, one family.** All of them are models of our own, built and lit in 3D for this site: the mankal, the word COALS / الفحم, the heap on the edge of the charcoal chapter, the story's row of years, the ember line and the question page's grill. The rules that hold them together:
+
+- few, large lumps with soft edges and plain light and shade, a little ash on top; no cracks, no scattered sparks, no small busy detail (that was the "old video game");
+- the fire is always **under** the coals, and always stands in the dark of the mankal: it is seen in the gaps, as one smooth glow;
+- its heat has the logo's colours and no others: black, deep red, the logo's red, orange, the logo's yellow, pale yellow at the hottest point (`ramp` in `mankal.js`);
+- steel is straight. The lines of the mankal never bend (19 December: "optical illusion, make it straight").
+
+Files: `assets/img/k/` (`mankal`, `coals`, `heap`, `row`; `sm-` is the phone's size). Each living one is three pictures: `-day` how it looks in daylight, `-light` the light its fire throws on it, `-heat` how hot each point is. `mankal.js` puts them together on the graphics chip and moves the low flames of `assets/video/mankal-fire`; without a graphics chip, with Reduce Motion, or while they load, the still picture stands. The drawings of 18 to 24 December stay in the folder, unused.
+
+**The colour of a line under the opening.** The mankal's outline is black against yellow and nothing glows outside it, so the first page keeps two colours and one dark edge. On a phone the film gives a little of its height, so the coals show before the first scroll.
+
+**Pages that turn (`swipe` in `main.js`).** Until 25 December a script pushed the row, and the red tab and the plate a moment after it. Now everything that is printed on a page travels with its page, the browser does the carrying, the next page's pictures are unpacked before they are needed, and the fires hold still while something turns. Measured here both ways run at 60 pictures a second, so the difference has to be felt on a phone.
+
+**The photos that walk (`walkUp` in `main.js`).** On a phone the row stands over the list with the last and the next photo at its sides; on wider windows one large photo stands beside the list. The marked dish (the sign's yellow) is always the one in the photo. A finger or the mouse turns the photo and the list follows; a mouse or the keyboard on a dish calls its photo; a press opens it large. With Reduce Motion the photo changes without travelling. The row is for the eye alone: everything it does, the list does too, so a screen reader is not told twice.
+
+**The move.** The design stands at `/` and `/menu`. A picture-by-picture comparison before and after showed the same pages dot for dot. `_redirects` forwards every old address; `/ask/` is never caught. Two faults were found on the way and mended: a press on the logo or on a chapter's name loaded the whole page again when the page had been opened at its short address (`here` in `core.js` now knows that `/`, `/index` and `/index.html` are one page), and the page for a lost address still had the old look (`404.html` is now drawn like the rest: the title, two ways on, the mankal at its foot).
+
+**The picture a shared link shows** (`assets/img/s/link-1200x630.jpg`): the logo, Al Mankal's own chicken tikka on its board, the mankal along the foot, on the logo's flat yellow. No words but the logo's own, so one picture serves both languages. It is an image of 1200 by 630 under 300 KB, the shape the sharing apps ask for, and its address in the pages has to be the whole one.
+
+**The check tools.** `tools/shoot.cjs` checks this one site (its older namesake checked template 1); it holds every check that `tools/shoot-templates.cjs` made of this design and adds the forwards, the lost page, the link picture, the sitemap, the `noindex` marks and that a link to the open page glides and does not load it again. `tools/pages.cjs` serves the site the way the host does.
+
+**Worth keeping.** (1) A design that is loved in one place can still be wrong as a copy: the reference photo was a direction, not an order. (2) A solid white bar over a living picture made Chrome drop most of the picture on phones; the bar is `.997` white. (3) Two pictures that repeat side by side need to overlap by a hair, or a light line shows where they meet. (4) A check has to press the link, not read it: the reload was only seen when the logo was pressed at the short address. (5) New class names have to be looked up in all shared files first: a scratch page's `.fit` met the site's own.
+
+**Not checked by this round** (a founder looks): Safari on a Mac and a real iPhone, above all how the menu card turns; the living fire on a real graphics card; how WhatsApp draws the link picture; the forwards on the real host. **Waiting for Al Mankal** as in section 19.

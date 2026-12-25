@@ -1,4 +1,4 @@
-/* AL MANKAL, the small details all three templates share (the script is assets/js/polish.js). This sheet is linked after each template's own.
+/* AL MANKAL, the small details (the script is assets/js/polish.js). This sheet is linked after main.css.
    Everything here is off until the script switches it on with a class, so without the script a page looks as it did.
    Only transform and opacity move. No masks; a see-through stop in a gradient is written rgba(..., 0), never the word transparent (Safari). */
 
@@ -13,35 +13,10 @@
 .g-pill b:nth-child(2) { width: 100px; transform-origin: 0 50%; }
 .g-line { top: auto; bottom: 10px; width: 100px; height: 3px; border-radius: 2px; background: var(--red); transform-origin: 0 50%; transition: transform 320ms var(--ease-out); }
 .g-box { border-radius: 22px; background: var(--ink); transition: transform 340ms var(--ease-out); }
-.g-ring { z-index: 1; border-radius: 12px; box-shadow: 0 0 0 3px var(--yellow), 0 0 0 6px var(--red); transition: transform 300ms var(--ease-out); }
 .glider.snap, .glider.snap b { transition: none; }
 
-/* Template 1: the menu's categories. The tabs let the pill show through. The tab the pill leaves turns dark at once; the tab it arrives at turns white a beat later,
-   so no name is left light on the page's own ground. (A transition written on a state is the one used on the way INTO that state.) */
-.rail.gl .tab { background: transparent; transition: color 120ms var(--ease), border-color 200ms var(--ease), transform 160ms var(--ease); }
-.rail.gl .tab small { transition: color 120ms var(--ease); }
-.rail.gl .tab[aria-selected="true"], .rail.gl .tab[aria-current="true"] { background: transparent; border-color: transparent; transition: color 170ms var(--ease) 90ms, border-color 200ms var(--ease), transform 160ms var(--ease); }
-.rail.gl .tab[aria-selected="true"] small, .rail.gl .tab[aria-current="true"] small { transition: color 170ms var(--ease) 90ms; }
-/* Template 2: the menu page's sections. The pill is the dark one, the chosen name yellow. */
-.chips.gl .g-pill b { background: var(--ink); }
-.chips.gl .chip { background: transparent; transition: color 120ms var(--ease), border-color 200ms var(--ease), transform 160ms var(--ease-out); }
-.chips.gl .chip[aria-current] { background: transparent; border-color: transparent; transition: color 170ms var(--ease) 90ms, border-color 200ms var(--ease), transform 160ms var(--ease-out); }
-/* Template 3: the menu page's sections on a phone. One red line travels under the names, in place of a line that grew under each. */
+/* The menu page's sections on a phone. One red line travels under the names, in place of a line that grew under each. */
 .tabs.gl a::after { display: none; }
-/* The two branches (templates 2 and 3, laptops): the dark ground travels from one branch to the other. On phones each branch is a card with its own map and nothing is chosen. */
-.places > .glider { display: none; }
-@media (min-width: 900px) {
-  .places > .glider { display: block; }
-  /* The chosen row is dark in its own right once the travelling ground has arrived: its own colour comes on as the travel ends and leaves at once when the other
-     branch is chosen, so the words on it always sit on a real dark ground (and a checker that cannot see the travelling shape measures the true contrast). */
-  .gl > .place { transition: color 140ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease-out), background-color 1ms linear; }
-  .gl > .place.on { border-color: transparent; transition: color 200ms var(--ease) 90ms, border-color 220ms var(--ease), transform 160ms var(--ease-out), background-color 1ms linear 330ms; }
-}
-/* The six small signature plates (templates 2 and 3): the red ring travels from plate to plate. Under a mouse the ring follows the pointer, so a plate no longer swells as well. */
-.gl > .thumb[aria-pressed="true"] { box-shadow: none; }
-#thumbs .g-ring { box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--red); border-radius: 13px; }
-@media (min-width: 900px) { #thumbs .g-ring { box-shadow: 0 0 0 3px var(--sand), 0 0 0 6px var(--red); border-radius: 12px; } }
-@media (hover: hover) and (pointer: fine) { .gl > .thumb:hover { transform: none; } }
 
 /* ---------- 2. pictures sweep in ----------
    A frame whose picture is still on its way (.ld) carries one light band that crosses it; the picture itself waits (img.ld-w) and fades in when it lands (img.ld-in).
@@ -55,36 +30,21 @@ html[dir="rtl"] .ld::after { transform: translateX(100%); animation-name: sweep-
 img.ld-in { animation: pic-in 360ms ease-out both; }
 @keyframes pic-in { from { opacity: 0; } }
 
-/* ---------- 4. a section's title rises once as it scrolls into view (templates 2 and 3) ---------- */
+/* ---------- 3. a section's title rises once as it scrolls into view ---------- */
 .rz { opacity: 0; transform: translateY(16px); }
 .rz.rz-in { opacity: 1; transform: none; transition: opacity 600ms var(--ease), transform 700ms var(--ease); }
 .rz.rz-2.rz-in { transition-delay: 90ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .glider, .glider b { transition: none; }
-  .rail.gl .tab, .rail.gl .tab small, .rail.gl .tab[aria-selected="true"], .rail.gl .tab[aria-current="true"], .rail.gl .tab[aria-selected="true"] small, .rail.gl .tab[aria-current="true"] small,
-  .chips.gl .chip, .chips.gl .chip[aria-current], .gl > .place, .gl > .place.on { transition-duration: 1ms; transition-delay: 0ms; }
   .ld::after { animation: none; }
   img.ld-w { opacity: 1; }
   img.ld-in { animation: none; }
   .rz { opacity: 1; transform: none; }
 }
 
-/* ---------- The top bar's pages and the phone's bottom bar carry a gliding pill (Basha, 19 December 2026). ----------
-   It rests on this page's link in the page's own light ground, follows the mouse across the top bar in the brand's ink (the hovered word turns yellow), and glides
-   to the link that is pressed. The links stop painting their own grounds, so only the pill moves. */
-.head-nav.gl { position: relative; isolation: isolate; }
-.head-nav.gl a, .head-nav.gl a[aria-current="page"] { background: transparent; transition: color 200ms var(--ease), transform 140ms var(--ease-out); }
-/* The resting pill is see-through as ONE shape: its three pieces are solid white and the whole pill carries the .6, so the round ends and the middle never show
-   where they lie over each other (a founder, 19 December 2026, of the pill painted in three see-through pieces: "it looks crooked"). */
-.head-nav.gl .g-pill b { background: #fff; transition: transform 320ms var(--ease-out), background-color 220ms var(--ease); }
-.head-nav.gl .glider.is { opacity: .6; transition: opacity 220ms var(--ease); }
-.head-nav.gl .glider.snap { transition: none; }
-.head-nav.gl.roam .glider.is { opacity: 1; }
-.head-nav.gl.roam .g-pill b { background: var(--ink); }
-.head-nav.gl.roam a.glide-to { color: var(--yellow); }
-/* Under the mouse a word turns yellow only when the dark pill is under it. On this page's own link the pill stays light, so the word stays dark. */
-@media (hover: hover) and (pointer: fine) { .head-nav.gl a:hover { background: transparent; color: inherit; } }
+/* ---------- the phone's bottom bar carries a gliding pill (Basha, 19 December 2026) ----------
+   It rests on this page's link and glides to the link that is pressed. The links stop painting their own grounds, so only the pill moves. */
 /* The phone's bar is pinned to the window; the row rule above must not unpin it (a pinned box holds the pill just as well). */
 .bar.gl { position: fixed; isolation: isolate; }
 .bar.gl a, .bar.gl a[aria-current="page"], .bar.gl a:active { background: transparent; }
@@ -96,6 +56,6 @@ a.pressing { transform: scale(.94); transition: transform 110ms var(--ease-out);
 /* The next page fades in where the browser can carry it over (no flash of white between pages). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } a.pressing, .btn.pressing { transform: none; } .head-nav.gl .glider.is { transition: none; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } a.pressing, .btn.pressing { transform: none; } }
 /* While the pill visits another item, this page's word lets go of its colour, so only one item reads as chosen. */
 .bar.gl:has(.glide-to) a[aria-current="page"]:not(.glide-to) { color: var(--ink); }

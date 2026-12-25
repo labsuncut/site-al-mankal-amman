@@ -1,4 +1,4 @@
-// AL MANKAL, the Franchising enquiry form (franchise.html, t2/franchise.html and template 3's Franchising chapter). The styles are in assets/css/enquiry.css.
+// AL MANKAL, the Franchising enquiry form (the Franchising chapter of index.html). The styles are in assets/css/enquiry.css.
 // What it does:
 //   0. The opening film (the two shopfronts and rooms, cut from Al Mankal's own branch tours) plays without sound while it is on screen.
 //   1. The figures on the page (years on the coals, branches, dishes, menu sections) are counted from the facts, in the language's own digits. Each one counts up

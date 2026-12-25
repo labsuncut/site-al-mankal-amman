@@ -1,0 +1,28 @@
+# Old addresses of this preview, sent on to the site as it stands since 25 December 2026: the design Al Mankal chose moved from /t3/ to the main address, and the other two
+# templates left. One rule a line: old address, new address, code. The first rule that fits wins, so the exact ones come first. 302 says "for now": no browser remembers it for good
+# before the launch. The browser carries a place on the page (#menu, #sandwiches) over by itself.
+# /ask/ must never be caught here: the answers to the story questions wait in the owner's own browser under exactly that address.
+/t3                 /             302
+/t3/                /             302
+/t3/index           /             302
+/t3/index.html      /             302
+/t3/menu            /menu         302
+/t3/menu.html       /menu         302
+/t2                 /             302
+/t2/                /             302
+/t2/index           /             302
+/t2/index.html      /             302
+/t2/menu            /menu         302
+/t2/menu.html       /menu         302
+/t2/branches        /#branches    302
+/t2/branches.html   /#branches    302
+/t2/franchise       /#franchise   302
+/t2/franchise.html  /#franchise   302
+/templates          /             302
+/templates.html     /             302
+/branches           /#branches    302
+/branches.html      /#branches    302
+/franchise          /#franchise   302
+/franchise.html     /#franchise   302
+/t3/*               /             302
+/t2/*               /             302

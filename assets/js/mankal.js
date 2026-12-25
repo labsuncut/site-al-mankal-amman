@@ -136,7 +136,7 @@ void main(){
     // The pictures wait until the page itself has loaded, so the opening film and the words never wait for the fire.
     const box = document.getElementById('mankal'), cv = box && box.querySelector('canvas');
     if (cv) { const f = Fire(cv, { film: 'mankal-fire', burn: 1 }); if (f) { fires.push(f); f.light(box, 'mankal'); } }
-    // The title's word is written again when the language changes (t3.js); the same canvas moves into it.
+    // The title's word is written again when the language changes (main.js); the same canvas moves into it.
     const wc = document.createElement('canvas'), word = Fire(wc, { burn: 1 });
     if (word) {
       fires.push(word);

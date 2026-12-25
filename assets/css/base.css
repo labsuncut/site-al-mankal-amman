@@ -1,6 +1,6 @@
-/* AL MANKAL, templates 2 and 3: what the two share with template 1 so that only the FORMAT differs between the three.
-   The same colours (the logo's yellow and red, char, warm white), the same type (Lilita One / Rubik Black for titles, Rubik for text, a scale that grows on laptops,
-   Arabic about 8% larger), the same buttons (big, a solid edge, a ringing Call), the same phone bar and call sheet. Each template adds its own layout (t2/t2.css, t3/t3.css).
+/* AL MANKAL, the ground every page stands on. main.css adds the layout, polish.css the small details, enquiry.css the form.
+   The colours (the logo's yellow and red, char, warm white), the type (Lilita One / Rubik Black for titles, Rubik for text, a scale that grows on laptops,
+   Arabic about 8% larger), the buttons (big, a solid edge, a ringing Call), the phone bar and the call sheet.
    No masks anywhere: a change of ground is always one straight, eased gradient. Hovers only for a mouse. Nothing here takes an order. */
 @font-face { font-family: 'Lilita One'; font-weight: 400; font-display: swap; src: url('../fonts/lilita-one-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* Arabic titles: Rubik at its heaviest. The face names weight 900 alone, so a title asked for at 400 (what Lilita One needs) is still drawn at 900. */
@@ -34,7 +34,6 @@ h1, h2, h3, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--edge); outline-offset: 2px; border-radius: 6px; }
-.on-dark :focus-visible { outline-color: var(--yellow); }
 .skip { position: absolute; left: 8px; top: -60px; z-index: 90; background: var(--char); color: #fff; padding: 10px 14px; border-radius: 10px; text-decoration: none; }
 .skip:focus { top: 8px; }
 /* Controls are not text: a long press on a phone must not select the label or open the link preview. */
@@ -49,17 +48,13 @@ html[lang="ar"] .d { text-transform: none; line-height: 1.2; letter-spacing: 0; 
 .chilli { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; margin-inline-start: .3em; }
 .chilli svg { width: 100%; height: 100%; display: block; }
 
-/* A picture is always shown whole, in a frame of its own shape. A dish without a photo shows the logo on the brand yellow. */
+/* A picture is always shown whole, in a frame of its own shape. */
 .ph { position: relative; display: block; overflow: hidden; background: var(--sand); }
 .ph picture, .ph img, .ph video { width: 100%; height: 100%; }
 .ph img, .ph video { object-fit: cover; }
-.ph img.store { object-fit: contain; background: #fff; }
-.ph img.store.fill { object-fit: cover; background: none; }   /* a shop photo of the plate itself (content.js, SHOP_FILL) fills its frame */
-.ph.none { background: var(--yellow); display: grid; place-items: center; }
-.ph.none img { width: 46%; height: auto; object-fit: contain; }
 
 /* Buttons: big, round and tactile. Red marks the one main action on a screen and sits on a solid edge that gives under the thumb.
-   Under a mouse every button leans toward the pointer (tpl-core.js, "the magnet"). */
+   Under a mouse every button leans toward the pointer (core.js, "the magnet"). */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 600; font-size: 1.06rem; text-decoration: none; white-space: nowrap; transition: background-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease), transform 140ms var(--ease-out); }
 .btn svg { width: 22px; height: 22px; flex: none; transition: transform 260ms var(--spring); }
 html[dir="rtl"] .btn svg.flip { transform: scaleX(-1); }
@@ -69,15 +64,13 @@ html[dir="rtl"] .btn svg.flip { transform: scaleX(-1); }
 .btn-line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .btn-yellow { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #B98F00; }
 .btn-yellow:active { box-shadow: 0 1px 0 #B98F00; }
-.btn-ghost { background: transparent; color: #F7EFE3; box-shadow: inset 0 0 0 2px rgba(247, 239, 227, .7); }
 .btn-small { min-height: 48px; padding: 0 20px; font-size: 1rem; }
 @media (hover: hover) and (pointer: fine) {
   .btn-red:hover { background: #D8142F; box-shadow: 0 6px 0 var(--edge); }
   .btn-line:hover { background: var(--ink); color: var(--yellow); }
   .btn-yellow:hover { background: #FFD43A; box-shadow: 0 6px 0 #B98F00; }
-  .btn-ghost:hover { background: #F7EFE3; color: var(--ink); }
 }
-/* Call: the handset shakes from side to side as if it rings: while the pointer is on the button and, on any screen, each time the button scrolls into view (tpl-core.js adds .ring). */
+/* Call: the handset shakes from side to side as if it rings: while the pointer is on the button and, on any screen, each time the button scrolls into view (core.js adds .ring). */
 [data-call] svg { transform-origin: 50% 55%; }
 @keyframes ringing { 0%, 100% { transform: rotate(0) translateX(0); } 10% { transform: rotate(-15deg) translateX(-2px); } 22% { transform: rotate(13deg) translateX(2px); } 34% { transform: rotate(-13deg) translateX(-2px); } 46% { transform: rotate(11deg) translateX(2px); } 58% { transform: rotate(-8deg) translateX(-1px); } 70% { transform: rotate(6deg) translateX(1px); } 82% { transform: rotate(-3deg); } }
 [data-call].ring svg { animation: ringing 1s ease-in-out 2; }
@@ -116,7 +109,7 @@ html[lang="ar"] .brand b { text-transform: none; letter-spacing: 0; font-size: 1
 [data-hours][data-state="open"] { color: var(--open-ink); }
 [data-hours][data-state="tbc"] { color: var(--muted); font-weight: 400; }
 
-/* The foot of every page: who made it, that it is a preview, and the way back to the three templates. */
+/* The foot of every page: who made it, and that it is a preview. */
 .credits { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; font-size: .86rem; }
 .credits a { display: inline-flex; align-items: center; min-height: 44px; }
 
@@ -155,25 +148,23 @@ html[dir="rtl"] .sheet-panel h2 { margin: 0 0 4px 56px; text-transform: none; li
 .sheet-br a:active { opacity: .55; }
 @media (min-width: 700px) { .sheet { align-items: center; } .sheet-panel { border-radius: 24px; } }
 
-/* ---------- what templates 2 and 3 take from template 1's round of 19 December, so the three stay one look ---------- */
+/* ---------- the round of 19 December 2026: the accounts, the number, the branches ---------- */
 /* The accounts as round icons, top right of the page beside the language button. */
 .soc.ico { width: 46px; min-width: 46px; min-height: 46px; padding: 0; background: rgba(255, 255, 255, .6); color: var(--ink); transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 160ms var(--ease-out); }
 .soc.ico svg { width: 22px; height: 22px; }
-.top-soc { display: flex; gap: 6px; }
 @media (hover: hover) and (pointer: fine) { .soc.ico:hover { background: var(--ink); color: var(--yellow); } }
 /* Small phones: the top bar holds the logo, the name, the socials and the language button. The line under the name steps out, and the rest is a little smaller, so the bar fits a 360px screen in both languages
    and the page never grows wider than the phone. */
 @media (max-width: 479px) {
-  .cover-top, .stage-top { gap: 8px; }
-  .cover-top .brand, .stage-top .brand { gap: 8px; min-width: 0; }
-  .cover-top .brand img, .stage-top .brand img { width: 46px; height: 46px; }
-  .cover-top .brand b, .stage-top .brand b { font-size: clamp(1.05rem, 4.9vw, 1.5rem); white-space: nowrap; }
-  html[lang="ar"] .cover-top .brand b, html[lang="ar"] .stage-top .brand b { font-size: clamp(1.25rem, 5.6vw, 1.55rem); }
-  .cover-top .brand small, .stage-top .brand small { display: none; }
-  .cover-top .top-end, .stage-top .top-end { flex: none; gap: 4px; }
-  .cover-top .top-soc, .stage-top .top-soc { gap: 4px; }
-  .cover-top .soc.ico, .stage-top .soc.ico { width: 44px; min-width: 44px; min-height: 44px; }
-  .cover-top .lang, .stage-top .lang { min-height: 44px; padding: 0 12px; }
+  .cover-top { gap: 8px; }
+  .cover-top .brand { gap: 8px; min-width: 0; }
+  .cover-top .brand img { width: 46px; height: 46px; }
+  .cover-top .brand b { font-size: clamp(1.05rem, 4.9vw, 1.5rem); white-space: nowrap; }
+  html[lang="ar"] .cover-top .brand b { font-size: clamp(1.25rem, 5.6vw, 1.55rem); }
+  .cover-top .brand small { display: none; }
+  .cover-top .top-end { flex: none; gap: 4px; }
+  .cover-top .soc.ico { width: 44px; min-width: 44px; min-height: 44px; }
+  .cover-top .lang { min-height: 44px; padding: 0 12px; }
 }
 /* "41 years, still on": the line under the title. */
 .still { margin-top: 12px; font: 400 clamp(1.4rem, 1.05rem + 1vw, 2rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
@@ -188,7 +179,7 @@ html[lang="ar"] .still { text-transform: none; letter-spacing: 0; line-height: 1
 @media (hover: hover) and (pointer: fine) { .big-num:hover i svg { animation: ringing 1s ease-in-out infinite; } }
 /* A branch, without a box (a founder, 19 December 2026, after the Shows page we built for Beat FM: the two cards looked "very robotic"; "make the location a bit smaller
    compared with the reel ... one right one left"). Each branch is a row on the page's own ground: its walk-through film, large, on one side (Al Mankal's own film; drawn
-   by tpl-core.js), and on the other its name, street and hours, its own smaller map, and Directions as a red disc with the turn arrow and its word. The second row is the
+   by core.js), and on the other its name, street and hours, its own smaller map, and Directions as a red disc with the turn arrow and its word. The second row is the
    mirror of the first. Nothing is chosen, so nothing has to be pressed to see a map or a film. */
 .places { display: grid; gap: clamp(34px, 6vw, 76px); }
 .place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto; grid-template-areas: "tour what" "tour go" "map map"; column-gap: 14px; row-gap: 12px; min-width: 0; color: var(--ink); scroll-margin-top: 96px; }
@@ -237,35 +228,6 @@ html[dir="rtl"] .route svg { transform: scaleX(-1); }
   .route i { width: 58px; height: 58px; }
 }
 
-/* The fire line along each edge of the band of photos (a founder, 20 December 2026: "make this line like the coal line u had that was orignially under the title").
-   A thin bed of coals, dark pieces with fire between them, that flickers. When the band comes on screen the line is drawn from one end to the other with a live ember at its
-   tip: along the top, then back along the bottom, where the ember rests and glows. Without the script, or with Reduce Motion on, both lines simply stand lit. Only transform
-   and opacity move. Each line sits on the photos' edge in a box of its own that clips sideways, so nothing sticks out of the page in either language. */
-.band { position: relative; margin-top: 8px; }
-.band .feedstrip { border-radius: 0; }
-.emberline { --lh: 5px; --from: -1; position: relative; z-index: 2; height: 44px; margin: -22px 0; overflow: hidden; pointer-events: none; }
-.emberline.back { --from: 1; }
-html[dir="rtl"] .emberline { --from: 1; }
-html[dir="rtl"] .emberline.back { --from: -1; }
-.emberline .bed { position: absolute; left: 0; right: 0; top: calc(50% - var(--lh) / 2); height: var(--lh); overflow: hidden; transform-origin: calc(50% + var(--from) * 50%) 50%; box-shadow: 0 0 0 1px rgba(26, 20, 16, .42), 0 0 14px 2px rgba(255, 122, 26, .4);
-  background: repeating-linear-gradient(90deg, #3a1d10 0, #c23b12 53px, #FF8A2A 88px, #4a2213 132px, #ff6a1a 194px, #3a1d10 229px, #ffb347 264px, #7a2a12 308px, #ff7a26 352px, #3a1d10 405px, #c23b12 440px, #3a1d10 480px); }
-.emberline .bed i { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: repeating-linear-gradient(90deg, rgba(26, 20, 16, .55) 0, rgba(26, 20, 16, .55) 14px, rgba(26, 20, 16, 0) 14px, rgba(26, 20, 16, 0) 31px, rgba(26, 20, 16, .35) 31px, rgba(26, 20, 16, .35) 40px, rgba(26, 20, 16, 0) 40px, rgba(26, 20, 16, 0) 57px); opacity: .9; animation: ember-flick 1.3s steps(3, jump-none) infinite alternate; }
-.emberline .tip { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
-.emberline .tip::before, .emberline .tip::after { content: ''; position: absolute; top: 50%; border-radius: 50%; }
-.emberline .tip::after { left: calc(50% - var(--from) * (50% - 27px) - 7px); width: 14px; height: 14px; margin-top: -7px; background: radial-gradient(circle at 40% 35%, #ffd37a, #FF8A2A 55%, #c23b12); }
-.emberline .tip::before { left: calc(50% - var(--from) * (50% - 27px) - 20px); width: 40px; height: 40px; margin-top: -20px; background: radial-gradient(circle, rgba(255, 138, 42, .8), rgba(255, 138, 42, .3) 42%, rgba(255, 138, 42, 0) 70%); animation: ember-glow 1.5s ease-in-out infinite alternate; }
-.emberline.wait .bed { transform: scaleX(0); }
-.emberline.wait .tip { transform: translateX(calc(var(--from) * 100%)); }
-.emberline.on .bed { animation: ember-draw 2200ms cubic-bezier(.3, 0, .2, 1) both; }
-.emberline.on .tip { animation: ember-run 2200ms cubic-bezier(.3, 0, .2, 1) both; }
-.emberline.back.on .bed, .emberline.back.on .tip { animation-delay: 2000ms; }
-@keyframes ember-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes ember-run { from { transform: translateX(calc(var(--from) * 100%)); } to { transform: translateX(0); } }
-@keyframes ember-flick { from { opacity: .35; } to { opacity: .95; } }
-@keyframes ember-glow { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
-@media (min-width: 900px) { .emberline { --lh: 6px; } }
-@media (prefers-reduced-motion: reduce) { .emberline .bed i, .emberline .tip::before { animation: none; } }
-
 /* The moving strips (assets/js/strip.js): Al Mankal's Instagram feed, and "Inside Al Mankal". One row of tiles of the same height (--th) inside a window with round corners.
    The script moves it; without the script, or with Reduce Motion on, it is a plain row that scrolls sideways. The row is laid out left to right in both languages; in Arabic it moves the other way. */
 .feedstrip { --th: clamp(230px, 26vw, 360px); position: relative; direction: ltr; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-radius: 22px; outline-offset: -5px; }
@@ -296,13 +258,10 @@ html[dir="rtl"] .emberline.back { --from: -1; }
 .reel-sound .on { display: none; } .tile.reel.sound .reel-sound .on { display: block; } .tile.reel.sound .reel-sound .off { display: none; }
 .strip-toggle .play, .strip-toggle[aria-pressed="true"] .pause { display: none; }
 .strip-toggle[aria-pressed="true"] .play { display: block; }
-.feed-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 
 /* What guests say (real reviews only: REVIEWS in content.js; the part stays hidden while that list is empty): each review on a paper slip, word for word, with its stars, the
-   guest's first name and where the review stands. The slips pass by themselves, like the photos. Same slips as template 1 (assets/css/site.css). */
+   guest's first name and where the review stands. The slips pass by themselves, like the photos. */
 .says { margin-top: clamp(26px, 4vw, 44px); }
-.says .feed-head { align-items: center; margin-bottom: 4px; }
-.says-t { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); }
 .feedstrip.says-strip { border-radius: 0; padding: 16px 0 30px; }
 .says-strip .strip-row { gap: clamp(14px, 2vw, 22px); align-items: flex-start; }
 .say { flex: none; width: clamp(264px, 76vw, 390px); margin: 0; }
@@ -317,11 +276,6 @@ html[dir="rtl"] .emberline.back { --from: -1; }
 .say figcaption span { display: inline-flex; gap: 0; font-size: .92rem; color: #65584D; }
 .say figcaption i { font-style: normal; }
 .say figcaption i + i::before { content: '\00B7'; margin: 0 6px; }
-.feed-at { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; font-size: 1.08rem; color: var(--muted); }
-.feed-at a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--red-d); font-weight: 700; text-decoration: none; }
-.feed-at a svg { width: 24px; height: 24px; flex: none; }
-.feed-at a b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.feed-at a:active { opacity: .6; }
 
 /* The foot of every page carries the brand: the sign again (logo and name), the one number in the brand yellow, both branches each with a small map and a Directions button
    (a founder's note of 19 December 2026 on the foot: "Here too"), and Al Mankal's accounts. */
