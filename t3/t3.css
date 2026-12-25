@@ -6,7 +6,7 @@
    carries Menu, Branches, Franchising and Call.
    THE GROUNDS are flat: the logo's yellow, white, charcoal, the sign's deep red. No colour melts into another.
    THE EDGES: white is the paper this restaurant writes on, and paper is torn off the roll: every white part ends in the teeth of a receipt, and nothing else does.
-   Charcoal begins with a heap of glowing coals (assets/img/k/bank).
+   Charcoal begins with a heap of glowing coals (assets/img/k/heap).
    FOOD IS SHOWN CLEAN: no haze, blur or darkening lies over a film or a photo; words stand beside pictures, not on them.
    THE ORDER OF SIZES: the opening's title is the largest thing on the page; every chapter has one title of one size (.t); the names inside a chapter are always smaller.
    No masks, no blend modes (Safari). */
@@ -48,9 +48,11 @@ body.t3 {
 }
 
 /* ---------- chapter 1: the opening ----------
-   The words stand on the yellow disc of the logo; the film runs clean behind it, in its own colours. At the foot stands the mankal, half before the film and half on the
-   white of the menu's paper. */
-.cover { --mw: min(88vw, 430px); display: flex; flex-direction: column; padding-top: 0; padding-bottom: calc(var(--mw) * .41 + 6px); background: var(--yellow); overflow: hidden; overflow: clip; }
+   The words stand on the yellow disc of the logo; the film runs clean behind it, in its own colours. Along the whole foot of it runs the mankal: black steel from edge to
+   edge, the grill, and the coals and the fire under it. The menu's paper is torn at its foot.
+   --gh: the height of the mankal's picture. Its upper 228 thousandths are air for the flames and lie over the opening; --sill is the black part, from the far edge down. */
+.cover, .stand { --gh: max(205px, 37.15vw); --sill: calc(var(--gh) * .772); }
+.cover { display: flex; flex-direction: column; padding-top: 0; padding-bottom: 28px; background: var(--yellow); overflow: hidden; overflow: clip; }
 .cover-film { position: relative; height: var(--film); margin: 0 calc(var(--pad) * -1); overflow: hidden; background: var(--char); }
 .cover-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 /* On a phone the disc has no edge: over its last 66 pixels the yellow lets more and more of the film through, so the film runs out into the page. */
@@ -65,7 +67,7 @@ body.t3 {
 .t3 .cover-top .soc.ico, .t3 .cover-top .lang { background: #fff; }
 .intro-tx { position: relative; z-index: 3; margin-top: -9px; container-type: inline-size; }
 /* The title is one block of three lines of one width. Each line's size is the block's width (--tw) divided by the line's own width in ems, so the block is square at
-   both sides in both languages; --full is all the width there is (a phone that stopped at iOS 15 knows no cqi and takes it from the window). The word COALS is a picture of char with its fire (assets/img/k/word-*; assets/js/mankal.js lights it), standing exactly on its letters. */
+   both sides in both languages; --full is all the width there is (a phone that stopped at iOS 15 knows no cqi and takes it from the window). The word COALS is a picture of char with its fire (assets/img/k/coals-*; assets/js/mankal.js lights it), standing exactly on its letters. */
 .lock { --full: calc(100vw - 2 * var(--pad)); --tw: var(--full); --e1: 7.1; --e2: 2.95; --e3: 4.985; width: var(--tw); color: var(--red-d); font-size: calc(var(--tw) / var(--e1)); }
 @supports (font-size: 1cqi) { .lock { --full: 100cqi; } }
 .lock .ln { display: block; white-space: nowrap; }
@@ -93,30 +95,38 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 @media (max-width: 479px) { .go2 .btn { padding: 0 12px; font-size: 1rem; } .go2 .btn svg { display: none; } }
 @media (max-width: 345px) { .intro-tx .go2 { gap: 8px; } .go2 .btn { padding: 0 8px; font-size: .95rem; } }
 
-/* Phones: the whole opening stands in the first screen, above the bar, in both languages: the film, the title, the words and both buttons. What stands under the title has its
-   height (--rest); the title is --k times as tall as it is wide (the Arabic one is taller); the film takes what is left, a quarter of the screen at least (--low); and where
-   even that is too much (Arabic on a short phone) the title gives way a little. */
+/* Phones: the whole opening stands in the first screen, above the bar, in both languages: the film, the title, the words, both buttons, and under them the coals of the mankal.
+   --rest: the height of everything between the film and the mankal but the title; --k: how tall the title is for its width (the Arabic one is taller); --show: how much of the
+   mankal is seen before the first scroll, more on a taller phone; the film takes what is left, about a quarter of the screen at least (--low); and where even that is too much
+   the Arabic title, which has room to give, gets a little smaller. */
 @media (max-width: 559px) {
-  .cover { --k: .606; --most: 1; --rest: 176px; --low: 26 * var(--vh); --room: (100 * var(--vh) - var(--barh) - env(safe-area-inset-bottom, 0px) - var(--rest));
+  .cover { --k: .603; --most: 1; --least: 1; --rest: 158px; --low: 24 * var(--vh); --show: clamp(56px, 62px + (100 * var(--vh) - 664px) * .55, var(--sill)); padding-bottom: 20px;
+    --room: (100 * var(--vh) - var(--barh) - env(safe-area-inset-bottom, 0px) - var(--rest) - var(--show));
     --film: clamp(var(--low), var(--room) - (100vw - 2 * var(--gutter)) * var(--k) * var(--most), 54 * var(--vh)); }
-  html[lang="ar"] .cover { --k: .812; --most: .9; --rest: 190px; }
-  .lock, html[lang="ar"] .lock { --tw: clamp(var(--full) * .66, (var(--room) - var(--low)) / var(--k), var(--full) * var(--most)); }
+  html[lang="ar"] .cover { --k: .808; --most: .9; --least: .66; --rest: 169px; --low: 22.5 * var(--vh); }
+  .lock, html[lang="ar"] .lock { --tw: clamp(var(--full) * var(--least), (var(--room) - var(--low)) / var(--k), var(--full) * var(--most)); }
+  .intro-tx { margin-top: -22px; }
+  .t3 .still { margin-top: 10px; }
+  .intro-tx .lead { margin-top: 6px; line-height: 1.42; }
+  .intro-tx .go2 { margin-top: 14px; }
+  .cover .btn-line:not(:hover) { background: var(--yellow); }   /* the flames pass behind both buttons */
 }
-@media (max-width: 559px) and (max-height: 599px) { .cover { --low: 20 * var(--vh); } }
-@media (max-width: 359px) { .cover { --rest: 202px; } }
+@media (max-width: 559px) and (max-height: 599px) { .cover, html[lang="ar"] .cover { --low: 20 * var(--vh); } }
+@media (max-width: 359px) { .cover { --rest: 184px; } }
 
-/* The mankal: a still picture, and over it the living one (assets/js/mankal.js). It stands on the white of the next part; the film ends behind it. */
-.stand { --mw: min(88vw, 430px); position: relative; z-index: 3; height: calc(var(--mw) * .235 + 4px); background: #fff; }
-.mankal { position: absolute; z-index: 2; bottom: 4px; left: calc(50% - var(--mw) / 2); width: var(--mw); aspect-ratio: 1200 / 777; pointer-events: none; }
-.mankal picture, .mankal img, .mankal canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.mankal picture { transition: opacity 500ms var(--ease); }
+/* The mankal: a still picture, and over it the living one (assets/js/mankal.js), both filling the width and cut evenly at the sides. The menu's white paper is torn over its foot. */
+.stand { position: relative; z-index: 2; height: var(--sill); background: #171412; }
+.mankal { position: absolute; left: 0; right: 0; top: calc(var(--gh) * -.228); bottom: 0; overflow: hidden; pointer-events: none; }
+.mankal img, .mankal canvas { position: absolute; left: 0; top: 0; width: 100%; height: var(--gh); max-width: none; }
+.mankal img { object-fit: cover; object-position: 50% 0; transition: opacity 500ms var(--ease); }
 .mankal canvas { opacity: 0; transition: opacity 700ms var(--ease-out); }
 .mankal.live canvas { opacity: 1; }
-.mankal.live picture { opacity: 0; transition-delay: 600ms; }
+.mankal.live img { opacity: 0; transition-delay: 600ms; }
+.stand::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 13px; background: var(--tear-up) 50% 0 / 22px 13px repeat-x; pointer-events: none; }
 
 /* Tablets held upright: the film, the title and both buttons stand in the first screen, above the bar. */
 @media (min-width: 560px) and (max-width: 899px) {
-  .cover, .stand { --mw: min(62vw, 560px); }
+  .cover, .stand { --gh: max(17.53vw, clamp(205px, 24 * var(--vh), 270px)); }
   .cover { --film: max(40 * var(--vh), 210px); }
   .intro-tx { margin-top: 8px; }
   .lock { --tw: min(var(--full), max(49 * var(--vh), 300px)); }
@@ -127,9 +137,11 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 
 @media (min-width: 900px) {
   .cover-top { display: none; }
-  .cover, .stand { --cw: calc(100vw - var(--railw)); --mw: min(var(--cw) * .44, 66 * var(--vh)); }
-  .stand { height: calc(var(--mw) * .235 + 4px); }
-  .cover { min-height: calc(100 * var(--vh) - var(--mw) * .235 - 4px); padding-top: clamp(30px, 6.6vh, 76px); padding-bottom: clamp(20px, 4vh, 44px); }
+  .cover, .stand { --cw: calc(100vw - var(--railw)); --gh: max(var(--cw) * .1753, clamp(186px, 26 * var(--vh), 260px)); }
+  .cover { --above: 6.6vh; min-height: calc(100 * var(--vh) - var(--sill)); padding-top: clamp(26px, var(--above), 76px); padding-bottom: clamp(20px, 4vh, 44px); }
+  /* Arabic letters stand taller: in a low window the title gives way a little (--left is the width at which the title takes just the height that is left), so the whole mankal still
+     stands in the first screen. */
+  html[lang="ar"] .cover { --above: 5vh; --left: max(52 * var(--vh), 105 * var(--vh) - var(--gh) * .957 - 214px); }
   .cover-film { position: absolute; z-index: 0; top: 0; bottom: 0; inset-inline-end: 0; width: 63%; height: auto; margin: 0; }
   .cover-film video { object-position: 50% 58%; }
   html[dir="rtl"] .cover-film video { transform: scaleX(-1); }
@@ -137,19 +149,18 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
   .cover-sun { left: auto; inset-inline-end: 48.6%; top: calc(52% - var(--cw) * .82); width: calc(var(--cw) * 1.64); height: calc(var(--cw) * 1.64); margin: 0; border-radius: 50%; background: var(--yellow); }
   .intro-tx { container-type: normal; margin-top: 0; width: max-content; max-width: calc(var(--cw) * .5); }
   .lock { --tw: min(var(--cw) * .43, 64 * var(--vh)); }
-  html[lang="ar"] .lock { --tw: min(var(--cw) * .41, 57 * var(--vh)); }
+  html[lang="ar"] .lock { --tw: min(var(--cw) * .41, 57 * var(--vh), var(--left)); }
   .t3 .still { margin-top: clamp(10px, 2.2vh, 24px); }
   .intro-tx .lead { margin-top: clamp(6px, 1.2vh, 12px); max-width: 30ch; font-size: 1.2rem; }
   .intro-tx .go2 { margin-top: clamp(14px, 2.6vh, 28px); gap: 12px; }
   .go2 .btn { flex: 0 0 auto; padding: 0 clamp(20px, 1.7vw, 28px); }
-  .mankal { left: auto; inset-inline-start: max(var(--cw) * .4, var(--pad) + 460px); }
 }
 /* Narrow laptops and tablets on their side: the disc reaches further, so both buttons stay on it. */
 @media (min-width: 900px) and (max-width: 1239px) {
   .cover-sun { inset-inline-end: 42.4%; }
   .cover-film { width: 66%; }
   .lock { --tw: min(var(--cw) * .47, 64 * var(--vh)); }
-  html[lang="ar"] .lock { --tw: min(var(--cw) * .45, 57 * var(--vh)); }
+  html[lang="ar"] .lock { --tw: min(var(--cw) * .45, 57 * var(--vh), var(--left)); }
   .intro-tx { max-width: calc(var(--cw) * .54); }
   .go2 .btn { padding: 0 18px; }
 }
@@ -430,11 +441,12 @@ html[dir="rtl"] #call-sheet .sheet-br a { padding: 14px 14px 14px 0; }
 @media (hover: hover) and (pointer: fine) { .t3 .says .strip-toggle:hover { background: #fff; } }
 
 /* ---------- chapter 3: cooked over charcoal ----------
-   A heap of glowing coals lies on the edge between the yellow and the dark, and breathes. Under it one scene: the film on the far side, sharp and in its own colours; the
+   A heap of the mankal's own coals lies on the edge between the yellow and the dark: black against the yellow, the fire between them, dying down into the dark. It breathes
+   slowly. Under it one scene: the film on the far side, sharp and in its own colours; the
    words on the charcoal beside it. The only soft edge is the film's inner one, short, so the picture belongs to the dark and no letter stands on food. */
-.firec { --cl: #F7EFE3; --bank: 32.5vw; z-index: 1; padding-top: 0; padding-bottom: 0; color: var(--cl); background: var(--char); }
-.firec::before, .firec::after { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--bank) * -.5); height: var(--bank); pointer-events: none; background: url('../assets/img/k/sm-bank.webp') 50% 0 / auto 100% repeat-x; }
-.firec::after { background-image: url('../assets/img/k/sm-bank-hot.webp'); opacity: .2; animation: embers 3.6s ease-in-out infinite alternate; }
+.firec { --cl: #F7EFE3; --bank: 41vw; z-index: 1; padding-top: 0; padding-bottom: 0; color: var(--cl); background: var(--char); }
+.firec::before, .firec::after { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--bank) * -.534); height: var(--bank); pointer-events: none; background: url('../assets/img/k/sm-heap.webp') 50% 0 / auto 100% no-repeat; }
+.firec::after { background-image: url('../assets/img/k/sm-heap-hot.webp'); opacity: .2; animation: embers 3.6s ease-in-out infinite alternate; }
 @keyframes embers { 0% { opacity: .12; } 35% { opacity: .7; } 60% { opacity: .38; } 100% { opacity: 1; } }
 .firec :focus-visible { outline-color: var(--yellow); }
 .fire-scene { position: relative; margin-inline: calc(var(--pad) * -1); padding: 0 var(--pad) calc(var(--air) + 6px); }
@@ -442,6 +454,7 @@ html[dir="rtl"] #call-sheet .sheet-br a { padding: 14px 14px 14px 0; }
 .fire-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 620ms var(--ease); }
 .fire-film video.on { opacity: 1; z-index: 2; }
 .fire-film video.was { opacity: 1; z-index: 1; transition: none; }
+.fire-film::before { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: calc(var(--bank) * .47 + 64px); pointer-events: none; background: linear-gradient(180deg, #1A1410 calc(var(--bank) * .3), rgba(26, 20, 16, .62) calc(var(--bank) * .47), rgba(26, 20, 16, .2) calc(var(--bank) * .47 + 32px), rgba(26, 20, 16, 0)); }
 .fire-film::after { content: ''; position: absolute; z-index: 3; left: 0; right: 0; bottom: -1px; height: 17%; pointer-events: none; background: linear-gradient(180deg, rgba(26, 20, 16, 0), rgba(26, 20, 16, .5) 52%, #1A1410); }
 .fire-tx { position: relative; z-index: 4; margin-top: 10px; }
 .firec .fire-tx .t { color: #FFF8EA; }
@@ -454,9 +467,9 @@ html[dir="rtl"] #call-sheet .sheet-br a { padding: 14px 14px 14px 0; }
 .coal { position: relative; display: block; height: 14px; font-style: normal; }
 .coal::before, .coal .lit { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 2px; }
 .coal::before { background: rgba(247, 239, 227, .18); }
-.coal .lit { background: linear-gradient(90deg, #C23B12, #FF8A2A 40%, #F5C518); transform: scaleX(0); transform-origin: 0 50%; transition: transform 620ms var(--ease-out); }
+.coal .lit { background: linear-gradient(90deg, #A00C14, #E8360C 40%, #FF8412 78%, #FFC21C); transform: scaleX(0); transform-origin: 0 50%; transition: transform 620ms var(--ease-out); }
 html[dir="rtl"] .coal .lit { transform-origin: 100% 50%; }
-.coal .tip { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #FFE39A, #FF8A2A 55%, #C23B12); box-shadow: 0 0 10px 3px rgba(255, 138, 42, .42); transition: transform 620ms var(--ease-out); }
+.coal .tip { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #FFE796, #FFC21C 38%, #FF8412 72%, #E8360C); box-shadow: 0 0 12px 3px rgba(232, 54, 12, .5); transition: transform 620ms var(--ease-out); }
 .beat-tx { display: grid; margin-top: 12px; }
 .beat-tx > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 180ms var(--ease), visibility 0s 180ms; }
 .beat-tx > div.on { opacity: 1; visibility: visible; transition: opacity 380ms var(--ease) 160ms, visibility 0s; }
@@ -464,9 +477,9 @@ html[dir="rtl"] .coal .lit { transform-origin: 100% 50%; }
 .film-go { display: inline-flex; align-items: center; min-height: 44px; color: var(--yellow); font-weight: 600; font-size: 1rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .film-go:active { opacity: .6; }
 @media (min-width: 700px) {
-  .firec { --bank: max(calc((100vw - var(--railw)) * .15), 225px); }
-  .firec::before { background-image: url('../assets/img/k/bank.webp'); }
-  .firec::after { background-image: url('../assets/img/k/bank-hot.webp'); }
+  .firec { --bank: max(calc((100vw - var(--railw)) * .1591), 225px); }
+  .firec::before { background-image: url('../assets/img/k/heap.webp'); }
+  .firec::after { background-image: url('../assets/img/k/heap-hot.webp'); }
 }
 @media (min-width: 900px) {
   .fire-scene { display: grid; align-items: center; min-height: min(86 * var(--vh), 860px); padding-block: calc(var(--bank) * .44 + 10px) clamp(48px, 8vh, 84px); }
@@ -480,7 +493,7 @@ html[dir="rtl"] .coal .lit { transform-origin: 100% 50%; }
   html[dir="rtl"] .word { transform-origin: 100% 50%; }
   .beats .coal { height: auto; width: 14px; }
   .coal::before, .coal .lit { left: 5px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; }
-  .coal .lit { background: linear-gradient(180deg, #C23B12, #FF8A2A 40%, #F5C518); transform: scaleY(0); transform-origin: 50% 0; }
+  .coal .lit { background: linear-gradient(180deg, #A00C14, #E8360C 40%, #FF8412 78%, #FFC21C); transform: scaleY(0); transform-origin: 50% 0; }
   html[dir="rtl"] .coal .lit { transform-origin: 50% 0; }
   .beat-tx { margin-top: 18px; }
   .beat-tx p { font-size: 1.2rem; }
@@ -612,7 +625,8 @@ html[dir="rtl"] .t3 .tour-chip { right: 8px; left: auto; }
 
 /* ---------- chapter 5: the story, along a row of charcoal: one coal for every year ----------
    White paper torn off the deep red. The row is 1.44 parts high for every .4 of its length, so everything is measured in --p, the room one year takes. The row runs out of the
-   page at its far end: those coals are not lit yet.
+   page at its far end: those coals are not lit yet. A phone has the whole row in one picture; a laptop's is a beginning and a tile that repeats, and the coals of the
+   beginning run on over the tile by a quarter of a year, so no light line is left where the two meet (in Arabic the row is mirrored, and the joint may fall between two pixels).
    The year and the title are one block: on a phone two lines of one width, on a laptop the title's two lines stand exactly as tall as the year. */
 .storyc { --fy: calc((100vw - 2 * var(--pad)) / 2.13); --ft: calc((100vw - 2 * var(--pad)) / 10.4); color: var(--ink); background: #fff; }
 html[lang="ar"] .storyc { --fy: calc((100vw - 2 * var(--pad)) / 2.21); --ft: calc((100vw - 2 * var(--pad)) / 7.55); }
@@ -629,10 +643,9 @@ html[lang="ar"] .year { line-height: 1; }
 .coals { position: absolute; top: calc(var(--p) * -1.25); left: var(--h); width: calc(var(--p) * 49.25); height: var(--h); overflow: hidden; transform: rotate(90deg); transform-origin: 0 0; }
 html[dir="rtl"] .coals { left: 100%; }
 .coals i { position: absolute; top: 0; height: 100%; background-repeat: no-repeat; }
-.ca { left: 0; width: calc(var(--p) * 15.25); background-image: url(../assets/img/k/sm-years-a.webp); background-size: 100% 100%; }
-.coals .cb { left: calc(var(--p) * 15.25); width: calc(var(--p) * 28); background: url(../assets/img/k/sm-years-b.webp) 0 0 / calc(var(--p) * 14) 100% repeat-x; }
-.cc { left: calc(var(--p) * 43.25); width: calc(var(--p) * 6); background-image: url(../assets/img/k/sm-years-c.webp); background-size: 100% 100%; }
-.cl { left: calc((var(--k) - .25) * var(--p)); width: calc(var(--p) * 4); background-image: url(../assets/img/k/sm-years-on.webp); background-size: 800% 200%; opacity: 1; }
+.ca { left: 0; width: calc(var(--p) * 49.245); background-image: url(../assets/img/k/sm-row.webp); background-size: 100% 100%; }
+.cb { display: none; }
+.cl { left: calc((var(--k) - .25) * var(--p)); width: calc(var(--p) * 4); background-image: url(../assets/img/k/sm-row-on.webp); background-size: 800% 200%; opacity: 1; }
 .cold .cl { opacity: 0; transition: opacity 340ms var(--ease); }
 .cold .cl.on { opacity: 1; }
 .lane { display: none; }
@@ -665,10 +678,9 @@ html[dir="rtl"] .coals { left: 100%; }
   .at .yr-at { opacity: 1; transition: opacity 160ms var(--ease), transform 130ms var(--ease-out); }
   .coals, html[dir="rtl"] .coals { position: relative; top: 0; left: auto; width: auto; margin-inline: calc(var(--p) * -1.25) calc(var(--pad) * -1); transform: none; cursor: default; }
   html[dir="rtl"] .coals { transform: scaleX(-1); transform-origin: 50% 50%; }
-  .ca { background-image: url(../assets/img/k/years-a.webp); }
-  .coals .cb { width: auto; right: 0; background-image: url(../assets/img/k/years-b.webp); }
-  .cc { display: none; }
-  .cl { background-image: url(../assets/img/k/years-on.webp); }
+  .ca { width: calc(var(--p) * 15.503); background-image: url(../assets/img/k/row-a.webp); }
+  .coals .cb { display: block; left: calc(var(--p) * 15.25); right: 0; background: url(../assets/img/k/row-b.webp) 0 0 / calc(var(--p) * 14) 100% repeat-x; }
+  .cl { background-image: url(../assets/img/k/row-on.webp); }
   .run .cl { transition-duration: 620ms; transition-delay: calc(var(--k) * 32ms); }
   .dates { grid-template-rows: none; grid-template-columns: repeat(var(--n, 42), var(--p)); padding: 0; margin-top: 4px; }
   .dates li { grid-row: 1; grid-column: calc(var(--k) + 1) / span var(--w); margin: 0; padding-top: 42px; }
@@ -780,7 +792,8 @@ html[dir="rtl"] .t3 .enq input[dir="ltr"] { padding: 0 14px 0 38px; }
 .t3 .ft a.soc { background: #FFF8EA; color: var(--deep); box-shadow: none; }
 .t3 .ft a.soc:active { box-shadow: none; transform: scale(.94); }
 /* The phone's bottom bar: "Franchising" is the longest word, so its place is a little wider. */
-.t3 .bar { grid-template-columns: 1fr 1fr 1.18fr 1.18fr; }
+/* (A hair short of solid white: under a solid bar Chrome cuts the living fires into pieces to save work, and leaves some of the pieces out.) */
+.t3 .bar { grid-template-columns: 1fr 1fr 1.18fr 1.18fr; background: rgba(255, 255, 255, .997); }
 /* The part being read is marked as on the side panel of a laptop: its name on yellow. */
 .t3 .bar.gl .g-pill b, .t3 .bar:not(.gl) a[aria-current], .t3 .bar:not(.gl) a:active { background: var(--yellow); }
 .t3 .bar a[aria-current], .t3 .bar.gl a.glide-to { color: var(--ink); }
@@ -998,13 +1011,13 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
   .t3[data-page="menu"] .rail li a, html[lang="ar"] .t3[data-page="menu"] .rail li a { min-height: clamp(24px, 7.3vh, 38px); font-size: .92rem; }
   .t3[data-page="menu"] .rail ul { gap: 0; }
   .rail .way-home { padding-bottom: 3px; margin-bottom: 3px; }
-  /* The opening: the words, both buttons and the mankal in one low window. */
+  /* The opening: the words, both buttons and the mankal in one low window; of the mankal the grill and the coals, not the whole front. */
+  .cover, .stand { --sill: calc(var(--gh) * .5); }
   .cover { padding-block: clamp(12px, 4vh, 26px); }
   .t3 .still { margin-top: 8px; }
   .intro-tx .lead { margin-top: 4px; font-size: 1.06rem; line-height: 1.4; }
   .intro-tx .go2 { margin-top: 10px; gap: 8px; }
   .go2 .btn { min-height: 48px; padding: 0 16px; font-size: .96rem; }
-  .mankal { inset-inline-start: calc(var(--cw) - var(--mw) - 8px); }
 }
 /* Ten names need the whole height: on the menu page the logo steps aside ("Home" stays the first name). */
 @media (min-width: 900px) and (max-height: 539px) { .t3[data-page="menu"] .rail-brand { display: none; } }

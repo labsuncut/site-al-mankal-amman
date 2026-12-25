@@ -343,8 +343,8 @@
   }
 
   // ---------- chapter 5: the story, written along a row of charcoal: one coal for every year since 1985 ----------
-  // The row lies there unlit (two pictures, assets/img/k/years-a and years-b, the second one repeating to the end of the page); every year's coal burning is a small picture of
-  // its own over it (years-on: sixteen cells). to(k) sets the fire to year k. The dated lines are HISTORY in content.js: nothing here is made up.
+  // The row lies there unlit (two pictures, assets/img/k/row-a and row-b, the second one repeating to the end of the page; a phone: one, sm-row); every year's coal burning is a small picture of
+  // its own over it (row-on: sixteen cells). to(k) sets the fire to year k. The dated lines are HISTORY in content.js: nothing here is made up.
   const OPENED = 1985, THIS = Math.max(2026, new Date().getFullYear()), LAST = THIS - OPENED;
   const upright = matchMedia('(max-width: 699px)');
   let burnt = -1;   // the year the fire has reached
@@ -368,7 +368,7 @@
     $('#tens').innerHTML = tens.map((y) => `<span style="--k:${y - OPENED}">${M.digits(y)}</span>`).join('');
     if (!box.children.length) {
       const cell = (k) => { const c = k < 2 ? 14 + k : k % 14; return `<i class="cl" style="--k:${k};background-position:${((c % 8) * 100 / 7).toFixed(3)}% ${c < 8 ? 0 : 100}%"></i>`; };
-      box.innerHTML = '<i class="ca"></i><i class="cb"></i><i class="cc"></i>' + Array.from({ length: LAST + 1 }, (x, k) => cell(k)).join('');
+      box.innerHTML = '<i class="ca"></i><i class="cb"></i>' + Array.from({ length: LAST + 1 }, (x, k) => cell(k)).join('');
       $('#years').style.setProperty('--n', LAST + 1);
     }
     to(burnt);
@@ -652,7 +652,7 @@
     const h = $('#h-cover'); if (!h) return;
     const ar = M.lang === 'ar', lines = t(h.dataset.lit).split('|'), word = ar ? 'الفحم' : 'coals';
     const i = lines[0].toLowerCase().indexOf(word), w = lines[0].slice(i, i + word.length), dir = `${M.ROOT}assets/img/k/`;
-    const pic = `<picture><source media="(max-width: 699px)" srcset="${dir}sm-word-${M.lang}.webp"><img src="${dir}word-${M.lang}.webp" alt="" width="${ar ? 912 : 974}" height="498" decoding="async"></picture>`;
+    const pic = `<picture><source media="(max-width: 699px)" srcset="${dir}sm-coals-${M.lang}.webp"><img src="${dir}coals-${M.lang}.webp" alt="" width="${ar ? 1314 : 1403}" height="717" decoding="async"></picture>`;
     h.innerHTML = `<span class="ln l1">${esc(lines[0].slice(0, i).trim())}</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true">${pic}</i>${esc(w)}</span></span> <span class="ln l3">${esc(lines[1] || '')}</span>`;
     h.setAttribute('aria-label', lines.join(' '));
     // The letters under the picture step back once the picture is there.
