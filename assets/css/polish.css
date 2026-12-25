@@ -1,0 +1,61 @@
+/* AL MANKAL, the small details (the script is assets/js/polish.js). This sheet is linked after main.css.
+   Everything here is off until the script switches it on with a class, so without the script a page looks as it did.
+   Only transform and opacity move. No masks; a see-through stop in a gradient is written rgba(..., 0), never the word transparent (Safari). */
+
+/* ---------- 1. the highlight glides ----------
+   A row that glides (.gl) gives the chosen item's own ground to one shape (.glider) that sits behind the row's words and slides to the next item.
+   The pill is three pieces: two round ends and a middle that stretches between them, so the ends stay round while the width changes. */
+.gl { position: relative; isolation: isolate; }
+.glider { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; opacity: 0; }
+.glider.is { opacity: 1; }
+.g-pill b { position: absolute; left: 0; top: 0; height: 100%; background: var(--red); transition: transform 320ms var(--ease-out); }
+.g-pill b:nth-child(1), .g-pill b:nth-child(3) { width: var(--h, 46px); border-radius: 50%; }
+.g-pill b:nth-child(2) { width: 100px; transform-origin: 0 50%; }
+.g-line { top: auto; bottom: 10px; width: 100px; height: 3px; border-radius: 2px; background: var(--red); transform-origin: 0 50%; transition: transform 320ms var(--ease-out); }
+.g-box { border-radius: 22px; background: var(--ink); transition: transform 340ms var(--ease-out); }
+.glider.snap, .glider.snap b { transition: none; }
+
+/* The menu page's sections on a phone. One red line travels under the names, in place of a line that grew under each. */
+.tabs.gl a::after { display: none; }
+
+/* ---------- 2. pictures sweep in ----------
+   A frame whose picture is still on its way (.ld) carries one light band that crosses it; the picture itself waits (img.ld-w) and fades in when it lands (img.ld-in).
+   Every frame this is used on already clips its picture and is its own positioned box. */
+img.ld-w { opacity: 0; }
+.ld::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; transform: translateX(-100%); animation: sweep 1.3s cubic-bezier(.4, 0, .2, 1) infinite;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .62) 50%, rgba(255, 255, 255, 0) 70%); }
+html[dir="rtl"] .ld::after { transform: translateX(100%); animation-name: sweep-back; background: linear-gradient(260deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .62) 50%, rgba(255, 255, 255, 0) 70%); }
+@keyframes sweep { to { transform: translateX(100%); } }
+@keyframes sweep-back { to { transform: translateX(-100%); } }
+img.ld-in { animation: pic-in 360ms ease-out both; }
+@keyframes pic-in { from { opacity: 0; } }
+
+/* ---------- 3. a section's title rises once as it scrolls into view ---------- */
+.rz { opacity: 0; transform: translateY(16px); }
+.rz.rz-in { opacity: 1; transform: none; transition: opacity 600ms var(--ease), transform 700ms var(--ease); }
+.rz.rz-2.rz-in { transition-delay: 90ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glider, .glider b { transition: none; }
+  .ld::after { animation: none; }
+  img.ld-w { opacity: 1; }
+  img.ld-in { animation: none; }
+  .rz { opacity: 1; transform: none; }
+}
+
+/* ---------- the phone's bottom bar carries a gliding pill (Basha, 19 December 2026) ----------
+   It rests on this page's link and glides to the link that is pressed. The links stop painting their own grounds, so only the pill moves. */
+/* The phone's bar is pinned to the window; the row rule above must not unpin it (a pinned box holds the pill just as well). */
+.bar.gl { position: fixed; isolation: isolate; }
+.bar.gl a, .bar.gl a[aria-current="page"], .bar.gl a:active { background: transparent; }
+.bar.gl .g-pill b { background: var(--sand); }
+.bar.gl a.glide-to { color: var(--red-d); }
+/* The press before a page opens: the link sinks a little and stays down until the page changes. */
+a.pressing { transform: scale(.94); transition: transform 110ms var(--ease-out); }
+.btn.pressing { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 var(--teal, #8A0B20); }
+/* The next page fades in where the browser can carry it over (no flash of white between pages). */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } a.pressing, .btn.pressing { transform: none; } }
+/* While the pill visits another item, this page's word lets go of its colour, so only one item reads as chosen. */
+.bar.gl:has(.glide-to) a[aria-current="page"]:not(.glide-to) { color: var(--ink); }

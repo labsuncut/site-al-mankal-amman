@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- NOT part of the public site. A short questionnaire for Al Mankal's owner about how the restaurant began (a founder, 22 December 2026:
+       "a cute easy simple to use English and Arabic questionnaire ... sweet simple and not too long ... buttons defaults presets").
+       Ten questions, mostly taps. The answers stay on the visitor's own device until the visitor sends them (ask.js); nothing is sent to this website.
+       DRAFT words in both languages: the three founders approve them, and a native Arabic reader checks the Arabic, before the link goes to Al Mankal.
+       No page links here. noindex like the rest of the preview. The whole thing is this folder: take the folder out before launch. -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Al Mankal | Tell us your story</title>
+  <meta name="theme-color" content="#F5C518">
+  <link rel="icon" href="../assets/img/s/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../assets/img/s/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="../assets/img/s/icon-180.png">
+  <link rel="preload" href="../assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/base.css?v=1">
+  <link rel="stylesheet" href="ask.css?v=4">
+  <script src="../assets/js/lang.js?v=7"></script>
+</head>
+<body class="ask">
+  <a class="skip" href="#main">Skip to the questions</a>
+  <div class="ask-col">
+    <header class="ask-top">
+      <span class="ask-brand"><img src="../assets/img/s/logo-380.webp" alt="" width="380" height="380"><b id="brand">Al Mankal</b></span>
+      <button class="ask-lang" type="button" id="lang" lang="ar">العربية</button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- One sheet of the restaurant's paper. On it the way through the ten questions: the mankal, cold at first; a tenth of it catches with every answer. -->
+      <div class="ask-sheet">
+      <div class="coals" id="coals" role="img" aria-label="Ten questions"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <form class="ask-card" id="view" novalidate>
+        <noscript>
+          <h1 class="ask-q d">Tell us the Al Mankal story</h1>
+          <p class="ask-hint">This page needs JavaScript to show its ten questions. If it stays empty, just message us and we will ask you in person.</p>
+          <p class="ask-hint" lang="ar" dir="rtl">هاي الصفحة بدها JavaScript عشان تعرض الأسئلة العشرة. إذا ضلّت فاضية، ابعتلنا رسالة وبنسألك وجهاً لوجه.</p>
+        </noscript>
+      </form>
+      </div>
+    </main>
+
+    <footer class="ask-foot"><p id="foot">Your answers stay on this device until you send them.</p></footer>
+  </div>
+  <script src="ask.js?v=2" defer></script>
+</body>
+</html>

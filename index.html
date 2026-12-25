@@ -3,243 +3,428 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- PREVIEW: noindex until Saif Khuffash approves the site. Remove this tag, the Disallow in robots.txt and X-Robots-Tag in _headers at launch. -->
+  <!-- PREVIEW ("The chapters"): the design Al Mankal chose on 21 December 2026. noindex like the rest of the preview.
+       The format: the site is a set of chapters down one page. On a laptop the list of chapters stands on its own red panel down the side of every screen; on a phone the
+       bottom bar carries the menu, the branches, franchising and Call. How it came to look this way: DESIGN.md, sections 19 and 20. -->
   <meta name="robots" content="noindex, nofollow">
   <title>Al Mankal Chicken Tikka | Charcoal chicken in Amman since 1985</title>
   <meta name="description" content="Al Mankal Chicken Tikka: chicken tikka, kebab and tawook over charcoal in Amman since 1985. See the menu with prices, and find the Gardens and Sweifieh branches.">
   <meta name="theme-color" content="#F5C518">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/barlow-condensed-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The tab icon is Al Mankal's own logo (a founder, 19 December 2026). PNG, because Safari does not show an SVG one. -->
+  <link rel="icon" href="assets/img/s/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/s/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/img/s/icon-180.png">
+  <link rel="preload" href="assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/site.css?v=14">
+  <link rel="preload" href="assets/img/s/hero-tall.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/base.css?v=1">
+  <link rel="stylesheet" href="assets/css/main.css?v=1">
+  <link rel="stylesheet" href="assets/css/polish.css?v=5">
+  <link rel="stylesheet" href="assets/css/enquiry.css?v=6">
   <script src="assets/js/lang.js?v=7"></script>
-  <meta property="og:title" content="Al Mankal Chicken Tikka | On the coals since 1985">
-  <meta property="og:description" content="Chicken tikka grilled over charcoal in Amman since 1985. Gardens and Sweifieh.">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ar_JO">
+  <!-- For search engines and AI answers: the same facts the page shows, in the form they read (who Al Mankal is, the two branches with street, position, hours,
+       the one number, each branch's own Google listing, and where the menu is). No rating and no review is marked up: a business's page may not mark up reviews
+       of itself. The preview is still noindex, so nothing reads this yet. CONFIRM every fact with Al Mankal before launch (hours, street numbers, the number
+       each branch answers), keep it equal to content.js, and at launch add the site's final address as "url" to each entry. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Restaurant",
-    "name": "Al Mankal Chicken Tikka",
-    "alternateName": "المنقل تشكن تكا",
-    "servesCuisine": ["Chicken tikka", "Grill", "Middle Eastern"],
-    "telephone": "+96265540555",
-    "foundingDate": "1985",
-    "address": { "@type": "PostalAddress", "streetAddress": "Wasfi Al Tal Street", "addressLocality": "Amman", "addressCountry": "JO" },
-    "hasMenu": "menu.html",
-    "sameAs": ["https://www.facebook.com/ALMANKAL"]
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "#almankal",
+        "name": "Al Mankal Chicken Tikka",
+        "alternateName": [
+          "Al Mankal",
+          "المنقل تشكن تكا",
+          "المنقل"
+        ],
+        "foundingDate": "1985",
+        "telephone": "+96265540555",
+        "logo": "assets/img/s/icon-192.png",
+        "sameAs": [
+          "https://www.instagram.com/almankal/",
+          "https://www.facebook.com/ALMANKAL"
+        ]
+      },
+      {
+        "@type": "Restaurant",
+        "@id": "#gardens",
+        "name": "Al Mankal Chicken Tikka, Gardens",
+        "parentOrganization": {
+          "@id": "#almankal"
+        },
+        "servesCuisine": [
+          "Chicken tikka",
+          "Grill",
+          "Middle Eastern"
+        ],
+        "telephone": "+96265540555",
+        "currenciesAccepted": "JOD",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Wasfi Al Tal Street 59",
+          "addressLocality": "Amman",
+          "addressCountry": "JO"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 31.984603,
+          "longitude": 35.8843997
+        },
+        "hasMap": "https://www.google.com/maps/search/?api=1&query=Al+Mankal+Restaurant+Wasfi+Al+Tal+St+59+Amman&query_place_id=ChIJm6rQRDqgHBURAbM3XToKjaE",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Sunday",
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday"
+            ],
+            "opens": "13:00",
+            "closes": "23:00"
+          }
+        ],
+        "hasMenu": "menu.html",
+        "image": "assets/img/s/hero-plate.webp"
+      },
+      {
+        "@type": "Restaurant",
+        "@id": "#sweifieh",
+        "name": "Al Mankal Chicken Tikka, Sweifieh",
+        "parentOrganization": {
+          "@id": "#almankal"
+        },
+        "servesCuisine": [
+          "Chicken tikka",
+          "Grill",
+          "Middle Eastern"
+        ],
+        "telephone": "+96265540555",
+        "currenciesAccepted": "JOD",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Ali Al Sarayreh Street 13",
+          "addressLocality": "Amman",
+          "addressCountry": "JO"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 31.95667,
+          "longitude": 35.8628277
+        },
+        "hasMap": "https://www.google.com/maps/search/?api=1&query=Al+Mankal+Ali+As-Sarayra+St+13+Amman&query_place_id=ChIJk-K2mAChHBURG5uN6TtQALE",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Sunday",
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday"
+            ],
+            "opens": "11:00",
+            "closes": "23:30"
+          }
+        ],
+        "hasMenu": "menu.html",
+        "image": "assets/img/s/hero-plate.webp"
+      }
+    ]
   }
   </script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Al Mankal Chicken Tikka">
+  <meta property="og:title" content="Al Mankal Chicken Tikka | Charcoal chicken in Amman since 1985">
+  <meta property="og:description" content="Chicken tikka, kebab and tawook over charcoal in Amman since 1985. The menu with prices, and the Gardens and Sweifieh branches.">
+  <meta property="og:locale" content="en_JO">
+  <meta property="og:locale:alternate" content="ar_JO">
+  <!-- The picture a shared link shows (WhatsApp, iMessage, Facebook): Al Mankal's logo, a photo of their chicken tikka and the mankal of the home page. These apps need its whole
+       address: change it here with the site's own address at launch. -->
+  <meta property="og:image" content="https://al-mankal-amman.pages.dev/assets/img/s/link-1200x630.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Al Mankal Chicken Tikka logo and two pieces of chicken tikka on a wooden board, above a grill of burning charcoal.">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
-<body data-page="home">
-  <header class="head">
-    <a class="skip" href="#menu" data-t="skip">Skip to the menu</a>
-    <div class="wrap head-row">
-      <a class="brand" href="./" aria-label="Al Mankal Chicken Tikka, home">
-        <img src="assets/img/s/logo-380.webp" alt="" width="380" height="380">
-        <span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span>
-      </a>
-      <nav class="head-nav" aria-label="Site">
-        <a href="menu.html" data-t="nav_menu">Menu</a>
-        <a href="branches.html" data-t="nav_branches">Branches</a>
-        <a href="franchise.html" data-t="nav_franchise">Franchising</a>
-        <a href="index.html#story" data-t="nav_story">Story</a>
-      </nav>
-      <button class="lang" id="lang" type="button" data-t="lang_btn">عربي</button>
+<body class="mk" data-page="home">
+  <a class="skip" href="#main" data-t="skip_main">Skip to content</a>
+
+  <!-- Laptops: the list of chapters stands on its own panel down the side of every screen, in the shop sign's red: the logo large at the top (the man in it nods at every new
+       chapter and dances while a mouse is on him: main.js), the names in one style, then Call, the language, and Instagram alone in the bottom corner. -->
+  <nav class="rail" id="rail" aria-label="Chapters" data-t-aria="chapters">
+    <a class="rail-brand" href="#cover"><span class="man" aria-hidden="true"><img class="man-head" src="assets/img/s/logo-head-380.webp" alt="" width="380" height="380"><img src="assets/img/s/logo-words-380.webp" alt="" width="380" height="380"></span><b data-t="brand">Al Mankal</b></a>
+    <ul>
+      <li><a href="#cover" data-t="nav_home">Home</a></li>
+      <li><a href="#menu" data-t="nav_menu">Menu</a></li>
+      <li><a href="#charcoal" data-t="ch_fire">Charcoal</a></li>
+      <li><a href="#branches" data-t="nav_branches">Branches</a></li>
+      <li><a href="#story" data-t="nav_story">Story</a></li>
+      <li><a href="#franchise" data-t="nav_franchise">Franchising</a></li>
+    </ul>
+    <div class="rail-foot">
+      <button class="btn btn-yellow btn-small" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
+      <button class="lang" type="button" data-lang data-t="lang_btn">عربي</button>
+      <a class="rail-ig" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" aria-label="Al Mankal on Instagram" data-t-aria="ig_corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a>
     </div>
-  </header>
-
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div class="hero-photo">
-          <!-- The hero visual: the restaurant's own skewer coming off the coals, a short seamless loop cut from its grill film (smoke drifting, embers under it), with small tongues of the fire film screen-blended low over the coals and live sparks. -->
-          <div class="mankal" id="hero-mankal" aria-hidden="true">
-            <video class="coals" id="mankal-film" muted loop playsinline preload="none" poster="assets/img/s/skewer-still.webp" width="720" height="756"></video>
-            <video class="flame" id="mankal-flame" muted loop playsinline preload="none" width="576" height="640"></video>
-            <div class="heat"></div>
-            <div class="dark"></div>
-            <canvas class="sparks" id="mankal-sparks"></canvas>
-            <div class="fade"></div>
-          </div>
-        </div>
-        <div class="hero-text">
-          <i class="ember-fly" id="ember-fly" aria-hidden="true"></i>
-          <p class="eyebrow rise r1" data-t="hero_eyebrow">Gardens · Sweifieh · Amman</p>
-          <h1 class="display rise r2" id="hero-title" data-t="hero_title">On the coals since 1985</h1>
-          <!-- The fire line: a bed of coals draws from 1985 to today and ends in a live ember; the ember then jumps to the Call button. -->
-          <div class="fireline rise r3" aria-hidden="true"><span class="bed"><i></i></span><i class="tip"></i><b data-t="still_on">still on</b></div>
-          <p class="hero-lead rise r3" data-t="lead">Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.</p>
-
-          <div class="hero-go rise r4">
-            <a class="btn btn-red" href="#menu" id="hero-menu"><span data-t="see_menu">See the menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
-            <button class="btn btn-line" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="menu" id="menu" aria-labelledby="menu-title">
-      <div class="wrap">
-        <div class="menu-head">
-          <div>
-            <p class="eyebrow" data-t="menu_eyebrow">The menu</p>
-            <h2 class="display title" id="menu-title" data-t="menu_title">What's on the coals today?</h2>
-          </div>
-          <a class="btn btn-line" href="menu.html" data-t="full_menu">Full menu with search</a>
-        </div>
-        <div class="rail-wrap">
-          <div class="rail" id="rail" role="tablist" aria-label="Menu categories" data-t-aria="rail_aria"></div>
-        </div>
-        <div class="grid" id="grid" role="tabpanel"></div>
-        <p class="note menu-foot"><span data-t="photo_note">Photos are Al Mankal's own. Dishes without one yet show the logo.</span> <span class="legend"><i class="chilli" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 5.9c.2-1.9 1.4-3.3 3.3-3.9.6-.2 1.1.5.7 1-1 1.1-1.5 2-1.7 3.1" fill="none" stroke="#3b8f3b" stroke-width="1.9" stroke-linecap="round"/><path d="M14.3 5.6c-2.5 3.6-3.4 8.5-7.4 11.2-1.8 1.2-3.9 1.6-5.7 1.3-.6-.1-.9.6-.4 1 2.6 2.1 6.4 2.6 9.8 1.2 4.3-1.8 7.3-6 7.6-10.7.1-1.8-.4-3.3-1.4-4.3-.8-.8-2-.6-2.5.3Z" fill="#d7262d"/><path d="M15.8 7.3c-.5 3.4-2.6 6.9-6 9.1" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2" stroke-linecap="round"/></svg></i><span data-t="mn_legend">can be made spicy, just ask.</span></span></p>
-      </div>
-    </section>
-
-    <!-- The sufra: three rows of the restaurant's own plates (studio photos) with names and prices. Showcase only. -->
-    <section class="sufra" id="sufra" aria-labelledby="sufra-title">
-      <div class="wrap">
-        <p class="eyebrow ap" data-t="sufra_eyebrow">The sufra</p>
-        <h2 class="display title ap d1" id="sufra-title" data-t="sufra_title">The whole table</h2>
-        <p class="lead ap d2" data-t="sufra_lead">Chicken off the coals, puri bread and dips, salads and sides.</p>
-        <div class="sufra-steps" id="sufra-steps"></div>
-      </div>
-    </section>
-
-    <section class="fire" aria-labelledby="fire-title">
-      <div class="fire-media" aria-hidden="true"><video id="fire-video" muted loop playsinline preload="none"></video></div>
-      <div class="glow" aria-hidden="true"></div>
-      <canvas aria-hidden="true"></canvas>
-      <div class="wrap">
-        <p class="eyebrow ap" data-t="film_eyebrow">The mankal</p>
-        <h2 class="display" id="fire-title" data-t="film_title" data-split>Cooked over charcoal</h2>
-        <ul class="truths">
-          <li class="ap d1"><b data-t="film_1_w">Coals</b><p data-t="film_1_p">In Amman since 1985.</p></li>
-          <li class="ap d2"><b data-t="film_2_w">Chicken</b><p data-t="film_2_p">Chicken tikka by the piece: a quarter, a half, or a family meal.</p></li>
-          <li class="ap d3"><b data-t="film_3_w">Puri</b><p data-t="film_3_p">Fried puri bread, in the sandwiches and with the meals.</p></li>
-          <li class="ap d4"><b data-t="film_4_w">Sides</b><p data-t="film_4_p">Garlic dip, hummus, salad and biryani rice.</p></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="reels-sec" aria-labelledby="reels-title">
-      <div class="wrap">
-        <p class="eyebrow ap" data-t="reels_eyebrow">From the kitchen</p>
-        <h2 class="display title ap d1" id="reels-title" data-t="reels_title">See it before you taste it</h2>
-        <p class="lead ap d2" data-t="reels_lead">The restaurant's own reels: the grill, the trays, the dining room.</p>
-        <div class="reels" id="reels"></div>
-        <p class="reels-cta ap"><a class="btn btn-line" id="follow" href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener" data-t="reels_follow">Follow Al Mankal</a></p>
-      </div>
-    </section>
-
-    <section class="branches" id="branches" aria-labelledby="br-title">
-      <div class="wrap">
-        <p class="eyebrow ap" data-t="br_eyebrow">Branches</p>
-        <h2 class="display title ap d1" id="br-title" data-t="br_title">Two grills in Amman</h2>
-        <p class="one-number ap d2"><a dir="ltr" href="tel:+96265540555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>06 554 0555</span></a><span class="note" data-t="one_number">One number for both branches</span></p>
-        <div class="br-grid">
-          <article class="br ap" id="gardens">
-            <h3 class="display" data-t="br_gardens">Gardens</h3>
-            <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street</p>
-            <p class="hours tbc" data-hours="gardens"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
-            <div class="acts">
-              <a class="btn btn-line btn-small" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a>
-            </div>
-          </article>
-          <article class="br ap" id="sweifieh">
-            <h3 class="display" data-t="br_sweifieh">Sweifieh</h3>
-            <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</p>
-            <p class="hours tbc" data-hours="sweifieh"><i></i><span data-t="hours_tbc">Opening hours: to confirm</span></p>
-            <div class="acts">
-              <a class="btn btn-line btn-small" href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a>
-            </div>
-          </article>
-        </div>
-        <p class="ap" style="margin-top:16px"><a class="btn btn-line" href="branches.html" data-t="br_all">All branch details</a></p>
-      </div>
-    </section>
-
-    <section class="story" id="story" aria-labelledby="st-title">
-      <div class="wrap">
-        <div class="story-in">
-          <p class="year" aria-hidden="true" data-count="1985">1985</p>
-          <div>
-            <p class="eyebrow ap" data-t="st_eyebrow">The story</p>
-            <h2 class="display ap d1" id="st-title" data-t="st_title">Grilling for Amman</h2>
-            <p class="ap d2" data-t="st_p1">Al Mankal has served charcoal-grilled chicken in Amman since 1985.</p>
-            <p class="ap d3" data-t="st_p2">Today it has two branches, in Gardens and in Sweifieh.</p>
-            <span class="draft ap d4" data-t="st_draft">Draft: the full story will be written with Al Mankal.</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="band" aria-labelledby="fr-title">
-      <div class="band-media" aria-hidden="true"><picture><source type="image/avif" srcset="assets/img/s/spread-teal-480.avif 480w, assets/img/s/spread-teal-960.avif 960w, assets/img/s/spread-teal-1080.avif 1080w" sizes="100vw"><source type="image/webp" srcset="assets/img/s/spread-teal-480.webp 480w, assets/img/s/spread-teal-960.webp 960w, assets/img/s/spread-teal-1080.webp 1080w" sizes="100vw"><img src="assets/img/s/spread-teal-480.webp" alt="" width="1080" height="999" loading="lazy" decoding="async"></picture></div>
-      <div class="wrap">
-        <p class="eyebrow ap" data-t="fr_eyebrow">Franchising</p>
-        <h2 class="display ap d1" id="fr-title" data-t="fr_title">Carry the fire</h2>
-        <p class="lead ap d2" data-t="fr_lead">Al Mankal is looking for partners who want to bring charcoal tikka to their own corner of the map.</p>
-        <p class="ap d3"><a class="btn btn-red" href="franchise.html" data-t="fr_cta">Talk to us about a franchise</a></p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap">
-      <div class="foot-grid">
-        <div>
-          <a class="brand" href="./" aria-label="Al Mankal Chicken Tikka, home"><img src="assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
-          <p class="ft-tel"><a dir="ltr" href="tel:+96265540555">06 554 0555</a> <span data-t="ft_one">· both branches</span></p>
-          <p><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a></p>
-        </div>
-        <div>
-          <h2 data-t="br_gardens">Gardens</h2>
-          <ul>
-            <li data-t="br_gardens_addr">Wasfi Al Tal Street</li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2 data-t="br_sweifieh">Sweifieh</h2>
-          <ul>
-            <li data-t="br_sweifieh_addr">Ali Al Sarayreh Street</li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="foot-bottom">
-        <span>© 2026 Al Mankal Chicken Tikka</span>
-        <span data-t="ft_made">Powered by FellowFlow</span>
-        <span class="pill" data-t="ft_preview">Preview, not yet public</span>
-      </div>
-    </div>
-  </footer>
-
-  <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
-    <button type="button" id="bar-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></button>
-    <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span data-t="call">Call</span></button>
   </nav>
 
-  <!-- Which branch? Every Call button opens this sheet. CONFIRM: both branches on one number (the old site banner shows 06 553 1886). -->
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
-    <div class="sheet-back" data-close-sheet></div>
-    <div class="sheet-panel">
-      <h2 class="display" id="sheet-title" data-t="sheet_title">Call Al Mankal</h2>
-      <p class="note" data-t="sheet_lead">One number for both branches. Say which branch when they answer.</p>
-      <a class="btn btn-red sheet-call" href="tel:+96265540555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span> <bdi dir="ltr">06 554 0555</bdi></a>
-      <ul class="sheet-br">
-        <li><b data-t="br_gardens">Gardens</b><span class="note" data-t="br_gardens_addr">Wasfi Al Tal Street</span><a href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Wasfi+Al+Tal+Street+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a></li>
-        <li><b data-t="br_sweifieh">Sweifieh</b><span class="note" data-t="br_sweifieh_addr">Ali Al Sarayreh Street</span><a href="https://www.google.com/maps/search/?api=1&amp;query=Al+Mankal+Chicken+Tikka+Ali+Al+Sarayreh+Street+Sweifieh+Amman" target="_blank" rel="noopener" data-t="br_dir">Directions</a></li>
-      </ul>
-      <button class="x" type="button" data-close-sheet aria-label="Close" data-t-aria="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    </div>
-  </div>
+  <main id="main">
+    <!-- Chapter 1, the opening: the words on the yellow disc of the logo, the restaurant's own film beside it in its own colours (assets/video/hero-tall: the platter, the
+         chicken over the coals, the skewer, the flames, the bread in the garlic; cut from Al Mankal's reels, forward and at its own speed). The word "coals" is a picture of
+         burning char standing on its own letters (assets/img/k/coals-*); main.js writes the title in both languages. -->
+    <section class="ch cover" id="cover" aria-labelledby="h-cover">
+      <figure class="cover-film" aria-hidden="true"><video muted loop playsinline preload="none" tabindex="-1" poster="assets/img/s/hero-tall.webp" data-film="hero-tall" width="1080" height="1164"></video></figure>
+      <i class="cover-sun" aria-hidden="true"></i>
+      <div class="cover-top">
+        <a class="brand" href="index.html"><span class="man" aria-hidden="true"><img class="man-head" src="assets/img/s/logo-head-380.webp" alt="" width="380" height="380"><img src="assets/img/s/logo-words-380.webp" alt="" width="380" height="380"></span><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
+        <div class="top-end"><a class="soc ico" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" aria-label="Al Mankal on Instagram" data-t-aria="ig_corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><button class="lang" type="button" data-lang data-t="lang_btn">عربي</button></div>
+      </div>
+      <div class="intro-tx">
+        <h1 class="d lock" id="h-cover" data-lit="hero_lines" aria-label="On the coals since 1985"><span class="ln l1">On the</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true"><picture><source media="(max-width: 699px)" srcset="assets/img/k/sm-coals-en.webp" width="1000" height="511"><img src="assets/img/k/coals-en.webp" alt="" width="1403" height="717" decoding="async"></picture></i>coals</span></span> <span class="ln l3">since 1985</span></h1>
+        <p class="still" data-years>41 years, still on</p>
+        <p class="lead" data-t="lead">Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.</p>
+        <p class="more go2">
+          <a class="btn btn-red" href="#menu"><span data-t="explore_menu">Explore the menu</span><svg class="down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+          <a class="btn btn-line" href="#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="find_branch">Find a branch</span></a>
+        </p>
+      </div>
+    </section>
+    <!-- The mankal, along the whole foot of the first page: black steel, the grill, and the coals and the fire under it, modelled and lit for this page. The still picture stands
+         first; assets/js/mankal.js brings it to life where the browser can (the coals breathe, low flames come out between them). -->
+    <div class="stand" aria-hidden="true"><div class="mankal" id="mankal"><picture><source media="(max-width: 699px)" srcset="assets/img/k/sm-mankal.webp" width="1400" height="520"><img src="assets/img/k/mankal-1484.webp" srcset="assets/img/k/mankal-1484.webp 1484w, assets/img/k/mankal.webp 2968w" sizes="100vw" alt="" width="2968" height="520" decoding="async"></picture><canvas></canvas></div></div>
 
-  <script src="assets/js/content.js?v=10"></script>
-  <script src="assets/js/menu-data.js?v=8"></script>
-  <script src="assets/js/site.js?v=13"></script>
+    <!-- Chapter 2: the menu, with the signature dishes beside it, and what guests say. -->
+    <section class="ch menuc" id="menu" aria-labelledby="h-menu">
+      <!-- The menu as the restaurant prints it, on one card of four pages. They are swiped like the photos on a phone: with a finger, a trackpad, the mouse, the arrow keys
+           or the four tabs. Every dish and price is drawn by main.js from assets/js/menu-data.js; a dish that has a photo opens it. The whole menu, with its photos and
+           words, is on menu.html. Beside the card stand the six signature dishes, swiped the same way and moving on by themselves. -->
+      <div class="menu-two">
+        <h2 class="d t" id="h-menu" data-t="mn_title">The menu</h2>
+        <div class="mcard" id="mcard">
+          <div class="mtabs" id="mtabs" role="group" aria-label="Pages of the menu" data-t-aria="mn_pages"></div>
+          <div class="swipe mpages" id="mpages" tabindex="0" role="group" aria-labelledby="h-menu"></div>
+          <div class="mfoot">
+            <p data-t="mn_note">Prices in Jordanian dinars.</p>
+            <a class="btn btn-red" href="menu.html"><span data-t="whole_menu">Open the full menu</span><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+        </div>
+        <aside class="sigs" id="sigs" aria-labelledby="h-sig">
+          <div class="sig-top"><h3 class="d k" id="h-sig" data-t="sig_title">Signature dishes</h3><button class="x strip-toggle" id="sig-stop" type="button" aria-pressed="false" aria-label="Stop the dishes" data-t-aria="sig_pause" hidden><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button></div>
+          <div class="swipe sig-row" id="sig-row" tabindex="0" role="group" aria-labelledby="h-sig"></div>
+          <div class="thumbs" id="plates" role="group" aria-labelledby="h-sig"></div>
+        </aside>
+      </div>
+      <!-- What guests say: real reviews only (REVIEWS in content.js), word for word, each with the listing it stands on. The slips pass by slowly and stop under a mouse, a
+           finger, the keyboard and the button. Beside the title, how guests rate each branch on Google, with the month it was read (RATED in content.js; drawn by
+           enquiry.js). The part stays hidden while the list is empty; nothing here is ever made up. -->
+      <div class="says torn-in" id="guests" data-strip-box hidden>
+        <div class="says-head">
+          <h2 class="d t" data-t="says_title">What guests say</h2>
+          <div class="graph says-rate" hidden><ol class="rated" data-rated data-words="says_rated"></ol></div>
+          <button class="x strip-toggle" type="button" data-strip="reviews" aria-pressed="false" aria-label="Stop the reviews" data-t-aria="says_pause"><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+        </div>
+        <div class="feedstrip says-strip" id="reviews" tabindex="0" role="group" aria-label="Reviews from guests" data-t-aria="says_aria"><div class="strip-row"></div></div>
+      </div>
+    </section>
+
+    <!-- Chapter 3, cooked over charcoal: one dark scene that begins under a heap of glowing coals (drawn by main.css on the section's own top edge: assets/img/k/heap*). The
+         film of the word that is lit fills the far side, sharp and in its own colours, and only its inner edge runs into the dark. The four words change by themselves
+         as each film ends, or at a press; nothing holds the page's scroll. The films are cut from the restaurant's own reels (assets/video/char-*). -->
+    <section class="ch firec" id="charcoal" aria-labelledby="h-fire">
+      <div class="fire-scene">
+      <div class="fire-film" id="fire-film" aria-hidden="true">
+        <video class="on" muted playsinline preload="none" poster="assets/img/s/char-coals.webp" data-film="char-coals" width="1080" height="1164" tabindex="-1"></video>
+        <video muted playsinline preload="none" poster="assets/img/s/char-chicken.webp" data-film="char-chicken" width="1080" height="1164" tabindex="-1"></video>
+        <video muted playsinline preload="none" poster="assets/img/s/char-puri.webp" data-film="char-puri" width="1080" height="1164" tabindex="-1"></video>
+        <video muted playsinline preload="none" poster="assets/img/s/char-sides.webp" data-film="char-sides" width="1080" height="1164" tabindex="-1"></video>
+      </div>
+      <div class="fire-tx">
+        <h2 class="d t" id="h-fire" data-t="film_title">Cooked over charcoal</h2>
+        <div class="beats" id="beats">
+          <i class="coal" aria-hidden="true"><i class="lit"></i><b class="tip"></b></i>
+          <ol class="words">
+            <li><button class="word d on" type="button" aria-current="true" aria-controls="beat-tx" data-t="film_1_w">Coals</button></li>
+            <li><button class="word d" type="button" aria-controls="beat-tx" data-t="film_2_w">Chicken</button></li>
+            <li><button class="word d" type="button" aria-controls="beat-tx" data-t="film_3_w">Puri</button></li>
+            <li><button class="word d" type="button" aria-controls="beat-tx" data-t="film_4_w">Sides</button></li>
+          </ol>
+        </div>
+        <div class="beat-tx" id="beat-tx">
+          <div class="on"><p data-t="film_1_p">In Amman since 1985.</p></div>
+          <div><p data-t="film_2_p">Chicken tikka by the piece, chicken kebab and shish tawook.</p><a class="film-go" href="menu.html#chicken" data-sec="chicken"></a></div>
+          <div><p data-t="film_3_p">Fried puri bread, in the sandwiches and with the meals.</p><a class="film-go" href="menu.html#sandwiches" data-sec="sandwiches"></a></div>
+          <div><p data-t="film_4_p">Garlic dip, hummus, salad and biryani rice.</p><a class="film-go" href="menu.html#cold-appetizers" data-sec="cold-appetizers"></a></div>
+        </div>
+      </div>
+      </div>
+      <!-- "See it before you taste it", on white paper torn off the dark scene: Al Mankal's Instagram as it stands there (the account's picture, its name, the way to
+           follow) and the restaurant's own reels passing by (WATCH in content.js). One film plays at a time, the one nearest the middle; the speaker turns its sound on. -->
+      <div class="insta torn-up" id="watch" data-strip-box>
+        <div class="insta-head">
+          <h2 class="d t" id="h-feed" data-t="reels_title">See it before you taste it</h2>
+          <div class="acct">
+            <a class="acct-ring" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/s/logo-380.webp" alt="" width="380" height="380" loading="lazy" decoding="async"></a>
+            <div class="acct-tx">
+              <a class="acct-who" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener"><b dir="ltr">almankal</b><small data-t="ig_name">Al Mankal Chicken Tikka</small></a>
+              <a class="btn btn-red acct-go" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg><span data-t="ig_follow">Follow on Instagram</span></a>
+            </div>
+          </div>
+          <button class="x strip-toggle" type="button" data-strip="reels" aria-pressed="false" aria-label="Stop the reels" data-t-aria="watch_pause"><svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+        </div>
+        <div class="feedstrip reels-strip" id="reels" data-solo tabindex="0" role="group" aria-label="Reels from Al Mankal's Instagram" data-t-aria="watch_aria"><div class="strip-row"></div></div>
+      </div>
+    </section>
+
+    <!-- Chapter 4, the two branches: two wide slips of the menu's paper, one under the other as on the phone (Basha Kishtaini, 24 December 2026), on the sign's deep red.
+         On each, side by side: the tour of the branch, its name with the street, the hours and Directions, and its map. The one number for both stands once, by the title.
+         The film and the map are drawn by core.js. Each map and each Directions link asks Google for the branch's own listing (content.js). -->
+    <section class="ch brc torn-in" id="branches" aria-labelledby="h-br">
+      <div class="br-head">
+        <h2 class="d t" id="h-br" data-t="br_title">Two grills in Amman</h2>
+        <p class="big-call"><a class="big-num" dir="ltr" href="tel:+96265540555"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><b>06 554 0555</b></a><span data-t="one_number">One number for both branches</span></p>
+      </div>
+      <div class="places">
+        <article class="place" id="gardens" data-place="gardens">
+          <div class="place-what">
+            <h3 class="d" data-t="br_gardens">Gardens</h3>
+            <p class="addr" data-t="br_gardens_addr">Wasfi Al Tal Street 59</p>
+            <p data-hours="gardens" data-two></p>
+          </div>
+          <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Restaurant+Wasfi+Al+Tal+St+59+Amman&amp;destination_place_id=ChIJm6rQRDqgHBURAbM3XToKjaE" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
+        </article>
+        <article class="place" id="sweifieh" data-place="sweifieh">
+          <div class="place-what">
+            <h3 class="d" data-t="br_sweifieh">Sweifieh</h3>
+            <p class="addr" data-t="br_sweifieh_addr">Ali Al Sarayreh Street 13</p>
+            <p data-hours="sweifieh" data-two></p>
+          </div>
+          <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Al+Mankal+Ali+As-Sarayra+St+13+Amman&amp;destination_place_id=ChIJk-K2mAChHBURG5uN6TtQALE" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6a5 5 0 0 1 5-5h9"/><path d="m14.5 4.5 4.5 4.5-4.5 4.5"/></svg></i><span data-t="br_dir">Directions</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Chapter 5, the story: the year Al Mankal opened (its four digits rise into their places; it is never shown as any other year), and a row of charcoal with one coal for every
+         year since. The coals catch one after another, from 1985 to today; the ones after today are still black. Under a mouse the fire goes back to the year it points at; on a
+         phone the row runs down the page and burns as it is read. The dated lines stand at their own coals: HISTORY in content.js, drawn by main.js, facts already on record and
+         one guest's own memory (a real review, word for word, in the language it was written in). -->
+    <section class="ch storyc torn-up" id="story" aria-labelledby="h-st">
+      <div class="story-tx">
+        <p class="year d" id="year" aria-hidden="true">1985</p>
+        <h2 class="d t" id="h-st" data-t="st_title">Grilling for Amman</h2>
+      </div>
+      <div class="years" id="years">
+        <p class="lane" aria-hidden="true"><span class="tens" id="tens"></span><b class="d yr-at" id="yr-at"></b></p>
+        <div class="coals" id="coals" aria-hidden="true"></div>
+        <ol class="dates" id="dates">
+          <li><b class="d yr">1985</b><p>Al Mankal opens in Amman, grilling chicken over charcoal.</p></li>
+          <li class="now"><b class="d yr">Today</b><p>Two branches in Amman: Gardens and Sweifieh.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Chapter 6, franchising: the call to action beside the film of the two shops, four true figures that count up when they come on screen, and the enquiry form with the
+         logo stamped on its corner. The figures are counted by enquiry.js from the facts (the years since 1985, the branches, the dishes and the sections in menu-data.js).
+         Nothing is an estimate. -->
+    <section class="ch frc torn-in" id="franchise" aria-labelledby="h-fr">
+      <div class="fr-tx">
+        <h2 class="d t" id="h-fr" data-t="fr_title">Carry the fire</h2>
+        <p class="lead"><span data-t="fr_lead">Al Mankal is looking for partners who want to bring charcoal tikka to their own corner of the map.</span> <span data-t="fp_note">Figures and terms are discussed in person.</span></p>
+        <p class="more fr-go"><a class="btn btn-red" href="#enquire"><span data-t="fq_cta">Send an enquiry</span><svg class="down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></p>
+      </div>
+      <div class="fr-has">
+        <figure class="shopfilm" aria-hidden="true"><video class="fr-film" muted loop playsinline preload="none" poster="assets/img/s/shop.webp" width="720" height="780" data-film="shop" tabindex="-1"></video></figure>
+        <ul class="facts">
+          <li class="fact"><b class="fact-n" data-fig="years">41</b><span class="n" data-t="fq_f1_k">years on the coals</span></li>
+          <li class="fact"><b class="fact-n" data-fig="2">2</b><span class="n" data-t="fq_f2_k">branches today</span></li>
+          <li class="fact"><b class="fact-n" data-fig="dishes">53</b><span class="n" data-t="fq_f3_k">dishes on one menu</span></li>
+          <li class="fact"><b class="fact-n" data-fig="sections">9</b><span class="n" data-t="fq_f4_k">sections on the menu</span></li>
+        </ul>
+      </div>
+      <div class="enq-box" id="enquire">
+        <div class="enq-head">
+          <img class="enq-logo" src="assets/img/s/logo-380.webp" alt="" width="380" height="380" loading="lazy" decoding="async">
+          <h3 class="enq-t" id="enq-title" data-t="fq_form_t">Tell us about you</h3>
+        </div>
+        <!-- The form is shown by assets/js/enquiry.js, which checks each answer as it is written and sends it. Where it sends is set in assets/js/content.js (ENQUIRY). -->
+        <form class="enq" id="enq" aria-labelledby="enq-title" novalidate hidden>
+          <div class="two">
+            <p class="f">
+              <label for="enq-name" data-t="fq_name">Your name</label>
+              <span class="in"><input id="enq-name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" required aria-describedby="enq-name-e"><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i></span>
+              <span class="err" id="enq-name-e" data-t="fq_e_name" hidden>Please write your name.</span>
+            </p>
+            <p class="f">
+              <label for="enq-phone" data-t="fq_phone">Phone number</label>
+              <span class="in"><input id="enq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="24" dir="ltr" required placeholder="+962" aria-describedby="enq-phone-h enq-phone-e"><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i></span>
+              <span class="hint sr" id="enq-phone-h" data-t="fq_phone_hint">With the country code if you are outside Jordan.</span>
+              <span class="err" id="enq-phone-e" data-t="fq_e_phone" hidden>Please write a phone number we can reach you on.</span>
+            </p>
+          </div>
+          <p class="f">
+            <label for="enq-where" data-t="fq_where">Where would you open?</label>
+            <span class="in"><input id="enq-where" name="where" type="text" autocomplete="address-level2" enterkeyhint="done" maxlength="80" required placeholder="City and country" data-t-ph="fq_where_ph" aria-describedby="enq-where-e"><i class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i></span>
+            <span class="err" id="enq-where-e" data-t="fq_e_where" hidden>Please write the city you have in mind.</span>
+          </p>
+          <fieldset class="f chips-f">
+            <legend><span data-t="fq_exp">Have you run a restaurant before?</span><small data-t="fq_opt">Optional</small></legend>
+            <div class="picks">
+              <label class="pick"><input type="radio" name="ran" value="yes"><span data-t="fq_exp_yes">Yes</span></label>
+              <label class="pick"><input type="radio" name="ran" value="no"><span data-t="fq_exp_no">Not yet</span></label>
+            </div>
+          </fieldset>
+          <p class="f">
+            <label for="enq-msg"><span data-t="fq_msg">Anything else?</span><small data-t="fq_opt">Optional</small></label>
+            <textarea id="enq-msg" name="message" rows="2" maxlength="1200"></textarea>
+          </p>
+          <p class="hp" aria-hidden="true"><label for="enq-web">Website</label><input id="enq-web" name="website" type="text" tabindex="-1" autocomplete="off"></p>
+          <button class="btn btn-red enq-send" type="submit" data-state="idle"><span class="l l-idle"><span data-t="fq_send">Send enquiry</span><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="l l-busy" aria-hidden="true"><span data-t="fq_sending">Sending</span><span class="dots"><i></i><i></i><i></i></span></span><span class="l l-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span data-t="fq_sent">Sent</span></span></button>
+          <span class="enq-live" id="enq-live" role="status"></span>
+          <p class="enq-msg" id="enq-fail" role="alert" hidden><span data-t="fq_fail">This did not send. Please try again, or call</span> <a dir="ltr" href="tel:+96265540555">06 554 0555</a></p>
+          <p class="enq-msg" id="enq-off" role="alert" hidden><span data-t="fq_off">This form is not switched on yet, so nothing was sent. For now, please call</span> <a dir="ltr" href="tel:+96265540555">06 554 0555</a></p>
+          <p class="enq-fine" data-t="fq_privacy">Your details are used only to answer this enquiry.</p>
+        </form>
+        <div class="enq-done" id="enq-done" tabindex="-1" hidden>
+          <i class="big-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>
+          <h4 class="enq-done-t" data-t="fq_done_t">Sent. Thank you.</h4>
+          <p data-t="fq_done_p">Al Mankal has your enquiry.</p>
+        </div>
+        <div class="enq-done" id="enq-wa" tabindex="-1" hidden>
+          <i class="big-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>
+          <h4 class="enq-done-t" data-t="fq_wa_t">WhatsApp is open with your enquiry written</h4>
+          <p data-t="fq_wa_p">Press send there to deliver it.</p>
+        </div>
+        <p class="enq-alt"><span data-t="fq_alt">Prefer to talk?</span><a dir="ltr" href="tel:+96265540555">06 554 0555</a><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener" data-t="fp_fb">Message us on Facebook</a></p>
+      </div>
+    </section>
+
+    <!-- The foot carries the brand: the sign, the one number, both branches with Directions, the accounts. -->
+    <footer class="ft" data-foot></footer>
+  </main>
+
+  <!-- The phone's bottom bar: the menu, the branches, franchising and Call, always within reach of a thumb. -->
+  <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
+    <a href="menu.html" data-at="#menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
+    <a href="#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
+    <a href="#franchise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="nav_franchise">Franchising</span></a>
+    <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
+  </nav>
+
+  <script src="assets/js/content.js?v=28"></script>
+  <script src="assets/js/menu-data.js?v=11"></script>
+  <script src="assets/js/strip.js?v=8"></script>
+  <script src="assets/js/core.js?v=1"></script>
+  <script src="assets/js/main.js?v=1"></script>
+  <script src="assets/js/mankal.js?v=6"></script>
+  <script src="assets/js/enquiry.js?v=6"></script>
+  <script src="assets/js/polish.js?v=6"></script>
 </body>
 </html>

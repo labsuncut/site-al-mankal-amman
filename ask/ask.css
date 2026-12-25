@@ -1,0 +1,151 @@
+/* AL MANKAL, the story questionnaire (ask/). NOT part of the public site.
+   The look of the site (Basha Kishtaini, 23 December 2026): the brand's yellow, one long sheet of the restaurant's paper with its torn foot, and on it the
+   mankal itself. The grill is cold when the questionnaire opens, and a tenth of it catches with every answer. On laptops the logo and the language stand on the same red
+   panel as on the site. The colours, type and buttons are the site's own (assets/css/base.css). Answers are picked with the thumb: a round mark chooses one, a
+   square mark several. No masks, no blend modes; only transform and opacity move; hovers only for a mouse. */
+:root { --railw: 0px; }
+body.ask { min-height: 100vh; min-height: 100svh; background: var(--yellow); }
+.ask-col { width: 100%; max-width: 660px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(34px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+main:focus { outline: none; }
+
+/* The top: whose form this is, and the other language. */
+.ask-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; margin-bottom: 14px; }
+.ask-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.ask-brand img { width: 64px; height: 64px; border-radius: 50%; flex: none; box-shadow: 0 3px 14px rgba(74, 44, 0, .3); }
+.ask-brand b { font: 400 1.6rem/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+html[lang="ar"] .ask-brand b { text-transform: none; letter-spacing: 0; }
+.ask-lang { min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--cream); font-weight: 600; font-size: 1rem; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 140ms var(--ease-out); }
+.ask-lang:active { transform: scale(.97); }
+
+/* The way through the ten questions: a piece of the site's own mankal, cold (mankal-cold.webp), and over it ten soft-edged slices of the same piece alight (mankal-lit.webp,
+   one row of ten). A question that is done has its slice lit; the one being answered is warming. */
+.coals { position: relative; margin: 0 0 24px; aspect-ratio: 1190 / 402; overflow: hidden; background: #171412 url('mankal-cold.webp') 0 0 / 100% 100% no-repeat; }
+html[dir="rtl"] .coals { transform: scaleX(-1); }
+.coals i { position: absolute; top: 0; bottom: 0; left: calc(var(--n) * 10% - 1.953%); width: 13.867%; background: url('mankal-lit.webp') calc(var(--n) / 9 * 100%) 0 / 1000% 100% no-repeat; opacity: 0; transition: opacity 900ms var(--ease); }
+.coals i:nth-child(1) { --n: 0; } .coals i:nth-child(2) { --n: 1; } .coals i:nth-child(3) { --n: 2; } .coals i:nth-child(4) { --n: 3; } .coals i:nth-child(5) { --n: 4; }
+.coals i:nth-child(6) { --n: 5; } .coals i:nth-child(7) { --n: 6; } .coals i:nth-child(8) { --n: 7; } .coals i:nth-child(9) { --n: 8; } .coals i:nth-child(10) { --n: 9; }
+.coals i.on { opacity: 1; }
+.coals i.now { opacity: .42; }
+@media (prefers-reduced-motion: no-preference) {
+  .coals i.on { animation: ask-glow 3.4s ease-in-out 900ms infinite alternate; }
+  .coals i.on:nth-child(2n) { animation-duration: 4.3s; }
+  .coals i.on:nth-child(3n) { animation-duration: 2.9s; }
+}
+@keyframes ask-glow { from { opacity: 1; } to { opacity: .74; } }
+
+/* The sheet: the site's paper, with the zigzag of a torn receipt at its foot. */
+.ask-sheet { position: relative; padding: 12px 12px 26px; background: var(--cream); box-shadow: 0 24px 46px rgba(110, 64, 0, .24), 0 2px 8px rgba(110, 64, 0, .14); }
+.ask-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - .5px); height: 9px; pointer-events: none; background: linear-gradient(135deg, #FFFCF4 49.5%, rgba(255, 252, 244, 0) 50.5%) 0 0 / 14px 9px repeat-x, linear-gradient(225deg, #FFFCF4 49.5%, rgba(255, 252, 244, 0) 50.5%) 0 0 / 14px 9px repeat-x; }
+.ask-card { position: relative; display: block; margin: 0; padding: 0 6px; }
+@media (min-width: 700px) { .ask-sheet { padding: 14px 14px 36px; } .ask-card { padding: 6px 26px 0; } }
+.step { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) { .step.in { animation: ask-in 260ms var(--ease-out) both; } }
+@keyframes ask-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.ask-count { font-size: .9rem; font-weight: 600; color: var(--edge); }
+.ask-q { margin-top: 6px; color: var(--red-d); font-size: clamp(1.8rem, 1.3rem + 2.3vw, 2.7rem); line-height: 1.06; text-wrap: balance; }
+html[lang="ar"] .ask-q { line-height: 1.3; font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); }
+.ask-q:focus { outline: none; }
+.ask-lead { margin-top: 14px; font-size: 1.12rem; line-height: 1.5; }
+.ask-hint { margin-top: 8px; color: var(--muted); }
+.ask-facts { display: grid; gap: 6px; margin-top: 16px; font-weight: 600; }
+.ask-facts li { display: inline-flex; align-items: center; gap: 8px; }
+.ask-facts li::before { content: ""; flex: none; width: 16px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12'%3E%3Cpath d='M1.500 6.500l4 4 9-9' fill='none' stroke='%23C8102E' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* A field: its words, then its answer. */
+.f { display: block; min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
+.f + .f { padding-top: 24px; border-top: 2px dashed rgba(36, 27, 21, .22); }
+/* A legend floats, so it stands inside its field like any label and not on the dashed line above. */
+.f > legend { float: left; width: 100%; }
+.f > legend + * { clear: both; }
+.f > label, .f > legend { display: block; padding: 0; margin: 0 0 10px; font-weight: 600; font-size: 1.02rem; }
+.f .opt { margin-inline-start: 6px; font-weight: 400; font-size: .88rem; color: var(--muted); }
+.f .sub { margin: -4px 0 10px; font-size: .92rem; color: var(--muted); }
+.f .from { margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
+
+/* Pills. The real radio button or tick box lies over its pill, so a thumb, a mouse and a keyboard all reach it. Round mark: choose one. Square mark: choose several. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; max-width: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; cursor: pointer; touch-action: manipulation; }
+.chip span { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 14px; border-radius: 26px; background: #fff; box-shadow: inset 0 0 0 2px #C9BCA4; color: var(--ink); font-weight: 500; line-height: 1.25; transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease-out); }
+html[dir="rtl"] .chip span { padding: 8px 14px 8px 18px; }
+.chip span::before { content: ""; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #fff center / 14px 14px no-repeat; box-shadow: inset 0 0 0 2px #75695C; transition: transform 240ms var(--spring); }
+.chip input[type="checkbox"] + span::before { border-radius: 7px; }
+.chip input:checked + span { background: var(--yellow); box-shadow: inset 0 0 0 2px var(--red); font-weight: 600; }
+.chip input:checked + span::before { background-color: var(--red); box-shadow: none; transform: scale(1.08); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.4l3 3 6-6.4' fill='none' stroke='%23FFFCF4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.chip input:focus-visible + span { outline: 3px solid var(--edge); outline-offset: 3px; }
+.chip:active span { transform: scale(.97); }
+
+/* Typing, where a tap cannot say it. 16px at least, so the phone never zooms in. */
+.ask input[type="text"], .ask textarea { display: block; width: 100%; min-height: 56px; margin: 0; padding: 0 16px; border: 2px solid #8C8178; border-radius: 16px; background: #fff; font: inherit; font-size: max(1rem, 16px); color: var(--ink); -webkit-appearance: none; appearance: none; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+.ask textarea { min-height: 112px; padding: 14px 16px; line-height: 1.5; resize: vertical; }
+.ask input::placeholder, .ask textarea::placeholder { color: var(--muted); opacity: 1; }
+.ask input[type="text"]:focus, .ask textarea:focus { outline: 0; border-color: var(--red); box-shadow: 0 0 0 4px rgba(200, 16, 46, .16); }
+
+/* A year: a big number between a minus and a plus. Always written left to right. */
+.yr { display: inline-flex; align-items: center; gap: 10px; direction: ltr; }
+.ask .yr input[type="text"] { width: 5.4em; min-height: 60px; padding: 0 4px; text-align: center; font: 400 1.9rem/1 var(--display); letter-spacing: .02em; color: var(--red-d); }
+.yr-b { display: grid; place-items: center; flex: none; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--sand); color: var(--ink); cursor: pointer; transition: background-color 160ms var(--ease), transform 140ms var(--ease-out); }
+.yr-b svg { width: 22px; height: 22px; }
+.yr-b:active { transform: scale(.94); }
+
+/* Sentence starters: a tap puts the first words in the box. A dashed edge sets them apart from the answer pills. */
+.seeds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.seed { min-height: 46px; padding: 6px 14px; border: 2px dashed #8C8178; border-radius: 23px; background: #fff; color: var(--ink); font-weight: 500; line-height: 1.25; text-align: start; cursor: pointer; transition: background-color 160ms var(--ease), transform 140ms var(--ease-out); }
+.seed:active { transform: scale(.97); }
+
+/* Back and Next. Red is the one way forward. */
+.ask-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 30px; }
+.ask-nav.end { justify-content: flex-start; flex-wrap: wrap; }
+.ask-back { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-weight: 600; cursor: pointer; transition: background-color 160ms var(--ease), transform 140ms var(--ease-out); }
+html[dir="rtl"] .ask-back { padding: 0 8px 0 14px; }
+.ask-back svg { width: 20px; height: 20px; flex: none; }
+html[dir="rtl"] .ask-back svg, html[dir="rtl"] .ask .btn svg.flip { transform: scaleX(-1); }
+.ask-back:active { transform: scale(.97); }
+.ask-link { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* The answers, read back before they are sent. */
+.sum { margin-top: 20px; border-top: 2px dashed rgba(36, 27, 21, .28); }
+.sum li { padding: 12px 0; border-bottom: 2px dashed rgba(36, 27, 21, .28); }
+.sum-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sum-h b { font-weight: 600; }
+.sum-a { margin-top: 2px; color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; }
+.sum-a.none { color: var(--muted); }
+.sum-e { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--sand); color: var(--ink); font-weight: 600; font-size: .92rem; cursor: pointer; transition: background-color 160ms var(--ease), transform 140ms var(--ease-out); }
+.sum-e:active { transform: scale(.97); }
+.ask-send { display: grid; gap: 12px; margin-top: 24px; }
+.ask-send .btn { width: 100%; white-space: normal; text-align: center; }
+.ask-status { min-height: 1.5em; font-weight: 600; color: var(--edge); }
+.ask-status:empty { display: none; }
+.ask-note { color: var(--muted); font-size: .92rem; }
+.ask-copybox { margin-top: 4px; }
+
+.ask-foot { margin-top: 34px; text-align: center; font-size: .9rem; color: var(--ink); }
+
+@media (hover: hover) and (pointer: fine) {
+  .ask-lang:hover { background: var(--ink); color: var(--yellow); }
+  .chip:hover input:not(:checked) + span { background: #F7E49B; }
+  .yr-b:hover, .sum-e:hover { background: #F7E49B; }
+  .seed:hover { background: var(--cream); }
+  .ask-back:hover { background: var(--sand); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coals i, .chip span, .chip span::before, .ask-lang, .yr-b, .seed, .ask-back, .sum-e { transition: none; }
+}
+
+/* Laptops: the red panel of the site, with the logo large at its top and the language at its foot. */
+@media (min-width: 900px) {
+  :root { --railw: clamp(172px, 14vw, 226px); }
+  body.ask { padding-inline-end: var(--railw); }
+  .ask-col { max-width: 760px; padding-block: clamp(28px, 6vh, 64px) 44px; }
+  .ask-top { position: fixed; z-index: 2; top: 0; bottom: 0; inset-inline-end: 0; width: var(--railw); margin: 0; padding: clamp(14px, 2.8vh, 30px) 18px clamp(20px, 3.4vh, 34px); flex-direction: column; color: #FFFCF4; background: linear-gradient(180deg, #CC1230 0, #C8102E 30%, #C00E2B 100%); box-shadow: 0 0 34px rgba(48, 8, 2, .34); }
+  .ask-top::before { content: ''; position: absolute; top: 0; bottom: 0; inset-inline-start: 7px; width: 3px; background: var(--yellow); }
+  .ask-top :focus-visible { outline-color: var(--yellow); }
+  .ask-brand { flex-direction: column; }
+  .ask-brand img { width: clamp(78px, 17vh, 148px); height: clamp(78px, 17vh, 148px); max-width: calc(var(--railw) - 44px); max-height: calc(var(--railw) - 44px); box-shadow: 0 8px 22px rgba(60, 0, 8, .38); }
+  .ask-brand b { font-size: clamp(1.4rem, 1.1rem + .7vw, 1.85rem); }
+  .ask-lang { background: none; color: #FFFCF4; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .ask-sheet { padding: 16px 16px 40px; }
+  .ask-card { padding: 6px 40px 0; }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) { .ask-lang:hover { background: none; color: var(--yellow); } }

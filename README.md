@@ -1,24 +1,94 @@
-# Al Mankal Chicken Tikka, Amman — preview site
+# Al Mankal Chicken Tikka, Amman: website preview
 
-Showcase site for Al Mankal Chicken Tikka (Gardens and Sweifieh, Amman; owner Saif Khuffash), built by FellowFlow. **Preview only**: `noindex` (meta tags, `_headers`, `robots.txt`) until Saif approves the site.
+The showcase website of Al Mankal Chicken Tikka (Gardens and Sweifieh, Amman; owner Saif Khuffash), built by FellowFlow. **This is a website preview, not a live site.** Three marks ask search engines to stay away until the launch is approved: the `noindex` tag in every page, `X-Robots-Tag` in `_headers`, and `Disallow` in `robots.txt`.
 
-- Plain HTML, CSS and JS, no build step. Pages: `index.html` (home: hero, menu rail, the sufra plates, grill film, reels, branches, story), `menu.html` (every category with search), `branches.html`, `franchise.html`, `404.html`. The five pages share one header, footer, call sheet and phone bottom bar.
-- **A showcase, not a shop (Saif, 10 and 16 December 2026).** The site shows the restaurant, its menu and its prices; it takes no orders and links to no ordering service. There is no basket, no Delivery or Pickup choice, no hand-over to an online store and no "order again". The ways in are See the menu and Call (a sheet with both branches' numbers). `tools/shoot.cjs` fails if any ordering control, store link or ordering word comes back.
-- **Direction "Sufra" (29 October 2026), brand colours leading (11 December 2026).** A daylight, menu-first homepage. The logo's yellow leads (header, hero and each page's opening, melting into the warm white page), red marks actions, labels and prices, char carries the film band and footer. Type: Barlow Condensed 800 (Latin display), Lalezar (Arabic display), Rubik (Latin text), IBM Plex Sans Arabic (Arabic text), all SIL OFL and self-hosted in `assets/fonts/`.
-- Every word and fact lives in `assets/js/content.js` (English and Arabic). Facts marked `CONFIRM` wait for Saif. `HOURS` there is empty until Saif gives opening hours; the branch cards say "to confirm" and turn into "Open now / Closed now" (Amman time) once it is filled. The story chapter is a draft until Saif confirms it.
-- The menu is `assets/js/menu-data.js`: the restaurant's own catalogue (73 dishes, names, descriptions, prices) as its online store showed it on 28 October 2026; prices are to be confirmed by Al Mankal before launch. `PHOTOS` in `content.js` maps a dish to the restaurant's own photos in `assets/img/s/` (the studio set of 10 December 2026, then Instagram cuts; AVIF and WebP, 480 and 960 px); promo posters are never used as dish photos, and a dish without a photo shows its store photo or the logo tile.
-- **The sufra.** Three rows of round plates (the chicken, bread and dips, salads and sides), each the dish's photo, name and price, so a visitor sees how a table at Al Mankal comes together. The dishes are listed in `SUFRA` in `content.js`.
-- **Logo.** `assets/img/s/logo-{124,380,760}.webp` is the restaurant's own mark on its yellow disc (made from `brand/logo-on-yellow.png`, white fills kept): header, footer, 404 and the no-photo tile.
-- **Motion.** There is no entry animation: the page opens straight on the hero. As it lights, the hero assembles: the panel settles in, the words rise in turn, the buttons land. The hero panel (`#hero-mankal`) shows the restaurant's own skewer coming off the coals, a 1.4-second seamless loop (`assets/video/skewer.mp4`, `skewer.webm` without H.264, with `assets/img/s/skewer-still.webp` as its poster) cut from the first shot of the grill film and played forward then back; it is cropped above the film's watermark. Small tongues of the fire film (`assets/video/flame.mp4`, `flame-sm.mp4` on phones, `flame.webm` without H.264: a volumetric fire rendered offline, an 8-second loop on black) are screen-blended low over the coals, and sparks rise on a small canvas. Both play only while on screen; a hand or finger on the panel fans the coals. In the headline the word COALS is lit from below with sparks off its baseline; under it the fire line draws a bed of coals from 1985 to today, ending in an ember and a "still on" label; that ember then jumps to the Call button, which rings once. Category switches deal the cards in; the grill band plays the restaurant's own footage (`assets/video/grill-wide` or `grill-tall`, chosen by screen shape) under a canvas of embers (fewer on phones, paused when off screen); "1985" counts up in the story; the "Open now" dot pulses; reels play muted when in view, tap for sound; the bottom bar slides up. Everything animates transform and opacity only. With Reduce Motion on, the skewer still sits in the panel, the letters, line, embers and glow are still, and reveals are instant.
-- Language: `assets/js/lang.js` picks Arabic for Arabic browsers on the first visit, otherwise English; the header button switches and remembers the choice (`mankal-lang`, the only thing the site stores).
-- Every release that changes the CSS or JS bumps the `?v=` number on their links in the HTML pages, so visitors never get new HTML with cached old styles.
+Plain HTML, CSS and JavaScript. No build step, no framework, no tracker, no third-party script. Hosted on Cloudflare Pages.
 
-Preview: https://al-mankal-amman.pages.dev (Cloudflare Pages from `main`).
+| Address | What it shows |
+| --- | --- |
+| https://al-mankal-amman.pages.dev | The branch `main`. This is the address to share. |
+| https://claude-project-thread-w1p8k1.al-mankal-amman.pages.dev | The working branch, to look at a change before it is merged. The story questions (`/ask/`) live here, see below. |
 
-## Quality pass
+Al Mankal chose this design ("The chapters") on 21 December 2026 out of three. On 25 December it moved from `/t3/` to the main address, and the other two left the site (a founder's word that day). They are kept in the history: all three stand together in commit `a8e8ebd`.
 
-`NODE_PATH=$(npm root -g) node tools/shoot.cjs ../shots` serves the site locally, blocks outside requests, captures every page at 375 px and 1280 px in English and Arabic, exercises the rail, the call sheet and the menu search, checks that no ordering control, store link or ordering word exists on any page, and reports console errors, sideways scroll and stray "undefined" text. It must print `no problems`.
+## The pages
+
+| File | Address | What it is |
+| --- | --- | --- |
+| `index.html` | `/` | One page of chapters: the opening with the restaurant's film and the mankal, the menu card with the signature dishes and what guests say, cooked over charcoal with the reels from Instagram, the two branches, the story, franchising, the foot. |
+| `menu.html` | `/menu` | Every dish with its price, what is in it and its photo, and a search that forgives spelling. |
+| `404.html` | any address that does not exist | The way back, in the same look. It repeats the panel, the phone bar and the mankal of `index.html`: when those change there, change them here too. |
+| `ask/` | `/ask/` | The story questionnaire for the owner. Not part of the public site, and no page links to it. |
+
+## What to open to change something
+
+| To change | Open |
+| --- | --- |
+| A word, in English or Arabic | `TEXT` in `assets/js/content.js`. The English words also stand in the pages themselves, so a page reads without JavaScript: change both. |
+| Phone, social accounts, map listings, opening hours | `BUSINESS` and `HOURS` in `assets/js/content.js`. An account that is left empty is not drawn. |
+| A dish, a price, a section | `assets/js/menu-data.js` |
+| Which photo belongs to a dish | `DISH_PHOTOS` in `assets/js/content.js`; the pictures are in `assets/img/m/` |
+| The signature dishes, the films over charcoal, the reels | `SIGNATURE`, `REELS`, `WATCH` in `assets/js/content.js` |
+| Reviews and Google ratings | `REVIEWS` and `RATED` in `assets/js/content.js`. Real ones only, word for word, with source and date. |
+| The story | `HISTORY` in `assets/js/content.js`: one line for each year. **Saif's answers go there.** |
+| Where a franchise enquiry goes | `ENQUIRY` in `assets/js/content.js`. Both ways are empty until it is settled with Saif, so the form says that it is not switched on and never says "Sent". |
+| The look of the pages | `assets/css/main.css`; colours, type and buttons in `base.css`; the form in `enquiry.css`; the small details in `polish.css` |
+| How the pages behave | `assets/js/main.js`; shared parts in `core.js`; the living fire in `mankal.js`; the moving strips in `strip.js`; the form in `enquiry.js`; the small details in `polish.js`; the language in `lang.js` |
+| The picture a shared link shows | `assets/img/s/link-1200x630.jpg` and the `og:image` lines in the head of both pages |
+| Where an old address leads | `_redirects` |
+
+When a CSS or JavaScript file changes, raise the number after `?v=` on its links in every page, so nobody gets a new page with an old style.
+
+Read [DESIGN.md](DESIGN.md) before changing how anything looks: section 20 is how the site stands now, section 19 what came just before it, and the older sections say why things are as they are.
+
+## Rules the founders and Al Mankal have set
+
+- **A showcase, not a shop** (Saif, 10 and 16 December 2026). The site shows the restaurant, its menu and its prices. It takes no order and links to no ordering service. No basket, no delivery choice.
+- **Pictures** come from the photos Saif sent on Google Drive, from the restaurant's own films, and, for the dishes the Drive does not have, from the restaurant's Talabat menu as a founder sent it on 24 December 2026. Nothing from any other site.
+- **The menu** follows Talabat's nine sections and 53 dishes; names, descriptions and prices are the restaurant's own (its online store, 28 October 2026). Where Talabat and the store differ, the difference is written down in `menu-data.js` for Al Mankal and nothing is corrected by guess.
+- **Nothing is invented**: no review, award, year or price. What is marked `CONFIRM` in the files waits for Al Mankal.
+- **Titles, descriptions, sharing data and structured data belong to Prince Weezy and Sultan Meedzer.** Ask before changing them.
+- **Removing files needs a founder's yes.** See "Kept, not used".
+
+## Addresses
+
+Cloudflare Pages shows `menu.html` at `/menu` and `index.html` at `/`. `_redirects` sends the old addresses of this preview (`/t3/`, `/t2/`, `/templates`, `/branches`, `/franchise`, with and without `.html`) on to the page or the chapter that holds the same thing now. The code is 302, "for now", so no browser remembers it for good before the launch.
+
+**`/ask/` must never be caught by a forward.** The owner's answers to the story questions are kept only in the browser they were written in, under exactly that address, until Send is pressed. Keep the folder and the working branch until the answers are in. The questionnaire's words are drafts in both languages.
+
+## Checks before every pull request
+
+```
+export NODE_PATH=$(npm root -g)
+node tools/shoot.cjs <folder>         # the home page, the menu and the "not found" page: phone 375 and laptop 1280, English and Arabic
+node tools/shoot-form.cjs <folder>    # the franchise form, every answer it can give, on a phone in both languages
+node tools/pages.cjs                  # shows the site the way the host does, to look at it by hand: http://127.0.0.1:8788/
+```
+
+Both checks have to end with `no problems`. They serve the site with `tools/pages.cjs`, which answers the way Cloudflare Pages does (short addresses, forwards, headers, the 404 page), and block every request to the outside. `PAGES=home,menu,lost` and `RUNS=en-phone,ar-phone,en-laptop,ar-laptop` limit a run, so the parts can run side by side. What each check looks at is written at the top of its file. After that: accessibility (axe, 0 violations), and somebody looks at the screenshots.
+
+The checks run in Chrome only. Safari on a Mac and a real iPhone are looked at by a founder.
+
+## Kept, not used
+
+450 of the 734 pictures, films and fonts are drawn by no page (46 of 86 MB, counted on 25 December 2026). They stay until a founder says that they can go:
+
+- whole folders: `assets/img/tpl/` (the pictures of the page where the three designs were compared), `assets/img/mankal/` (the grill of 23 December), `assets/img/feed/` (the photos of the whole Instagram feed);
+- the coals and grills drawn before 25 December: in `assets/img/k/` the names `grill`, `word`, `bank` and `years` with their `sm-` sizes, and `ask/coals-*.webp`;
+- in `assets/img/s/`: the studio photos of the dishes under their first names (`st-*`; the menu draws the same photos from `assets/img/m/`), the photos of the place and the table (`storefront`, `dining-*`, `grill-rows`, `tray-hands`, `rice-legs`, `kebab-hand`, `kibbeh`, `dip-hand`, `spread-*`, `chicken-board*`, `chicken-lemon`, `chicken-tomato`, `coals-3`, `kebab-teal`, `tawook-teal`, `tikka-pieces`, `plate-rice`, `puri`, `sandwich`), and the coals, fires and stills of earlier builds (`hearth-*`, `embers-*`, `coalbar-*`, `coal-*`, `bed-*`, `melt-*`, `fire-*`, `char-*-sm`, `hero-reel`, `hero-wide*`, `grill-tall`, `grill-wide`, `flame-still`, `skewer-still`, `logo-760`, `reel-5`, `reel-7`);
+- films in `assets/video/`: `fire-*`, `flame*`, `grill-*`, `hero-plate*`, `hero-reel*`, `hero-wide*`, `skewer`, `reel-5`, `reel-7`;
+- fonts: Archivo, Barlow Condensed, Figtree, IBM Plex Sans Arabic, Lalezar, Markazi Text, Rakkas, Young Serif, and Rubik 500 and 700 for Latin letters;
+- `assets/img/favicon.svg` (Safari shows no SVG tab icon, so the pages use the PNG ones).
+
+In `TEXT` (`assets/js/content.js`) some lines are drawn by no page either. They stay on purpose, for the search and AI-answer work.
 
 ## At launch
 
-Remove the `noindex` meta tags, the `X-Robots-Tag` line in `_headers` and the `Disallow` in `robots.txt`; point `sitemap.xml` and `robots.txt` at `almankal.com`; redirect the old store addresses (the legacy URL inventory in the project files); add `og:image`; fill `HOURS`; replace the hero and dish photos with the restaurant's own where they are still missing.
+The launch needs the client's written approval and all three founders. Then:
+
+1. Take the three "stay away" marks off: the `noindex` tag in the pages, the `X-Robots-Tag` line in `_headers`, the `Disallow` in `robots.txt`.
+2. Put the site's own domain into `sitemap.xml`, `robots.txt` and the `og:image` lines of both pages (sharing apps need the whole address).
+3. Forward the addresses of the old store (the list is in the project's files).
+4. Take `ask/` off the site.
+5. Confirm with Al Mankal everything marked `CONFIRM`: hours, phone numbers, prices, ratings, reviews, the story.
+6. Decide where a franchise enquiry goes and fill in `ENQUIRY`, or leave the form off.
