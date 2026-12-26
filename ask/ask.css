@@ -17,11 +17,11 @@ html[lang="ar"] .ask-brand b { text-transform: none; letter-spacing: 0; }
 .ask-lang { min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--cream); font-weight: 600; font-size: 1rem; cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 140ms var(--ease-out); }
 .ask-lang:active { transform: scale(.97); }
 
-/* The way through the ten questions: a piece of the site's own mankal, cold (mankal-cold.webp), and over it ten soft-edged slices of the same piece alight (mankal-lit.webp,
+/* The way through the ten questions: a piece of the site's own mankal, cold (grill-cold.webp), and over it ten soft-edged slices of the same piece alight (grill-lit.webp,
    one row of ten). A question that is done has its slice lit; the one being answered is warming. */
-.coals { position: relative; margin: 0 0 24px; aspect-ratio: 1190 / 402; overflow: hidden; background: #171412 url('mankal-cold.webp') 0 0 / 100% 100% no-repeat; }
+.coals { position: relative; margin: 0 0 24px; aspect-ratio: 1190 / 402; overflow: hidden; background: #171412 url('grill-cold.webp') 0 0 / 100% 100% no-repeat; }
 html[dir="rtl"] .coals { transform: scaleX(-1); }
-.coals i { position: absolute; top: 0; bottom: 0; left: calc(var(--n) * 10% - 1.953%); width: 13.867%; background: url('mankal-lit.webp') calc(var(--n) / 9 * 100%) 0 / 1000% 100% no-repeat; opacity: 0; transition: opacity 900ms var(--ease); }
+.coals i { position: absolute; top: 0; bottom: 0; left: calc(var(--n) * 10% - 1.953%); width: 13.867%; background: url('grill-lit.webp') calc(var(--n) / 9 * 100%) 0 / 1000% 100% no-repeat; opacity: 0; transition: opacity 900ms var(--ease); }
 .coals i:nth-child(1) { --n: 0; } .coals i:nth-child(2) { --n: 1; } .coals i:nth-child(3) { --n: 2; } .coals i:nth-child(4) { --n: 3; } .coals i:nth-child(5) { --n: 4; }
 .coals i:nth-child(6) { --n: 5; } .coals i:nth-child(7) { --n: 6; } .coals i:nth-child(8) { --n: 7; } .coals i:nth-child(9) { --n: 8; } .coals i:nth-child(10) { --n: 9; }
 .coals i.on { opacity: 1; }

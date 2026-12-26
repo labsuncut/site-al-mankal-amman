@@ -21,7 +21,7 @@
   const note = (item) => (item.label && item.label[M.lang]) || '';
   // A dish's photo (DISH_PHOTOS in content.js: 4:3, two sizes). A dish without one is set in words: never a borrowed picture, never the logo in a photo's place.
   const shot = (item) => (typeof DISH_PHOTOS !== 'undefined' && DISH_PHOTOS[item.id]) || '';
-  const photo = (item, sizes) => { const b = `${M.ROOT}assets/img/m/${shot(item)}`; return `<picture><source type="image/avif" srcset="${b}-480.avif 480w, ${b}-960.avif 960w" sizes="${sizes}"><source type="image/webp" srcset="${b}-480.webp 480w, ${b}-960.webp 960w" sizes="${sizes}"><img src="${b}-480.webp" alt="" width="480" height="360" loading="lazy" decoding="async" draggable="false"></picture>`; };
+  const photo = (item, sizes, now) => { const b = `${M.ROOT}assets/img/m/${shot(item)}`; return `<picture><source type="image/avif" srcset="${b}-480.avif 480w, ${b}-960.avif 960w" sizes="${sizes}"><source type="image/webp" srcset="${b}-480.webp 480w, ${b}-960.webp 960w" sizes="${sizes}"><img src="${b}-480.webp" alt="" width="480" height="360"${now ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" draggable="false"></picture>`; };
   // A dish's name with its mark (the pepper): the mark, and on the printed card the dots, stay on the line of the name's last word.
   const named = (item) => { const name = item[M.lang], at = name.lastIndexOf(' ') + 1; return `${esc(name.slice(0, at))}<span class="nb">${esc(name.slice(at))}${M.chilli(item)}</span>`; };
   // The name, the dots and the price of a dish on one line; the currency is written small beside the price where no note about it is in sight (jd).
@@ -83,14 +83,15 @@
 
   // ---------- going to a chapter ----------
   // A link inside the page used to drag the whole page past the visitor ("it goes all over the places when you scroll": 23 December 2026). Now a chapter that is close is
-  // reached by one short glide, and one that is far by a melt: the screen takes that chapter's own colour for a moment and opens again on it. The wheel, the trackpad and
-  // the finger are never touched: the page scrolls as the browser scrolls it.
+  // reached by one short glide, and one that is far comes over the open one as one sheet, from below or, on the way back up, from above ("use transitional awareness": 26
+  // December 2026; the movement is in polish.css). A browser that cannot do that opens it through the chapter's own colour. The wheel, the trackpad and the finger are never
+  // touched: the page scrolls as the browser scrolls it.
   const veil = $('#veil');
   const jumpTo = (top, how) => { try { scrollTo({ top, behavior: how }); } catch (e) { scrollTo(0, top); } };
   const GROUND = { cover: '#F5C518', charcoal: '#1A1410', branches: '#8A0B20', franchise: '#F5C518' };
   const groundOf = (el) => { const sec = el.closest('.ch, .msec') || el; return GROUND[sec.id] || (sec.matches('.mhead') ? '#F5C518' : '#fff'); };
   function free() { bound = rests = null; clearTimeout(boundT); }
-  let trip = 0;
+  let trip = 0, sheet = 0;
   function goTo(el, mark) {
     const r = el.getBoundingClientRect(), top = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(r.top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0))));
     const far = Math.abs(top - scrollY) > innerHeight * 1.3, me = ++trip;
@@ -98,6 +99,12 @@
     const land = () => { clearTimeout(boundT); boundT = setTimeout(() => { if (me === trip) { rests = scrollY; spy(); } }, 900); };
     if (M.reduce || !veil) { jumpTo(top, 'instant'); land(); return; }
     if (!far) { jumpTo(top, 'smooth'); land(); return; }
+    if (document.startViewTransition) {
+      const cl = html.classList, mine = ++sheet, off = () => { if (mine === sheet) cl.remove('going', 'chap', 'down', 'up'); };   // the last sheet clears up, whatever was pressed after it
+      cl.remove('down', 'up'); cl.add('going', 'chap', top > scrollY ? 'down' : 'up'); M.busy = performance.now() + 620;   // the fires hold still while the sheet travels (mankal.js)
+      const go = document.startViewTransition(() => { if (me === trip) { jumpTo(top, 'instant'); land(); spy(); } });
+      go.ready.catch(() => {}); go.finished.then(off, off); if (window.mankalMove) window.mankalMove(go); return;
+    }
     veil.style.backgroundColor = groundOf(el); veil.classList.add('on');
     setTimeout(() => {
       if (me !== trip) return;
@@ -272,10 +279,14 @@
   }
 
   // ---------- chapter 3: cooked over charcoal: one scene, four films. Each plays through once and hands over to the next; a press on a word picks its film ----------
+  // Sends the fire of a long mankal (.longm) to a place along it, 0 to 1, in so many milliseconds: assets/js/mankal.js draws it; where it cannot, the style sheet uncovers the picture
+  // of the burning coals up to there.
+  M.reach = (box, to, ms, even) => { box.reach = { to, ms: M.reduce ? 0 : ms || 0, even: !!even }; box.style.setProperty('--ms', box.reach.ms + 'ms'); box.style.setProperty('--at', (to * 100).toFixed(2) + '%'); };
+  if (M.reduce) $$('.longm').forEach((b) => b.classList.add('plain'));
   let fireMark = () => {};
   function fireUp() {
     const sec = $('#charcoal'), film = $('#fire-film'); if (!sec || !film) return;
-    const vids = $$('video', film), words = $$('.word', sec), says = $$('#beat-tx > div', sec), coal = $('.coal', sec), lit = $('.lit', coal), tip = $('.tip', coal);
+    const vids = $$('video', film), words = $$('.word', sec), says = $$('#beat-tx > div', sec), coal = $('.coal', sec), bed = $('.longm', coal);
     let beat = 0, seen = false, auto = 0, swapT = 0, turnT = 0;
     const want = () => seen && !document.hidden && !M.reduce;
     const load = (v) => { if (!v.src) v.src = M.film(v.dataset.film); };
@@ -285,8 +296,10 @@
     }
     function mark() {
       const c = coal.getBoundingClientRect(), r = words[beat].getBoundingClientRect(); if (!c.width || !r.width) return;
-      if (c.height > c.width) { const y = Math.max(0, Math.min(c.height - 14, r.top + r.height / 2 - c.top - 7)); tip.style.transform = `translateY(${y.toFixed(1)}px)`; lit.style.transform = `scaleY(${((y + 7) / c.height).toFixed(4)})`; }
-      else { const x = Math.max(0, Math.min(c.width - 14, r.left + r.width / 2 - c.left - 7)); tip.style.transform = `translateX(${x.toFixed(1)}px)`; lit.style.transform = `scaleX(${((html.dir === 'rtl' ? c.width - x - 7 : x + 7) / c.width).toFixed(4)})`; }
+      const up = c.height > c.width, len = up ? c.height : c.width, x = up ? r.top + r.height / 2 - c.top : html.dir === 'rtl' ? c.right - r.left - r.width / 2 : r.left + r.width / 2 - c.left;
+      coal.style.setProperty('--len', len.toFixed(1) + 'px');
+      // The fire passes the middle of the word a little; back at the first word, the coals behind it go out slowly.
+      const far = Math.min(1.04, x / len + .035), was = bed.reach ? bed.reach.to : 0; if (Math.abs(far - was) > .002) M.reach(bed, far, far > was ? 900 : 1500);
     }
     fireMark = mark;
     function set(i) {
@@ -325,6 +338,7 @@
       const name = r[M.lang] || r.en;
       const p = $('p', w); p.textContent = name; p.dir = M.lang === 'ar' ? 'rtl' : 'ltr';
       $('video', w).setAttribute('aria-label', t('watch_film', { n: name }));
+      const a = $('.reel-open', w); if (a) a.setAttribute('aria-label', `${t('reel_open')}: ${name}`);
       $('.reel-play', w).setAttribute('aria-label', `${t('reels_play')}: ${name}`);
       $('.reel-sound', w).setAttribute('aria-label', `${t('reels_sound')}: ${name}`);
     });
@@ -342,14 +356,14 @@
     }));
   }
 
-  // ---------- chapter 5: the story, written along a row of charcoal: one coal for every year since 1985 ----------
-  // The row lies there unlit (two pictures, assets/img/k/row-a and row-b, the second one repeating to the end of the page; a phone: one, sm-row); every year's coal burning is a small picture of
-  // its own over it (row-on: sixteen cells). to(k) sets the fire to year k. The dated lines are HISTORY in content.js: nothing here is made up.
-  const OPENED = 1985, THIS = Math.max(2026, new Date().getFullYear()), LAST = THIS - OPENED;
+  // ---------- chapter 5: the story, written along one long mankal: a coal for every year since 1985 ----------
+  // The coals lie there unlit (assets/img/coal/row-cold), and the fire goes from one to the next (mankal.js): to(k) sends it to the end of year k. The picture is LONG years long and
+  // begins half a year before 1985. The dated lines are HISTORY in content.js: nothing here is made up.
+  const LONG = 50.4, OPENED = 1985, THIS = Math.max(2026, new Date().getFullYear()), LAST = THIS - OPENED;
   const upright = matchMedia('(max-width: 699px)');
   let burnt = -1;   // the year the fire has reached
   function drawStory() {
-    const big = $('#year'), box = $('#coals'), ol = $('#dates'); if (!ol) return;
+    const big = $('#year'), ol = $('#dates'); if (!ol) return;
     big.innerHTML = [...M.digits(OPENED)].map((d, i) => `<span><i style="--i:${i}">${d}</i></span>`).join('');
     const guest = (typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS : []).find((x) => x && x.name && /^Since (19|20)\d\d\b/.test(x.text || ''));
     const rows = (typeof HISTORY !== 'undefined' ? HISTORY : []).map((h) => {
@@ -366,15 +380,11 @@
     }).join('');
     const tens = []; for (let y = Math.ceil((OPENED + 1) / 10) * 10; y < THIS - 2; y += 10) if (!rows.some((r) => Math.abs(r.k + OPENED - y) < 2 && r.k)) tens.push(y);
     $('#tens').innerHTML = tens.map((y) => `<span style="--k:${y - OPENED}">${M.digits(y)}</span>`).join('');
-    if (!box.children.length) {
-      const cell = (k) => { const c = k < 2 ? 14 + k : k % 14; return `<i class="cl" style="--k:${k};background-position:${((c % 8) * 100 / 7).toFixed(3)}% ${c < 8 ? 0 : 100}%"></i>`; };
-      box.innerHTML = '<i class="ca"></i><i class="cb"></i>' + Array.from({ length: LAST + 1 }, (x, k) => cell(k)).join('');
-      $('#years').style.setProperty('--n', LAST + 1);
-    }
+    $('#years').style.setProperty('--n', LAST + 1);
     to(burnt);
   }
-  function to(k) {
-    burnt = k; $$('#coals .cl').forEach((c, i) => c.classList.toggle('on', i <= k));
+  function to(k, ms, even) {
+    burnt = k; M.reach($('#coals'), k < 0 ? 0 : (k + 2.05) / LONG, ms, even);
     $$('#dates li').forEach((li) => li.classList.toggle('yet', +li.dataset.k > k));
   }
   function storyUp() {
@@ -388,23 +398,23 @@
     const lit = () => { done = true; all.classList.remove('run'); all.classList.add('lit'); };
     // Upright, the fire follows the reader down the page and never goes back; lying down, it runs along the row once, when most of the row is on the screen.
     const read = () => {
-      if (done || !upright.matches) return; const p = pitch(), k = Math.floor((innerHeight * .74 - box.getBoundingClientRect().top) / p - 1.25);
-      if (k > burnt) to(Math.min(LAST, k)); if (burnt >= LAST) lit();
+      if (done || !upright.matches) return; const p = pitch(), k = Math.floor((innerHeight * .74 - box.getBoundingClientRect().top) / p - .5);
+      if (k > burnt) to(Math.min(LAST, k), 520); if (burnt >= LAST) lit();
     };
-    const pitch = () => parseFloat(getComputedStyle($('.cl', box)).width) / 4 || 1;
+    const pitch = () => box.offsetWidth / LONG || 1;
     let wait = false; addEventListener('scroll', () => { if (wait || done) return; wait = true; requestAnimationFrame(() => { wait = false; read(); }); }, { passive: true });
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting) || upright.matches) { read(); return; }
-      io.disconnect(); all.classList.add('run'); to(LAST); setTimeout(lit, LAST * 32 + 700);
+      io.disconnect(); all.classList.add('run'); to(LAST, LAST * 32 + 260, true); setTimeout(lit, LAST * 32 + 700);
     }, { threshold: [0, .7] });
     io.observe(box);
     // A mouse on the row: the fire goes back to the year under it, and the year rides above its coal.
     box.addEventListener('pointermove', (e) => {
       if (!done || upright.matches || e.pointerType === 'touch') return;
-      const r = box.getBoundingClientRect(), p = pitch(), rtl = html.dir === 'rtl', x = (rtl ? r.right - e.clientX : e.clientX - r.left) - p * 1.25, k = Math.max(0, Math.min(LAST, Math.floor(x / p)));
-      if (k !== burnt || !all.classList.contains('at')) { to(k); at.textContent = M.digits(OPENED + k); at.style.transform = `translateX(${((k + .5) * p * (rtl ? -1 : 1)).toFixed(1)}px) translateX(${rtl ? 50 : -50}%)`; all.classList.add('at'); }
+      const r = box.getBoundingClientRect(), p = pitch(), rtl = html.dir === 'rtl', x = (rtl ? r.right - e.clientX : e.clientX - r.left) - p * .5, k = Math.max(0, Math.min(LAST, Math.floor(x / p)));
+      if (k !== burnt || !all.classList.contains('at')) { to(k, 260); at.textContent = M.digits(OPENED + k); at.style.transform = `translateX(${((k + .5) * p * (rtl ? -1 : 1)).toFixed(1)}px) translateX(${rtl ? 50 : -50}%)`; all.classList.add('at'); }
     });
-    box.addEventListener('pointerleave', () => { if (!done) return; all.classList.remove('at'); to(LAST); });
+    box.addEventListener('pointerleave', () => { if (!done) return; all.classList.remove('at'); to(LAST, 700); });
   }
 
   // ---------- the menu page ----------
@@ -414,12 +424,14 @@
   // of one dish the title is the dish: it carries the price itself.
   let q = '';
   const SIZES = { walk: '(min-width: 700px) 42vw, 70vw', solo: '(min-width: 1200px) 25vw, (min-width: 700px) 42vw, 92vw' };
+  // The photo the menu page opens with, fetched before the page is asked for (polish.js): the page then comes in with its first picture already on it.
+  M.firstPhoto = () => { const i = MENU[0].items.find(shot); if (i) document.createElement('div').innerHTML = photo(i, SIZES.walk, true); };
   // On the slip every part of the meal has its own line, its number in front.
   const slip = (item) => {
     const lines = desc(item).split(/[,\u060C]\s*/).map((x) => x.match(/^(?:([\d\u0660-\u0669]+)\s+)?(.*)$/)), nums = lines.some((m) => m[1]);
     return `<span class="paper${nums ? ' nums' : ''}">${lines.map((m) => `<span class="pl">${nums ? `<b>${m[1] || ''}</b> ` : ''}<span>${esc(m[2])}</span></span>`).join('')}</span>`;
   };
-  const face = (item, sizes) => (shot(item) ? `<span class="ph">${photo(item, sizes)}</span>` : desc(item) ? slip(item) : '');
+  const face = (item, sizes, now) => (shot(item) ? `<span class="ph">${photo(item, sizes, now)}</span>` : desc(item) ? slip(item) : '');
   function dish(item, solo) {
     const tx = inside(item), box = solo ? face(item, SIZES.solo) : '';
     const words = `<span class="tx">${solo ? `<span class="sr">${esc(item[M.lang])}</span>` : title(item)}${tx ? `<span class="s">${esc(tx)}</span>` : ''}</span>`;
@@ -429,7 +441,7 @@
     $('#msecs').innerHTML = MENU.map((c) => {
       const k = esc(c.key), one = c.items.length === 1 && c.items[0], list = c.items.filter(shot).concat(c.items.filter((i) => !shot(i))), kind = one ? 'solo' : c.items.some(shot) ? 'walk' : 'list';
       const head = one ? `<h2 class="d" id="h-${k}">${title(one)}</h2>` : `<h2 class="d" id="h-${k}">${esc(c[M.lang])}</h2>`;
-      const show = kind === 'walk' ? `<div class="show" aria-hidden="true"><div class="frame"><div class="belt">${list.map((i) => `<div class="leaf" data-id="${i.id}">${face(i, SIZES.walk)}</div>`).join('')}</div></div></div>` : '';
+      const show = kind === 'walk' ? `<div class="show" aria-hidden="true"><div class="frame"><div class="belt">${list.map((i, n) => `<div class="leaf" data-id="${i.id}">${face(i, SIZES.walk, c === MENU[0] && !n)}</div>`).join('')}</div></div></div>` : '';
       return `<section class="msec ${kind}" id="${k}" aria-labelledby="h-${k}">${head}${show}<div class="dishes">${list.map((i) => dish(i, !!one)).join('')}</div></section>`;
     }).join('');
     const names = MENU.map((c) => `<a href="#${esc(c.key)}">${esc(c[M.lang])}</a>`);
@@ -651,7 +663,7 @@
   function litTitle() {
     const h = $('#h-cover'); if (!h) return;
     const ar = M.lang === 'ar', lines = t(h.dataset.lit).split('|'), word = ar ? 'الفحم' : 'coals';
-    const i = lines[0].toLowerCase().indexOf(word), w = lines[0].slice(i, i + word.length), dir = `${M.ROOT}assets/img/k/`;
+    const i = lines[0].toLowerCase().indexOf(word), w = lines[0].slice(i, i + word.length), dir = `${M.ROOT}assets/img/coal/`;
     const pic = `<picture><source media="(max-width: 699px)" srcset="${dir}sm-coals-${M.lang}.webp"><img src="${dir}coals-${M.lang}.webp" alt="" width="${ar ? 1314 : 1403}" height="717" decoding="async"></picture>`;
     h.innerHTML = `<span class="ln l1">${esc(lines[0].slice(0, i).trim())}</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true">${pic}</i>${esc(w)}</span></span> <span class="ln l3">${esc(lines[1] || '')}</span>`;
     h.setAttribute('aria-label', lines.join(' '));

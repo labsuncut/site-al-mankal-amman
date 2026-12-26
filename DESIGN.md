@@ -2,7 +2,7 @@
 
 The rules every page of this site follows, so each refining round builds on the same ground.
 
-**How to read this file (25 December 2026).** The site is one design, "The chapters", which Al Mankal chose on 21 December 2026 out of three. **Section 20 is how it stands now; section 19 is the refinement just before it.** Sections 1 to 9 and 11 hold the fundamentals and the small details; sections 10 and 12 to 18 are the history that led here. Where two sections disagree, the later one stands. Until 25 December this design was "template 3" and lay in `t3/`: `t3/index.html` is now `index.html`, `t3/menu.html` is `menu.html`, `t3/t3.css` is `assets/css/main.css`, `t3/t3.js` is `assets/js/main.js`, `tpl-base.css` is `base.css` and `tpl-core.js` is `core.js`. Templates 1 ("The story") and 2 ("The counter") left the site that day; both stand in commit `a8e8ebd`.
+**How to read this file (26 December 2026).** The site is one design, "The chapters", which Al Mankal chose on 21 December 2026 out of three. **Section 21 is how the coals, the reels and the way from page to page stand now, section 20 the rest of the site; section 19 is the refinement just before them.** Sections 1 to 9 and 11 hold the fundamentals and the small details; sections 10 and 12 to 18 are the history that led here. Where two sections disagree, the later one stands. Until 25 December this design was "template 3" and lay in `t3/`: `t3/index.html` is now `index.html`, `t3/menu.html` is `menu.html`, `t3/t3.css` is `assets/css/main.css`, `t3/t3.js` is `assets/js/main.js`, `tpl-base.css` is `base.css` and `tpl-core.js` is `core.js`. Templates 1 ("The story") and 2 ("The counter") left the site that day; both stand in commit `a8e8ebd`.
 
 **Status.** Written by Claude in round 1 (18 December 2026) from Basha Kishtaini's notes of that day, rewritten in round 2 (19 December 2026, night) from his notes on the first build, and again in round 3 (19 December 2026, midday) from his nine notes on round 2. The directions below marked *proposed* are Claude's reading of those notes; they stand once Basha says yes in writing, and change when he says so.
 
@@ -464,3 +464,51 @@ Files: `assets/img/k/` (`mankal`, `coals`, `heap`, `row`; `sm-` is the phone's s
 **Worth keeping.** (1) A design that is loved in one place can still be wrong as a copy: the reference photo was a direction, not an order. (2) A solid white bar over a living picture made Chrome drop most of the picture on phones; the bar is `.997` white. (3) Two pictures that repeat side by side need to overlap by a hair, or a light line shows where they meet. (4) A check has to press the link, not read it: the reload was only seen when the logo was pressed at the short address. (5) New class names have to be looked up in all shared files first: a scratch page's `.fit` met the site's own.
 
 **Not checked by this round** (a founder looks): Safari on a Mac and a real iPhone, above all how the menu card turns; the living fire on a real graphics card; how WhatsApp draws the link picture; the forwards on the real host. **Waiting for Al Mankal** as in section 19.
+
+## 21. The mankal everywhere, reels that open, and moving from page to page (26 December 2026)
+
+Two messages from a founder that night (read as Basha Kishtaini's), sent from the Mac. Each line of them is answered here.
+
+| The note | What the page does |
+| --- | --- |
+| "refine all coal related animation. use textural features and realism" | Every coal on the site is drawn again as burnt wood: grain, broken edges, ash, small embers between the lumps. The heat creeps through the grain, and the ash lets go of it and takes it back. |
+| "as well as an element of mankal in it" | No coal floats on its own any more. Each fire lies in a piece of the same black steel mankal, see the list below. |
+| "add more bars on the mankal" | The grate has 37 bars across a laptop's width where it had 14, thinner and closer, and two long ones that carry them. |
+| "make it so that when you press on the reel it takes you to that and make it functional" | A press on a reel opens that very reel on Instagram. The play and the sound button stay on the page. |
+| "use transitional awareness, make the transitions from page to page smooth" | The menu comes in over the home page from its own side and goes back out by it. A chapter that is far comes over the open one from below, or from above on the way back up. |
+
+**One family, six places.** All of them are our own models, built and lit in 3D for this site, no photo and no bought picture.
+
+1. The mankal along the foot of the first page and of the page for a lost address: the full grate, and low flames that rise out of the coals that are the hottest.
+2. The word COALS / الفحم in the title: letters of burnt wood that glow at their feet, standing in a slim steel trough.
+3. The heap over the charcoal chapter: the grate is off, the coals lie heaped in the black trough, before the yellow of the reviews.
+4. Beside the four words of that chapter: a slim mankal seen from above. Its fire reaches the word whose film is playing.
+5. The years since 1985: one long mankal seen from above, a coal for every year and a bar for every second one. The fire runs along it up to today; the coals of the years to come lie there unlit. Under a mouse it goes back to the year it points at. On a phone it stands upright and the fire follows the reader down the page.
+6. The question page (`ask/`): a piece of the first one; a tenth of it catches with every answer.
+
+**The rules for coals, as they stand now.** Section 20 asked for few, plain lumps without cracks. Texture is wanted now, but only the texture of burnt wood:
+
+- grain, splits along the grain, broken faces, ash that settles on the upper sides. Never glowing lines drawn on a smooth lump: that was "an old video game";
+- the fire is under and between the coals. A lump glows at its edges and where it touches its neighbour, and stays black or ashen on top;
+- the heat keeps the logo's colours: black, deep red, the logo's red, orange, the logo's yellow, pale yellow at the hottest point (`ramp` in `mankal.js`);
+- steel is black, worn at the edges, and straight.
+
+**How it moves (`mankal.js`).** Each picture is saved as `-day` (by daylight), `-light` (the light its fire throws) and `-heat` (how hot each point is), and the graphics chip puts them together about 30 times a second. New: the heat wanders through the grain (creep), a flame is light and not smoke, so the coals behind it stay visible, and in the two long mankals the fire travels: a fourth picture, `-cold`, is the unlit coal, and `M.reach(box, to, ms)` in `main.js` says how far the fire has come. Every coal catches at a ragged place of its own. The still picture stands first and stays where there is no graphics chip, with Reduce Motion, or when a file does not arrive; the two long ones then uncover the burning picture up to the same place (`.plain`). Nothing is drawn while a fire is off the screen, and all of them hold still while a page or a photo is turning.
+
+**The way to each reel.** Every entry of `REELS` in `content.js` carries its `code`, the last part of its address on Instagram. The codes were found by comparing our films with the cover pictures of the restaurant's own posts, not by guessing. The two films of the branches keep their press: it plays them. A drag along the strip opens nothing.
+
+**From page to page (`pages.js`, and the first part of `polish.css`).** The browser itself carries both pages (a view transition between two documents: Chrome from version 126, Safari from 18.2). The script says which way, by how deep a page lies in the site, and holds the old page still until the new one is drawn, at most a second, so nothing arrives half empty. The red panel and the phone's bar belong to both pages, so they stand still. The next page, and the photo the menu opens with, are fetched when the mouse or the finger comes to the link, so the menu comes in with its first photo on it. A browser that cannot do this opens the page as before, and with Reduce Motion on nothing travels. `_headers` lets a browser keep the files in `assets/` for a day and the two pages for a minute, which is what makes the second page quick; that is why **a changed file needs a new number after `?v=`, and a changed picture or film a new name**.
+
+While a sheet travels, the browser shows the list of names and the phone's bar as pictures, and a picture takes no press: the second of two quick presses was simply lost. So a finger that comes down ends the move at once, and the press goes to the name that stands under it (`mankalMove` in `pages.js`). Only to the panel, the bar and the menu's pinned bar, which do not move: a press on the sheet itself only stops it. From chapter to chapter the names in the panel stand still and the mark moves on; from page to page, where the list is another one, the old names go first and the new ones come after.
+
+**Tried in Safari's engine.** The founders look at the site in Safari, so this time it also ran in WebKitGTK, the Linux build of Safari's engine: a real mouse, both languages, a phone's and a laptop's window, and the size of every element on all four pages held against Chrome's. The chapters, two quick presses, the way to the menu and back, and the press on a reel go as they should. Three faults showed there and nowhere else, and are mended:
+
+- the small flames of the mankal stood still. That engine never tells a page that a film has a new picture when the film is not in the page itself, so `mankal.js` now goes by the film's own clock;
+- a film could stop after a while, see below;
+- the round Instagram picture was an oval. A picture with `height: 100%` in a box with an edge and `aspect-ratio` is measured another way there, so the picture now has a ratio of its own.
+
+**A film that stops (`keep` in `core.js`).** A browser may ask for a film in pieces. Cloudflare hands out whole files only: asked for the first two bytes of a film, the site's real address answers 200 with all of it (measured on 26 December 2026), and [Cloudflare's own page on static assets](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) says the same and names Safari as a browser that needs the pieces. In Safari's engine films broke off over it. A film that breaks off is now fetched whole, once, and plays on from the browser's own memory (`blob:`, which is why `_headers` has it under `media-src`). The thorough cure is a small function on the host that hands out pieces. It would be a new part of the site, so it waits for a founder's yes.
+
+**Worth keeping.** (1) A long thing seen from above can lie on a laptop and stand on a phone from one drawing. (2) A lamp that is turned towards the middle of a long object lights one end of it ten times brighter than the other: measure the brightness along the object, do not trust a look at its first part. (3) Smooth grey ash with mild heat over it turns pink, like raw meat: the heat needs a steep curve, dark first and then orange. (4) A test that presses with `element.click()` proves nothing about a finger: ours did, and hid the lost second press. Press where a finger would, with the mouse or the touch screen of the test browser. (5) A picture that carries its own soft shadow must have lost it before its edge.
+
+**Not checked by this round.** The check tools run in Chrome; Safari's engine on Linux is not Safari itself. What only a real device can show: how smooth the fires and the slides feel on an iPhone and in Safari on a Mac, how much of a phone's battery the fires take, whether the laptop's opening film (2.8 MB, the largest one) plays on there after it broke off (in the Linux build films up to 1.7 MB did, this one did not), and whether each of the eight reels still stands on Instagram (this workshop cannot open Instagram).

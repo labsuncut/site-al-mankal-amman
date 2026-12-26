@@ -22,6 +22,17 @@
   const waits = new WeakSet();
   const again = (v, fn) => { if (waits.has(v)) return; waits.add(v); document.addEventListener('filmwake', () => { waits.delete(v); fn(); }, { once: true }); };
   const mostlySeen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height >= .6; };
+  // The host hands a film out whole, never in the pieces a browser may ask for, and Safari's engine can lose a film over that when it goes round again. A film that broke off is fetched
+  // whole, once, and plays on from the browser's own memory; on a weak connection it is asked for twice more.
+  const kept = {};
+  const keep = (v, n) => {
+    const at = v.currentSrc || v.src; if (!/^https?:/.test(at)) return;
+    (kept[at] = kept[at] || fetch(at).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b))).then((url) => {
+      if (v.src === url) return; const on = !v.paused; v.src = url; if (!on) return;
+      const p = v.play(); if (p && p.catch) p.catch(() => again(v, () => { if (v.paused && mostlySeen(v)) v.play().catch(() => {}); }));
+    }, () => { delete kept[at]; if (!(n > 1)) setTimeout(() => keep(v, (n || 0) + 1), 900); });
+  };
+  document.addEventListener('error', (e) => { if (e.target.tagName === 'VIDEO') keep(e.target); }, true);
   // A branch's tour starts without sound. One that was refused asks again while most of it is still on screen and it has never played.
   const tourPlay = (fig, v) => {
     if (!v.src && v.dataset.src) v.src = v.dataset.src; v.muted = !fig.classList.contains('sound');
@@ -173,10 +184,10 @@
     </div>`;
 
   // ---------- films: a film plays only while it is on screen and the tab is in front; with Reduce Motion on it rests on its poster.
-  // A film the phone refused, stopped by itself or lost on a weak connection starts again (see "films that the phone would not start" above). ----------
+  // A film the phone refused, stopped by itself or lost on the way starts again (see "films that the phone would not start" above). ----------
   function playSeen(video, src, threshold) {
     if (reduce || !('IntersectionObserver' in window)) return;
-    let seen = false, asked = false, auto = 0, errs = 0;
+    let seen = false, asked = false, auto = 0;
     const go = () => {
       if (!seen || document.hidden) { asked = false; if (!video.paused) video.pause(); return; }
       if (!video.src) video.src = src;
@@ -186,9 +197,8 @@
     new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; go(); }), { threshold: threshold || .25 }).observe(video);
     document.addEventListener('visibilitychange', go);
     addEventListener('pageshow', go);
-    // The phone stopped it by itself: it starts again, four times at most by itself, after that at the next touch. A film that broke off is fetched again, twice at most.
+    // The phone stopped it by itself: it starts again, four times at most by itself, after that at the next touch.
     video.addEventListener('pause', () => setTimeout(() => { if (!asked || !video.paused) return; if (auto++ < 4) go(); else again(video, go); }, 350));
-    video.addEventListener('error', () => { if (errs++ < 2) setTimeout(() => { video.src = src; video.load(); go(); }, 900); });
   }
   // A film's file. The opening's film and the charcoal films have a lighter cut for phones.
   const SMALL = { 'hero-reel': 1, 'hero-plate': 1, 'hero-wide': 1, 'hero-tall': 1, 'char-coals': 1, 'char-chicken': 1, 'char-puri': 1, 'char-sides': 1, shop: 1 };
@@ -260,7 +270,7 @@
     if (btn) {
       btn.hidden = false;
       btn.addEventListener('click', () => {
-        st.paused = !st.paused; btn.setAttribute('aria-pressed', String(st.paused));
+        st.stop(!st.paused); btn.setAttribute('aria-pressed', String(st.paused));
         btn.dataset.tAria = ({ says: 'says', films: 'watch' }[kind] || 'feed') + (st.paused ? '_play' : '_pause'); btn.setAttribute('aria-label', t(btn.dataset.tAria));
       });
     }
@@ -345,7 +355,7 @@
 
   window.MK = {
     $, $$, esc, num, clean, count, arDigits, digits, YEARS, DISHES, fine, reduce, ROOT, page, t, byId, SIG, chilli, ICON,
-    here, openSheet, closeSheet, callSheetHtml, playSeen, film, again, applyLang, ringCalls, dirUrl, stripUp,
+    here, openSheet, closeSheet, callSheetHtml, playSeen, film, again, keep, applyLang, ringCalls, dirUrl, stripUp,
     get lang() { return lang; },
     // main.js registers here what it must draw again when the language changes.
     onLang(fn) { renders.push(fn); }
