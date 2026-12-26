@@ -9,7 +9,7 @@
 //   two buttons), the mankal along its foot, the menu's card of four pages that are swiped (a tab, the arrow keys, a finger, the mouse) with every dish and price of menu-data.js, a
 //   dish's photo large and the next one after it, the signature dishes that move on by themselves (they stop under the mouse and with their button), the reviews that pass by, the four
 //   charcoal films in one scene (one at a time), the reels from Instagram (one plays at a time), the two branches on their slips, the story (the year is never shown as another; one
-//   coal for every year, the fire that runs along them and follows the mouse), franchising (four figures that count up, the form), the panel down the side (one style, six names,
+//   coal for every year; the match that lights the first one, the fire that goes through them to today, and follows the mouse; again on the next visit; all lit with Reduce Motion on), franchising (four figures that count up, the form), the panel down the side (one style, six names,
 //   Instagram alone in its corner, the man in the logo who nods and dances), and that a press on a name lands on its chapter while nothing else moves the page;
 //   the menu: every dish with its words and its photo in full, the photos that walk along with each section's list and turn to the dish being read (by reading, by a finger or the
 //   mouse, by a mouse on a dish), a photo large, the section names that lead to their section, the search (which forgives spelling);
@@ -105,7 +105,7 @@ async function files(base, rules, bad) {
   const problems = []; let shots = 0;
   await files(base, host.rules, (m) => problems.push(`the files: ${m}`));
   const launch = existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {};
-  const browser = await chromium.launch({ ...launch, args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ ...launch, args: ['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader'] });
   const pages = Object.keys(PAGES).filter((x) => !process.env.PAGES || process.env.PAGES.split(',').includes(x));
   const sizes = { phone: { width: 375, height: 740 }, laptop: { width: 1280, height: 800 } };
   const runs = process.env.RUNS ? process.env.RUNS.split(',') : null;
@@ -477,14 +477,14 @@ async function files(base, rules, bad) {
           await says();
           await places();
           // The story: the year is only ever 1985, also while its digits rise into their places (Prince Weezy, 22 December 2026: no counter that runs through wrong years). Beside
-          // it lies one long mankal, seen from above, with a coal for every year since: the fire runs along it once, up to today (a phone: down the page, as far as it is read), and
+          // it lies one long mankal, seen from above, with a coal for every year since: the fire goes through them up to today (a phone: down the page, ahead of the reader), and
           // under a mouse it goes back to the year it points at (reach.to: how far the fire has come, 0 to 1; the picture is 50.4 coals long and begins half a coal before 1985). At their own coals stand the dated lines of HISTORY in content.js: the opening, a guest's own memory (the first sentence
           // of a real review in REVIEWS, word for word, in the language it was written in, with the year the guest names and the guest's first name), and today.
           await page.evaluate(() => document.querySelector('#story').scrollIntoView({ block: 'start', behavior: 'instant' }));
           const yearSeen = []; for (let i = 0; i < 9; i++) { yearSeen.push(await page.evaluate(() => document.querySelector('#year').textContent.trim())); await page.waitForTimeout(90); }
           await page.evaluate(() => document.querySelector('#coals').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(500);
           if (phone) for (let i = 0; i < 14; i++) { await page.evaluate(() => scrollBy({ top: 160, behavior: 'instant' })); await page.waitForTimeout(80); }
-          await page.waitForTimeout(phone ? 700 : 2600);
+          await page.waitForFunction(() => document.querySelector('#years').classList.contains('lit'), null, { timeout: 12000 }).catch(() => bad('the fire does not come to today')); await page.waitForTimeout(500);
           const COAL = `(k) => { const b = document.querySelector('#coals'), r = b.getBoundingClientRect(), down = r.height > r.width, p = (down ? r.height : r.width) / 50.4, a = (k + .5) * p; return { down, p, last: Math.round(b.reach.to * 50.4 - 2.05), from: down ? r.top + a : document.documentElement.dir === 'rtl' ? r.right - a - p : r.left + a, mid: down ? r.left + r.width / 2 : r.top + r.height / 2 }; }`;
           const sto = await page.evaluate((fn) => { const coal = eval(fn), lat = (x) => String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)), li = Array.from(document.querySelectorAll('#dates > li')), g = li.find((x) => x.querySelector('blockquote')), r = (typeof REVIEWS !== 'undefined' && Array.isArray(REVIEWS) ? REVIEWS : []).find((x) => x && x.name && /^Since (19|20)\d\d\b/.test(x.text || '')), q = g ? g.querySelector('blockquote p').textContent.replace(/\u00A0\u2026$/, '') : '';
             const box = document.querySelector('#year').getBoundingClientRect(), up = Array.from(document.querySelectorAll('#year i')).every((i) => { const b = i.getBoundingClientRect(); return b.top >= box.top - b.height * .3 && b.bottom <= box.bottom + b.height * .3; });
@@ -496,11 +496,47 @@ async function files(base, rules, bad) {
           if (!phone) {
             await page.evaluate(() => document.querySelector('#coals').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(250);
             const c20 = await page.evaluate((fn) => { const c = eval(fn)(20); return { x: c.from + c.p / 2, y: c.mid }; }, COAL);
-            await page.mouse.move(c20.x, c20.y, { steps: 6 }); await page.waitForTimeout(250);
+            await page.mouse.move(c20.x, c20.y, { steps: 6 }); await page.waitForTimeout(700);
             const at = await page.evaluate(() => ({ year: document.querySelector('#yr-at').textContent.replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)), lit: Math.round(document.querySelector('#coals').reach.to * 50.4 - 2.05) + 1 }));
-            await page.mouse.move(2, 2); await page.waitForTimeout(250); const back = await page.evaluate(() => Math.round(document.querySelector('#coals').reach.to * 50.4 - 2.05) + 1);
+            await page.mouse.move(2, 2); await page.waitForTimeout(1100); const back = await page.evaluate(() => Math.round(document.querySelector('#coals').reach.to * 50.4 - 2.05) + 1);
             if (!(+at.year >= 2003 && +at.year <= 2007) || at.lit !== +at.year - 1985 + 1 || back !== yearsOn) bad(`the fire does not follow the mouse along the years ${JSON.stringify({ at, back })}`);
           }
+          // The lighting itself (a founder, 26 December 2026: "an animation of lighting it up then like going through with it"), on a page of its own, opened at the story, where the
+          // living coals and flames are drawn in software. The coals lie there unlit and no dated line is written yet; a burning match comes to the first coal, 1985, and leaves again;
+          // the fire goes through the years and never back, and no line comes up before the fire has come to its coal; it ends at today's. Whoever comes to the chapter again sees it
+          // lit again, with the lines standing. With Reduce Motion on, everything is lit from the start and no match comes.
+          const lamp = await ctx.newPage(); lamp.on('pageerror', (e) => errors.push('pageerror (the lighting): ' + e.message));
+          await lamp.addInitScript(() => {
+            window.MANKAL_ANY = true; const seen = window.__fire = []; let was = '';
+            const look = () => {
+              const y = document.querySelector('#years'), c = document.querySelector('#coals'), m = document.querySelector('.match'); if (y && c && m && document.querySelector('#dates li[data-k]')) {
+                const r = c.getBoundingClientRect(), a = document.querySelector('.blaze').getBoundingClientRect(), down = r.height > r.width, p = (down ? r.height : r.width) / 50.4, on = y.classList.contains('struck'), o = getComputedStyle(m), t = new DOMMatrix(o.transform === 'none' ? '' : o.transform), g = o.transformOrigin.split(' ').map(parseFloat);
+                const head = [a.left + g[0] + t.e, a.top + g[1] + t.f], coal = down ? [r.left + r.width / 2, r.top + p] : [document.documentElement.dir === 'rtl' ? r.right - p : r.left + p, r.top + r.height / 2], k = (c.reach ? c.reach.to : 0) * 50.4 - 2.05, li = Array.from(document.querySelectorAll('#dates li'));
+                const x = { s: y.className.replace(/^years ?/, ''), k, off: on && o.visibility === 'visible' && m.naturalWidth ? Math.hypot(head[0] - coal[0], head[1] - coal[1]) / p : null, early: li.filter((l) => !l.classList.contains('yet') && +l.dataset.k > k + .8).length, yet: li.filter((l) => l.classList.contains('yet')).length, year: document.querySelector('#yr-at').textContent };
+                const now = JSON.stringify(x); if (now !== was) { seen.push(x); was = now; }
+              }
+              requestAnimationFrame(look);
+            }; look();
+          });
+          const until = (word, ms) => lamp.waitForFunction((w) => document.querySelector('#years').classList.contains(w), word, { timeout: ms }).then(() => true, () => false);
+          await lamp.goto(base + '#story'); const st1 = await until('struck', 9000), st2 = await until('going', 6000);
+          if (phone) for (let i = 0; i < 14; i++) { await lamp.evaluate(() => scrollBy({ top: 120, behavior: 'instant' })); await lamp.waitForTimeout(160); }
+          const st3 = await until('lit', 15000), run = await lamp.evaluate(() => { const w = window.__fire, on = w.filter((x) => x.off !== null), go = w.filter((x) => /going/.test(x.s) && !/lit/.test(x.s)), lat = (x) => +String(x).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)); return { first: w[0] && [w[0].s, w[0].k < -1.9, w[0].yet], near: on.length ? +Math.min.apply(null, on.map((x) => x.off)).toFixed(2) : -1, far: on.length ? Math.round(Math.max.apply(null, on.map((x) => x.off))) : -1, back: go.some((x, i) => i && x.k < go[i - 1].k - .01), steps: go.length, early: Math.max.apply(null, w.filter((x) => !/lit/.test(x.s)).map((x) => x.early)), years: new Set(go.map((x) => x.year)).size, wrong: go.filter((x) => Math.abs(lat(x.year) - 1985 - x.k) > 1.2).length, end: w[w.length - 1], live: document.querySelector('#coals').classList.contains('live') }; });
+          if (!st1 || !st2 || !st3 || !run.live || run.first[0] !== 'cold' || !run.first[1] || run.first[2] !== sto.rows || run.near < 0 || run.near > 2 || run.far < 8 || run.back || run.steps < 8 || run.early || run.years < 6 || run.wrong || run.end.yet || Math.round(run.end.k) + 1 !== yearsOn) bad(`the years are not lit by the match ${JSON.stringify({ st1, st2, st3, run })}`);
+          if (phone) {
+            // A phone's row is longer than its window: scrolled back up into from the chapter below, it is still lit, and nothing strikes.
+            await lamp.evaluate(() => { const r = document.querySelector('#coals').getBoundingClientRect(); scrollBy({ top: r.bottom + 260, behavior: 'instant' }); }); await lamp.waitForTimeout(400); await lamp.evaluate(() => { window.__fire.length = 0; });
+            for (let i = 0; i < 8; i++) { await lamp.evaluate(() => scrollBy({ top: -90, behavior: 'instant' })); await lamp.waitForTimeout(110); }
+            const up = await lamp.evaluate(() => ({ cls: document.querySelector('#years').className, k: Math.round(document.querySelector('#coals').reach.to * 50.4 - 2.05), seen: document.querySelector('#coals').getBoundingClientRect().bottom > 0, struck: window.__fire.some((x) => /struck/.test(x.s)) })); if (!up.seen || up.struck || !/lit/.test(up.cls) || up.k + 1 !== yearsOn) bad(`the years are not lit any more on the way back up ${JSON.stringify(up)}`);
+            await lamp.evaluate(() => { const r = document.querySelector('#coals').getBoundingClientRect(); scrollBy({ top: r.bottom + 260, behavior: 'instant' }); }); await lamp.waitForTimeout(400);
+          }
+          await lamp.evaluate(() => { scrollTo({ top: 0, behavior: 'instant' }); }); await lamp.waitForTimeout(600); await lamp.evaluate(() => { window.__fire.length = 0; document.querySelector('#story').scrollIntoView({ block: 'start', behavior: 'instant' }); });
+          const st4 = await until('struck', 9000), again = await lamp.evaluate(() => ({ cold: window.__fire.some((x) => x.k < -1.9), hidden: Math.max.apply(null, window.__fire.map((x) => x.yet)), dim: Array.from(document.querySelectorAll('#dates li')).filter((l) => +getComputedStyle(l).opacity < .99).length }));
+          if (!st4 || !again.cold || again.hidden || again.dim) bad(`the years are not lit again on the next visit ${JSON.stringify({ st4, again })}`);
+          await lamp.emulateMedia({ reducedMotion: 'reduce' }); await lamp.goto(base + '?still#story'); await lamp.waitForTimeout(900);
+          const still = await lamp.evaluate(() => ({ cls: document.querySelector('#years').className, k: Math.round(parseFloat(getComputedStyle(document.querySelector('#coals')).getPropertyValue('--at')) / 100 * 50.4 - 2.05), yet: document.querySelectorAll('#dates .yet').length, match: getComputedStyle(document.querySelector('.match')).visibility }));
+          if (/cold|struck|going/.test(still.cls) || still.k + 1 !== yearsOn || still.yet || still.match !== 'hidden') bad(`with Reduce Motion on the years are not simply lit ${JSON.stringify(still)}`);
+          await lamp.close();
           // The page never moves by itself (Basha, 23 December 2026: "it like goes all over the places when u scroll"): no smooth scrolling set on the page and nothing on it that
           // snaps downward (the swiped rows alone stop at each of their pages, and only sideways); turning the wheel moves the page by what was turned, always forward.
           const calm = await page.evaluate(() => ({ page: getComputedStyle(document.documentElement).scrollBehavior, snap: Array.from(document.querySelectorAll('*')).filter((e) => { const s = getComputedStyle(e).scrollSnapType; return !/^none/.test(s) && !(e.classList.contains('swipe') && /^x mandatory$/.test(s)); }).map((e) => e.id || e.className) }));

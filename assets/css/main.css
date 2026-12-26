@@ -67,7 +67,7 @@ body.mk {
 .mk .cover-top .soc.ico, .mk .cover-top .lang { background: #fff; }
 .intro-tx { position: relative; z-index: 3; margin-top: -9px; container-type: inline-size; }
 /* The title is one block of three lines of one width. Each line's size is the block's width (--tw) divided by the line's own width in ems, so the block is square at
-   both sides in both languages; --full is all the width there is (a phone that stopped at iOS 15 knows no cqi and takes it from the window). The word COALS is a picture of char with its fire (assets/img/coal/coals-*; assets/js/mankal.js lights it), standing exactly on its letters. */
+   both sides in both languages; --full is all the width there is (a phone that stopped at iOS 15 knows no cqi and takes it from the window). The word COALS is a picture of char with its fire (assets/img/coal/char-*; assets/js/mankal.js lights it), standing exactly on its letters. */
 .lock { --full: calc(100vw - 2 * var(--pad)); --tw: var(--full); --e1: 7.1; --e2: 2.95; --e3: 4.985; width: var(--tw); color: var(--red-d); font-size: calc(var(--tw) / var(--e1)); }
 @supports (font-size: 1cqi) { .lock { --full: 100cqi; } }
 .lock .ln { display: block; white-space: nowrap; }
@@ -642,9 +642,9 @@ html[dir="rtl"] .mk .tour-chip { right: 8px; left: auto; }
 }
 
 /* ---------- chapter 5: the story, along one long mankal: a coal for every year ----------
-   White paper torn off the deep red. On it lies a mankal seen from above, a coal for every year since 1985 and a bar of its grate over every second one; the fire goes from coal to
-   coal up to this year. Everything is measured in --p, the room one year takes: the picture is 50.4 of them long and 3.6 high, and 1985 begins half a one from its edge. On a
-   laptop it runs out of the page at its far end; a phone has the whole of it, upright. The coals after this year are not lit yet.
+   White paper torn off the deep red. On it lies a mankal seen from above, a coal for every year since 1985 and a bar of its grate over every second one; a match lights the
+   first coal, and the fire goes from coal to coal up to this year. Everything is measured in --p, the room one year takes: the picture is 50.4 of them long and 3.6 high, and
+   1985 begins half a one from its edge. On a laptop it runs out of the page at its far end; a phone has the whole of it, upright. The coals after this year are not lit yet.
    The year and the title are one block: on a phone two lines of one width, on a laptop the title's two lines stand exactly as tall as the year. */
 .storyc { --fy: calc((100vw - 2 * var(--pad)) / 2.13); --ft: calc((100vw - 2 * var(--pad)) / 10.55); color: var(--ink); background: #fff; }
 html[lang="ar"] .storyc { --fy: calc((100vw - 2 * var(--pad)) / 2.21); --ft: calc((100vw - 2 * var(--pad)) / 7.55); }
@@ -662,7 +662,20 @@ html[lang="ar"] .year { line-height: 1; }
 html[dir="rtl"] .coals { left: 100%; }
 .coals .longm { width: calc(var(--p) * 50.4); height: var(--h); }
 .coals .longm > i { background-image: url(../img/coal/sm-row.webp); }
-.lane { display: none; }
+.lane { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
+.tens { display: none; }
+/* The year the fire stands at, on its way: on a phone it goes down beside the row, where no dated line stands; on a laptop it rides ahead of the flame. */
+.yr-at { position: absolute; top: 0; inset-inline-start: calc(var(--h) + 24px); font-size: 1.7rem; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 160ms var(--ease); }
+.yr-at::before { content: ''; position: absolute; inset-inline-start: -20px; top: 50%; width: 13px; height: 2px; margin-top: -1px; background: var(--red); }
+.going .yr-at { opacity: 1; will-change: transform; }
+.going.near .yr-at { opacity: 0; }
+/* The air over the row: the match that lights the first coal, and the flames, over coals and paper alike (mankal.js draws them, main.js moves both). */
+.blaze { position: absolute; z-index: 2; left: calc(var(--pad) * -1); top: -84px; bottom: calc(var(--air) * -1 - 12px); width: calc(100% + 2 * var(--pad)); overflow: hidden; pointer-events: none; }
+/* It reaches down to the torn edge of the yellow chapter below, whose teeth lie over the match: it comes up from behind them. */
+.blaze::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 1v12h22V1L11 13z' fill='%23F5C518'/%3E%3C/svg%3E") 50% 0 / 22px 13px repeat-x; }
+.blaze canvas { position: absolute; }
+.match { --u: 25px; position: absolute; left: 0; top: 0; width: calc(var(--u) * 17); height: calc(var(--u) * .7222); max-width: none; transform-origin: 95.06% 50%; visibility: hidden; }
+.struck .match { visibility: visible; will-change: transform; }
 /* The dated lines: upright, each one starts beside its own coal. */
 .dates { display: grid; grid-template-rows: repeat(50, var(--p)); padding-inline-start: calc(var(--h) + 24px); }
 .dates li { position: relative; grid-row: calc(var(--k) + 1) / span var(--w); grid-column: 1; align-self: start; margin-top: -4px; }
@@ -683,11 +696,15 @@ html[dir="rtl"] .coals { left: 100%; }
   .storyc .t { max-width: 5.95em; margin-bottom: calc(var(--fy) * .017); line-height: 1; }
   html[lang="ar"] .storyc .t { max-width: 4.9em; margin-bottom: calc(var(--fy) * .05); }
   .years { --p: calc((100vw - var(--railw) - 2 * var(--pad)) / 46); margin-top: 6px; }
-  .lane { display: block; position: relative; height: clamp(54px, 5.4vw, 84px); }
+  .lane { position: relative; inset: auto; overflow: visible; height: clamp(54px, 5.4vw, 84px); }
+  .tens { display: block; }
   .tens span { position: absolute; bottom: 2px; inset-inline-start: calc((var(--k) + .5) * var(--p)); transform: translateX(-50%); font-weight: 600; font-size: clamp(.86rem, .7rem + .3vw, 1.02rem); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
   html[dir="rtl"] .tens span { transform: translateX(50%); }
   .tens { transition: opacity 200ms var(--ease); }
-  .yr-at { position: absolute; bottom: 0; inset-inline-start: 0; font-size: clamp(2.1rem, 1.2rem + 1.9vw, 3.3rem); line-height: .8; color: var(--red); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 160ms var(--ease); }
+  .tens span { transition: opacity 420ms var(--ease); }
+  .cold .tens span:not(.on) { opacity: 0; }
+  .yr-at { top: auto; bottom: 0; inset-inline-start: 0; font-size: clamp(2.1rem, 1.2rem + 1.9vw, 3.3rem); line-height: .8; }
+  .yr-at::before { content: none; }
   .at .tens { opacity: 0; }
   .at .yr-at { opacity: 1; transition: opacity 160ms var(--ease), transform 130ms var(--ease-out); }
   .coals, html[dir="rtl"] .coals { position: relative; top: 0; left: auto; width: auto; margin-inline: calc(var(--p) * -.5) calc(var(--pad) * -1); overflow: hidden; transform: none; cursor: default; }
@@ -702,7 +719,6 @@ html[dir="rtl"] .coals { left: 100%; }
   .dates p { margin-top: 10px; font-size: clamp(1.06rem, .9rem + .45vw, 1.24rem); line-height: 1.45; }
   .dates blockquote p { font-size: clamp(1.1rem, .9rem + .6vw, 1.36rem); line-height: 1.4; }
   .dates .by { font-size: 1.02rem; }
-  .run .dates li { transition-delay: calc(var(--k) * 32ms + 160ms); }
 }
 
 /* ---------- chapter 6: franchising ----------

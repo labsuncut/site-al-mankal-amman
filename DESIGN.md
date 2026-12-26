@@ -480,10 +480,10 @@ Two messages from a founder that night (read as Basha Kishtaini's), sent from th
 **One family, six places.** All of them are our own models, built and lit in 3D for this site, no photo and no bought picture.
 
 1. The mankal along the foot of the first page and of the page for a lost address: the full grate, and low flames that rise out of the coals that are the hottest.
-2. The word COALS / الفحم in the title: letters of burnt wood that glow at their feet, standing in a slim steel trough.
+2. The word COALS / الفحم in the title: letters of burnt wood that glow at their feet, standing in a slim steel trough. (The trough went away again the same day: section 22.)
 3. The heap over the charcoal chapter: the grate is off, the coals lie heaped in the black trough, before the yellow of the reviews.
 4. Beside the four words of that chapter: a slim mankal seen from above. Its fire reaches the word whose film is playing.
-5. The years since 1985: one long mankal seen from above, a coal for every year and a bar for every second one. The fire runs along it up to today; the coals of the years to come lie there unlit. Under a mouse it goes back to the year it points at. On a phone it stands upright and the fire follows the reader down the page.
+5. The years since 1985: one long mankal seen from above, a coal for every year and a bar for every second one. The fire runs along it up to today (how it is lit: section 22); the coals of the years to come lie there unlit. Under a mouse it goes back to the year it points at. On a phone it stands upright and the fire follows the reader down the page.
 6. The question page (`ask/`): a piece of the first one; a tenth of it catches with every answer.
 
 **The rules for coals, as they stand now.** Section 20 asked for few, plain lumps without cracks. Texture is wanted now, but only the texture of burnt wood:
@@ -512,3 +512,32 @@ While a sheet travels, the browser shows the list of names and the phone's bar a
 **Worth keeping.** (1) A long thing seen from above can lie on a laptop and stand on a phone from one drawing. (2) A lamp that is turned towards the middle of a long object lights one end of it ten times brighter than the other: measure the brightness along the object, do not trust a look at its first part. (3) Smooth grey ash with mild heat over it turns pink, like raw meat: the heat needs a steep curve, dark first and then orange. (4) A test that presses with `element.click()` proves nothing about a finger: ours did, and hid the lost second press. Press where a finger would, with the mouse or the touch screen of the test browser. (5) A picture that carries its own soft shadow must have lost it before its edge. (6) A test machine without a graphics chip is slow, so the fires draw fewer points on it than on a real screen. Give the page a clock that never jumps before you judge how sharp a living picture is, and look at one slow phone as well: the word COALS had rough edges there, and nobody had looked.
 
 **Not checked by this round.** The check tools run in Chrome; Safari's engine on Linux is not Safari itself. What only a real device can show: how smooth the fires and the slides feel on an iPhone and in Safari on a Mac, how much of a phone's battery the fires take, whether the laptop's opening film (2.8 MB, the largest one) plays on there after it broke off (in the Linux build films up to 1.7 MB did, this one did not), and whether each of the eight reels still stands on Instagram (this workshop cannot open Instagram).
+
+## 22. COALS without its steel, and the years that are lit (26 December 2026)
+
+One message from a founder at noon that day (read as Basha Kishtaini's), sent from the phone. Each line of it is answered here.
+
+| The note | What the page does |
+| --- | --- |
+| "I don't like the mankal under the word "coals"" | The word COALS / الفحم stands on its own again: the same letters of burnt wood, embers at their feet, no steel. |
+| "I like what I did with the actual mankal" | The grill along the foot of the first page stays exactly as it was. |
+| "As for the timeline no I'd like it to have an animation of lighting it up then like going through with it" | The years lie there unlit. A burning match lights the first coal, 1985, and from there the fire goes through the years to today. |
+
+**So the rule "no coal floats on its own" (section 21) has one exception:** the title. A word is read, not grilled on, and steel under it is one thing too many beside the real mankal a hand's breadth below.
+
+**How the years are lit (`storyUp` in `main.js`).** The fire is always in one of four states:
+
+1. *Cold.* Only 1985 and its title are written. The coals are black, no dated line is there yet.
+2. *The match.* When the four digits have risen and the row stands well in the window, a long burning match reaches in, on a laptop from below, on a phone from the far side, and rests on the first coal. The coal catches with a flare, and the match goes back without its flame. That takes 1.7 seconds.
+3. *Burning.* On a laptop the fire goes from dated line to dated line, slower where it arrives (0.42 seconds and 0.068 for every year: about 3.6 seconds to today). On a phone, where the row is longer than the window, it goes ahead of the reader and never further than they can see, 13 years a second at most, faster only when they have scrolled far past it. The year it stands at rides beside it. A dated line comes up when the fire has come to its coal, never before.
+4. *Lit.* One low flame stays on today's coal. Under a mouse it goes back to the year the mouse points at.
+
+Whoever leaves in the middle finds everything written when they come back; and every new visit to the chapter lights the row again, with the lines standing. (A phone's row is longer than its window: scrolled back up into from below, it is still lit.) On a phone turned on its side the match waits until the whole row stands above the bar. The big 1985 is never shown as another year, and the small year beside the fire is always the year of the coal it stands at.
+
+**The match and the flames are our own.** The match is a 3D model like the coals (`match.webp`). The flame is a computed fire, kept as 48 small pictures on one sheet (`flame.webp`, 39 KB, two seconds without a seam) that say only how bright each point is; its colours are the logo's, from the same ramp as the heat of the coals. `M.flames` in `mankal.js` draws up to 14 of them at once, each from another moment on, so a moving fire is a body of flames and not one. Over the coals a flame is light, so they stay visible behind it. Over the white paper it covers, and its edges start at orange: thin flame over white turns pink.
+
+**When something is missing.** Without a graphics chip, or when the chip gives up on the way, the still picture of the burning row is uncovered up to the same year, without a match. When the match or the flames do not arrive within 2.6 seconds, the fire starts without them. With Reduce Motion on, every coal up to today is lit from the start.
+
+**Worth keeping.** (1) What is only invisible still takes room: the year that had ridden along to today stayed there unseen, 880 points out, and made the page too wide for a narrower window (a phone turned on its side). Put such things back where they came from. (2) Opened straight at a chapter, a page may reach it before its last script has run: the match was missing there at first. (3) Something that moves over a line of text must have left it before the text is written.
+
+**Not checked by this round.** As in section 21: a real iPhone, Safari on a Mac, and how much battery it takes. In Safari's engine on Linux it runs as it should, in both languages, on a laptop's and a phone's window.

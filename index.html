@@ -18,7 +18,7 @@
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/s/hero-tall.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/base.css?v=1">
-  <link rel="stylesheet" href="assets/css/main.css?v=2">
+  <link rel="stylesheet" href="assets/css/main.css?v=3">
   <link rel="stylesheet" href="assets/css/polish.css?v=6">
   <link rel="stylesheet" href="assets/css/enquiry.css?v=6">
   <script src="assets/js/lang.js?v=7"></script>
@@ -189,7 +189,7 @@
   <main id="main">
     <!-- Chapter 1, the opening: the words on the yellow disc of the logo, the restaurant's own film beside it in its own colours (assets/video/hero-tall: the platter, the
          chicken over the coals, the skewer, the flames, the bread in the garlic; cut from Al Mankal's reels, forward and at its own speed). The word "coals" is a picture of
-         burning char standing on its own letters (assets/img/coal/coals-*); main.js writes the title in both languages. -->
+         burning char standing on its own letters (assets/img/coal/char-*); main.js writes the title in both languages. -->
     <section class="ch cover" id="cover" aria-labelledby="h-cover">
       <figure class="cover-film" aria-hidden="true"><video muted loop playsinline preload="none" tabindex="-1" poster="assets/img/s/hero-tall.webp" data-film="hero-tall" width="1080" height="1164"></video></figure>
       <i class="cover-sun" aria-hidden="true"></i>
@@ -198,7 +198,7 @@
         <div class="top-end"><a class="soc ico" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" aria-label="Al Mankal on Instagram" data-t-aria="ig_corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><button class="lang" type="button" data-lang data-t="lang_btn">عربي</button></div>
       </div>
       <div class="intro-tx">
-        <h1 class="d lock" id="h-cover" data-lit="hero_lines" aria-label="On the coals since 1985"><span class="ln l1">On the</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true"><picture><source media="(max-width: 699px)" srcset="assets/img/coal/sm-coals-en.webp" width="1000" height="511"><img src="assets/img/coal/coals-en.webp" alt="" width="1403" height="717" decoding="async"></picture></i>coals</span></span> <span class="ln l3">since 1985</span></h1>
+        <h1 class="d lock" id="h-cover" data-lit="hero_lines" aria-label="On the coals since 1985"><span class="ln l1">On the</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true"><picture><source media="(max-width: 699px)" srcset="assets/img/coal/sm-char-en.webp" width="1000" height="511"><img src="assets/img/coal/char-en.webp" alt="" width="1403" height="717" decoding="async"></picture></i>coals</span></span> <span class="ln l3">since 1985</span></h1>
         <p class="still" data-years>41 years, still on</p>
         <p class="lead" data-t="lead">Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.</p>
         <p class="more go2">
@@ -323,10 +323,11 @@
       </div>
     </section>
 
-    <!-- Chapter 5, the story: the year Al Mankal opened (its four digits rise into their places; it is never shown as any other year), and a row of charcoal with one coal for every
-         year since. The coals catch one after another, from 1985 to today; the ones after today are still black. Under a mouse the fire goes back to the year it points at; on a
-         phone the row runs down the page and burns as it is read. The dated lines stand at their own coals: HISTORY in content.js, drawn by main.js, facts already on record and
-         one guest's own memory (a real review, word for word, in the language it was written in). -->
+    <!-- Chapter 5, the story: the year Al Mankal opened (its four digits rise into their places; it is never shown as any other year), and one long mankal with a coal for every
+         year since. The coals lie there unlit. A burning match lights the first one, 1985, and the fire goes through the years to today's coal, where one flame stays on; the ones
+         after today are still black. Under a mouse the fire goes back to the year it points at; on a phone the row runs down the page and the fire goes ahead of the reader. The
+         dated lines stand at their own coals: HISTORY in content.js, drawn by main.js, facts already on record and one guest's own memory (a real review, word for word, in the
+         language it was written in). With Reduce Motion on, every coal up to today is lit from the start. -->
     <section class="ch storyc torn-up" id="story" aria-labelledby="h-st">
       <div class="story-tx">
         <p class="year d" id="year" aria-hidden="true">1985</p>
@@ -335,6 +336,7 @@
       <div class="years" id="years">
         <p class="lane" aria-hidden="true"><span class="tens" id="tens"></span><b class="d yr-at" id="yr-at"></b></p>
         <div class="coals" aria-hidden="true"><div class="longm" id="coals"><picture><source media="(max-width: 699px)" srcset="assets/img/coal/sm-row-cold.webp" width="2100" height="150"><img src="assets/img/coal/row-cold.webp" alt="" width="2968" height="212" loading="lazy" decoding="async"></picture><i></i><canvas></canvas></div></div>
+        <div class="blaze" id="blaze" aria-hidden="true"><img class="match" src="assets/img/coal/match.webp" alt="" width="1530" height="65" loading="lazy" decoding="async"><canvas></canvas></div>
         <ol class="dates" id="dates">
           <li><b class="d yr">1985</b><p>Al Mankal opens in Amman, grilling chicken over charcoal.</p></li>
           <li class="now"><b class="d yr">Today</b><p>Two branches in Amman: Gardens and Sweifieh.</p></li>
@@ -425,8 +427,8 @@
   <script src="assets/js/menu-data.js?v=11"></script>
   <script src="assets/js/strip.js?v=9"></script>
   <script src="assets/js/core.js?v=2"></script>
-  <script src="assets/js/main.js?v=2"></script>
-  <script src="assets/js/mankal.js?v=8"></script>
+  <script src="assets/js/main.js?v=3"></script>
+  <script src="assets/js/mankal.js?v=9"></script>
   <script src="assets/js/enquiry.js?v=6"></script>
   <script src="assets/js/polish.js?v=7"></script>
 </body>

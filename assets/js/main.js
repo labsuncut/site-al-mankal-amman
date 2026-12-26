@@ -357,11 +357,11 @@
   }
 
   // ---------- chapter 5: the story, written along one long mankal: a coal for every year since 1985 ----------
-  // The coals lie there unlit (assets/img/coal/row-cold), and the fire goes from one to the next (mankal.js): to(k) sends it to the end of year k. The picture is LONG years long and
-  // begins half a year before 1985. The dated lines are HISTORY in content.js: nothing here is made up.
+  // The coals lie there unlit (assets/img/coal/row-cold). A burning match lights the first one, 1985, and its fire goes through the years to today's (storyUp), where one flame stays on.
+  // The picture is LONG years long and begins half a year before 1985. The dated lines are HISTORY in content.js: nothing here is made up.
   const LONG = 50.4, OPENED = 1985, THIS = Math.max(2026, new Date().getFullYear()), LAST = THIS - OPENED;
   const upright = matchMedia('(max-width: 699px)');
-  let burnt = -1;   // the year the fire has reached
+  let burnt = -1, relay = () => {};   // the year the fire has reached; and, when the story is drawn again in the other language, the fire measures its row anew
   function drawStory() {
     const big = $('#year'), ol = $('#dates'); if (!ol) return;
     big.innerHTML = [...M.digits(OPENED)].map((d, i) => `<span><i style="--i:${i}">${d}</i></span>`).join('');
@@ -379,42 +379,167 @@
       return `<li data-k="${r.k}" style="--k:${r.k};--w:${r.now ? 11 : end}"${r.now ? ' class="now"' : ''}><b class="d yr">${r.now ? esc(t('st_today')) : M.digits(OPENED + r.k)}</b>${r.tx}</li>`;
     }).join('');
     const tens = []; for (let y = Math.ceil((OPENED + 1) / 10) * 10; y < THIS - 2; y += 10) if (!rows.some((r) => Math.abs(r.k + OPENED - y) < 2 && r.k)) tens.push(y);
-    $('#tens').innerHTML = tens.map((y) => `<span style="--k:${y - OPENED}">${M.digits(y)}</span>`).join('');
+    $('#tens').innerHTML = tens.map((y) => `<span data-k="${y - OPENED}" style="--k:${y - OPENED}">${M.digits(y)}</span>`).join('');
     $('#years').style.setProperty('--n', LAST + 1);
-    to(burnt);
+    to(burnt); relay();
   }
-  function to(k, ms, even) {
-    burnt = k; M.reach($('#coals'), k < 0 ? 0 : (k + 2.05) / LONG, ms, even);
-    $$('#dates li').forEach((li) => li.classList.toggle('yet', +li.dataset.k > k));
+  function to(k, ms, even) { burnt = k; M.reach($('#coals'), k < 0 ? 0 : (k + 2.05) / LONG, ms, even); mark(k); }
+  // What the fire has reached: the dated lines come up at their own coals, and behind it the tens. (keep: lines that were read already stay.)
+  function mark(k, keep) {
+    burnt = k;
+    if (!keep) $$('#dates li').forEach((li) => li.classList.toggle('yet', +li.dataset.k > k));
+    $$('#tens span').forEach((x) => x.classList.toggle('on', +x.dataset.k + 2 <= k));
   }
   function storyUp() {
-    const box = $('#coals'), all = $('#years'), at = $('#yr-at'), el = $('#year'); if (!box) return;
+    const box = $('#coals'), all = $('#years'), at = $('#yr-at'), el = $('#year'), air = $('#blaze'); if (!box) return;
     if (M.reduce || !hasIO) { to(LAST); return; }
     // The four digits of the year rise into their places the first time they are seen.
     el.classList.add('wait');
     const up = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; up.disconnect(); el.classList.add('up'); el.classList.remove('wait'); }, { threshold: .55 }); up.observe(el);
     all.classList.add('cold');
-    let done = false;
-    const lit = () => { done = true; all.classList.remove('run'); all.classList.add('lit'); };
-    // Upright, the fire follows the reader down the page and never goes back; lying down, it runs along the row once, when most of the row is on the screen.
-    const read = () => {
-      if (done || !upright.matches) return; const p = pitch(), k = Math.floor((innerHeight * .74 - box.getBoundingClientRect().top) / p - .5);
-      if (k > burnt) to(Math.min(LAST, k), 520); if (burnt >= LAST) lit();
-    };
-    const pitch = () => box.offsetWidth / LONG || 1;
-    let wait = false; addEventListener('scroll', () => { if (wait || done) return; wait = true; requestAnimationFrame(() => { wait = false; read(); }); }, { passive: true });
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting) || upright.matches) { read(); return; }
-      io.disconnect(); all.classList.add('run'); to(LAST, LAST * 32 + 260, true); setTimeout(lit, LAST * 32 + 700);
-    }, { threshold: [0, .7] });
-    io.observe(box);
+
+    // THE FIRE. cold: nothing burns yet. match: a burning match comes in from the edge of the window and lights 1985. burn: the fire goes on from there: along a row that lies down it
+    // runs from dated line to dated line; down an upright one (a phone) it goes ahead of the reader, never further than they can see. lit: it has come to today, one flame stays on, and
+    // a mouse calls it back to any year. Everything here is reckoned in years: `place` is the year the fire stands on, 0 for 1985.
+    const COLD = -2.05, IN = 680, HOLD = 560, OUT = 460, cv = $('canvas', air), stick = $('.match', air), foot = $('.bar'), CALM = .78;
+    let fl = null, tried = false, g = null, state = 'cold', place = COLD, hot = 0, pow = 0, speed = 0, lean = 0, t0 = 0, leg = 0, legs = [], call = null, from = 0, since = 0, last = 0, clock = 0, on = false, seen = false, came = 0, noted = -9, turn = 1, stays = [];
+    const cut = (x, a, b) => Math.max(a, Math.min(b, x)), soft = (z) => z * z * (3 - 2 * z), away = (z) => 1 - Math.pow(1 - z, 3);
+    // Out of sight, the year that rides beside the fire goes back to the beginning: left where it was, it would make a narrower window too wide.
+    const home = () => { if (state !== 'burn' && call === null) at.style.transform = ''; };
+    at.addEventListener('transitionend', (e) => { if (e.propertyName === 'opacity') home(); });
+    // Where everything lies, in points from the upper left corner of the air over the row; measured anew when the window or the language changes.
+    function measure() {
+      home(); const c = air.getBoundingClientRect(), r = box.getBoundingClientRect(), upr = upright.matches, rtl = html.dir === 'rtl', p = (upr ? r.height : r.width) / LONG; if (!p || !c.width) return false;
+      const x = r.left - c.left, y = r.top - c.top, H = p * (upr ? 4.1 : 4.4);
+      const spot = (k) => (upr ? [x + r.width / 2, y + (k + 1.25) * p] : [rtl ? x + r.width - (k + 1) * p : x + (k + 1) * p, y + r.height * .66]);
+      // The match is held from the reader's side, its head up: `a` is where its wood points to, seen from its head. On a phone it reaches in from the far side of the window, on a laptop
+      // from below, across the paper where the dated lines are not written yet; `path` is how far along that way its head starts, out of sight. Its size (u) follows from that.
+      const a = upr ? 27 : 52, s0 = spot(0), dir = [Math.cos(a * Math.PI / 180) * (rtl ? -1 : 1), Math.sin(a * Math.PI / 180)], head = upr ? [s0[0] + dir[0] * p * .3, s0[1] - p * .3] : [s0[0] + dir[0] * p * .3, s0[1] - r.height * .16];
+      const reach = upr ? (rtl ? head[0] : c.width - head[0]) / Math.abs(dir[0]) : (c.height - head[1]) / dir[1], path = reach + (upr ? 40 : H + 20), u = cut(reach / 16, 24, 46); stick.style.setProperty('--u', u.toFixed(2) + 'px');
+      const rows = $$('#dates li').map((li) => { const q = li.getBoundingClientRect(); return [(q.top - r.top) / p - 2.2, (q.bottom - r.top) / p + .2]; });
+      // The parts of the air in which flames can stand: on the way of the match, and over the row.
+      const wayX = [head[0], head[0] + dir[0] * reach], tall = H * 1.3, way = [Math.max(0, Math.min(wayX[0], wayX[1]) - H), Math.max(0, head[1] - tall), 0, 0]; way[2] = Math.min(c.width, Math.max(wayX[0], wayX[1]) + H) - way[0]; way[3] = Math.min(c.height, upr ? head[1] + dir[1] * reach + 12 : c.height) - way[1];
+      const along = upr ? [Math.max(0, x - 14), Math.max(0, y - H), r.width + 28, r.height + H] : [0, Math.max(0, y - H * .72), c.width, r.height + H * .72];
+      g = { p, H, upr, rtl, spot, a, dir, head, path, u, rows, way, along, bed: upr ? [x + r.width * .1, y, x + r.width * .9, y + r.height] : [x, y + r.height * .08, x + r.width, y + r.height * .94] };
+      if (fl) fl.place(...(state === 'match' ? way : along)); return true;
+    }
+    relay = () => { if (fl || g) requestAnimationFrame(measure); };
+    let rT = 0; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(measure, 170); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (g) measure(); });
+
+    const told = () => all.classList.contains('lit');   // every line has come up once
+    const glow = () => { box.reach = { to: cut((place + 2.05) / LONG, 0, 1), ms: 0, hot }; if (box.classList.contains('plain')) M.reach(box, box.reach.to, 0); };
+    function lit() {
+      if (state === 'lit') return; state = 'lit'; place = from = LAST; since = performance.now(); call = null; hot = 0; all.classList.remove('going', 'near', 'struck'); all.classList.add('lit'); mark(LAST); glow();
+    }
+    function cold() { state = 'cold'; place = COLD; pow = hot = speed = lean = 0; came = 0; noted = -9; stays = []; all.classList.remove('going', 'near', 'struck', 'at'); $$('#tens span').forEach((x) => x.classList.remove('on')); glow(); }
+    function strike(now) {
+      state = 'match'; t0 = now; pow = .74; clock = Math.random() * 40; stays = []; if (fl) fl.place(...g.way); all.classList.add('struck');
+    }
+    // The dated lines are the stops of a row that lies down.
+    function burn(now) {
+      state = 'burn'; place = Math.max(0, place); const ks = $$('#dates li').map((li) => +li.dataset.k).filter((k, i, l) => k > 0 && l.indexOf(k) === i); legs = []; let a = 0;
+      ks.concat(ks.indexOf(LAST) < 0 ? LAST : []).forEach((k) => { legs.push({ a, b: k, ms: 420 + (k - a) * 68 }); a = k; }); leg = 0; since = now;
+      if (fl) fl.place(...g.along); all.classList.add('going');
+    }
+    const below = () => box.getBoundingClientRect().top;
+    function step(now, dt) {
+      const was = place;
+      if (state === 'cold') {
+        if (!seen || !came || now < (M.busy || 0) + 260) return;
+        // First the four digits, then the match; and it waits a little for the row to come up the window, so that it can be seen coming.
+        const wait = now - came, bare = box.classList.contains('plain') || (tried && !fl), set = bare || (box.classList.contains('live') && fl && fl.ready && stick.naturalWidth > 0), y = below() + g.p; if (!set && wait < 2600) return;
+        if (!box.classList.contains('live')) box.classList.add('plain');   // the living coals have not come: the still ones are lit
+        if (g.upr) { if (y > innerHeight * (wait > 1800 ? .8 : .62)) return; if (bare || !set || y < innerHeight * .08) { place = 0; burn(now); return; } }
+        else { if (wait < 650 || y > (innerHeight - (foot ? foot.offsetHeight : 0)) * (wait > 1800 ? .8 : .72)) return; if (bare || !set) { place = 0; burn(now); return; } }   // (a phone on its side: above its bar)
+        strike(now); return;
+      }
+      if (state === 'match') {
+        const t = now - t0 - IN; if (t > 0) { const z = Math.min(1, t / HOLD); place = COLD - COLD * soft(z); hot = z; }
+        if (g.upr && below() + g.p < 0) { all.classList.remove('struck'); t0 = 0; burn(now); return; }   // the reader has gone on: so does the fire
+        if (t >= HOLD) burn(now);
+      } else if (state === 'burn') {
+        if (g.upr) {
+          const far = cut(Math.floor((innerHeight * .78 - below()) / g.p - 1), 0, LAST), gap = Math.max(0, far - place), want = Math.min(gap * 3.4, 13 + Math.max(0, gap - 16) * 3.4);
+          speed += (want - speed) * Math.min(1, dt * (want > speed ? 5 : 11)); place = Math.min(Math.max(place, far), place + speed * dt);
+        } else {
+          let q = legs[leg]; while (q && now - since >= q.ms) { place = q.b; since += q.ms; q = legs[++leg]; }
+          if (q) { const z = (now - since) / q.ms; place = q.a + (q.b - q.a) * soft(z); }
+        }
+        hot += ((place - was > .02 ? 1 : .35) - hot) * Math.min(1, dt * 5);
+        if (place > LAST - .04) { lit(); return; }
+      } else {
+        const aim = call === null ? LAST : call, z = Math.min(1, (now - since) / (call === null ? 620 : 240)); place = from + (aim - from) * away(z); hot *= Math.max(0, 1 - dt * 3);
+      }
+      const v = dt ? (place - was) / dt : 0; lean += (v - lean) * Math.min(1, dt * 9);   // in years a second
+      // Each coal the fire goes through keeps a flame of its own for a while.
+      if (state === 'burn' || state === 'match') for (let k = Math.max(0, Math.floor(was) + 1); k <= Math.floor(place) && k < LAST; k++) stays.push({ k: k + (Math.random() - .5) * .5, t: now, life: 900 + Math.random() * 900, big: .38 + Math.random() * .42, pic: Math.random() * 48, turn: (turn = -turn), off: Math.random() - .5 });
+      const k = Math.floor(place + .3); if (state === 'burn' && k !== burnt && now - t0 > IN + HOLD + (g.upr ? 390 : 230)) mark(Math.max(0, k), told());   // the first line is written when the match has left its place
+      glow();
+    }
+    function paint(now, dt) {
+      clock += dt * 24; const moving = state === 'burn' && Math.abs(lean) > 1.2, list = [], s = g.spot(Math.max(0, place)); let x = s[0], y = s[1], tip = 0, d = 0;
+      let want = state === 'match' ? (now - t0 < IN ? .74 : g.upr ? 1 : 1.3) : state === 'burn' ? (moving || !g.upr ? 1 : .7) : call !== null ? .84 : CALM;
+      pow += (want - pow) * Math.min(1, dt * (want > pow ? 8 : 3));
+      if (all.classList.contains('struck')) {
+        // The match comes in along its own wood, rests on the coal, and goes back without its flame, which stays there.
+        const t = now - t0; d = t < IN ? 1 - away(t / IN) : t < IN + HOLD ? 0 : Math.pow((t - IN - HOLD) / OUT, 2);
+        const px = g.head[0] + g.dir[0] * g.path * d, py = g.head[1] + g.dir[1] * g.path * d + (t > IN && t < IN + HOLD ? Math.sin((t - IN) / HOLD * Math.PI) * g.p * .12 : 0);
+        stick.style.transform = `translate(${(px - g.u * 16.16).toFixed(1)}px, ${(py - g.u * .3611).toFixed(1)}px) rotate(${g.rtl ? -g.a : 180 + g.a}deg)${g.rtl ? '' : ' scaleY(-1)'}`;
+        if (d >= 1 && t > IN) all.classList.remove('struck');
+        if (state === 'match') { const z = soft(cut((t - IN) / (HOLD * .8), 0, 1)); x = px + (x - px) * z; y = py + (y - py) * z; tip = t < IN ? g.dir[0] * g.H * .5 * Math.pow(1 - t / IN, 2) : 0; }
+      }
+      box.lamp = [(Math.max(0, place) + 1) / LONG, Math.min(1.2, pow) * (state === 'match' ? Math.pow(1 - Math.min(1, d), 2) : 1)];
+      const back = g.upr ? 0 : cut(-lean * g.p * (g.rtl ? -1 : 1) * .11, -g.H * .62, g.H * .62), tall = g.upr ? 1 + cut(lean * .012, 0, .22) : 1 - cut(Math.abs(lean) * .008, 0, .14);
+      list.push({ x, y, h: g.H * pow * tall, lean: tip + back, pic: clock, s: 1, w: 1 + .12 * (1 - Math.min(1, pow)), turn: 1 });
+      // While it moves the fire is a body of three flames, not one.
+      if (state === 'burn') [[.95, .8, 17], [1.8, .62, 31]].forEach((q, i) => { const m = cut((place - q[0]) * 1.4, 0, 1) * cut((pow - .55) * 2.6, 0, 1); if (m < .05) return; const c = g.spot(place - q[0]); list.push({ x: c[0] + (g.upr ? (i ? -.5 : .55) * g.p : 0), y: c[1] + (g.upr ? 0 : (i ? .3 : -.35) * g.p), h: g.H * pow * q[1] * tall * (.5 + .5 * m), lean: back * .8, pic: clock + q[2], s: m, w: 1.1, turn: i ? 1 : -1 }); });
+      stays = stays.filter((q) => now - q.t < q.life); while (fl && stays.length > fl.room - 3) stays.shift();
+      stays.forEach((q) => {
+        const z = (now - q.t) / q.life, h = Math.min(1, z * 6) * (1 - soft(z)), c = g.spot(q.k); if (h < .06) return;
+        list.push({ x: c[0] + (g.upr ? q.off * g.p * 1.1 : 0), y: c[1] + (g.upr ? 0 : q.off * g.p * .9), h: g.H * q.big * (.45 + .55 * h), lean: back * .35 * (1 - z), pic: q.pic + clock, s: Math.min(1, h * 1.5), w: 1.05, turn: q.turn });
+      });
+      if (fl) fl.draw(list, g.bed);
+      // The year beside the fire.
+      if (state === 'burn') {
+        const k = Math.max(0, Math.floor(place + .3)); if (k !== noted) { noted = k; at.textContent = M.digits(OPENED + k); }
+        if (g.upr) { at.style.transform = `translateY(${((place + .75) * g.p).toFixed(1)}px) translateY(-50%)`; all.classList.toggle('near', g.rows.some((q) => place > q[0] && place < q[1])); }
+        else at.style.transform = `translateX(${((place + .5 + 1.15) * g.p * (g.rtl ? -1 : 1)).toFixed(1)}px)`;
+      }
+    }
+    function frame(now) {
+      if (!on) return; if (!seen || document.hidden) { on = false; return; }
+      requestAnimationFrame(frame);
+      const calm = state === 'lit' && !stays.length && now - since > 900; if (now < (M.busy || 0) || now - last < (calm ? 31 : 13)) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now; if (!g && !measure()) return;
+      step(now, dt); if (state !== 'cold') paint(now, dt);
+    }
+    function go() { if (on || !seen || document.hidden) return; on = true; last = performance.now(); requestAnimationFrame(frame); }
+    document.addEventListener('visibilitychange', go);
+    // Near: the flames are fetched. Most of the row on the screen (a phone: its beginning): the match comes. Off the screen: whatever still waited to be lit is, so no line stays hidden;
+    // and the next time the reader comes to the chapter, the fire is lit before their eyes again.
+    const flames = () => { tried = true; fl = M.flames ? M.flames(cv) : null; measure(); };
+    const far = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; far.disconnect(); if (M.flames || document.readyState === 'complete') flames(); else addEventListener('load', flames, { once: true }); }, { rootMargin: '900px 0px' }); far.observe(box);
+    // (A phone's row is longer than its window: whoever scrolls back up into it finds it lit, and only its beginning, reached by a press on a name, is lit anew.)
+    const anew = (e) => { if (state === 'lit' && upright.matches && e.isIntersecting && e.boundingClientRect.top > innerHeight * .25) cold(); };
+    new IntersectionObserver((es) => {
+      const e = es[es.length - 1], was = seen; seen = e.isIntersecting;
+      if (!seen) { if (all.classList.contains('lit') || state !== 'cold') { lit(); if (!upright.matches || e.boundingClientRect.top > 0) cold(); } return; }
+      if (!was) anew(e);
+      if (!came && (upright.matches || e.intersectionRatio >= .7)) { came = performance.now(); measure(); } go();
+    }, { threshold: [0, .02, .7] }).observe(box);
+    new IntersectionObserver((es) => { if (!seen) anew(es[es.length - 1]); }, { rootMargin: '0px 0px 99999px 0px' }).observe(box);   // from past the row to above it in one leap
     // A mouse on the row: the fire goes back to the year under it, and the year rides above its coal.
     box.addEventListener('pointermove', (e) => {
-      if (!done || upright.matches || e.pointerType === 'touch') return;
-      const r = box.getBoundingClientRect(), p = pitch(), rtl = html.dir === 'rtl', x = (rtl ? r.right - e.clientX : e.clientX - r.left) - p * .5, k = Math.max(0, Math.min(LAST, Math.floor(x / p)));
-      if (k !== burnt || !all.classList.contains('at')) { to(k, 260); at.textContent = M.digits(OPENED + k); at.style.transform = `translateX(${((k + .5) * p * (rtl ? -1 : 1)).toFixed(1)}px) translateX(${rtl ? 50 : -50}%)`; all.classList.add('at'); }
+      if (state !== 'lit' || !g || g.upr || e.pointerType === 'touch') return;
+      const r = box.getBoundingClientRect(), x = (g.rtl ? r.right - e.clientX : e.clientX - r.left) - g.p * .5, k = cut(Math.floor(x / g.p), 0, LAST);
+      if (k === call) return;
+      const first = call === null; from = place; since = performance.now(); call = k; at.textContent = M.digits(OPENED + k);
+      if (first) at.style.transition = 'none';   // it comes up at its coal, and glides only from there
+      at.style.transform = `translateX(${((k + .5) * g.p * (g.rtl ? -1 : 1)).toFixed(1)}px) translateX(${g.rtl ? 50 : -50}%)`;
+      if (first) { void at.offsetWidth; at.style.transition = ''; } all.classList.add('at'); mark(k);
     });
-    box.addEventListener('pointerleave', () => { if (!done) return; all.classList.remove('at'); to(LAST, 700); });
+    box.addEventListener('pointerleave', () => { if (state !== 'lit' || call === null) return; all.classList.remove('at'); from = place; since = performance.now(); call = null; mark(LAST); });
   }
 
   // ---------- the menu page ----------
@@ -664,7 +789,7 @@
     const h = $('#h-cover'); if (!h) return;
     const ar = M.lang === 'ar', lines = t(h.dataset.lit).split('|'), word = ar ? 'الفحم' : 'coals';
     const i = lines[0].toLowerCase().indexOf(word), w = lines[0].slice(i, i + word.length), dir = `${M.ROOT}assets/img/coal/`;
-    const pic = `<picture><source media="(max-width: 699px)" srcset="${dir}sm-coals-${M.lang}.webp"><img src="${dir}coals-${M.lang}.webp" alt="" width="${ar ? 1314 : 1403}" height="717" decoding="async"></picture>`;
+    const pic = `<picture><source media="(max-width: 699px)" srcset="${dir}sm-char-${M.lang}.webp"><img src="${dir}char-${M.lang}.webp" alt="" width="${ar ? 1314 : 1403}" height="717" decoding="async"></picture>`;
     h.innerHTML = `<span class="ln l1">${esc(lines[0].slice(0, i).trim())}</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true">${pic}</i>${esc(w)}</span></span> <span class="ln l3">${esc(lines[1] || '')}</span>`;
     h.setAttribute('aria-label', lines.join(' '));
     // The letters under the picture step back once the picture is there.
