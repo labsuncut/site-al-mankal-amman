@@ -18,10 +18,11 @@
   <link rel="preload" href="assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/s/hero-tall.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/base.css?v=1">
-  <link rel="stylesheet" href="assets/css/main.css?v=1">
-  <link rel="stylesheet" href="assets/css/polish.css?v=5">
+  <link rel="stylesheet" href="assets/css/main.css?v=3">
+  <link rel="stylesheet" href="assets/css/polish.css?v=6">
   <link rel="stylesheet" href="assets/css/enquiry.css?v=6">
   <script src="assets/js/lang.js?v=7"></script>
+  <script src="assets/js/pages.js?v=1"></script>
   <!-- For search engines and AI answers: the same facts the page shows, in the form they read (who Al Mankal is, the two branches with street, position, hours,
        the one number, each branch's own Google listing, and where the menu is). No rating and no review is marked up: a business's page may not mark up reviews
        of itself. The preview is still noindex, so nothing reads this yet. CONFIRM every fact with Al Mankal before launch (hours, street numbers, the number
@@ -177,10 +178,18 @@
     </div>
   </nav>
 
+  <!-- The phone's bottom bar: the menu, the branches, franchising and Call, always within reach of a thumb. -->
+  <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
+    <a href="menu.html" data-at="#menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
+    <a href="#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
+    <a href="#franchise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="nav_franchise">Franchising</span></a>
+    <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
+  </nav>
+
   <main id="main">
     <!-- Chapter 1, the opening: the words on the yellow disc of the logo, the restaurant's own film beside it in its own colours (assets/video/hero-tall: the platter, the
          chicken over the coals, the skewer, the flames, the bread in the garlic; cut from Al Mankal's reels, forward and at its own speed). The word "coals" is a picture of
-         burning char standing on its own letters (assets/img/k/coals-*); main.js writes the title in both languages. -->
+         burning char standing on its own letters (assets/img/coal/char-*); main.js writes the title in both languages. -->
     <section class="ch cover" id="cover" aria-labelledby="h-cover">
       <figure class="cover-film" aria-hidden="true"><video muted loop playsinline preload="none" tabindex="-1" poster="assets/img/s/hero-tall.webp" data-film="hero-tall" width="1080" height="1164"></video></figure>
       <i class="cover-sun" aria-hidden="true"></i>
@@ -189,7 +198,7 @@
         <div class="top-end"><a class="soc ico" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" aria-label="Al Mankal on Instagram" data-t-aria="ig_corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><button class="lang" type="button" data-lang data-t="lang_btn">عربي</button></div>
       </div>
       <div class="intro-tx">
-        <h1 class="d lock" id="h-cover" data-lit="hero_lines" aria-label="On the coals since 1985"><span class="ln l1">On the</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true"><picture><source media="(max-width: 699px)" srcset="assets/img/k/sm-coals-en.webp" width="1000" height="511"><img src="assets/img/k/coals-en.webp" alt="" width="1403" height="717" decoding="async"></picture></i>coals</span></span> <span class="ln l3">since 1985</span></h1>
+        <h1 class="d lock" id="h-cover" data-lit="hero_lines" aria-label="On the coals since 1985"><span class="ln l1">On the</span> <span class="ln l2"><span class="char"><i class="ov" aria-hidden="true"><picture><source media="(max-width: 699px)" srcset="assets/img/coal/sm-char-en.webp" width="1000" height="511"><img src="assets/img/coal/char-en.webp" alt="" width="1403" height="717" decoding="async"></picture></i>coals</span></span> <span class="ln l3">since 1985</span></h1>
         <p class="still" data-years>41 years, still on</p>
         <p class="lead" data-t="lead">Chicken tikka, kebab and tawook over charcoal, with puri bread and garlic.</p>
         <p class="more go2">
@@ -200,7 +209,7 @@
     </section>
     <!-- The mankal, along the whole foot of the first page: black steel, the grill, and the coals and the fire under it, modelled and lit for this page. The still picture stands
          first; assets/js/mankal.js brings it to life where the browser can (the coals breathe, low flames come out between them). -->
-    <div class="stand" aria-hidden="true"><div class="mankal" id="mankal"><picture><source media="(max-width: 699px)" srcset="assets/img/k/sm-mankal.webp" width="1400" height="520"><img src="assets/img/k/mankal-1484.webp" srcset="assets/img/k/mankal-1484.webp 1484w, assets/img/k/mankal.webp 2968w" sizes="100vw" alt="" width="2968" height="520" decoding="async"></picture><canvas></canvas></div></div>
+    <div class="stand" aria-hidden="true"><div class="mankal" id="mankal"><picture><source media="(max-width: 699px)" srcset="assets/img/coal/sm-mankal.webp" width="1400" height="520"><img src="assets/img/coal/mankal-1484.webp" srcset="assets/img/coal/mankal-1484.webp 1484w, assets/img/coal/mankal.webp 2968w" sizes="100vw" alt="" width="2968" height="520" decoding="async"></picture><canvas></canvas></div></div>
 
     <!-- Chapter 2: the menu, with the signature dishes beside it, and what guests say. -->
     <section class="ch menuc" id="menu" aria-labelledby="h-menu">
@@ -236,10 +245,12 @@
       </div>
     </section>
 
-    <!-- Chapter 3, cooked over charcoal: one dark scene that begins under a heap of glowing coals (drawn by main.css on the section's own top edge: assets/img/k/heap*). The
-         film of the word that is lit fills the far side, sharp and in its own colours, and only its inner edge runs into the dark. The four words change by themselves
-         as each film ends, or at a press; nothing holds the page's scroll. The films are cut from the restaurant's own reels (assets/video/char-*). -->
+    <!-- Chapter 3, cooked over charcoal: one dark scene under the mankal itself: the grill is off, the coals lie heaped in its black trough (a still picture first, then the living
+         one: assets/js/mankal.js). The film of the word that is lit fills the far side, sharp and in its own colours, and only its inner edge runs into the dark. The four words
+         change by themselves as each film ends, or at a press; beside them lies a slim mankal, and its fire reaches the word whose film is playing. Nothing holds the page's
+         scroll. The films are cut from the restaurant's own reels (assets/video/char-*). -->
     <section class="ch firec" id="charcoal" aria-labelledby="h-fire">
+      <div class="bank" id="bank" aria-hidden="true"><picture><source media="(max-width: 699px)" srcset="assets/img/coal/sm-heap.webp" width="1400" height="624"><img src="assets/img/coal/heap-1484.webp" srcset="assets/img/coal/heap-1484.webp 1484w, assets/img/coal/heap.webp 2968w" sizes="100vw" alt="" width="2968" height="624" loading="lazy" decoding="async"></picture><canvas></canvas></div>
       <div class="fire-scene">
       <div class="fire-film" id="fire-film" aria-hidden="true">
         <video class="on" muted playsinline preload="none" poster="assets/img/s/char-coals.webp" data-film="char-coals" width="1080" height="1164" tabindex="-1"></video>
@@ -250,7 +261,7 @@
       <div class="fire-tx">
         <h2 class="d t" id="h-fire" data-t="film_title">Cooked over charcoal</h2>
         <div class="beats" id="beats">
-          <i class="coal" aria-hidden="true"><i class="lit"></i><b class="tip"></b></i>
+          <div class="coal" aria-hidden="true"><div class="longm" id="bed"><img src="assets/img/coal/slim-cold.webp" alt="" width="1400" height="100" loading="lazy" decoding="async"><i></i><canvas></canvas></div></div>
           <ol class="words">
             <li><button class="word d on" type="button" aria-current="true" aria-controls="beat-tx" data-t="film_1_w">Coals</button></li>
             <li><button class="word d" type="button" aria-controls="beat-tx" data-t="film_2_w">Chicken</button></li>
@@ -312,10 +323,11 @@
       </div>
     </section>
 
-    <!-- Chapter 5, the story: the year Al Mankal opened (its four digits rise into their places; it is never shown as any other year), and a row of charcoal with one coal for every
-         year since. The coals catch one after another, from 1985 to today; the ones after today are still black. Under a mouse the fire goes back to the year it points at; on a
-         phone the row runs down the page and burns as it is read. The dated lines stand at their own coals: HISTORY in content.js, drawn by main.js, facts already on record and
-         one guest's own memory (a real review, word for word, in the language it was written in). -->
+    <!-- Chapter 5, the story: the year Al Mankal opened (its four digits rise into their places; it is never shown as any other year), and one long mankal with a coal for every
+         year since. The coals lie there unlit. A burning match lights the first one, 1985, and the fire goes through the years to today's coal, where one flame stays on; the ones
+         after today are still black. Under a mouse the fire goes back to the year it points at; on a phone the row runs down the page and the fire goes ahead of the reader. The
+         dated lines stand at their own coals: HISTORY in content.js, drawn by main.js, facts already on record and one guest's own memory (a real review, word for word, in the
+         language it was written in). With Reduce Motion on, every coal up to today is lit from the start. -->
     <section class="ch storyc torn-up" id="story" aria-labelledby="h-st">
       <div class="story-tx">
         <p class="year d" id="year" aria-hidden="true">1985</p>
@@ -323,7 +335,8 @@
       </div>
       <div class="years" id="years">
         <p class="lane" aria-hidden="true"><span class="tens" id="tens"></span><b class="d yr-at" id="yr-at"></b></p>
-        <div class="coals" id="coals" aria-hidden="true"></div>
+        <div class="coals" aria-hidden="true"><div class="longm" id="coals"><picture><source media="(max-width: 699px)" srcset="assets/img/coal/sm-row-cold.webp" width="2100" height="150"><img src="assets/img/coal/row-cold.webp" alt="" width="2968" height="212" loading="lazy" decoding="async"></picture><i></i><canvas></canvas></div></div>
+        <div class="blaze" id="blaze" aria-hidden="true"><img class="match" src="assets/img/coal/match.webp" alt="" width="1530" height="65" loading="lazy" decoding="async"><canvas></canvas></div>
         <ol class="dates" id="dates">
           <li><b class="d yr">1985</b><p>Al Mankal opens in Amman, grilling chicken over charcoal.</p></li>
           <li class="now"><b class="d yr">Today</b><p>Two branches in Amman: Gardens and Sweifieh.</p></li>
@@ -410,21 +423,13 @@
     <footer class="ft" data-foot></footer>
   </main>
 
-  <!-- The phone's bottom bar: the menu, the branches, franchising and Call, always within reach of a thumb. -->
-  <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
-    <a href="menu.html" data-at="#menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
-    <a href="#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
-    <a href="#franchise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="nav_franchise">Franchising</span></a>
-    <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
-  </nav>
-
-  <script src="assets/js/content.js?v=28"></script>
+  <script src="assets/js/content.js?v=29"></script>
   <script src="assets/js/menu-data.js?v=11"></script>
-  <script src="assets/js/strip.js?v=8"></script>
-  <script src="assets/js/core.js?v=1"></script>
-  <script src="assets/js/main.js?v=1"></script>
-  <script src="assets/js/mankal.js?v=6"></script>
+  <script src="assets/js/strip.js?v=9"></script>
+  <script src="assets/js/core.js?v=2"></script>
+  <script src="assets/js/main.js?v=3"></script>
+  <script src="assets/js/mankal.js?v=9"></script>
   <script src="assets/js/enquiry.js?v=6"></script>
-  <script src="assets/js/polish.js?v=6"></script>
+  <script src="assets/js/polish.js?v=7"></script>
 </body>
 </html>

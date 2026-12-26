@@ -17,9 +17,10 @@
   <link rel="preload" href="/assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/base.css?v=1">
-  <link rel="stylesheet" href="/assets/css/main.css?v=1">
-  <link rel="stylesheet" href="/assets/css/polish.css?v=5">
+  <link rel="stylesheet" href="/assets/css/main.css?v=3">
+  <link rel="stylesheet" href="/assets/css/polish.css?v=6">
   <script src="/assets/js/lang.js?v=7"></script>
+  <script src="/assets/js/pages.js?v=1"></script>
 </head>
 <body class="mk" data-page="lost" data-root="/">
   <a class="skip" href="#main" data-t="skip_main">Skip to content</a>
@@ -42,6 +43,14 @@
     </div>
   </nav>
 
+  <!-- The phone's bottom bar, as on every page. -->
+  <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
+    <a href="/menu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
+    <a href="/#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
+    <a href="/#franchise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="nav_franchise">Franchising</span></a>
+    <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
+  </nav>
+
   <main id="main">
     <section class="lost" aria-labelledby="h-lost">
       <div class="cover-top">
@@ -57,22 +66,14 @@
       </div>
     </section>
     <!-- The mankal of the home page (assets/js/mankal.js lights it). -->
-    <div class="stand" aria-hidden="true"><div class="mankal" id="mankal"><picture><source media="(max-width: 699px)" srcset="/assets/img/k/sm-mankal.webp" width="1400" height="520"><img src="/assets/img/k/mankal-1484.webp" srcset="/assets/img/k/mankal-1484.webp 1484w, /assets/img/k/mankal.webp 2968w" sizes="100vw" alt="" width="2968" height="520" decoding="async"></picture><canvas></canvas></div></div>
+    <div class="stand" aria-hidden="true"><div class="mankal" id="mankal"><picture><source media="(max-width: 699px)" srcset="/assets/img/coal/sm-mankal.webp" width="1400" height="520"><img src="/assets/img/coal/mankal-1484.webp" srcset="/assets/img/coal/mankal-1484.webp 1484w, /assets/img/coal/mankal.webp 2968w" sizes="100vw" alt="" width="2968" height="520" decoding="async"></picture><canvas></canvas></div></div>
   </main>
 
-  <!-- The phone's bottom bar, as on every page. -->
-  <nav class="bar" aria-label="Quick actions" data-t-aria="bar_aria">
-    <a href="/menu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
-    <a href="/#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
-    <a href="/#franchise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="nav_franchise">Franchising</span></a>
-    <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
-  </nav>
-
-  <script src="/assets/js/content.js?v=28"></script>
+  <script src="/assets/js/content.js?v=29"></script>
   <script src="/assets/js/menu-data.js?v=11"></script>
-  <script src="/assets/js/core.js?v=1"></script>
-  <script src="/assets/js/main.js?v=1"></script>
-  <script src="/assets/js/mankal.js?v=6"></script>
-  <script src="/assets/js/polish.js?v=6"></script>
+  <script src="/assets/js/core.js?v=2"></script>
+  <script src="/assets/js/main.js?v=3"></script>
+  <script src="/assets/js/mankal.js?v=9"></script>
+  <script src="/assets/js/polish.js?v=7"></script>
 </body>
 </html>

@@ -53,9 +53,53 @@ img.ld-in { animation: pic-in 360ms ease-out both; }
 /* The press before a page opens: the link sinks a little and stays down until the page changes. */
 a.pressing { transform: scale(.94); transition: transform 110ms var(--ease-out); }
 .btn.pressing { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 var(--teal, #8A0B20); }
-/* The next page fades in where the browser can carry it over (no flash of white between pages). */
+/* ---------- from page to page, and to a far chapter (Basha Kishtaini, 26 December 2026: "use transitional awareness, make the transitions from page to page smooth") ----------
+   One rule for both: the new page slides over the open one like the next sheet of the menu, from the side it lies on, and the open one gives way a little beneath it. The full
+   menu lies one step further in, so it comes in sideways and goes back out the same way (assets/js/pages.js sets .deeper or .back); a far chapter comes up from below, or down
+   from above when the visitor goes back up the page (main.js sets .down or .up). What belongs to both pages (the red panel, the phone's bar, the menu's pinned bar) stands still.
+   Only transform and opacity move. Where the browser cannot do it a page opens as always, and a far chapter opens through its own colour (.veil, main.css). */
 @view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+html { --way: 100%; --give: -24%; }
+html[dir="rtl"] { --way: -100%; --give: 24%; }
+html.going .rail { view-transition-name: rail; }
+html.going .rail-brand { view-transition-name: sign; }
+html.going .rail-foot { view-transition-name: rail-foot; }
+html.going .bar { view-transition-name: bar; }
+html.chap .tabbar { view-transition-name: tabbar; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+html.deeper::view-transition, html.back::view-transition, html.chap::view-transition { background: #1A1410; }
+html.deeper::view-transition-image-pair(root), html.back::view-transition-image-pair(root), html.chap::view-transition-image-pair(root) { isolation: auto; }
+html.deeper::view-transition-old(root), html.back::view-transition-old(root), html.chap::view-transition-old(root),
+html.deeper::view-transition-new(root), html.back::view-transition-new(root), html.chap::view-transition-new(root) { mix-blend-mode: normal; animation-duration: 460ms; animation-timing-function: cubic-bezier(.32, .72, 0, 1); animation-fill-mode: both; }
+html.back::view-transition-old(root), html.chap.up::view-transition-old(root) { z-index: 1; }
+html.deeper::view-transition-new(root), html.back::view-transition-old(root) { box-shadow: 0 0 44px rgba(26, 20, 16, .34); }
+html.deeper::view-transition-old(root) { animation-name: page-gives; }
+html.deeper::view-transition-new(root) { animation-name: page-comes; }
+html.back::view-transition-old(root) { animation-name: page-goes; }
+html.back::view-transition-new(root) { animation-name: page-returns; }
+html.chap.down::view-transition-old(root) { animation-name: chap-gives; }
+html.chap.down::view-transition-new(root) { animation-name: chap-comes; }
+html.chap.up::view-transition-old(root) { animation-name: chap-goes; }
+html.chap.up::view-transition-new(root) { animation-name: chap-returns; }
+/* The panel stays red. From page to page its list changes: the old names go first, then the new ones come. From chapter to chapter the names stand still and only the mark moves
+   on. The logo and the way to call stay where they are. */
+html.going::view-transition-group(rail) { background: #C8102E; }
+html:is(.deeper, .back)::view-transition-old(rail) { animation-duration: 130ms; }
+html:is(.deeper, .back)::view-transition-new(rail) { animation-duration: 240ms; animation-delay: 110ms; }
+html.going::view-transition-group(sign) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.32, .72, 0, 1); }
+html[lang="ar"].going .mk.lit :is(.intro-tx, .lost-tx, .rail ul, .rail-foot, .mhead h1, .legend, .search, .tabs) { transition: none; }
+html.going::view-transition-group(tabbar) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.32, .72, 0, 1); }
+/* The open page waits, pressed, until the new one is drawn. */
+html.held::view-transition-group(*), html.held::view-transition-image-pair(*), html.held::view-transition-old(*), html.held::view-transition-new(*) { animation-play-state: paused; }
+@keyframes page-comes { from { transform: translate3d(var(--way), 0, 0); } }
+@keyframes page-gives { to { transform: translate3d(var(--give), 0, 0); opacity: .72; } }
+@keyframes page-goes { to { transform: translate3d(var(--way), 0, 0); } }
+@keyframes page-returns { from { transform: translate3d(var(--give), 0, 0); opacity: .72; } }
+@keyframes chap-comes { from { transform: translate3d(0, 100%, 0); } }
+@keyframes chap-gives { to { transform: translate3d(0, -24%, 0); opacity: .72; } }
+@keyframes chap-goes { to { transform: translate3d(0, 100%, 0); } }
+@keyframes chap-returns { from { transform: translate3d(0, -24%, 0); opacity: .72; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } a.pressing, .btn.pressing { transform: none; } }
 /* While the pill visits another item, this page's word lets go of its colour, so only one item reads as chosen. */
 .bar.gl:has(.glide-to) a[aria-current="page"]:not(.glide-to) { color: var(--ink); }
