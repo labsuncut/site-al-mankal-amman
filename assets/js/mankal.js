@@ -17,7 +17,7 @@
   const FS = `
 precision highp float;
 varying vec2 b;                      // a place in the box, counted from its upper left corner
-uniform sampler2D day, light, heat, film, cold;
+uniform sampler2D day, light, heat, film, cold;   // (the -.5 below: of the smaller copies of a picture, take the one half a step sharper)
 uniform vec4 fit;                    // the part of the picture the box shows
 uniform float t, asp, burn, sweep;   // burn: how strong the fire is as a whole; sweep: where the breath of air is, from one side (0) to the other (1)
 uniform vec3 hand;                   // the pointer over the picture, and how much of it is left
@@ -37,7 +37,7 @@ vec3 ramp(float h){
 }
 void main(){
   vec2 u=b*fit.xy+fit.zw, p=vec2(u.x*asp,u.y);
-  vec4 d=texture2D(day,u); float al=d.a, on=1.; vec3 dl=lin(d.rgb/max(al,.001));
+  vec4 d=texture2D(day,u,-.5); float al=d.a, on=1.; vec3 dl=lin(d.rgb/max(al,.001));
   // the breathing: wide slow patches, and small quick ones inside them
   float slow=n(vec2(p.x*1.7+t*.10,p.y*1.3-t*.23)), quick=n(vec2(p.x*6.+4.,p.y*5.-t*.62));
   float k=burn*(.77+.46*slow+.14*(quick-.5));
@@ -47,12 +47,12 @@ void main(){
   // every coal catches at a place of its own and burns brighter while the fire goes through it
   float g=(head.x-u.x)/head.z+(n(p*4.6+3.)-.5)*1.5+(n(p*13.)-.5)*.6; on=smoothstep(0.,1.,g);
   k=k*on+burn*head.y*.6*exp(-(g-.6)*(g-.6)*2.4);
-  vec4 e=texture2D(cold,u); dl=mix(lin(e.rgb/max(e.a,.001)),dl,on);
+  vec4 e=texture2D(cold,u,-.5); dl=mix(lin(e.rgb/max(e.a,.001)),dl,on);
 #endif
   // the creeping: inside a glowing coal the heat wanders through the grain, and its edge eats into the ash and lets go again
-  float ho=texture2D(heat,u).r, creep=w(vec2(p.x*24.,p.y*24.-t*.5),t*.9)*.6+w(vec2(p.x*58.,p.y*58.-t*1.1),t*1.7)*.4-.5;
+  float ho=texture2D(heat,u,-.5).r, creep=w(vec2(p.x*24.,p.y*24.-t*.5),t*.9)*.6+w(vec2(p.x*58.,p.y*58.-t*1.1),t*1.7)*.4-.5;
   float ht=clamp(ho*k+creep*.34*smoothstep(.05,.42,ho)*on,0.,1.);
-  vec3 c=dl*(1.-.55*ht)+lin(texture2D(light,u).rgb)*2.*k+ramp(ht);
+  vec3 c=dl*(1.-.55*ht)+lin(texture2D(light,u,-.5).rgb)*2.*k+ramp(ht);
   c/=max(1.,max(c.r,max(c.g,c.b)));
   vec3 o=c*al; float A=al;
 #ifdef FLAME
@@ -65,7 +65,8 @@ void main(){
 
   function Fire(cv, set) {
     const opt = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !window.MANKAL_ANY };
-    let gl = null; try { gl = cv.getContext('webgl', opt); } catch (e) { gl = null; }
+    // With WebGL 2 the chip also keeps smaller copies of each picture, so the edges stay smooth where the screen has fewer points than the picture; without it the fire burns the same.
+    let gl = null, two = true; try { gl = cv.getContext('webgl2', opt); if (!gl) { two = false; gl = cv.getContext('webgl', opt); } } catch (e) { gl = null; }
     if (!gl) return null;
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (window.MANKAL_ANY && console.error(gl.getShaderInfoLog(s)), null); };
     const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, (set.film ? '#define FLAME\n' : set.row ? '#define ROW\n' : '') + FS); if (!vs || !fs) return null;
@@ -78,8 +79,8 @@ void main(){
     const tex = [0, 1, 2, 3].map(() => gl.createTexture());
     const put = (k, src, rgba) => {
       gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!rgba);
-      const f = rgba ? gl.RGBA : gl.RGB; gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, src);
-      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]));
+      const f = rgba ? gl.RGBA : gl.RGB, less = two && src !== flame; gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, src); if (less) gl.generateMipmap(gl.TEXTURE_2D);
+      [[gl.TEXTURE_MIN_FILTER, less ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]));
     };
     ['day', 'light', 'heat', set.row ? 'cold' : 'film'].forEach((s, k) => gl.uniform1i(U[s], k));
 
@@ -113,7 +114,7 @@ void main(){
       if (now - last < 31 || now < (M.busy || 0)) return;   // about thirty pictures a second is all a calm fire needs; it holds still while a page or a photo is being turned
       const gap = now - last, dt = Math.min(.06, gap / 1000); last = now; clock += dt; air += dt * .72; hz += (want - hz) * Math.min(1, dt * (want > hz ? 7 : 1.6)); want *= Math.pow(.2, dt);
       // A graphics chip that cannot keep up draws fewer points.
-      late = gap > 52 && gap < 400 ? late + 1 : Math.max(0, late - 1); if (late > 24 && fine > 1) { fine = 1; late = 0; size(); }
+      late = gap > 52 && gap < 400 ? late + 1 : Math.max(0, late - 1); if (late > 24 && fine > 1) { fine -= .5; late = 0; size(); }
       draw(now);
     }
     function go() {
