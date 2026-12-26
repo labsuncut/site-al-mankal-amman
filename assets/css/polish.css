@@ -59,6 +59,8 @@ a.pressing { transform: scale(.94); transition: transform 110ms var(--ease-out);
    from above when the visitor goes back up the page (main.js sets .down or .up). What belongs to both pages (the red panel, the phone's bar, the menu's pinned bar) stands still.
    Only transform and opacity move. Where the browser cannot do it a page opens as always, and a far chapter opens through its own colour (.veil, main.css). */
 @view-transition { navigation: auto; }
+/* A page opened at one of its chapters stays unseen until it stands there (pages.js). */
+html.aimed body { visibility: hidden; }
 html { --way: 100%; --give: -24%; }
 html[dir="rtl"] { --way: -100%; --give: 24%; }
 html.going .rail { view-transition-name: rail; }

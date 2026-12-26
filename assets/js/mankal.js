@@ -193,23 +193,28 @@ void main(){
   M.flames = (cv) => {
     const c = chip(cv); if (!c) return null; const gl = c.gl, pr = build(gl, FF); if (!pr) return null;
     const U = {}; ['sheet', 'size', 'bed', 'f', 'g'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
-    const F = new Float32Array(N * 4), G = new Float32Array(N * 4), me = { ready: false, room: N, fine: 2 }; let ox = 0, oy = 0, w = 0, h = 0, r = 1, lost = false;
-    // The canvas is no larger than the part of the air (its box) that flames can stand in: across, down, how wide, how high.
+    const F = new Float32Array(N * 4), G = new Float32Array(N * 4), me = { ready: false, room: N, fine: 2 }; let ox = 0, oy = 0, sx = 0, sy = 0, w = 0, h = 0, r = 1, lost = false;
+    // The canvas is no larger than the part of the air (its box) that flames can stand in: across, down, how wide, how high. It is put there by a transform: moved by left and top, the
+    // browser would count it as a part of the page that jumps (its "layout shift"), though nothing that can be seen moves.
+    const stand = () => { cv.style.transform = `translate(${(ox + sx).toFixed(1)}px, ${(oy + sy).toFixed(1)}px)`; };
     me.place = (x, y, wide, high) => {
       [ox, oy, w, h] = [x, y, wide, high].map(Math.round); r = Math.min(me.fine, window.devicePixelRatio || 1); if (w < 1 || h < 1) { w = 0; return; }
-      cv.style.cssText = `left:${ox}px;top:${oy}px;width:${w}px;height:${h}px`; cv.width = Math.round(w * r); cv.height = Math.round(h * r); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.size, w, h);
+      sx = sy = 0; cv.style.cssText = `width:${w}px;height:${h}px`; stand(); cv.width = Math.round(w * r); cv.height = Math.round(h * r); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.size, w, h);
     };
+    // Whoever carries a flame (the match) carries the whole canvas along, so many points across and down. A canvas may be shown one picture later than the rest of the page (seen in
+    // Safari's engine): drawn to its new place each time, the flame trailed behind the match; moved the way the match is moved, it cannot.
+    me.carry = (x, y) => { if (x !== sx || y !== sy) { sx = x; sy = y; stand(); } };
     // list: { x, y, h, lean, pic, s, w, turn } for each flame, in points of the page from the upper left corner of the air; bed: where the coals lie, the same way
     me.draw = (list, bed) => {
       if (!me.ready || lost || !w) return;
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; G.fill(0);
       list.slice(0, N).forEach((q, i) => {
-        q.x -= ox; q.y -= oy; F.set([q.x, q.y, Math.max(1, q.h), q.lean || 0], i * 4); G.set([Math.floor(q.pic) % 48, q.s, q.w || 1, q.turn || 1], i * 4); if (q.s <= .004) return;
+        q.x -= ox + sx; q.y -= oy + sy; F.set([q.x, q.y, Math.max(1, q.h), q.lean || 0], i * 4); G.set([Math.floor(q.pic) % 48, q.s, q.w || 1, q.turn || 1], i * 4); if (q.s <= .004) return;
         const half = q.h * .33 * (q.w || 1) + 2; x0 = Math.min(x0, q.x - half + Math.min(0, q.lean || 0)); x1 = Math.max(x1, q.x + half + Math.max(0, q.lean || 0)); y0 = Math.min(y0, q.y - q.h); y1 = Math.max(y1, q.y);
       });
       gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (x1 < x0) return;
       gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(x0 * r), Math.floor((h - y1) * r), Math.ceil((x1 - x0) * r) + 1, Math.ceil((y1 - y0) * r) + 1);   // only where a flame stands is anything reckoned
-      gl.uniform4fv(U.f, F); gl.uniform4fv(U.g, G); gl.uniform4f(U.bed, bed[0] - ox, bed[1] - oy, bed[2] - ox, bed[3] - oy); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform4fv(U.f, F); gl.uniform4fv(U.g, G); gl.uniform4f(U.bed, bed[0] - ox - sx, bed[1] - oy - sy, bed[2] - ox - sx, bed[3] - oy - sy); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const pic = new Image(); pic.decoding = 'async';
     pic.onload = () => {

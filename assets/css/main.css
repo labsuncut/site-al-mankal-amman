@@ -670,10 +670,10 @@ html[dir="rtl"] .coals { left: 100%; }
 .going .yr-at { opacity: 1; will-change: transform; }
 .going.near .yr-at { opacity: 0; }
 /* The air over the row: the match that lights the first coal, and the flames, over coals and paper alike (mankal.js draws them, main.js moves both). */
-.blaze { position: absolute; z-index: 2; left: calc(var(--pad) * -1); top: -84px; bottom: calc(var(--air) * -1 - 12px); width: calc(100% + 2 * var(--pad)); overflow: hidden; pointer-events: none; }
+.blaze { position: absolute; z-index: 2; left: calc(var(--pad) * -1); top: -84px; bottom: calc(var(--air) * -1 - 12px); width: calc(100% + 2 * var(--pad)); overflow: hidden; pointer-events: none; direction: ltr; }
 /* It reaches down to the torn edge of the yellow chapter below, whose teeth lie over the match: it comes up from behind them. */
 .blaze::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 1v12h22V1L11 13z' fill='%23F5C518'/%3E%3C/svg%3E") 50% 0 / 22px 13px repeat-x; }
-.blaze canvas { position: absolute; }
+.blaze canvas { position: absolute; left: 0; top: 0; }
 .match { --u: 25px; position: absolute; left: 0; top: 0; width: calc(var(--u) * 17); height: calc(var(--u) * .7222); max-width: none; transform-origin: 95.06% 50%; visibility: hidden; }
 .struck .match { visibility: visible; will-change: transform; }
 /* The dated lines: upright, each one starts beside its own coal. */
@@ -700,6 +700,7 @@ html[dir="rtl"] .coals { left: 100%; }
   .tens { display: block; }
   .tens span { position: absolute; bottom: 2px; inset-inline-start: calc((var(--k) + .5) * var(--p)); transform: translateX(-50%); font-weight: 600; font-size: clamp(.86rem, .7rem + .3vw, 1.02rem); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
   html[dir="rtl"] .tens span { transform: translateX(50%); }
+  html[lang="ar"] .tens span { font-size: clamp(1.06rem, .86rem + .4vw, 1.3rem); }   /* its figures are drawn smaller than ours */
   .tens { transition: opacity 200ms var(--ease); }
   .tens span { transition: opacity 420ms var(--ease); }
   .cold .tens span:not(.on) { opacity: 0; }
