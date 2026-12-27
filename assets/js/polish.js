@@ -72,10 +72,13 @@
 
   // ---------- 1b. a press you can see, then the page ----------
   // Basha, 19 December 2026: "when clicking on a button make it look like it's being clicked, it just takes me to the page". A link to another page of this site is
-  // pressed first: it sinks (.pressing), the pill of its row glides to it, and the next page opens a fifth of a second later and fades in (a view transition, where the
-  // browser has them). A new tab, a link with a key held, a link to another site or to a place on this same page goes at once. With Reduce Motion on there is no wait.
+  // pressed first: it sinks (.pressing), the pill of its row glides to it, and the next page is asked for a moment later. Where the browser carries one page over into the
+  // other (pages.js) the pressed link stays on the screen until the new page slides in, so the wait is short; elsewhere it is a fifth of a second. A new tab, a link with a key
+  // held, a link to another site or to a place on this same page goes at once. With Reduce Motion on there is no wait.
   // Safari on a phone only shows :active (the press of every button) when the page listens for touches, so it listens.
   d.addEventListener('touchstart', () => {}, { passive: true });
+  // The host shows menu.html at "/menu" and sends the longer address on to the short one: asking for the short one at once saves that trip.
+  const short = (url) => { if (!/\.html$/.test(location.pathname)) url.pathname = url.pathname.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, ''); return url.href; };
   d.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest('a[href]');
@@ -87,8 +90,17 @@
     e.preventDefault();
     a.classList.add('pressing');
     const row = a.closest('.gl'); if (row) { $$('.glide-to', row).forEach((x) => x.classList.remove('glide-to')); a.classList.add('glide-to'); }
-    setTimeout(() => { location.href = url.href; }, 190);
+    setTimeout(() => { location.href = short(url); }, 'onpagereveal' in window ? 90 : 190);
   });
+  // A page of this site that is about to be asked for (a mouse over its link, a finger on it, the keyboard at it) is fetched ahead where the browser can.
+  const ahead = {};
+  ['pointerover', 'touchstart', 'focusin'].forEach((type) => d.addEventListener(type, (e) => {
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || (navigator.connection && navigator.connection.saveData)) return;
+    const url = new URL(a.href, location.href); if (url.origin !== location.origin || !/^https?:$/.test(url.protocol) || window.MK.here(url)) return;
+    const at = short(url).split('#')[0]; if (ahead[at]) return; ahead[at] = true;
+    const l = d.createElement('link'); l.rel = 'prefetch'; l.href = at; d.head.appendChild(l);
+    if (/\/menu(\.html)?$/.test(at) && window.MK.firstPhoto) window.MK.firstPhoto();
+  }, { passive: true }));
   // Back from the next page (the browser kept this one): nothing stays pressed.
   addEventListener('pageshow', (e) => { if (!e.persisted) return; $$('.pressing, .glide-to').forEach((x) => x.classList.remove('pressing', 'glide-to')); });
 
@@ -165,4 +177,10 @@
   addEventListener('pageshow', wake);
   d.addEventListener('visibilitychange', () => { if (!d.hidden) wake(); });
   [1200, 4000].forEach((ms) => setTimeout(wake, ms));
+
+  // Everything on the page is drawn, and its words are shown (main.js, .lit): the page that is on its way in may come (pages.js). The menu page also waits a moment, never longer than
+  // a third of a second, for the photo it opens with.
+  const whole = () => requestAnimationFrame(() => { window.MK.whole = true; d.dispatchEvent(new Event('whole')); });
+  const first = html.classList.contains('held') && d.querySelector('.msec .leaf img');
+  if (first && first.decode) Promise.race([first.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 330))]).then(whole); else whole();
 })();

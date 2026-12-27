@@ -2,6 +2,7 @@
 # img-src allows only this site's own files, so no picture can be loaded from the shop's store or any other site. The site draws Saif's Drive photos (a
 # founder, 22 December 2026: "The only images we can use is from the Google drive"), for the dishes the Drive does not have the pictures of the restaurant's own Talabat
 # menu that a founder sent for this site on 24 December 2026, the logo, and still frames of Al Mankal's own films. Nothing else.
+# media-src allows this site's own films, also from the browser's own memory (blob:, core.js: a film that broke off on the way).
 # frame-src allows the Google Maps embeds.
 # PREVIEW: X-Robots-Tag noindex keeps this address out of Google. Remove it at launch, with the meta robots tags and the Disallow line in robots.txt.
 /*
@@ -10,5 +11,16 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://www.google.com https://maps.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; frame-src https://www.google.com https://maps.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Robots-Tag: noindex
+# The site's own files (pictures, films, letters, styles, scripts) may stay in the visitor's browser for a day, so going from one page to the other asks for nothing twice and the
+# new page slides in at once (26 December 2026). Nobody is shown an old one: a changed style sheet or script gets a new number in its address on every page, a changed picture or
+# film a new name (README.md).
+/assets/*
+  Cache-Control: public, max-age=86400
+# The two pages stay for one minute: enough for a page that was fetched ahead when a finger or a mouse came to its link (polish.js), and for going there and straight back. So a
+# new version of the site is seen after a minute at the latest.
+/
+  Cache-Control: public, max-age=60
+/menu
+  Cache-Control: public, max-age=60

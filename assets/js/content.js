@@ -154,23 +154,25 @@ const DISH_PHOTOS = {
 const SIGNATURE = [23359335, 34818919, 34818920, 34818926, 23359364, 23359396];
 
 // The reels: the restaurant's own Instagram videos (assets/video); sec is each film's length in seconds. Sound is off until the visitor taps.
+// code is the reel's own address on Instagram (https://www.instagram.com/reel/<code>/): a press on a reel opens that reel (Basha Kishtaini, 26 December 2026). Each code was
+// matched to its film picture by picture, against the files a founder saved from the account. CONFIRM once by pressing each reel: Instagram cannot be opened from the build machine.
 const REELS = [
-  { file: 'reel-1', sec: 19, en: 'The grill', ar: 'المنقل' },
-  { file: 'reel-2', sec: 20, en: 'Out the door', ar: 'من المطعم' },
-  { file: 'reel-3', sec: 22, en: 'A full tray', ar: 'صينية كاملة' },
-  { file: 'reel-4', sec: 25, en: 'The dining room', ar: 'صالة المطعم' },
-  { file: 'reel-5', sec: 30, en: 'On air', ar: 'على الهوا' },
+  { file: 'reel-1', code: 'Dd9joOsRJ92', sec: 19, en: 'The grill', ar: 'المنقل' },
+  { file: 'reel-2', code: 'DdT25uUoRO0', sec: 20, en: 'Out the door', ar: 'من المطعم' },
+  { file: 'reel-3', code: 'DXRaIvGiHMg', sec: 22, en: 'A full tray', ar: 'صينية كاملة' },
+  { file: 'reel-4', code: 'DH019FTsqHT', sec: 25, en: 'The dining room', ar: 'صالة المطعم' },
+  { file: 'reel-5', code: 'DU8rsUBiKsp', sec: 30, en: 'On air', ar: 'على الهوا' },
   // Reels 6 to 8: sent by a founder on 19 December 2026 (Instagram reels DhDxNXDxhYY, DgXrxSuxYPg, DH008SJMapP). DRAFT labels, CONFIRM with a founder.
-  { file: 'reel-6', sec: 21, en: 'Ready to take home', ar: 'جاهز للبيت' },
-  { file: 'reel-7', sec: 12, en: 'The table fills up', ar: 'السفرة تكمل' },
-  { file: 'reel-8', sec: 24, en: 'The way in', ar: 'المدخل' },
+  { file: 'reel-6', code: 'DhDxNXDxhYY', sec: 21, en: 'Ready to take home', ar: 'جاهز للبيت' },
+  { file: 'reel-7', code: 'DgXrxSuxYPg', sec: 12, en: 'The table fills up', ar: 'السفرة تكمل' },
+  { file: 'reel-8', code: 'DH008SJMapP', sec: 24, en: 'The way in', ar: 'المدخل' },
   // reel-7a is reel-7 up to the moment before its price appears; reel-9 is the film a founder sent on 19 December 2026 of a guest and a boy at the table.
-  { file: 'reel-7a', sec: 7, en: 'The table fills up', ar: 'السفرة تكمل' },
-  { file: 'reel-9', sec: 11, en: 'At the table', ar: 'عالسفرة' },
+  { file: 'reel-7a', code: 'DgXrxSuxYPg', sec: 7, en: 'The table fills up', ar: 'السفرة تكمل' },
+  { file: 'reel-9', code: 'DgNusznRxkR', sec: 11, en: 'At the table', ar: 'عالسفرة' },
   // reel-10 and reel-11: two more of the restaurant's own reels (Instagram Da5lpfyxEs8, DTmx0yCCHlf), from the films a founder put in the project folder on 19 December
   // 2026; each ends just before its own fade to black. DRAFT labels, CONFIRM with a founder.
-  { file: 'reel-10', sec: 5, en: 'The secret', ar: 'السرّ' },
-  { file: 'reel-11', sec: 14, en: 'The family table', ar: 'سفرة العيلة' }
+  { file: 'reel-10', code: 'Da5lpfyxEs8', sec: 5, en: 'The secret', ar: 'السرّ' },
+  { file: 'reel-11', code: 'DTmx0yCCHlf', sec: 14, en: 'The family table', ar: 'سفرة العيلة' }
 ];
 
 // The feed: Al Mankal's own Instagram posts and reels, in the order of the moving strip on the home page (a founder's note, 19 December 2026).
@@ -262,7 +264,7 @@ const TEXT = {
     reels_follow: 'Follow Al Mankal', reels_sound_on: 'Sound on', reels_sound_off: 'Sound off', reels_play: 'Play',
     reels_aria: 'Reels', reels_prev: 'Previous reel', reels_next: 'Next reel',
     // The feed strip (home) and the photo strip (Branches). DRAFT words, a founder's yes is needed before the client sees them.
-    feed_on: 'on Instagram', feed_aria: "Posts and reels from Al Mankal's Instagram", feed_post: 'Open this post on Instagram', feed_reel: 'A reel from Al Mankal',
+    feed_on: 'on Instagram', feed_aria: "Posts and reels from Al Mankal's Instagram", feed_post: 'Open this post on Instagram', reel_open: 'Open this reel on Instagram', feed_reel: 'A reel from Al Mankal',
     says_title: 'What guests say', says_aria: 'Reviews from guests', says_pause: 'Stop the reviews', says_play: 'Move the reviews',
     stars5: '5 out of 5 stars', stars4: '4 out of 5 stars', stars3: '3 out of 5 stars', stars2: '2 out of 5 stars', stars1: '1 out of 5 stars',
     feed_pause: 'Stop the photos', feed_play: 'Move the photos', reels_sound: 'Sound', inside_aria: 'Photos of Al Mankal', inside_film: 'A walk through Al Mankal',
@@ -407,7 +409,7 @@ const TEXT = {
     reels_lead: 'ريلز المطعم نفسه: المنقل، الصواني، والصالة.',
     reels_follow: 'تابع المنقل', reels_sound_on: 'الصوت شغّال', reels_sound_off: 'الصوت مسكّر', reels_play: 'شغّل',
     reels_aria: 'الريلز', reels_prev: 'الريل السابق', reels_next: 'الريل التالي',
-    feed_on: 'على انستغرام', feed_aria: 'منشورات وريلز من انستغرام المنقل', feed_post: 'افتح المنشور على انستغرام', feed_reel: 'ريل من المنقل',
+    feed_on: 'على انستغرام', feed_aria: 'منشورات وريلز من انستغرام المنقل', feed_post: 'افتح المنشور على انستغرام', reel_open: 'افتح هذا الريل على انستغرام', feed_reel: 'ريل من المنقل',
     says_title: 'شو بيحكوا ضيوفنا', says_aria: 'آراء الضيوف', says_pause: 'وقّف الآراء', says_play: 'حرّك الآراء',
     stars5: '5 من 5 نجوم', stars4: '4 من 5 نجوم', stars3: '3 من 5 نجوم', stars2: '2 من 5 نجوم', stars1: 'نجمة من 5 نجوم',
     feed_pause: 'وقّف الصور', feed_play: 'حرّك الصور', reels_sound: 'الصوت', inside_aria: 'صور من المنقل', inside_film: 'جولة داخل المنقل',

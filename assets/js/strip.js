@@ -2,6 +2,8 @@
 // its photos ('feed') and the photos and films of the two branches ('inside'), are ready but stand on no page today.
 // The row drifts sideways without an end (a tile that leaves one edge comes back at the other), stops under a mouse and under keyboard focus, and a finger or a mouse can drag it
 // and let it glide. A reel in the row plays without sound while most of it is on screen; its speaker button turns the sound on and holds the strip still while it plays.
+// A press on a reel of the home page opens that same reel on Instagram (Basha Kishtaini, 26 December 2026: "when u press on the reel it takes u to that"): the link lies over the
+// film and its name, the two small controls (play, sound) stand above it, and the button beside the title stops the row and its film together.
 // "Inside Al Mankal" is one joined band: its pictures touch each other, and each one grows a little as it crosses the middle of the window and settles back as it leaves.
 // Two of its pictures are films: Al Mankal's own walks through its branches, without sound.
 // With Reduce Motion on nothing is mounted: the row stays a plain strip that scrolls sideways, and a reel plays when it is tapped.
@@ -80,13 +82,14 @@
     for (let i = 0; i < s.tiles.length; i++) {
       const t = s.tiles[i]; if (!t.vid) continue;
       const l = t.o + t.sh - s.x, vis = (Math.min(s.view, l + t.w) - Math.max(0, l)) / t.w;
+      if (t === s.goal) continue;   // on its way to the middle
       if (t === s.pick && vis < .35) s.pick = null;
       if (t === s.cur && vis < .35) { s.cur = null; t.vid.pause(); if (t.fig.classList.contains('sound')) { setSound(t.fig, false); s.hold = false; } }
       if (vis < .85) continue;
       const d = Math.abs(l + t.w / 2 - s.view / 2) - (t === s.cur ? t.w * .3 : 0);   // the film that is playing keeps its place a little longer
       if (d < far) { far = d; best = t; }
     }
-    const want = s.pick || (s.cur && s.cur.fig.classList.contains('sound') ? s.cur : best);
+    const want = s.pick || (s.paused ? null : s.cur && s.cur.fig.classList.contains('sound') ? s.cur : best);
     if (!want || want === s.cur) return;
     if (s.cur) s.cur.vid.pause();
     s.cur = want; if (s.rest && s.rest !== want) s.rest = null;
@@ -99,9 +102,11 @@
     let live = 0;
     for (let n = 0; n < all.length; n++) {
       const s = all[n]; if (!s.seen || !s.W) continue; live++;
-      const want = s.paused || s.hover || s.focus || s.hold || s.drag ? 0 : s.speed * s.way;
+      const want = s.paused || s.hover || s.focus || s.hold || s.drag || s.down ? 0 : s.speed * s.way;   // it also waits under a finger, so a press lands where it was meant
       s.auto += (want - s.auto) * Math.min(1, dt * (want === 0 ? 9 : 3)); if (want === 0 && Math.abs(s.auto) < .5) s.auto = 0;   // it stops quickly and starts gently
       if (!s.drag) { s.x += (s.auto + s.v) * dt; s.v *= Math.exp(-dt * 3.2); if (Math.abs(s.v) < 3) s.v = 0; }
+      // A film started at the edge of the window comes to the middle first (chose), the short way round.
+      if (s.goal) { let far = s.goal.o + s.goal.sh - s.x + s.goal.w / 2 - s.view / 2; if (far > s.W / 2) far -= s.W; s.x += far * Math.min(1, dt * 6.5); if (Math.abs(far) < 1) s.goal = null; }
       s.x = ((s.x % s.W) + s.W) % s.W;
       place(s);
     }
@@ -119,13 +124,15 @@
     opt = opt || {};
     const row = el.querySelector('.strip-row');
     if (!row || reduce || el._strip) return el._strip || null;
-    const s = { el, row, tiles: [], W: 0, view: 0, x: 0, v: 0, auto: 0, speed: opt.speed || 32, way: opt.way === -1 ? -1 : 1, zoom: el.classList.contains('joined') ? .09 : 0, solo: el.hasAttribute('data-solo'), cur: null, pick: null, rest: null, paused: false, hover: false, focus: false, hold: false, seen: !hasIO, down: null, drag: false, moved: false, vel: 0, lx: 0, lt: 0 };
+    const s = { el, row, tiles: [], W: 0, view: 0, x: 0, v: 0, auto: 0, speed: opt.speed || 32, way: opt.way === -1 ? -1 : 1, zoom: el.classList.contains('joined') ? .09 : 0, solo: el.hasAttribute('data-solo'), cur: null, pick: null, rest: null, goal: null, paused: false, hover: false, focus: false, hold: false, seen: !hasIO, down: null, drag: false, moved: false, vel: 0, lx: 0, lt: 0 };
+    // The button beside the title: the row stops, and the film that was playing in it rests with it.
+    s.stop = (yes) => { s.paused = yes; if (yes) { s.v = 0; s.goal = null; } if (yes && s.solo) { if (s.cur) { s.cur.vid.pause(); setSound(s.cur.fig, false); } s.cur = s.pick = s.rest = null; s.hold = false; } };
     el.classList.add('on');
     measure(s);
     if (!s.W) { el.classList.remove('on'); return null; }
     s.x = s.tiles[0].w * .3;
     el._strip = s;
-    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; s.down = { x: e.clientX, id: e.pointerId }; s.v = 0; s.vel = 0; s.moved = false; });
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; s.down = { x: e.clientX, id: e.pointerId }; s.goal = null; s.v = 0; s.vel = 0; s.moved = false; });
     el.addEventListener('pointermove', (e) => {
       if (!s.down || e.pointerId !== s.down.id) return;
       if (!s.drag) {
@@ -138,11 +145,11 @@
       s.x -= step; s.vel = s.vel * .55 + (-step / ms * 1000) * .45; s.lx = e.clientX; s.lt = e.timeStamp;
     });
     const up = (e) => {
-      if (!s.down) return;
+      if (!s.down || e.pointerId !== s.down.id) return;
       if (s.drag) { s.v = e.type === 'pointerup' && e.timeStamp - s.lt < 90 ? Math.max(-2600, Math.min(2600, s.vel)) : 0; el.classList.remove('drag'); }
       s.down = null; s.drag = false;
     };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);   // also where the finger or the mouse has left the row by then
     // A drag is not a tap: the click that ends it opens nothing.
     el.addEventListener('click', (e) => { if (s.moved) { s.moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
     el.addEventListener('dragstart', (e) => e.preventDefault());
@@ -193,7 +200,7 @@
   function chose(el, fig, run) {
     const s = el._strip; if (!s || !s.solo) return;
     const t = s.tiles.find((k) => k.fig === fig); if (!t) return;
-    if (run) { if (s.cur && s.cur !== t) { s.cur.vid.pause(); setSound(s.cur.fig, s.cur.fig === fig); } s.pick = s.cur = t; s.rest = null; } else { s.rest = s.cur = t; s.pick = null; }
+    if (run) { if (s.cur && s.cur !== t) { s.cur.vid.pause(); setSound(s.cur.fig, s.cur.fig === fig); } s.pick = s.cur = t; s.rest = null; const l = t.o + t.sh - s.x; if (l < 0 || l + t.w > s.view) { s.goal = t; s.v = 0; } } else { s.rest = s.cur = t; s.pick = null; }
   }
 
   // Draws a strip's tiles from content.js. kind 'feed': FEED (posts and reels); kind 'films': WATCH (reels alone); kind 'inside': INSIDE (the restaurant's photos). t is the page's own function for words.
@@ -202,6 +209,7 @@
   const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SPEAKER = '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>';
   const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const GRAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.2" cy="6.8" r=".7" fill="currentColor"/></svg>';
   function fill(el, kind, t) {
     const row = el.querySelector('.strip-row'); if (!row) return;
     const label = (k) => `aria-label="${esc(t(k))}" data-t-aria="${k}"`;
@@ -216,9 +224,11 @@
       }).join('');
       reels(el);
     } else if (kind === 'films' && typeof WATCH !== 'undefined' && typeof REELS !== 'undefined') {
-      // The chosen site: the restaurant's reels alone (WATCH in content.js), each with its name under it in the page's language (data-n-en, data-n-ar; main.js writes it).
+      // The chosen site: the restaurant's reels alone (WATCH in content.js), each with its name under it and the link to the reel itself over both, in the page's language
+      // (main.js writes the words).
       row.innerHTML = WATCH.map((f) => REELS.find((r) => r.file === f)).filter(Boolean).map((r) => `<div class="rl" data-reel="${esc(r.file)}"><figure class="tile reel" style="background-image:url('${BASE}img/s/${r.file}.webp')"><video playsinline muted loop preload="none" poster="${BASE}img/s/${r.file}.webp" data-src="${BASE}video/${r.file}.mp4" width="540" height="960"></video>`
-        + `<button class="reel-play" type="button">${PLAY}</button><button class="reel-sound" type="button" aria-pressed="false">${SPEAKER}</button></figure><p></p></div>`).join('');
+        + `<i class="reel-mark" aria-hidden="true">${GRAM}</i><button class="reel-play" type="button">${PLAY}</button><button class="reel-sound" type="button" aria-pressed="false">${SPEAKER}</button></figure><p></p>`
+        + `${r.code ? `<a class="reel-open" href="https://www.instagram.com/reel/${esc(r.code)}/" target="_blank" rel="noopener" draggable="false"></a>` : ''}</div>`).join('');
       reels(el);
       // One at a time, also where the strip does not move (Reduce Motion): starting a film stops the others.
       el.addEventListener('play', (e) => Array.from(el.querySelectorAll('video')).forEach((v) => { if (v !== e.target && !v.paused) v.pause(); }), true);
