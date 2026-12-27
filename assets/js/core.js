@@ -200,9 +200,11 @@
     // The phone stopped it by itself: it starts again, four times at most by itself, after that at the next touch.
     video.addEventListener('pause', () => setTimeout(() => { if (!asked || !video.paused) return; if (auto++ < 4) go(); else again(video, go); }, 350));
   }
-  // A film's file. The opening's film and the charcoal films have a lighter cut for phones.
+  // A film's file. The opening's film and the charcoal films have a lighter cut for phones. No film in use may weigh 2 MB or more: a heavier one breaks off in the middle in Safari's engine
+  // and does not come back from its memory (`keep`, above). A film that is cut again under its old name gets the next number in CUT, so nobody is shown the old one from the browser's store.
   const SMALL = { 'hero-reel': 1, 'hero-plate': 1, 'hero-wide': 1, 'hero-tall': 1, 'char-coals': 1, 'char-chicken': 1, 'char-puri': 1, 'char-sides': 1, shop: 1 };
-  const film = (name) => { const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}`; };
+  const CUT = { 'hero-tall': 2 };
+  const film = (name) => { const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}${CUT[name] ? '?v=' + CUT[name] : ''}`; };
 
   // ---------- a branch's own map: a small window. It loads when it comes near the screen. On a touch screen a press anywhere on it opens the branch in Google Maps
   // (a map that moves under the finger would catch the page's scroll); under a mouse the map itself can be moved. ----------

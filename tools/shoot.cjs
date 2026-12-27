@@ -2,7 +2,7 @@
 //   NODE_PATH=$(npm root -g) node tools/shoot.cjs [outdir]
 // It meets the site at the addresses the host gives it ("/", "/menu"; tools/pages.cjs answers the way Cloudflare Pages does) and blocks every outside request (maps stay empty).
 // Once, on the files: the stylesheets' braces, one version number for every file, the forwards of _redirects (each ends on a page and a chapter that exist, and the question page
-// /ask/ is caught by none), the sitemap, the three noindex marks of the preview, and the picture a shared link shows.
+// /ask/ is caught by none), the sitemap, the three noindex marks of the preview, the picture a shared link shows, and the weight of the films.
 // Then for every page, phone (375) and laptop (1280), English and Arabic: console errors, files that are missing, sideways overflow, empty or broken words, broken local images and
 // dead links, noindex, the phone number, that nothing takes an order; then it presses what can be pressed:
 //   the home page, chapter by chapter (DESIGN.md, sections 19 and 20): flat grounds, the opening (the title of three lines with its burning word, the film in its own colours, the
@@ -97,6 +97,16 @@ async function files(base, rules, bad) {
     if (!there) { bad(`${f}: the picture for shared links is missing (${u || 'no og:image'})`); continue; }
     const size = jpegSize(readFileSync(join(root, file))), kb = Math.round(statSync(join(root, file)).size / 1024);
     if (!size || size.w !== 1200 || size.h !== 630 || +m['og:image:width'] !== size.w || +m['og:image:height'] !== size.h || kb > 300 || m['og:image:type'] !== 'image/jpeg' || (m['og:image:alt'] || '').length < 20 || m['twitter:card'] !== 'summary_large_image') bad(`${f}: the picture for shared links ${JSON.stringify({ file, size, kb, ...m })}`);
+  }
+  // The films in use. The host hands a film out whole, and Safari's engine asks for pieces: it loses a film of more than about 2 MB in the middle of its first round (a lighter one only at
+  // the end) and cannot play it on from its memory (seen at the site's own address on 27 December 2026; core.js). So each stays under 2, and has its index in front, so that it starts at once.
+  const named = (src, re) => ((src.match(re) || ['', ''])[1].match(/'[\w-]+'/g) || []).map((s) => s.slice(1, -1));
+  const films = [...new Set(Array.from(text('index.html').matchAll(/data-film="([\w-]+)"/g)).map((m) => m[1]).concat(named(CONTENT, /const WATCH = \[([^\]]*)\]/), named(text('assets/js/core.js'), /const TOUR = \{([^}]*)\}/)))];
+  if (films.length < 14 || !films.includes('hero-tall')) bad(`only these films were found: ${films.join(' ')}`);
+  for (const n of films) for (const f of [`assets/video/${n}.mp4`, `assets/video/${n}-sm.mp4`]) {
+    if (!existsSync(join(root, f))) { if (!/-sm\.mp4$/.test(f)) bad(`the film ${f} is not there`); continue; }
+    const b = readFileSync(join(root, f)), at = b.indexOf('moov');
+    if (b.length >= 2e6 || at < 0 || at > b.indexOf('mdat')) bad(`the film ${f}: ${(b.length / 1e6).toFixed(2)} MB (under 2), its index ${at < 0 || at > b.indexOf('mdat') ? 'at the end' : 'in front'}`);
   }
 }
 
