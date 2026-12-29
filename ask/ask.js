@@ -3,9 +3,6 @@
 // Nothing is sent to this website. The answers are kept on the visitor's own device (localStorage, key mankal-story-v1) so a closed page can be picked up again,
 // and they leave only when the visitor presses Send: the phone's own share sheet opens with the answers as plain text (or, where a browser has no share sheet,
 // the visitor copies them). No address, number or account is written here.
-// The words are a DRAFT in both languages (the three founders approve them, and a native Arabic reader checks the Arabic, before the link goes to Al Mankal).
-// The questions follow the story interview in the offer's execution pack: founder, first shop and whether 1985 is the founding or the opening, why tikka on
-// charcoal, what has lasted, the branches, the people, one story, old photos and the right to show them, how it should sound, what stays private.
 (function () {
   'use strict';
   const html = document.documentElement;
