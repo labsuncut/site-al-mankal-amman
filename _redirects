@@ -1,6 +1,6 @@
-# Old addresses of this preview, sent on to the site as it stands since 25 December 2026: the design Al Mankal chose moved from /t3/ to the main address, and the other two
-# templates left. One rule a line: old address, new address, code. The first rule that fits wins, so the exact ones come first. 302 says "for now": no browser remembers it for good
-# before the launch. The browser carries a place on the page (#menu, #sandwiches) over by itself.
+# Old addresses of this preview, sent on to the site as it stands since the redesign of 29 December 2026: every page has its own address in each language (/menu and /ar/menu,
+# /story, /locations, /contact, /franchise). One rule a line: old address, new address, code. The first rule that fits wins, so the exact ones come first. 302 says "for now": no
+# browser remembers it for good before the launch. The browser carries a place on the page (#sandwiches) over by itself.
 # /ask/ must never be caught here: the answers to the story questions wait in the owner's own browser under exactly that address.
 /t3                 /             302
 /t3/                /             302
@@ -14,15 +14,20 @@
 /t2/index.html      /             302
 /t2/menu            /menu         302
 /t2/menu.html       /menu         302
-/t2/branches        /#branches    302
-/t2/branches.html   /#branches    302
-/t2/franchise       /#franchise   302
-/t2/franchise.html  /#franchise   302
+/t2/branches        /locations    302
+/t2/branches.html   /locations    302
+/t2/franchise       /franchise    302
+/t2/franchise.html  /franchise    302
 /templates          /             302
 /templates.html     /             302
-/branches           /#branches    302
-/branches.html      /#branches    302
-/franchise          /#franchise   302
-/franchise.html     /#franchise   302
+/branches           /locations    302
+/branches.html      /locations    302
+# The workshop: sources, tools and notes for the people who build the site. The host would show them too, so their addresses lead to the first page.
+/README.md          /             302
+/DESIGN.md          /             302
+/business.json      /             302
+/assets/js/menu-data.js /         302
+/content/*          /             302
+/tools/*            /             302
 /t3/*               /             302
 /t2/*               /             302

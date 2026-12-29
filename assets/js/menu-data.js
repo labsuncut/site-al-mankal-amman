@@ -1,14 +1,7 @@
-// AL MANKAL menu: the catalogue as the restaurant's online store (almankal.com, Gardens branch) showed it on 28 October 2026.
-// Names, descriptions and prices are the restaurant's own words; nothing here is invented. Prices in JOD, to be confirmed by Al Mankal before launch.
-// The site only shows the menu: nothing here links to a store page or takes an order. Each dish's old store address is kept in the project's
-// menu register (offer/menu-register-2026-12-16.csv), for the redirects at launch.
-// label: the portion note shown on the store (e.g. 300 g). img: the store's own photo, or '' when the store shows only the logo (the site then shows the logo plate).
-// THE STORE'S WHOLE CATALOGUE STAYS HERE AS MENU_ALL (73 entries); THE PAGES DRAW MENU, WHICH FOLLOWS TALABAT (22 December 2026). A founder that day:
-// "Sooo many repeated items", then "Please apply the menu like talabats". TALABAT, under the catalogue, is Al Mankal's menu on Talabat as a founder's screen
-// recording showed it that morning: which dishes, in which sections, in what order. Each dish is drawn from the store's own entry for it (its name, words and
-// price in both languages), so nothing here is retyped from Talabat except the five dishes only Talabat lists (TALABAT_ONLY). A store entry Talabat does not
-// list is not drawn (the repeats, the old offers, Tikka Master and others); it stays in MENU_ALL. To draw the whole store catalogue again: MENU = MENU_ALL.
-// Read against the store again on 22 December 2026: its 72 products are all in MENU_ALL at the same prices; Tikka Master is no longer on the store.
+// AL MANKAL, the menu: every dish, portion and price in both languages. This is the one place where they are kept; tools/build.cjs writes the pages from it.
+// MENU_ALL is the restaurant's own catalogue, as its online store showed it on 28 October 2026 and again on 22 December 2026: names, descriptions and prices in its own words. Prices in Jordanian dinars.
+// MORE holds five dishes that the store does not list. SHOWN says which dishes the pages show, in which section and in what order. MENU, at the end, is what the pages draw.
+// label: the portion (300 g, for example). img: the photo in the store; the pages use the photos named in content/dishes.cjs.
 
 const MENU_ALL = [
   { key: "collection-9877883", en: "Offers", ar: "عروض", items: [
@@ -104,8 +97,8 @@ const MENU_ALL = [
   ] },
 ];
 
-// THE FIVE DISHES ONLY TALABAT LISTS. The price is Talabat's regular price, not that day's discount. Their words stand in WORDS below. CONFIRM all five with Al Mankal.
-const TALABAT_ONLY = [
+// Five dishes that the store does not list. Their words stand in WORDS below.
+const MORE = [
   {"id": 90000001, "en": "Thigh Meal", "ar": "فخد ميل", "price": 35.0, "den": "", "dar": ""},
   {"id": 90000002, "en": "Mixed Tikka & Shish Bori Meal", "ar": "وجبة مكس تكا شيش بوري", "price": 5.4, "den": "", "dar": ""},
   {"id": 90000003, "en": "Jm3at offer", "ar": "وجبة الجمعات", "price": 46.3, "den": "", "dar": ""},
@@ -113,94 +106,86 @@ const TALABAT_ONLY = [
   {"id": 90000005, "en": "Kinza Diet Lemon White", "ar": "كينزا دايت ابيض ليمون", "price": 0.9, "den": "", "dar": ""},
 ];
 
-// TALABAT'S MENU, 22 December 2026 (53 dishes, 9 sections; its "Offers" row is only that day's discounted dishes, each listed again in its own section).
-// Each id is the store entry that is the same dish; the note beside it is Talabat's name where it differs. Which store entry matches is a reading, not Al
-// Mankal's word: CONFIRM. The side-by-side list with both names and both prices is in the project files (al-mankal/photos/talabat-vs-drive-2026-12-22.md).
-// The Arabic section names are Talabat's own Arabic page's (a founder's screenshots, 24 December 2026), with "المنقل وجبة دايت" written "وجبة الدايت".
-const TALABAT = [
+// The nine sections of the menu and their dishes, in order. Each number is a dish of MENU_ALL or MORE; its name stands beside it.
+const SHOWN = [
   { key: "meals", en: "Meals", ar: "الوجبات", ids: [
-    23504857,   // Individual Meal (the store: Single meal)
+    23504857,   // Single Meal
     23505187,   // Rashmi Meal
     23598066,   // Giant Meal
-    34818918,   // Chicken Carnaval (the store: Chicken Carnival)
+    34818918,   // Chicken Carnival
     23513825,   // Double Meal
-    34818917,   // Tawfeer Meal (the store: Value Meal)
-    34818916,   // Chicken combo (the store: Chicken Biryani Combo)
-    34818915,   // Shish Tawook with Fries Meal
-    34818913,   // Shish Tawooq Biryani Meal
-    34818922,   // Chicken Kebab Meal (the store: Chicken Kebab with Fries)
-    34818921,   // Chicken Kebab Biryani Meal
-    90000001,   // Thigh Meal (Talabat only)
-    34818931,   // Tikka Meal (the store: Chicken Puri Tikka)
-    90000002,   // Mixed Tikka & Shish Bori Meal (Talabat only)
+    34818917,   // Value Meal
+    34818916,   // Chicken Biryani Combo
+    34818915,   // Shish Tawook with Fries
+    34818913,   // Biryani Shish Tawook Meal
+    34818922,   // Chicken Kebab with Fries
+    34818921,   // Chicken Kebab Biryani
+    90000001,   // Thigh Meal
+    34818931,   // Chicken Puri Tikka
+    90000002,   // Mixed Tikka & Shish Puri Meal
   ] },
   { key: "chicken", en: "Chicken", ar: "الدجاج", ids: [
-    23359335,   // 2 Piece Chicken
-    23359337,   // 1 Piece Breast
-    34818919,   // 300g Sheesh Tawouk
-    34818920,   // 300g Chicken Kebab
-    23359360,   // Biryani Rice
+    23359335,   // 2 Pieces Chicken Tikka
+    23359337,   // 1 Piece Breast Chicken Tikka
+    34818919,   // Shish Tawook
+    34818920,   // Chicken Kebab
+    23359360,   // Plain Biryani Rice
     34818923,   // Chicken Curry
     34818933,   // Butter Chicken
   ] },
   { key: "sandwiches", en: "Sandwiches", ar: "الساندويشات", ids: [
-    34818932,   // Chicken Boori Meal: two sandwiches, fries, a drink (the store: Chicken Puri Mix)
+    34818932,   // Chicken Puri Mix
     34818926,   // Tikka Sandwich
-    34818928,   // Chicken Kebab With Boori Bread (the store: Chicken Kebab Sandwich; its Chicken Kebab Pouri is the same sandwich: a founder, "Merge them into one")
-    34818927,   // Sheesh Tawouk With Boori Bread (the store: Shish Tawook Sandwich)
+    34818928,   // Chicken Kebab Sandwich
+    34818927,   // Shish Tawook Sandwich
   ] },
   { key: "diet-meal", en: "AlMankal Diet Meal", ar: "وجبة الدايت", ids: [
     34818925,   // Diet Meal
   ] },
   { key: "jm3at-offer", en: "Jm3at offer", ar: "وجبة الجمعات", ids: [
-    90000003,   // Jm3at offer (Talabat only)
+    90000003,   // Jm3at Offer
   ] },
   { key: "hot-appetizers", en: "Hot Appetizers", ar: "المقبلات الساخنة", ids: [
-    23359364,   // Boori Bread
-    23359368,   // Fried Kubba 3 Pc
-    23359370,   // Sambosek cheese 3 Pieces
-    23359377,   // Fries
+    23359364,   // Puri Bread
+    23359368,   // Fried Kibbeh
+    23359370,   // Cheese Sambousek
+    23359377,   // French Fries
     23359380,   // Curry Sauce
   ] },
   { key: "cold-appetizers", en: "Cold Appetizers", ar: "المقبلات الباردة", ids: [
     23359392,   // Hummus
-    23359393,   // Yogurt With Cucumber
-    23359391,   // Mutabal Eggplant
-    27194244,   // Mutabal Beetroot
-    23359382,   // Turkish Salad (the store: Spicy Turkish Salad)
+    23359393,   // Cucumber with Yoghurt
+    23359391,   // Mutabbal
+    27194244,   // Beetroot Mutabbal
+    23359382,   // Spicy Turkish Salad
     23359384,   // Fattoush
     23359387,   // Rocca Salad
-    23359390,   // Baqdonseyeh
-    23359388,   // Coleslaw
-    23359386,   // Tabouleh
+    23359390,   // Baqdounsieh
+    23359388,   // Coleslaw Salad
+    23359386,   // Tabbouleh
   ] },
   { key: "drinks", en: "Drinks", ar: "المشروبات", ids: [
     32509051,   // Kinza Cola
     32576567,   // Kinza Orange
     23359400,   // Kinza Lemon
-    90000004,   // Kinza Cola Diet (Talabat only)
-    90000005,   // Kinza Diet Lemon White (Talabat only)
-    23359402,   // Fresh Shanina Laban (the store: Shaneeneh Yoghurt)
-    23359403,   // Water (the store: Mineral Water)
+    90000004,   // Kinza Cola Diet
+    90000005,   // Kinza Diet Lemon White
+    23359402,   // Shaneeneh Yoghurt
+    23359403,   // Mineral Water
   ] },
   { key: "sauces", en: "Sauces", ar: "الصوصات", ids: [
-    23359396,   // Garlic Sauce
-    23359397,   // Spicy Garlic Sauce
-    23359398,   // Smoked Garlic Sauce
-    34802919,   // Summac Garlic Sauce (the store: Sumakye)
+    23359396,   // Garlic Dip
+    23359397,   // Spicy Garlic Dip
+    23359398,   // Smoked Garlic Dip
+    34802919,   // Sumakye
   ] },
 ];
 
-// HOW THE WORDS ARE WRITTEN (22 December 2026, the founders' review of the chosen site: "Standardize dish names, capitalization, descriptions and price
-// formatting"). TIDY changes how the store's words are written and never what they say; MENU_ALL above keeps every word exactly as the store has it.
-//   names: each word starts with a capital, small joining words do not ("Single meal" becomes "Single Meal", "Cucumber With Yoghurt" "Cucumber with Yoghurt").
-//   one spelling for the fried bread, "puri": the store writes Bouri, Bori, Pouri and Puri for the same Arabic word (بوري).
-//   one name for the garlic dip: the menu sells "Garlic Dip", and the meals' lists called the same thing "garlic sauce" (Arabic: مثومة in both).
-//   descriptions read as one plain list: a capital only at the start, at a new sentence and on the brand names Kinza and Matrix; a space between a number and
-//   its unit ("500 g", "1 kg"); a space after a full stop; "yoghurt" everywhere.
-//   Arabic: no spaces inside brackets, "شيش طاووق" where one entry had "شي طاووق", "كينزا" (as the can itself writes it) for "كنزا", "ونصف" for "و نصف".
-// FIXES holds the one place where a word was missing rather than written differently, with its reason.
-// CONFIRM all of this with Al Mankal on the menu check: the names "Puri Bread" (store: Bouri Bread), "Jm3at Offer" and "Mixed Tikka & Shish Puri Meal" most of all.
+// How the words are written. TIDY changes how the words of the store are written and never what they say; MENU_ALL keeps every word exactly as the store has it.
+//   names: each word starts with a capital, small joining words do not ("Single Meal", "Cucumber with Yoghurt"); one spelling for the fried bread, "puri";
+//   one name for the garlic dip; descriptions read as one plain list, with a space between a number and its unit ("500 g", "1 kg"); "yoghurt" everywhere.
+//   Arabic: no spaces inside brackets, one spelling each for "شيش طاووق" and "كينزا", "ونصف" in one piece.
+// FIXES holds the one place where a word was missing.
 const TIDY = (function () {
   const SMALL = /^(with|and|of|or|in|the|a)$/i;
   const PURI = /\b(bouri|boori|pouri|bori)\b/gi;
@@ -227,21 +212,11 @@ const FIXES = {
   // Giant Meal: the Arabic list says "500 كباب دجاج" with no unit; the English of the same entry says "500g Chicken Kebab".
   23598066: { dar: [['500 كباب دجاج', '500 غرام كباب دجاج']] }
 };
-// Section names as the pages show them, where Talabat's own wording is not a plain name (Talabat: "AlMankal Diet Meal", "Jm3at offer").
+// Section names as the pages show them.
 const SECTION_EN = { 'diet-meal': 'Diet Meal', 'jm3at-offer': 'Jm3at Offer' };
 
-// THE ARABIC NAMES AND THE LINES UNDER THE DISHES (24 December 2026).
-// A founder that day: Talabat and the store write some dishes with English words in Arabic letters ("رشمي ميل", "تشكن كرنفال", "بتر تشكن"), and nobody types "ميل":
-// they write "وجبة", and chicken is "دجاج". So the Arabic names here are written in Arabic: "وجبة" for a meal, "دجاج" for chicken, one spelling each for "شيش طاووق",
-// "تكا", "رز", "صوص" and "ساندويش", and "ة" where it belongs. The restaurant's own name stays "المنقل تشكن تكا": that is its name, on its sign and its accounts.
-// THE ENGLISH NAMES ARE NOT TOUCHED: they are the store's own (tidied by TIDY). A better name for a dish is a question for Al Mankal, not a change for us.
-// THE LINES say what a dish holds, from Al Mankal's own two lists: its store, and its Talabat pages in English and Arabic (a founder's screenshots, 24 December 2026).
-//   Where the store has a line, its facts stand, only told more plainly. Where the store has none and Talabat does, the line is Talabat's.
-//   WHERE THE TWO DISAGREE NOTHING IS CORRECTED HERE; the difference is on the list for Al Mankal (the menu check of 24 December 2026): Double Meal (the store: coleslaw;
-//   Talabat and the restaurant's own Instagram menu: hummus), Single Meal (Talabat's has no fries), Tikka Sandwich (the store: mayonnaise; Talabat: garlic), Value Meal
-//   (2 fries or 1), Diet Meal (Talabat adds curry sauce and a diet drink), Turkish salad ("spicy" only in the store).
-//   No line for Baqdounsieh (Talabat's words, a parsley salad, do not fit its photo, a white sauce) nor for the smoked garlic dip (Talabat repeats the spicy one's words).
-// PRICES ARE UNCHANGED: a founder chose the store's prices on 22 December 2026. A field left out keeps the store's own word (tidied).
+// The Arabic names and the lines under the dishes. The Arabic names are written in Arabic: "وجبة" for a meal, "دجاج" for chicken, one spelling each for "شيش طاووق", "تكا", "رز", "صوص" and
+// "ساندويش". The restaurant's own name stays "المنقل تشكن تكا". The lines say what a dish holds. A field left out keeps the word of the store (tidied); a dish without a line here has none.
 const WORDS = {
   23504857: { ar: 'الوجبة الفردية', den: '2 chicken tikka pieces (half a chicken), fries, puri bread, garlic dip, 1 cola', dar: 'قطعتين دجاج تكا (نصف دجاجة)، بطاطا، خبز بوري، مثومة، علبة كولا' },
   23505187: { ar: 'وجبة رشمي', dar: 'كيلو كباب دجاج، 4 خبز بوري، 3 مثومة سماقية، 4 كينزا كولا' },
@@ -298,14 +273,11 @@ const WORDS = {
   34802919: { ar: 'مثومة سماقية' }
 };
 
-// What the pages draw: Talabat's sections and order, each dish from the store's own entry. An id that matches nothing is skipped, and so is an empty section.
-// A dish reaches the pages WITHOUT the store's photo ("img" is left out here; MENU_ALL keeps it): what it shows is one of the photos in this repository, or none
-// (a founder, 22 December 2026: "The only images we can use is from the Google drive"; since 24 December also the Talabat pictures a founder sent for the dishes
-// the Drive folder does not have). The two lists stand in content.js: PHOTOS and DISH_PHOTOS.
+// What the pages draw. A number that matches nothing is skipped, and so is an empty section. The photo of the store ("img") is left out.
 const MENU = (function () {
   const all = {};
   MENU_ALL.forEach((c) => c.items.forEach((d) => { all[d.id] = d; }));
-  TALABAT_ONLY.forEach((d) => { all[d.id] = d; });
+  MORE.forEach((d) => { all[d.id] = d; });
   const draw = (d) => {
     const o = Object.assign({}, d, { en: TIDY.name(d.en), den: TIDY.en(d.den), dar: TIDY.ar(d.dar) });
     delete o.img;
@@ -313,5 +285,5 @@ const MENU = (function () {
     ((FIXES[d.id] || {}).dar || []).forEach((f) => { o.dar = o.dar.replace(f[0], f[1]); });
     return Object.assign(o, WORDS[d.id]);
   };
-  return TALABAT.map((c) => ({ key: c.key, en: SECTION_EN[c.key] || TIDY.name(c.en), ar: c.ar, items: c.ids.map((id) => all[id]).filter(Boolean).map(draw) })).filter((c) => c.items.length > 0);
+  return SHOWN.map((c) => ({ key: c.key, en: SECTION_EN[c.key] || TIDY.name(c.en), ar: c.ar, items: c.ids.map((id) => all[id]).filter(Boolean).map(draw) })).filter((c) => c.items.length > 0);
 })();
