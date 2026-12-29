@@ -1,97 +1,121 @@
-# Al Mankal Chicken Tikka, Amman: website preview
+# Al Mankal Chicken Tikka: website preview
 
-The showcase website of Al Mankal Chicken Tikka (Gardens and Sweifieh, Amman; owner Saif Khuffash), built by FellowFlow. **This is a website preview, not a live site.** Three marks ask search engines to stay away until the launch is approved: the `noindex` tag in every page, `X-Robots-Tag` in `_headers`, and `Disallow` in `robots.txt`.
+The bilingual showcase website of Al Mankal Chicken Tikka, founded on Gardens Street in Amman in 1985, built by FellowFlow. **This is a website preview, not a live site.** Three marks ask search engines to stay away until the launch is approved: the `noindex` tag in every page, `X-Robots-Tag` in `_headers`, and `Disallow` in `robots.txt`.
 
-Plain HTML, CSS and JavaScript. No build step, no framework, no tracker, no third-party script. Hosted on Cloudflare Pages.
+Plain HTML, CSS and JavaScript on Cloudflare Pages. No framework, no tracker, no third-party script, nothing to install, and nothing runs at the host. The pages are written by one small script (below) and kept in the repository as finished files.
 
 | Address | What it shows |
 | --- | --- |
-| https://al-mankal-amman.pages.dev | The branch `main`. This is the address to share. |
-| https://claude-project-thread-w1p8k1.al-mankal-amman.pages.dev | The working branch, to look at a change before it is merged. The story questions (`/ask/`) live here, see below. |
+| https://al-mankal-amman.pages.dev | The branch `main`. |
+| https://claude-project-thread-w1p8k1.al-mankal-amman.pages.dev | The working branch: a change is looked at here before it is merged. The story questions (`/ask/`) live here too. |
 
-Al Mankal chose this design ("The chapters") on 21 December 2026 out of three. On 25 December it moved from `/t3/` to the main address, and the other two left the site (a founder's word that day). They are kept in the history: all three stand together in commit `a8e8ebd`.
+The site as it stands was made on 29 December 2026 from Al Mankal's own written concept. The design before it, one page of chapters, and its rules are in the history of this repository (last commit `0d4015f`).
 
 ## The pages
 
-| File | Address | What it is |
-| --- | --- | --- |
-| `index.html` | `/` | One page of chapters: the opening with the restaurant's film and the mankal, the menu card with the signature dishes and what guests say, cooked over charcoal with the reels from Instagram, the two branches, the story, franchising, the foot. |
-| `menu.html` | `/menu` | Every dish with its price, what is in it and its photo, and a search that forgives spelling. |
-| `404.html` | any address that does not exist | The way back, in the same look. It repeats the panel, the phone bar and the mankal of `index.html`: when those change there, change them here too. |
-| `ask/` | `/ask/` | The story questionnaire for the owner. Not part of the public site, and no page links to it. |
+Every page exists twice, in English and in Arabic, at its own address. The word in the band at the top changes the language and stays on the same page, branch, dish or section.
 
-## What to open to change something
+| File | English | Arabic | What it is |
+| --- | --- | --- | --- |
+| `index.html` | `/` | `/ar/` | The opening, where it began, the 40-year film, the signature, the branches, four dishes, the number, franchising |
+| `story.html` | `/story` | `/ar/story` | The whole story, once |
+| `locations.html` | `/locations` | `/ar/locations` | The nine branches: choose by name on the drawn map, or sort by distance |
+| `menu.html` | `/menu` | `/ar/menu` | Every dish with its portion and price, and a search that forgives spelling |
+| `contact.html` | `/contact` | `/ar/contact` | One number for orders and inquiries |
+| `franchise.html` | `/franchise` | `/ar/franchise` | The case for a partner, and the inquiry form |
+| `404.html` | any address that does not exist | the same under `/ar/` | The way back |
+| `ask/` | `/ask/` | | The story questionnaire for the owner. Not part of the public site, and no page links to it |
+
+On the English home page only, `first.js` sends a visitor to `/ar/` when they chose Arabic before, or when their browser speaks Arabic and they have not chosen yet. Nobody is ever sent away from the Arabic pages.
+
+## Changing something
+
+1. Change the word, the branch or the dish in its file (table below).
+2. Run `node tools/build.cjs`. It writes the fourteen pages and `sitemap.xml` again. **Never edit those files by hand:** the next build would write over it.
+3. Run the checks (below), look at the pages, commit everything together.
 
 | To change | Open |
 | --- | --- |
-| A word, in English or Arabic | `TEXT` in `assets/js/content.js`. The English words also stand in the pages themselves, so a page reads without JavaScript: change both. |
-| Phone, social accounts, map listings, opening hours | `BUSINESS` and `HOURS` in `assets/js/content.js`. An account that is left empty is not drawn. |
-| A dish, a price, a section | `assets/js/menu-data.js` |
-| Which photo belongs to a dish | `DISH_PHOTOS` in `assets/js/content.js`; the pictures are in `assets/img/m/` |
-| The signature dishes, the films over charcoal, the reels | `SIGNATURE`, `REELS`, `WATCH` in `assets/js/content.js`. `code` in `REELS` is the last part of that reel's own address on Instagram: a press on the reel opens it. A reel without its code opens nothing. |
-| Reviews and Google ratings | `REVIEWS` and `RATED` in `assets/js/content.js`. Real ones only, word for word, with source and date. |
-| The story | `HISTORY` in `assets/js/content.js`: one line for each year. **Saif's answers go there.** |
-| Where a franchise enquiry goes | `ENQUIRY` in `assets/js/content.js`. Both ways are empty until it is settled with Saif, so the form says that it is not switched on and never says "Sent". |
-| The look of the pages | `assets/css/main.css`; colours, type and buttons in `base.css`; the form in `enquiry.css`; the small details in `polish.css` |
-| How the pages behave | `assets/js/main.js`; shared parts in `core.js`; the living fire in `mankal.js`; the moving strips in `strip.js`; the form in `enquiry.js`; the small details in `polish.js`; the way from page to page in `pages.js`; the language in `lang.js` |
-| Any coal or grill | `assets/img/coal/`: every one is a still picture and, beside it, `-day`, `-light` and `-heat` (and `-cold` for the two long ones), which `mankal.js` puts together; `sm-` is the phone's. The flames of the grill are `assets/video/coal-fire*`; the match that lights the years and the flames that go through them are `match.webp` and `flame.webp`. |
-| A film that will not start, or stops | "films that the phone would not start" in `core.js`: it asks again at the visitor's next touch, and a film that broke off is fetched whole and plays on. No film in use may weigh 2 MB or more: Safari's engine loses a heavier one in the middle and cannot play it on from its memory (`tools/shoot.cjs` looks) |
-| The picture a shared link shows | `assets/img/s/link-1200x630.jpg` and the `og:image` lines in the head of both pages |
+| A word, in English or Arabic | `content/copy.cjs`. Lines under `own` are Al Mankal's own wording, word for word: change those only when Al Mankal asks. |
+| The phone number, the social accounts | `PHONE` and `SOCIAL` in `content/copy.cjs` |
+| A branch: name, street, hours, photo, map listing | `content/branches.cjs`. Hours that are not confirmed stay `null`: the page then says to call, it never guesses. |
+| A dish, a portion, a price, a menu section | `assets/js/menu-data.js` |
+| Which photo belongs to a dish, the four dishes of the home page | `content/dishes.cjs`; the pictures are in `assets/img/m/` |
+| Where a franchise inquiry goes | `INQUIRY.endpoint` in `content/copy.cjs`. It is empty, so the form checks the answers, keeps them, and says that it is not open yet. It never says that something was sent when it was not. |
+| How a page is put together | `tools/build.cjs` (the frame, the home page), `tools/build-pages.cjs` (the other pages) |
+| The look | `assets/css/site.css`; the reasons are in [DESIGN.md](DESIGN.md) |
+| How the pages behave | `assets/js/site.js` on every page; `places.js`, `menu-page.js` and `partner.js` on one page each; `first.js` on the English home page |
+| The picture a shared link shows | `assets/img/h/link-en-1200x630.jpg` and `link-ar-1200x630.jpg` |
 | Where an old address leads | `_redirects` |
 
-**When a CSS or JavaScript file changes, raise the number after `?v=` on its links in every page. When a picture or a film changes, give it a new name; a film that is only cut again may keep its name and get the next number in `CUT` (`core.js`).** Browsers keep the files in `assets/` for a day (`_headers`), which is what makes the second page open at once, so an old name would show the old file. The two pages themselves are kept for one minute: a new version is seen after a minute at the latest.
+`business.json` holds the business's facts in the form the team's other tools read. When the phone, a branch or its hours change, change them there too.
 
-Read [DESIGN.md](DESIGN.md) before changing how anything looks: section 22 is how the title's word and the years since 1985 stand now, section 21 the other coals, the reels and the way from page to page, section 20 the rest of the site, and the older sections say why things are as they are.
+A style sheet or a script gets a new address by itself when it changes (the build writes a number made from its content after `?v=`). **A picture or a film that changes needs a new name**: browsers keep the files in `assets/` for a day (`_headers`). The pages themselves are kept for one minute.
 
-## Rules the founders and Al Mankal have set
+## Rules that Al Mankal and the founders have set
 
-- **A showcase, not a shop** (Saif, 10 and 16 December 2026). The site shows the restaurant, its menu and its prices. It takes no order and links to no ordering service. No basket, no delivery choice.
-- **Pictures** come from the photos Saif sent on Google Drive, from the restaurant's own films, and, for the dishes the Drive does not have, from the restaurant's Talabat menu as a founder sent it on 24 December 2026. Nothing from any other site.
-- **The menu** follows Talabat's nine sections and 53 dishes; names, descriptions and prices are the restaurant's own (its online store, 28 October 2026). Where Talabat and the store differ, the difference is written down in `menu-data.js` for Al Mankal and nothing is corrected by guess.
-- **Nothing is invented**: no review, award, year or price. What is marked `CONFIRM` in the files waits for Al Mankal.
-- **Titles, descriptions, sharing data and structured data belong to Prince Weezy and Sultan Meedzer.** Ask before changing them.
+- **A showcase, not a shop.** The site shows the restaurant, its menu and its prices. It takes no order and links to no ordering service. Ordering is one call to the central number.
+- **Real pictures only.** They are Al Mankal's own photographs and films, cropped and made lighter, never altered. A picture of today is never presented as one of 1985, and a picture of one branch never stands for another. A dish without a photo of its own is listed without one.
+- **Nothing is invented**: no review, award, year, price, distance, opening hour or branch detail. What is not confirmed is left out.
+- **The menu** has nine sections and 53 dishes. Prices, portions and names are the restaurant's own.
+- **The song never starts by itself**, and a visitor's position is asked for only after a press, used on the visitor's own device, and neither sent nor kept.
+- **Titles, descriptions, sharing data, structured data and routes belong to the two founders who look after search (SEO and GEO).** Ask before changing them.
 - **Removing files needs a founder's yes.** See "Kept, not used".
 
 ## Addresses
 
-Cloudflare Pages shows `menu.html` at `/menu` and `index.html` at `/`. `_redirects` sends the old addresses of this preview (`/t3/`, `/t2/`, `/templates`, `/branches`, `/franchise`, with and without `.html`) on to the page or the chapter that holds the same thing now. The code is 302, "for now", so no browser remembers it for good before the launch.
+Cloudflare Pages shows `story.html` at `/story` and `index.html` at `/`. `_redirects` sends the old addresses of this preview (`/t3/`, `/t2/`, `/templates`, `/branches`) on to the page that holds the same thing now. The code is 302, "for now", so no browser remembers it for good before the launch.
 
-**`/ask/` must never be caught by a forward.** The owner's answers to the story questions are kept only in the browser they were written in, under exactly that address, until Send is pressed. Keep the folder and the working branch until the answers are in. The questionnaire's words are drafts in both languages.
+These names on the pages are addresses too and must not change, because links and shared addresses use them: the branches on `/locations` (`#gardens`, `#sweifieh`, `#tabarbour`, `#hay-nazzal`, `#abu-alanda`, `#marj-al-hamam`, `#sweileh`, `#aqaba`, `#jabal-al-nasr`), the sections of the menu (`#meals`, `#chicken`, `#sandwiches`, `#diet-meal`, `#jm3at-offer`, `#hot-appetizers`, `#cold-appetizers`, `#drinks`, `#sauces`), every dish (`#d-` and its number) and the franchise form (`/franchise#form`).
+
+**`/ask/` must never be caught by a forward.** The owner's answers to the story questions are kept only in the browser they were written in, under exactly that address, until Send is pressed. Keep the folder and the working branch until the answers are in. It still uses a few files of the earlier design: `assets/css/base.css`, `assets/js/lang.js`, the Lilita One and Rubik fonts and `assets/img/s/logo-380.webp`.
 
 ## Checks before every pull request
 
 ```
 export NODE_PATH=$(npm root -g)
-node tools/shoot.cjs <folder>         # the home page, the menu and the "not found" page: phone 375 and laptop 1280, English and Arabic
-node tools/shoot-form.cjs <folder>    # the franchise form, every answer it can give, on a phone in both languages
+node tools/build.cjs --check          # every page is what the build writes
+node tools/shoot.cjs <folder>         # every page: phone 375 and laptop 1280, English and Arabic
+node tools/shoot-form.cjs <folder>    # the franchise form, every answer it can give, with a test receiver on this computer
 node tools/pages.cjs                  # shows the site the way the host does, to look at it by hand: http://127.0.0.1:8788/
 ```
 
-Both checks have to end with `no problems`. They serve the site with `tools/pages.cjs`, which answers the way Cloudflare Pages does (short addresses, forwards, headers, the 404 page), and block every request to the outside. `PAGES=home,menu,lost` and `RUNS=en-phone,ar-phone,en-laptop,ar-laptop` limit a run, so the parts can run side by side. What each check looks at is written at the top of its file. After that: accessibility (axe, 0 violations), and somebody looks at the screenshots.
+The checks have to end with `no problems`. They serve the site with `tools/pages.cjs`, which answers the way Cloudflare Pages does (short addresses, forwards, headers, the 404 page), and block every request to the outside. `PAGES=home,menu` and `RUNS=en-phone,ar-laptop` limit a run, so that parts can run side by side. What each check looks at is written at the top of its file. After that: accessibility (axe, 0 violations), and somebody looks at the screenshots in both languages.
 
-The checks run in Chrome only. Safari on a Mac and a real iPhone are looked at by a founder; what Safari's engine showed on 26 December 2026 is in DESIGN.md, sections 21 and 22.
+The checks run in Chrome. Safari on a Mac and a real iPhone are looked at by a founder.
+
+## Fonts
+
+Aref Ruqaa, Alegreya, Markazi Text and IBM Plex Sans Arabic, all under the SIL Open Font License. The licences lie beside the fonts in `assets/fonts/licences/`.
+
+**The Arabic titles.** The letters of Aref Ruqaa climb along a word, and not every browser sets them at the right height. So every Arabic word that is set in it (titles, branch names, dish names) is also drawn as one piece inside `aref-ruqaa-words-700.woff2`; the text on the page stays text. When one of those words changes, run this and then the build:
+
+```
+node tools/title-words.cjs <a Python that has fonttools, brotli and uharfbuzz>
+```
+
+It lists the words in `content/title-words.json` and draws them from `aref-ruqaa-arabic-700.woff2`. `tools/shoot.cjs` names every word that is missing.
+
+**Until a font has arrived**, a page uses the letters of the visitor's own device, set to the same width (`Read for now` and `Title for now` in `site.css`), so no line jumps when the font comes.
 
 ## Kept, not used
 
-506 of the 807 pictures, films and fonts are drawn by no page (48 of 90 MB, counted on 26 December 2026). They stay until a founder says that they can go:
+661 files (78 MB) of the earlier designs are drawn by no page any more. They stay until a founder says that they can go:
 
-- whole folders: `assets/img/tpl/` (the pictures of the page where the three designs were compared), `assets/img/mankal/` (the grill of 23 December), `assets/img/feed/` (the photos of the whole Instagram feed);
-- the word COALS in its steel trough, of the morning of 26 December: `coals-*` and `sm-coals-*` in `assets/img/coal/`;
-- the coals and grills drawn before 26 December: the whole folder `assets/img/k/`, the films `mankal-fire*`, and `coals-*` and `mankal-*` in `ask/`;
-- in `assets/img/s/`: the studio photos of the dishes under their first names (`st-*`; the menu draws the same photos from `assets/img/m/`), the photos of the place and the table (`storefront`, `dining-*`, `grill-rows`, `tray-hands`, `rice-legs`, `kebab-hand`, `kibbeh`, `dip-hand`, `spread-*`, `chicken-board*`, `chicken-lemon`, `chicken-tomato`, `coals-3`, `kebab-teal`, `tawook-teal`, `tikka-pieces`, `plate-rice`, `puri`, `sandwich`), and the coals, fires and stills of earlier builds (`hearth-*`, `embers-*`, `coalbar-*`, `coal-*`, `bed-*`, `melt-*`, `fire-*`, `char-*-sm`, `hero-reel`, `hero-wide*`, `grill-tall`, `grill-wide`, `flame-still`, `skewer-still`, `logo-760`, `reel-5`, `reel-7`);
-- films in `assets/video/`: `fire-*`, `flame*`, `grill-*`, `hero-plate*`, `hero-reel*`, `hero-wide*`, `skewer`, `reel-5`, `reel-7`;
-- fonts: Archivo, Barlow Condensed, Figtree, IBM Plex Sans Arabic, Lalezar, Markazi Text, Rakkas, Young Serif, and Rubik 500 and 700 for Latin letters;
-- `assets/img/favicon.svg` (Safari shows no SVG tab icon, so the pages use the PNG ones).
+- the style sheets `main.css`, `polish.css` and `enquiry.css`, and the scripts `content.js`, `core.js`, `main.js`, `mankal.js`, `strip.js`, `enquiry.js`, `polish.js` and `pages.js`;
+- the picture folders `assets/img/coal/`, `feed/`, `k/`, `mankal/` and `tpl/`, all of `assets/img/s/` but the icons and `logo-380.webp`, and `assets/img/favicon.svg`;
+- in `assets/img/m/`, the seven meal pictures that no dish uses now (`meal-diet`, `meal-thigh`, `meal-rashmi`, `meal-kebab-biryani`, `meal-kebab-fries`, `meal-tawook-biryani`, `meal-tawook-fries`);
+- every film in `assets/video/` but `open-lg`, `open-sm` and `wal-shu-zaman-*`;
+- the fonts Archivo, Barlow Condensed, Figtree, Lalezar, Rakkas and Young Serif, the older files of IBM Plex Sans Arabic and Markazi Text, and Rubik 500 and 700.
 
-In `TEXT` (`assets/js/content.js`) some lines are drawn by no page either. They stay on purpose, for the search and AI-answer work.
+`tools/coal-line.py` drew the coals of the earlier design and is not needed either.
 
 ## At launch
 
 The launch needs the client's written approval and all three founders. Then:
 
-1. Take the three "stay away" marks off: the `noindex` tag in the pages, the `X-Robots-Tag` line in `_headers`, the `Disallow` in `robots.txt`.
-2. Put the site's own domain into `sitemap.xml`, `robots.txt` and the `og:image` lines of both pages (sharing apps need the whole address).
+1. Take the three "stay away" marks off: the `noindex` tag in the pages (`frame` in `tools/build.cjs`), the `X-Robots-Tag` line in `_headers`, the `Disallow` in `robots.txt`.
+2. Put the site's own domain into `SITE` in `tools/build.cjs` and into `robots.txt`, and run the build.
 3. Forward the addresses of the old store (the list is in the project's files).
 4. Take `ask/` off the site.
-5. Confirm with Al Mankal everything marked `CONFIRM`: hours, phone numbers, prices, ratings, reviews, the story.
-6. Decide where a franchise enquiry goes and fill in `ENQUIRY`, or leave the form off.
+5. Decide where a franchise inquiry goes and fill in `INQUIRY.endpoint`, or take the form off the page.
