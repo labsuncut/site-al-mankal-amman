@@ -71,7 +71,7 @@
   GLIDES.forEach(([rows, item, kind, pad]) => $$(rows).forEach((row) => glide(row, item, kind, pad || 0)));
 
   // ---------- 1b. a press you can see, then the page ----------
-  // Basha, 19 December 2026: "when clicking on a button make it look like it's being clicked, it just takes me to the page". A link to another page of this site is
+  // A link to another page of this site is
   // pressed first: it sinks (.pressing), the pill of its row glides to it, and the next page is asked for a moment later. Where the browser carries one page over into the
   // other (pages.js) the pressed link stays on the screen until the new page slides in, so the wait is short; elsewhere it is a fifth of a second. A new tab, a link with a key
   // held, a link to another site or to a place on this same page goes at once. With Reduce Motion on there is no wait.
@@ -161,7 +161,7 @@
       }), { rootMargin: '0px 0px -8% 0px', threshold: .2 });
       heads.forEach((h) => {
         h.classList.add('rz'); io.observe(h);
-        const lead = h.nextElementSibling; if (lead && lead.classList.contains('lead')) lead.classList.add('rz', 'rz-2');
+        const lead = h.nextElementSibling; if (lead && lead.classList.contains('say-line')) lead.classList.add('rz', 'rz-2');
       });
     }
   }

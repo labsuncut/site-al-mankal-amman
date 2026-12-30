@@ -1,97 +1,133 @@
-/* AL MANKAL, "The chapters": the design Al Mankal chose on 21 December 2026 from the three it was shown, as it stands after Basha Kishtaini's notes and final refinement
-   brief of 24 December 2026 and the notes of 25 December (DESIGN.md, sections 19 and 20).
-   THE FORMAT: one page of chapters in a fixed order: 1 the opening (the film, the title with the word "coals" in burning char, the black mankal at its foot), 2 the menu
-   printed on a card that is swiped like photos on a phone, the signature dishes beside it, and what guests say, 3 cooked over charcoal and the reels from Instagram,
-   4 the two branches, 5 the story, 6 franchising, then the foot. On laptops the list of chapters stands on its own red panel down the side; on phones the bottom bar
-   carries Menu, Branches, Franchising and Call.
-   THE GROUNDS are flat: the logo's yellow, white, charcoal, the sign's deep red. No colour melts into another.
-   THE EDGES: white is the paper this restaurant writes on, and paper is torn off the roll: every white part ends in the teeth of a receipt, and nothing else does.
-   Charcoal begins with the mankal itself, its coals heaped in it (assets/img/coal/heap).
+/* AL MANKAL, the site's own look. base.css holds the plain ground (and dresses /ask/ too); this sheet dresses index.html, menu.html and 404.html.
+   THE FORMAT: one page of chapters in the restaurant's own order: 1 the opening (its film, the title with the word "Original" in burning char, the black mankal at its foot),
+   2 Our Story, 3 Our Signature, 4 Our Locations, 5 Our Menu, 6 Contact, 7 Franchise, then the foot. On laptops the six names stand on their own red panel down the side; on
+   phones the bottom bar carries them, always within reach of a thumb.
+   ONE FIRE RUNS THROUGH THE PAGE: it burns in the title and in the mankal of the opening; a match carries it to the coal of 1985 and it goes through the years; the coals lie
+   heaped at the door of the signature scene; and it stands beside the branch that is chosen.
+   THE GROUNDS are flat, and there are three: charcoal (where there is fire), the deep red of the sign (where the branches are), and warm cream, the paper this restaurant writes on.
+   Ember gold is for lettering and for the one thing that is chosen, never a ground. No colour melts into another; only a film melts into the charcoal around it.
+   THE EDGES: paper is torn off the roll: every cream part ends in the teeth of a receipt, and nothing else does.
    FOOD IS SHOWN CLEAN: no haze, blur or darkening lies over a film or a photo; words stand beside pictures, not on them.
    THE ORDER OF SIZES: the opening's title is the largest thing on the page; every chapter has one title of one size (.t); the names inside a chapter are always smaller.
    No masks, no blend modes (Safari). */
+
+/* The titles: Rakkas, a display letter drawn with an Arabic pen, for English, and Marhey in its bold for Arabic. Each file answers to every weight, so nothing is thickened by the
+   browser. The figures and signs inside an Arabic title come from Marhey too (marhey-marks). */
+@font-face { font-family: 'Rakkas'; font-weight: 300 900; font-display: swap; src: url('../fonts/rakkas-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Marhey'; font-weight: 300 900; font-display: swap; src: url('../fonts/marhey-arabic-700.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: 'Marhey Marks'; font-weight: 300 900; font-display: swap; src: url('../fonts/marhey-marks-700.woff2') format('woff2'); unicode-range: U+0020-0040, U+00AB, U+00BB, U+00B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026; }
+
 /* --vh: a hundredth of the window's height as a phone shows it with its bars open. --side: what a phone on its side keeps free for its camera (nothing anywhere else). */
 :root { --railw: 0px; --vh: 1vh; --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 @supports (height: 1svh) { :root { --vh: 1svh; } }
+html:has(> body.mk) { background: #1A1410; }
 body.mk {
-  --air: 68px; --pad: max(var(--gutter), var(--side)); --deep: #8A0B20; --on-y: #3D2F10; --slip: #FFF7DF; --r: 14px;
-  --rule: rgba(36, 27, 21, .26);
-  /* the torn edge: white, pointing down and up (full width), and the small teeth of the slips */
-  --tear-dn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 0h22v1L11 13 0 1z' fill='%23fff'/%3E%3C/svg%3E");
-  --tear-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 13h22v-1L11 0 0 12z' fill='%23fff'/%3E%3C/svg%3E");
-  --slip-dn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 0h14v1L7 9 0 1z' fill='%23FFF7DF'/%3E%3C/svg%3E");
-  --slip-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 9h14V8L7 0 0 8z' fill='%23FFF7DF'/%3E%3C/svg%3E");
-  background: var(--yellow);
+  --display: 'Rakkas', 'Marhey', 'Times New Roman', serif;
+  --figs: 'Rakkas', 'Marhey', 'Times New Roman', serif;   /* telephone numbers and prices look the same in both languages */
+  --night: #1A1410; --char: #1A1410; --deep: #7B0D1D; --sign: #F5C518;
+  --cream: #F6EAD3; --paper: #FFFAEF; --sand: #EBDCBC; --line: #DDC9A0; --slip: #FFFAEF;
+  --ink: #241811; --muted: #64503F; --on-night: #EADBC2; --on-deep: #F3E2C6;
+  --red: #B1152A; --red-d: #8E1022; --edge: #640A18; --yellow: #EFB23C; --gold-edge: #A8741A; --ember: #FF8A2A; --open-ink: #1C6B3C;
+  --air: 72px; --pad: max(var(--gutter), var(--side)); --r: 14px; --rule: rgba(36, 24, 17, .24);
+  /* the torn edge: cream, pointing down and up (full width), and the small teeth of the slips */
+  --tear-dn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 0h22v1L11 13 0 1z' fill='%23F6EAD3'/%3E%3C/svg%3E");
+  --tear-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 13h22v-1L11 0 0 12z' fill='%23F6EAD3'/%3E%3C/svg%3E");
+  --slip-dn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 0h14v1L7 9 0 1z' fill='%23FFFAEF'/%3E%3C/svg%3E");
+  --slip-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 9h14V8L7 0 0 8z' fill='%23FFFAEF'/%3E%3C/svg%3E");
+  background: var(--night); color: var(--ink);
+}
+html[lang="ar"] body.mk { --display: 'Marhey', 'Marhey Marks', 'Rakkas', Tahoma, sans-serif; }
+/* The letters are drawn as they are written: a capital only where a word begins. */
+.mk .d, .mk .sheet-panel h2, .mk .btn { text-transform: none; letter-spacing: 0; }
+.mk .d { line-height: 1.02; }
+html[lang="ar"] .mk .d { line-height: 1.3; }
+.mk .price { font-family: var(--figs); }
+.mk .btn-yellow { box-shadow: 0 4px 0 var(--gold-edge); }
+.mk .btn-yellow:active { box-shadow: 0 1px 0 var(--gold-edge); }
+.mk .btn-red { color: #FFF6E6; }
+@media (hover: hover) and (pointer: fine) {
+  .mk .btn-red:hover { background: #C41A31; }
+  .mk .btn-yellow:hover { background: #F6C255; box-shadow: 0 6px 0 var(--gold-edge); }
+  .mk .x:not([disabled]):hover { background: var(--line); }
 }
 /* In-page links are carried by main.js: a short glide when the chapter is near, a change of colour when it is far. Nothing here scrolls the page by itself. */
 .mk main:focus, .mk section:focus { outline: 0; }
-.veil { position: fixed; z-index: 30; inset: 0; inset-inline-end: var(--railw); pointer-events: none; opacity: 0; background: var(--yellow); transition: opacity 340ms var(--ease); }
+.veil { position: fixed; z-index: 30; inset: 0; inset-inline-end: var(--railw); pointer-events: none; opacity: 0; background: var(--night); transition: opacity 340ms var(--ease); }
 .veil.on { opacity: 1; transition: opacity 170ms ease-out; }
 
 /* ---------- a chapter ---------- */
+/* Nothing makes the page wider than the window, not even for the moment in which the letters are still on their way and a stand-in runs a little wider: a phone would
+   zoom the page out for it, and drop the movement from page to page (seen with the Arabic figures of the year). */
+#main { overflow-x: clip; }
 .ch { position: relative; padding: var(--air) var(--pad); }
 .ch > * { min-width: 0; }
 .mk h4 { margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.t { font-size: clamp(2.5rem, 1.4rem + 4.1vw, 5rem); text-wrap: balance; }
-.k { font-size: clamp(1.5rem, 1.15rem + 1vw, 2.2rem); }
+.t { font-size: clamp(2.7rem, 1.5rem + 4.4vw, 5.2rem); text-wrap: balance; }
+html[lang="ar"] .t { font-size: clamp(2.25rem, 1.3rem + 3.5vw, 4.3rem); }
+/* The one line under a title. */
+.say-line { margin-top: 10px; max-width: 30ch; font-size: clamp(1.18rem, 1.02rem + .7vw, 1.5rem); line-height: 1.4; color: var(--muted); text-wrap: balance; }
+html[lang="ar"] .say-line { margin-top: 6px; line-height: 1.6; }
+.k { font-size: clamp(1.6rem, 1.2rem + 1.1vw, 2.35rem); }
+html[lang="ar"] .k { font-size: clamp(1.4rem, 1.05rem + .9vw, 2rem); }
 .more { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; }
-/* A white part's torn edges: .torn-in tears the white above a coloured part, .torn-up opens a white part over the colour above it. */
+/* A cream part's torn edges: .torn-in tears the cream above a coloured part, .torn-up opens a cream part over the colour above it. */
 .torn-in::before, .torn-up::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; height: 13px; pointer-events: none; }
 .torn-in::before { top: -1px; background: var(--tear-dn) 50% 0 / 22px 13px repeat-x; }
 .torn-up::before { bottom: calc(100% - 1px); background: var(--tear-up) 50% 0 / 22px 13px repeat-x; }
 
 @media (min-width: 900px) {
-  :root { --railw: calc(clamp(172px, 14vw, 226px) + var(--side)); }
-  body.mk { --pad: max(clamp(30px, 4.6vw, 84px), var(--side)); --air: clamp(84px, 12.4vh, 128px); }
+  :root { --railw: calc(clamp(178px, 14.4vw, 232px) + var(--side)); }
+  body.mk { --pad: max(clamp(30px, 4.8vw, 88px), var(--side)); --air: clamp(88px, 13vh, 136px); }
   .mk main { margin-inline-end: var(--railw); }
 }
 
 /* ---------- chapter 1: the opening ----------
-   The words stand on the yellow disc of the logo; the film runs clean behind it, in its own colours. Along the whole foot of it runs the mankal: black steel from edge to
-   edge, the grill, and the coals and the fire under it. The menu's paper is torn at its foot.
+   The restaurant's film at the full height of the opening, in its own colours; only its inner edge runs out into the charcoal, and there stand the words. Along the whole foot
+   runs the mankal: black steel from edge to edge, the grill, and the coals and the fire under it. The story's paper is torn at its foot.
    --gh: the height of the mankal's picture. Its upper 228 thousandths are air for the flames and lie over the opening; --sill is the black part, from the far edge down. */
 .cover, .lost, .stand { --gh: max(205px, 37.15vw); --sill: calc(var(--gh) * .772); }
-.cover { display: flex; flex-direction: column; padding-top: 0; padding-bottom: 28px; background: var(--yellow); overflow: hidden; overflow: clip; }
-.cover-film { position: relative; height: var(--film); margin: 0 calc(var(--pad) * -1); overflow: hidden; background: var(--char); }
-.cover-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-/* On a phone the disc has no edge: over its last 66 pixels the yellow lets more and more of the film through, so the film runs out into the page. */
-.cover-sun { --f: min(66px, var(--film) * .32); position: absolute; z-index: 1; left: 50%; top: calc(var(--film) - max(30px, 6vw) - var(--f)); width: calc(340vw + 2 * var(--f)); height: calc(340vw + 2 * var(--f)); margin-left: calc(-170vw - var(--f));
-  background: radial-gradient(closest-side, #F5C518 calc(100% - var(--f)), rgba(245, 197, 24, .93) calc(100% - var(--f) * .86), rgba(245, 197, 24, .78) calc(100% - var(--f) * .7), rgba(245, 197, 24, .52) calc(100% - var(--f) * .5),
-    rgba(245, 197, 24, .26) calc(100% - var(--f) * .3), rgba(245, 197, 24, .09) calc(100% - var(--f) * .14), rgba(245, 197, 24, 0)); }
+.cover { display: flex; flex-direction: column; padding-top: 0; padding-bottom: 28px; background: var(--night); overflow: hidden; overflow: clip; }
+.cover-film { position: relative; height: var(--film); margin: 0 calc(var(--pad) * -1); overflow: hidden; background: var(--night); }
+.cover-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+/* On a phone the film has no lower edge: over its last pixels the charcoal lets less and less of it through, along a very wide curve, so the film runs out into the page. */
+.cover-sun { --f: min(96px, var(--film) * .42); position: absolute; z-index: 1; left: 50%; top: calc(var(--film) - max(30px, 6vw) - var(--f)); width: calc(340vw + 2 * var(--f)); height: calc(340vw + 2 * var(--f)); margin-left: calc(-170vw - var(--f));
+  background: radial-gradient(closest-side, #1A1410 calc(100% - var(--f)), rgba(26, 20, 16, .93) calc(100% - var(--f) * .86), rgba(26, 20, 16, .78) calc(100% - var(--f) * .7), rgba(26, 20, 16, .52) calc(100% - var(--f) * .5),
+    rgba(26, 20, 16, .26) calc(100% - var(--f) * .3), rgba(26, 20, 16, .09) calc(100% - var(--f) * .14), rgba(26, 20, 16, 0)); }
 .cover-top { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: max(10px, env(safe-area-inset-top)) var(--pad) 0; }
 .mk .cover-top .brand .man { width: 84px; }
 .mk .cover-top .brand:active .man { transform: scale(.95); }
-:is(.cover, .lost) .cover-top .brand > span:not(.man) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mk .cover-top .brand > span:not(.man) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .top-end { display: flex; align-items: center; gap: 6px; }
-.mk .cover-top .soc.ico, .mk .cover-top .lang { background: #fff; }
+.mk .cover-top :is(.soc.ico, .lang, .tape) { background: var(--paper); color: var(--ink); }
 .intro-tx { position: relative; z-index: 3; margin-top: -9px; container-type: inline-size; }
-/* The title is one block of three lines of one width. Each line's size is the block's width (--tw) divided by the line's own width in ems, so the block is square at
-   both sides in both languages; --full is all the width there is (a phone that stopped at iOS 15 knows no cqi and takes it from the window). The word COALS is a picture of char with its fire (assets/img/coal/char-*; assets/js/mankal.js lights it), standing exactly on its letters. */
-.lock { --full: calc(100vw - 2 * var(--pad)); --tw: var(--full); --e1: 7.1; --e2: 2.95; --e3: 4.985; width: var(--tw); color: var(--red-d); font-size: calc(var(--tw) / var(--e1)); }
+/* The title is one block of lines of one width. Each line's size is the block's width (--tw) divided by the line's own width in ems (main.js measures it), so the block is square at
+   both sides in both languages; --full is all the width there is (a phone that stopped at iOS 15 knows no cqi and takes it from the window). The word ORIGINAL is a picture of char
+   with its fire (assets/img/coal/original-*; assets/js/mankal.js lights it), standing exactly on its letters. */
+.lock { --full: calc(100vw - 2 * var(--pad)); --tw: var(--full); --e1: 7.6; --e2: 5.049; --e3: 4.75; width: var(--tw); color: var(--yellow); font-size: calc(var(--tw) / var(--e2)); }
 @supports (font-size: 1cqi) { .lock { --full: 100cqi; } }
 .lock .ln { display: block; white-space: nowrap; }
-.lock .l1 { font-size: calc(var(--tw) / var(--e1)); line-height: .9; }
-.lock .l2 { font-size: calc(var(--tw) / var(--e2)); line-height: .86; }
-.lock .l3 { font-size: calc(var(--tw) / var(--e3)); line-height: .92; }
-html[lang="ar"] .lock { --e1: 5.437; --e2: 2.74; --e3: 5.721; }
-html[lang="ar"] .lock .l1 { line-height: 1; }
-html[lang="ar"] .lock .l2 { line-height: 1.12; }
-html[lang="ar"] .lock .l3 { line-height: 1.16; margin-top: .07em; }
+.mk .lock .l1 { font-size: calc(var(--tw) / var(--e1)); line-height: .82; }
+.mk .lock .l2 { font-size: calc(var(--tw) / var(--e2)); line-height: 1.02; letter-spacing: .05em; }
+.mk .lock .l3 { font-size: calc(var(--tw) / var(--e3)); line-height: .86; }
+html[lang="ar"] .lock { --e2: 2.606; --e3: 5; }
+html[lang="ar"] .mk .lock .l2 { line-height: 1.12; letter-spacing: 0; }
+html[lang="ar"] .mk .lock .l3 { line-height: 1.16; margin-top: .02em; }
 .char { position: relative; display: inline-block; color: var(--ink); }
-.char.pic { color: rgba(36, 27, 21, 0); }
-.char .ov { position: relative; display: inline-block; width: 0; height: 0; }
-.char .ov img, .char .ov canvas { position: absolute; left: -.16em; bottom: -.34em; width: 3.248em; height: 1.66em; max-width: none; }
-html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; right: -.16em; width: 3.041em; }
+.char.pic { color: rgba(36, 24, 17, 0); }
+.char .ov { position: relative; display: inline-block; width: 0; height: 0; letter-spacing: 0; }
+.char .ov img, .char .ov canvas { position: absolute; left: -.166em; bottom: -.34em; width: 5.375em; height: 1.66em; max-width: none; }
+html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; right: -.16em; width: 2.926em; }
 .char .ov img { transition: opacity 500ms var(--ease); }
 .char .ov canvas { opacity: 0; transition: opacity 700ms var(--ease-out); }
 .char.live .ov canvas { opacity: 1; }
 .char.live .ov img { opacity: 0; transition-delay: 600ms; }
-.mk .still { margin-top: 12px; color: var(--ink); font-size: clamp(1.4rem, 1rem + 1.2vw, 2.1rem); }
-.intro-tx .lead { margin-top: 8px; max-width: 34ch; color: var(--on-y); text-wrap: pretty; }
-/* The two ways on: the menu (red, the main one) and the branches (a line). They share one row where both fit, and stand one over the other where they do not. */
+.intro-tx .lead { margin-top: 12px; max-width: 34ch; color: var(--on-night); text-wrap: pretty; }
+/* The two ways on: the menu (red, the main one) and the nearest branch (a line). They share one row where both fit, and stand one over the other where they do not. */
 .intro-tx .go2 { margin-top: 16px; gap: 10px; }
 .go2 .btn { flex: 1 1 auto; }
+:is(.cover, .lost) .btn-line { color: #F8EDD9; box-shadow: inset 0 0 0 2px rgba(248, 237, 217, .58); }
+@media (hover: hover) and (pointer: fine) { :is(.cover, .lost) .btn-line:hover { background: #F8EDD9; color: var(--ink); box-shadow: inset 0 0 0 2px #F8EDD9; } }
 @media (max-width: 479px) { .go2 .btn { padding: 0 12px; font-size: 1rem; } .go2 .btn svg { display: none; } }
 @media (max-width: 345px) { .intro-tx .go2 { gap: 8px; } .go2 .btn { padding: 0 8px; font-size: .95rem; } }
 
@@ -100,21 +136,23 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
    mankal is seen before the first scroll, more on a taller phone; the film takes what is left, about a quarter of the screen at least (--low); and where even that is too much
    the Arabic title, which has room to give, gets a little smaller. */
 @media (max-width: 559px) {
-  .cover { --k: .603; --most: 1; --least: 1; --rest: 158px; --low: 24 * var(--vh); --show: clamp(56px, 62px + (100 * var(--vh) - 664px) * .55, var(--sill)); padding-bottom: 20px;
+  .cover { --k: .49; --most: 1; --least: 1; --rest: 187px; --low: 22.5 * var(--vh); --show: clamp(56px, 62px + (100 * var(--vh) - 664px) * .55, var(--sill)); padding-bottom: 20px;
     --room: (100 * var(--vh) - var(--barh) - env(safe-area-inset-bottom, 0px) - var(--rest) - var(--show));
     --film: clamp(var(--low), var(--room) - (100vw - 2 * var(--gutter)) * var(--k) * var(--most), 54 * var(--vh)); }
-  html[lang="ar"] .cover { --k: .808; --most: .9; --least: .66; --rest: 169px; --low: 22.5 * var(--vh); }
+  html[lang="ar"] .cover { --k: .645; --most: .97; --least: .7; --rest: 119px; --low: 24 * var(--vh); }
   .lock, html[lang="ar"] .lock { --tw: clamp(var(--full) * var(--least), (var(--room) - var(--low)) / var(--k), var(--full) * var(--most)); }
-  .intro-tx { margin-top: -22px; }
-  .mk .still { margin-top: 10px; }
-  .intro-tx .lead { margin-top: 6px; line-height: 1.42; }
+  .intro-tx { margin-top: -30px; }
+  .intro-tx .lead { margin-top: 10px; line-height: 1.42; }
+  html[lang="ar"] .intro-tx .lead { margin-top: 4px; line-height: 1.55; font-size: 1.02rem; }
   .intro-tx .go2 { margin-top: 14px; }
-  .cover .btn-line:not(:hover) { background: var(--yellow); }   /* the flames pass behind both buttons */
+  .cover .btn-line:not(:hover) { background: var(--night); }   /* the flames pass behind both buttons */
 }
 @media (max-width: 559px) and (max-height: 599px) { .cover, html[lang="ar"] .cover { --low: 20 * var(--vh); } }
-@media (max-width: 359px) { .cover { --rest: 184px; } }
+@media (min-width: 420px) and (max-width: 559px) { .cover { --rest: 121px; } }   /* here the two English buttons share one row */
+@media (max-width: 419px) { html:not([lang="ar"]) .intro-tx .go2 { flex-direction: column; } html:not([lang="ar"]) .go2 .btn { flex: none; } }
+@media (max-width: 359px) { html[lang="ar"] .cover { --rest: 146px; } }
 
-/* The mankal: a still picture, and over it the living one (assets/js/mankal.js), both filling the width and cut evenly at the sides. The menu's white paper is torn over its foot. */
+/* The mankal: a still picture, and over it the living one (assets/js/mankal.js), both filling the width and cut evenly at the sides. The story's paper is torn over its foot. */
 .stand { position: relative; z-index: 2; height: var(--sill); background: #171412; }
 .mankal { position: absolute; left: 0; right: 0; top: calc(var(--gh) * -.228); bottom: 0; overflow: hidden; pointer-events: none; }
 .mankal img, .mankal canvas, .bank img, .bank canvas { position: absolute; left: 0; top: 0; width: 100%; height: var(--gh); max-width: none; }
@@ -128,9 +166,9 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 @media (min-width: 560px) and (max-width: 899px) {
   .cover, .lost, .stand { --gh: max(17.53vw, clamp(205px, 24 * var(--vh), 270px)); }
   .cover { --film: max(40 * var(--vh), 210px); }
-  .intro-tx { margin-top: 8px; }
-  .lock { --tw: min(var(--full), max(49 * var(--vh), 300px)); }
-  html[lang="ar"] .lock { --tw: min(var(--full), max(43 * var(--vh), 300px)); }
+  .intro-tx { margin-top: 0; }
+  .lock { --tw: min(var(--full), max(60 * var(--vh), 340px)); }
+  html[lang="ar"] .lock { --tw: min(var(--full), max(46 * var(--vh), 300px)); }
   .intro-tx .lead { max-width: none; }
   .go2 .btn { flex: 0 0 auto; padding: 0 26px; }
 }
@@ -138,41 +176,34 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 @media (min-width: 900px) {
   .cover-top { display: none; }
   .cover, .lost, .stand { --cw: calc(100vw - var(--railw)); --gh: max(var(--cw) * .1753, clamp(186px, 26 * var(--vh), 260px)); }
-  .cover { --above: 6.6vh; min-height: calc(100 * var(--vh) - var(--sill)); padding-top: clamp(26px, var(--above), 76px); padding-bottom: clamp(20px, 4vh, 44px); }
+  .cover { --above: 7vh; min-height: calc(100 * var(--vh) - var(--sill)); justify-content: center; padding-top: clamp(26px, var(--above), 76px); padding-bottom: clamp(20px, 5vh, 56px); }
   /* Arabic letters stand taller: in a low window the title gives way a little (--left is the width at which the title takes just the height that is left), so the whole mankal still
      stands in the first screen. */
-  html[lang="ar"] .cover { --above: 5vh; --left: max(52 * var(--vh), 105 * var(--vh) - var(--gh) * .957 - 214px); }
-  .cover-film { position: absolute; z-index: 0; top: 0; bottom: 0; inset-inline-end: 0; width: 63%; height: auto; margin: 0; }
-  .cover-film video { object-position: 50% 58%; }
-  html[dir="rtl"] .cover-film video { transform: scaleX(-1); }
-  /* The logo's disc, a true circle, far larger than the window: only its edge is seen, behind the words. */
-  .cover-sun { left: auto; inset-inline-end: 48.6%; top: calc(52% - var(--cw) * .82); width: calc(var(--cw) * 1.64); height: calc(var(--cw) * 1.64); margin: 0; border-radius: 50%; background: var(--yellow); }
-  .intro-tx { container-type: normal; margin-top: 0; width: max-content; max-width: calc(var(--cw) * .5); }
-  .lock { --tw: min(var(--cw) * .43, 64 * var(--vh)); }
-  html[lang="ar"] .lock { --tw: min(var(--cw) * .41, 57 * var(--vh), var(--left)); }
-  .mk .still { margin-top: clamp(10px, 2.2vh, 24px); }
-  .intro-tx .lead { margin-top: clamp(6px, 1.2vh, 12px); max-width: 30ch; font-size: 1.2rem; }
-  .intro-tx .go2 { margin-top: clamp(14px, 2.6vh, 28px); gap: 12px; }
+  html[lang="ar"] .cover { --above: 5vh; --left: max(52 * var(--vh), 118 * var(--vh) - var(--gh) * .957 - 214px); }
+  .cover-film { position: absolute; z-index: 0; top: 0; bottom: calc(var(--gh) * -.1); inset-inline-end: 0; width: 59%; height: auto; margin: 0; }
+  html[lang="ar"] .cover-film { width: 63%; }
+  /* The film's inner edge runs out into the charcoal; everything else of it stays as it was filmed. */
+  .cover-film::after { content: ''; position: absolute; top: 0; bottom: 0; left: -1px; width: 46%; background: linear-gradient(90deg, #1A1410, rgba(26, 20, 16, .985) 13%, rgba(26, 20, 16, .92) 27%, rgba(26, 20, 16, .76) 42%, rgba(26, 20, 16, .5) 58%, rgba(26, 20, 16, .24) 74%, rgba(26, 20, 16, .07) 88%, rgba(26, 20, 16, 0)); }
+  html[dir="rtl"] .cover-film::after { left: auto; right: -1px; background: linear-gradient(270deg, #1A1410, rgba(26, 20, 16, .985) 13%, rgba(26, 20, 16, .92) 27%, rgba(26, 20, 16, .76) 42%, rgba(26, 20, 16, .5) 58%, rgba(26, 20, 16, .24) 74%, rgba(26, 20, 16, .07) 88%, rgba(26, 20, 16, 0)); }
+  .cover-sun { display: none; }
+  .intro-tx { container-type: normal; margin-top: 0; width: max-content; max-width: calc(var(--cw) * .56); }
+  .lock { --tw: min(var(--cw) * .47, 86 * var(--vh)); }
+  html[lang="ar"] .lock { --tw: min(var(--cw) * .39, 60 * var(--vh), var(--left)); }
+  .intro-tx .lead { margin-top: clamp(14px, 2.6vh, 28px); max-width: 30ch; font-size: 1.26rem; }
+  html[lang="ar"] .intro-tx .lead { margin-top: clamp(4px, 1vh, 12px); font-size: 1.14rem; max-width: 34ch; }
+  .intro-tx .go2 { margin-top: clamp(16px, 3vh, 32px); gap: 12px; }
   .go2 .btn { flex: 0 0 auto; padding: 0 clamp(20px, 1.7vw, 28px); }
 }
-/* Narrow laptops and tablets on their side: the disc reaches further, so both buttons stay on it. */
 @media (min-width: 900px) and (max-width: 1239px) {
-  .cover-sun { inset-inline-end: 42.4%; }
-  .cover-film { width: 66%; }
-  .lock { --tw: min(var(--cw) * .47, 64 * var(--vh)); }
-  html[lang="ar"] .lock { --tw: min(var(--cw) * .45, 57 * var(--vh), var(--left)); }
-  .intro-tx { max-width: calc(var(--cw) * .54); }
   .go2 .btn { padding: 0 18px; }
 }
-/* Windows nearly as tall as they are wide (a tablet on its side): the words stand at the height where the disc is widest. */
-@media (min-width: 900px) and (max-aspect-ratio: 3/2) { .cover { justify-content: center; padding-top: 30px; } }
 
 /* ---------- the list of chapters down the side (laptops) ----------
-   The shop sign's red from top to bottom, everything on one middle line: the logo, the names in the sign's own letters, Call; the language and Instagram share the last
-   line, Instagram in the corner of the screen. */
+   The shop sign's red from top to bottom, everything on one middle line: the logo, the names in the titles' own letters, Call; the song, the language and Instagram share the last
+   line. */
 .rail { display: none; }
 /* The man in the logo: his head behind the words, both on the logo's yellow disc (main.js). */
-.man { position: relative; display: block; flex: none; aspect-ratio: 1; border-radius: 50%; background: var(--yellow); }
+.man { position: relative; display: block; flex: none; aspect-ratio: 1; border-radius: 50%; background: var(--sign); }
 .mk .man img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; transform: none; transition: none; }
 .mk .man .man-head { transform-origin: 34.5% 44%; }
 .mk .man.nod .man-head { animation: man-nod 940ms ease-in-out both; }
@@ -182,37 +213,51 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 @keyframes man-dance { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(-7deg) translateY(-1.2%); } 75% { transform: rotate(7deg) translateY(-1.2%); } }
 @keyframes man-sway { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(1.3deg); } 75% { transform: rotate(-1.3deg); } }
 @media (min-width: 900px) {
-  .rail { position: fixed; z-index: 40; top: 0; bottom: 0; inset-inline-end: 0; width: var(--railw); display: flex; flex-direction: column; align-items: stretch; padding: clamp(16px, 3.4vh, 36px) 16px clamp(12px, 2.2vh, 22px); padding-inline-end: calc(16px + var(--side)); color: #fff; background: var(--red); }
+  .rail { position: fixed; z-index: 40; top: 0; bottom: 0; inset-inline-end: 0; width: var(--railw); display: flex; flex-direction: column; align-items: stretch; padding: clamp(16px, 3.4vh, 36px) 14px clamp(12px, 2.2vh, 22px); padding-inline-end: calc(14px + var(--side)); color: #FFF3DE; background: var(--red-d); }
   .rail :focus-visible { outline-color: var(--yellow); }
-  .rail-brand { position: relative; display: block; align-self: center; width: min(var(--railw) - var(--side) - 48px, 19vh); border-radius: 50%; transition: transform 140ms var(--ease-out); }
+  .rail-brand { position: relative; display: block; align-self: center; width: min(var(--railw) - var(--side) - 52px, 19vh); border-radius: 50%; transition: transform 140ms var(--ease-out); }
   .rail-brand:active { transform: scale(.96); }
   .rail-brand b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .rail ul { flex: 0 1 auto; min-height: 0; display: grid; gap: clamp(0px, 1.1vh, 12px); margin: auto 0; }
-  .rail li a { position: relative; display: flex; align-items: center; justify-content: center; min-height: clamp(40px, 5.4vh, 50px); padding: 3px 4px 2px; border-radius: 999px; font: 400 1.24rem/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; text-align: center; color: #fff; text-decoration: none; transition: color 180ms var(--ease), background-color 180ms var(--ease), transform 140ms var(--ease-out); }
-  html[lang="ar"] .rail li a { text-transform: none; letter-spacing: 0; font-size: 1.2rem; line-height: 1.2; }
+  .rail li a { position: relative; display: flex; align-items: center; justify-content: center; min-height: clamp(40px, 5.4vh, 50px); padding: 3px 4px 2px; border-radius: 999px; font: 400 1.42rem/1.05 var(--display); text-align: center; color: #FFF3DE; text-decoration: none; transition: color 180ms var(--ease), background-color 180ms var(--ease), transform 140ms var(--ease-out); }
+  html[lang="ar"] .rail li a { font-size: 1.12rem; line-height: 1.3; }
   .rail li a:active { transform: scale(.97); }
   .rail li a[aria-current] { background: var(--yellow); color: var(--ink); }
   .rail ul.gl li a[aria-current] { background: none; }
   .rail .g-box { border-radius: 999px; background: var(--yellow); }
-  .rail-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(6px, 1.4vh, 14px) 8px; }
-  .rail-foot .btn { grid-column: 1 / -1; padding: 0 12px; min-height: clamp(46px, 5.8vh, 54px); box-shadow: 0 4px 0 #7A0A1C; }
-  .rail .lang { justify-self: start; min-height: 46px; padding: 0 12px; background: none; color: #fff; }
-  .rail-ig { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--red); transition: transform 200ms var(--ease-out); }
+  .rail-foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; justify-items: center; gap: clamp(6px, 1.4vh, 14px) 2px; }
+  .rail-foot .btn { grid-column: 1 / -1; justify-self: stretch; padding: 0 12px; min-height: clamp(46px, 5.8vh, 54px); }
+  .rail .lang { min-height: 46px; padding: 0 10px; background: none; color: #FFF3DE; font-size: .98rem; }
+  .rail-ig { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: #FFF3DE; transition: transform 200ms var(--ease-out), background-color 180ms var(--ease); }
   .rail-ig svg { width: 25px; height: 25px; }
   .rail-ig:active { transform: scale(.94); }
-  .mk[data-page="menu"] .rail-brand { width: min(var(--railw) - var(--side) - 64px, 14.5vh); }
-  .mk[data-page="menu"] .rail li a { min-height: clamp(33px, 4.7vh, 44px); font-size: 1.04rem; }
-  .mk[data-page="menu"] .rail ul { gap: clamp(0px, .5vh, 6px); }
-  /* The way home stands apart from the nine sections, by a perforation like the one between the sections themselves. */
-  .rail .way-home { padding-bottom: clamp(5px, 1vh, 11px); margin-bottom: clamp(5px, 1vh, 11px); border-bottom: 2px dashed rgba(255, 255, 255, .42); }
-  .rail .way-home:not(:has(~ li:not([hidden]))) { border-color: rgba(255, 255, 255, 0); }
 }
-@media (min-width: 900px) and (max-width: 1399px) { .rail li a { font-size: 1.14rem; letter-spacing: .01em; } .mk[data-page="menu"] .rail li a { font-size: .98rem; } }
+@media (min-width: 900px) and (max-width: 1399px) { .rail li a { font-size: 1.28rem; } html[lang="ar"] .rail li a { font-size: 1.04rem; } }
+@media (min-width: 900px) and (max-width: 1279px) { .rail-foot .btn { gap: 6px; padding: 0 6px; font-size: 14.5px; } }
+@media (min-width: 1280px) and (max-width: 1439px) { .rail-foot .btn { gap: 7px; padding: 0 8px; font-size: 15.5px; } }
+/* "English" is a longer word than its Arabic neighbour: on smaller laptops it is written a little smaller. */
+@media (min-width: 900px) and (max-width: 1439px) { html[lang="ar"] .rail .lang { min-width: 0; padding: 0; font-size: .88rem; } }
+@media (min-width: 900px) and (max-width: 1279px) { html[lang="ar"] .rail .lang { font-size: .82rem; } }
 @media (hover: hover) and (pointer: fine) {
-  .rail li a:not([aria-current]):hover { background: rgba(255, 255, 255, .16); }
-  .rail-ig:hover { transform: scale(1.08); }
-  .rail .lang:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+  .rail li a:not([aria-current]):hover, .rail-ig:hover { background: rgba(255, 243, 222, .14); }
+  .rail .lang:hover { background: rgba(255, 243, 222, .14); color: #FFF3DE; }
 }
+
+/* ---------- the song ----------
+   A small cassette: a press plays Al Mankal's own song, and its two reels turn for as long as it plays (assets/js/song.js). It never starts by itself. */
+.tape { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--ease-out), background-color 180ms var(--ease), color 180ms var(--ease); }
+.tape svg { width: 28px; height: 28px; overflow: visible; }
+.tape .rl-a, .tape .rl-b { transform-box: fill-box; transform-origin: 50% 50%; }
+.tape:active { transform: scale(.94); }
+.tape[aria-pressed="true"] { background: var(--yellow); color: var(--ink); }
+/* On the panel its lit round is a little smaller than the place that is pressed, clear of the language beside it. */
+.rail .tape[aria-pressed="true"] { padding: 4px; background-clip: content-box; }
+.tape[aria-pressed="true"] :is(.rl-a, .rl-b) { animation: reel-turn 2.2s linear infinite; }
+@keyframes reel-turn { to { transform: rotate(360deg); } }
+@media (hover: hover) and (pointer: fine) { .rail .tape:not([aria-pressed="true"]):hover { background: rgba(255, 243, 222, .14); } }
+@media (prefers-reduced-motion: reduce) { .tape[aria-pressed="true"] :is(.rl-a, .rl-b) { animation: none; } }
+.mk .cover-top .tape { width: 44px; height: 44px; }
+.mk .cover-top .tape[aria-pressed="true"] { background: var(--yellow); }
 
 /* ---------- swiping, like the photos on a phone (main.js, swipe) ---------- */
 .swipe { position: relative; display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -221,231 +266,132 @@ html[lang="ar"] .char .ov img, html[lang="ar"] .char .ov canvas { left: auto; ri
 .swipe.loose { scroll-snap-type: none; }
 .swipe.held, .swipe.held * { cursor: grabbing; }
 
-/* ---------- chapter 2: the menu ----------
-   The restaurant's printed card on white: four index tabs, a red head in which the page's name and the dish itself stand, and under it every dish on a dotted line with its
-   price. The red tab goes to the page that comes. */
-.menuc { --card: #FCF1CD; --card-2: #F0DFAA; --rowh: 47px; --head: 112px; --gap: 0px; background: #fff; padding-top: 34px; }
-.menu-two { display: grid; row-gap: 20px; }
-.menu-two .t { color: var(--red-d); }
-.mcard { position: relative; z-index: 2; min-width: 0; }
-/* On a phone the tabs stay in reach while the long page goes by under them. */
-.mtabs { position: sticky; z-index: 2; top: 0; background: #fff; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.mtabs button { position: relative; min-width: 0; min-height: 50px; padding: 3px 2px 0; border: 0; border-radius: 12px 12px 0 0; background: none; color: var(--on-y); font: 600 clamp(.8rem, 3.5vw, .94rem)/1.1 var(--text); text-align: center; cursor: pointer; transition: color 180ms var(--ease); }
-.mtabs::before { content: ''; position: absolute; inset: 4px 0 0; border-radius: 12px 12px 0 0; background: var(--card-2); }
-.mtabs button[aria-current] { color: #FFF7DF; }
-.mtab-on { position: absolute; left: 0; top: 0; bottom: -1px; width: 25%; border-radius: 12px 12px 0 0; background: var(--red); transition: transform 380ms var(--ease-out); }
-html[dir="rtl"] .mtab-on { left: auto; right: 0; }
-/* Every page is one whole sheet, with its own paper, ready drawn before it is turned to. */
-.mpages, .mpage { background: linear-gradient(var(--red) 0 var(--head), var(--card) var(--head)); }
-.mpage { --rh: max(var(--rowh), calc(799px / var(--m))); display: flex; flex-direction: column; will-change: transform; }
-.mhd { position: relative; z-index: 1; flex: none; height: var(--head); display: flex; align-items: center; padding: 0 20px; }
-.mhd h3 { width: 56%; color: var(--yellow); font-size: clamp(1.75rem, 1.05rem + 3.2vw, 3rem); line-height: .96; text-wrap: balance; }
-html[lang="ar"] .mhd h3 { font-size: clamp(1.5rem, .85rem + 2.8vw, 2.8rem); line-height: 1.1; }
-.mhd img { position: absolute; inset-inline-end: 6px; top: 4px; width: min(43%, 172px); height: auto; }
-.mcols { flex: 1; padding: 16px 20px 8px; }
-.mcol { min-width: 0; }
-.mcol h4 { display: flex; align-items: flex-end; min-height: var(--rh); padding-bottom: 9px; font-size: 1.42rem; line-height: 1; color: var(--red-d); }
-.mcol .ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; align-items: last baseline; align-content: center; width: 100%; min-height: var(--rh); padding: 0; border: 0; background: none; color: var(--ink); font: 500 1.04rem/1.2 var(--text); text-align: start; }
-/* The dots run from the end of the name's last word to the price, also when a long name takes two lines. */
-.ln .nm { overflow: hidden; padding-bottom: .35em; margin-bottom: -.35em; }
-.ln .nb::after { content: ''; display: inline-block; width: 100%; margin-inline: 8px -100%; border-bottom: 2px dotted rgba(36, 27, 21, .36); vertical-align: 3px; }
-.mcol .ln > b { font: 400 1.2rem/1 var(--display); letter-spacing: .01em; color: var(--red-d); }
-.mcol button.ln { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 160ms var(--ease); }
-.mcol button.ln:active { color: var(--red-d); }
-.nb { white-space: nowrap; }
-.mfoot { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px 18px; background: var(--card); }
-.mfoot::before { content: ''; position: absolute; left: 20px; right: 20px; top: 0; border-top: 2px dashed var(--rule); }
-.mfoot::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='11'%3E%3Cpath d='M0 0h18v1L9 11 0 1z' fill='%23FCF1CD'/%3E%3C/svg%3E") 50% 0 / 18px 11px repeat-x; }
-.mfoot p { color: var(--muted); font-size: .98rem; }
+/* ---------- chapter 2: the story, along one long mankal: a coal for every year ----------
+   Warm paper from under the mankal of the opening. The year it began stands large beside the title; under them lies a mankal seen from above, a coal for every year since 1985
+   and a bar of its grate over every second one. A match lights the first coal, and the fire goes from coal to coal up to this year; the four parts of the story stand along it.
+   Everything is measured in --p, the room one year takes: the picture is 50.4 of them long and 3.6 high, and 1985 begins half a one from its edge. On a laptop it runs out of
+   the page at its far end and the story stands under it in four columns; a phone has the whole of it, upright, beside the story: there main.js gives a year as much room as the
+   words need, so today's coal stands beside today's words. The coals after this year are not lit yet. */
+.storyc { --fy: min(47vw, 15rem); background: var(--cream); padding-bottom: calc(var(--bank) * .8 + var(--clear) + 34px); }
+html[lang="ar"] .storyc { --fy: min(37.6vw, 15rem); }   /* its four digits are wider than ours */
+.storyc, .firec { --bank: 48vw; --clear: -8px; }
+.year { display: flex; direction: ltr; width: max-content; margin: 0 0 0 -.03em; font-size: var(--fy); line-height: .84; color: var(--red); }
+html[dir="rtl"] .year { margin: 0 -.03em 0 0; }
+html[lang="ar"] .year { line-height: 1.06; }
+/* The four digits rise into their places one after another; each one is only ever itself, so no other year is ever shown. */
+.year span { display: block; overflow: hidden; overflow: clip; }
+.year span i { display: block; font-style: normal; }
+.year.wait span i { transform: translateY(104%); }
+.year.up span i { transform: none; transition: transform 900ms var(--ease-out); transition-delay: calc(var(--i) * 120ms); }
+.story-hd { margin-top: 14px; }
+.storyc .t { color: var(--red-d); }
+.years { --p: 17px; --h: calc(var(--p) * 3.6); --side-in: 88px; position: relative; margin-top: 34px; }
+.coals { position: absolute; top: calc(var(--p) * -.5); left: var(--h); width: calc(var(--p) * 50.4); height: var(--h); transform: rotate(90deg); transform-origin: 0 0; }
+html[dir="rtl"] .coals { left: 100%; }
+.coals .longm { width: calc(var(--p) * 50.4); height: var(--h); }
+.coals .longm > i { background-image: url(../img/coal/sm-row.webp); }
+.lane { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
+.tens { display: none; }
+/* The year the fire stands at, on its way: only on laptops, where it rides ahead of the flame. */
+.yr-at { display: none; }
+/* The air over the row: the match that lights the first coal, and the flames, over coals and paper alike (mankal.js draws them, main.js moves both). */
+.blaze { position: absolute; z-index: 2; left: calc(var(--pad) * -1); top: -84px; bottom: calc(var(--air) * -1 - 12px); width: calc(100% + 2 * var(--pad)); overflow: hidden; pointer-events: none; direction: ltr; }
+.blaze canvas { position: absolute; left: 0; top: 0; }
+.match { --u: 25px; position: absolute; left: 0; top: 0; width: calc(var(--u) * 17); height: calc(var(--u) * .7222); max-width: none; transform-origin: 95.06% 50%; visibility: hidden; }
+.struck .match { visibility: visible; will-change: transform; }
+/* The four parts of the story. */
+.dates { display: grid; gap: 26px; margin: 0; padding: 0; padding-inline-start: var(--side-in); list-style: none; }
+.dates li { position: relative; }
+.dates .yr { position: relative; display: block; margin-top: -.12em; font-size: 2rem; line-height: 1; color: var(--red); }
+html[lang="ar"] .dates .yr { font-size: 1.8rem; line-height: 1.24; }
+.dates .yr::before { content: ''; position: absolute; inset-inline-start: calc(var(--side-in) * -1 + var(--h) + 3px); top: .5em; width: calc(var(--side-in) - var(--h) - 12px); height: 2px; background: var(--red); }
+.dates p { font-size: 1.1rem; line-height: 1.5; text-wrap: pretty; }
+html[lang="ar"] .dates p { line-height: 1.72; }
+.dates .yr + p { margin-top: 8px; }
+.cold .dates li { transition: opacity 520ms var(--ease), transform 620ms var(--ease-out); }
+.cold .dates .yet { opacity: .2; }
+.cold:not(.lit) .dates .yet { opacity: 0; transform: translateY(8px); }
 
-/* The signature dishes: no box. The plate itself, cut out of Al Mankal's own photo, on the white of the page with the shade it throws (baked into the picture). */
-.sigs { position: relative; z-index: 1; min-width: 0; margin-top: 44px; }
-.sig-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-.sig-row { margin: 0 calc(var(--pad) * -1); cursor: grab; }
-.sig { display: flex; flex-direction: column; padding: 0 var(--pad); }
-.sig-ph { position: relative; aspect-ratio: 920 / 700; }
-.sig-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scale(.88); transition: transform 460ms var(--ease-out); }
-.sig.on .sig-ph img { transform: none; }
-.sig-tx { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; row-gap: 4px; margin-top: 8px; }
-.sig-n { font-size: clamp(1.6rem, .9rem + 1vw, 2.1rem); text-wrap: balance; }
-.sig-n .chilli { width: .72em; height: .72em; vertical-align: 0; }
-.sig-p { font-size: clamp(1.5rem, .9rem + .9vw, 1.95rem); color: var(--red-d); }
-.sig-d { grid-column: 1 / -1; color: var(--muted); font-size: 1rem; line-height: 1.45; }
-.thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 14px; }
-.plate { position: relative; min-height: 60px; padding: 4px 2px 12px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 200ms var(--ease-out); }
-.plate img { width: 100%; height: auto; aspect-ratio: 232 / 168; object-fit: contain; transition: transform 260ms var(--ease-out), opacity 260ms var(--ease); }
-.plate:not([aria-pressed="true"]) img { opacity: .7; transform: scale(.86); }
-.plate:active { transform: scale(.95); }
-/* Under each plate a thin line; under the chosen one it fills in the brand's red, and when it is full the next dish comes. */
-.plate i { position: absolute; left: 14%; right: 14%; bottom: 3px; height: 4px; border-radius: 2px; background: rgba(36, 27, 21, .14); overflow: hidden; }
-.plate i b { position: absolute; inset: 0; border-radius: 2px; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; }
-html[dir="rtl"] .plate i b { transform-origin: 100% 50%; }
-.plate[aria-pressed="true"] i b { transform: none; }
-.sigs.run .plate[aria-pressed="true"] i b { animation: sig-run var(--sig-ms, 5s) linear both; }
-.sigs.run.hold .plate i b, .sigs.run:not(.seen) .plate i b { animation-play-state: paused; }
-@keyframes sig-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* The two lines the story ends on, beside the film Al Mankal made for its forty years: its picture first, the film itself when it is pressed. */
+.story-end { display: grid; gap: 24px; margin-top: calc(var(--air) * .86); }
+.endline { font-size: clamp(2.1rem, 1.2rem + 3.3vw, 4rem); color: var(--red-d); text-wrap: balance; }
+html[lang="ar"] .endline { font-size: clamp(1.7rem, 1rem + 2.6vw, 3.2rem); }
+.endline span { display: block; }
+.endline span + span { margin-top: .22em; color: var(--ink); }
+.oldfilm { margin: 0; }
+.of-frame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0; border-radius: var(--r); overflow: hidden; background: var(--night); }
+.of-frame img, .of-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.of-frame video { object-fit: contain; background: var(--night); }
+.of-go { position: absolute; inset: 0; width: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.of-go i { position: absolute; bottom: 16px; inset-inline-start: 16px; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 22px 0 18px; border-radius: 999px; font: 600 1.06rem/1.1 var(--text); color: #FFF6E6; background: var(--red); box-shadow: 0 4px 0 var(--edge); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+html[dir="rtl"] .of-go i { padding: 0 18px 0 22px; }
+.of-go i svg { flex: none; width: 22px; height: 22px; }
+.of-go:active i { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.oldfilm.open .of-go { display: none; }
+.of-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 18px; margin-top: 11px; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+.of-fail { margin-top: 8px; font-weight: 600; }
+
+/* The house, the table and the people: Al Mankal's own photographs, joined edge to edge, gliding by. */
+.mk .feedstrip.memories { --th: clamp(236px, 27vw, 430px); margin: calc(var(--air) * .8) calc(var(--pad) * -1) 0; border-radius: 0; }
 
 @media (min-width: 700px) {
-  .menuc { --rowh: 42px; --head: 132px; --list: clamp(462px, 47vh, 550px); }
-  .mpage { --rh: max(var(--rowh), calc(var(--list) / var(--n))); }
-  .mtabs { position: relative; background: none; }
-  .mtabs button { min-height: 54px; font: 400 1.18rem/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
-  html[lang="ar"] .mtabs button { text-transform: none; letter-spacing: 0; font-size: 1.24rem; }
-  .mhd { padding: 0 34px; }
-  .mhd h3 { width: 60%; font-size: clamp(2.5rem, 1.7rem + 1.2vw, 3.1rem); }
-  html[lang="ar"] .mhd h3 { font-size: clamp(2.2rem, 1.5rem + 1vw, 2.65rem); }
-  .mhd img { inset-inline-end: 26px; top: 6px; width: 236px; }
-  .mcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 46px; padding: 14px 34px 10px; }
-  .mcol + .mcol { margin-top: calc(var(--rh) * 2); }
-  .mfoot { padding: 14px 34px 18px; }
-  .mfoot::before { left: 34px; right: 34px; }
+  .storyc, .firec { --bank: max(calc((100vw - var(--railw)) * .2103), 225px); --clear: 22px; }
+  .storyc { padding-bottom: calc(var(--bank) * .8 + var(--clear) + 58px); }
+  html[lang="ar"] .storyc { --fy: min(23.4vw, 15rem); }
+  .story-tx { display: flex; align-items: flex-end; column-gap: clamp(28px, 3.4vw, 60px); }
+  .story-hd { margin-top: 0; padding-bottom: calc(var(--fy) * .055); }
+  html[lang="ar"] .story-hd { padding-bottom: calc(var(--fy) * .16); }
+  .storyc .t { font-size: clamp(3.4rem, 1.7rem + 4.2vw, 6rem); }
+  html[lang="ar"] .storyc .t { font-size: clamp(2.9rem, 1.4rem + 3.5vw, 5rem); }
+  .years { --p: calc((100vw - var(--railw) - 2 * var(--pad)) / 46); margin-top: 6px; }
+  .lane { position: relative; inset: auto; overflow: visible; height: clamp(54px, 5.4vw, 84px); }
+  .tens { display: block; }
+  .tens span { position: absolute; bottom: 2px; inset-inline-start: calc((var(--k) + .5) * var(--p)); transform: translateX(-50%); font-weight: 600; font-size: clamp(.86rem, .7rem + .3vw, 1.02rem); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+  html[dir="rtl"] .tens span { transform: translateX(50%); }
+  html[lang="ar"] .tens span { font-size: clamp(1.06rem, .86rem + .4vw, 1.3rem); }   /* its figures are drawn smaller than ours */
+  .tens { transition: opacity 200ms var(--ease); }
+  .tens span { transition: opacity 420ms var(--ease); }
+  .cold .tens span:not(.on) { opacity: 0; }
+  .yr-at { display: block; position: absolute; bottom: 0; inset-inline-start: 0; font-size: clamp(2.1rem, 1.2rem + 1.9vw, 3.3rem); line-height: .8; color: var(--red); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 160ms var(--ease); }
+  .going .yr-at { opacity: 1; will-change: transform; }
+  .going.near .yr-at { opacity: 0; }
+  .at .tens { opacity: 0; }
+  .at .yr-at { opacity: 1; transition: opacity 160ms var(--ease), transform 130ms var(--ease-out); }
+  .coals, html[dir="rtl"] .coals { position: relative; top: 0; left: auto; width: auto; margin-inline: calc(var(--p) * -.5) calc(var(--pad) * -1); overflow: hidden; transform: none; cursor: default; }
+  html[dir="rtl"] .coals { transform: scaleX(-1); transform-origin: 50% 50%; }
+  .coals .longm > i { background-image: url(../img/coal/row.webp); }
+  .dates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px clamp(30px, 4vw, 56px); padding: 0; margin-top: 20px; }
+  .dates .yr::before { content: none; }
+  .dates .yr { margin: 0; font-size: 2.2rem; }
 }
-@media (min-width: 700px) and (max-width: 1239px) {
-  .sigs { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .sig { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; column-gap: 34px; }
+/* Laptops: the four parts stand under their own stretch of the coals. The first and the last are tied to their coal by a short line. */
+@media (min-width: 1100px) {
+  .dates { grid-template-columns: repeat(var(--n, 42), var(--p)); gap: 0; margin-top: 4px; }
+  .dates li { grid-row: 1; grid-column: calc(var(--k) + 1) / span var(--w); padding-top: 42px; padding-inline-end: calc(var(--p) * .9); }
+  .dates li:last-child { padding-inline-end: 0; text-align: end; }
+  .dates li:last-child p { text-wrap: balance; }
+  .dates .yr { font-size: clamp(2rem, 1.3rem + 1.3vw, 2.8rem); line-height: 1; height: 1.24em; }
+  html[lang="ar"] .dates .yr { font-size: clamp(1.7rem, 1.1rem + 1.1vw, 2.4rem); line-height: 1.2; height: 1.44em; }
+  .dates li:not(:has(.yr))::before { content: ''; display: block; height: calc(clamp(2rem, 1.3rem + 1.3vw, 2.8rem) * 1.24); }
+  html[lang="ar"] .dates li:not(:has(.yr))::before { height: calc(clamp(1.7rem, 1.1rem + 1.1vw, 2.4rem) * 1.44); }
+  .dates .yr::before { content: ''; inset-inline-start: calc(var(--p) * .5 - 1px); top: -42px; width: 2px; height: 30px; }
+  .dates li:last-child .yr::before { inset-inline: auto calc(var(--p) * .5 - 1px); }
+  .dates .yr + p { margin-top: 0; }
+  .dates p { font-size: clamp(1.03rem, .82rem + .42vw, 1.24rem); line-height: 1.52; }
+  html[lang="ar"] .dates p { line-height: 1.74; }
 }
-@media (min-width: 1240px) {
-  .menuc { --gap: clamp(36px, 3.6vw, 60px); padding-top: clamp(28px, 4vh, 44px); }
-  .menu-two { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); column-gap: var(--gap); }
-  .menu-two .t { grid-column: 1 / -1; }
-  .sigs { display: flex; flex-direction: column; margin-top: 0; }
-  .sig-top { min-height: 54px; }
-  .sig-row { flex: 1; margin: 0 calc(var(--pad) * -1) 0 calc((var(--gap) + 40px) * -1); }
-  html[dir="rtl"] .sig-row { margin: 0 calc((var(--gap) + 40px) * -1) 0 calc(var(--pad) * -1); }
-  .sig { padding: 0; padding-inline: calc(var(--gap) + 40px) var(--pad); }
-  .sig-ph { flex: 1 1 auto; aspect-ratio: auto; min-height: 220px; margin: 0 -14px; }
+@media (min-width: 900px) {
+  .story-end { grid-template-columns: minmax(0, 1fr) minmax(0, 1.62fr); align-items: center; column-gap: clamp(36px, 4.4vw, 84px); margin-top: calc(var(--air) * .9); }
+  .endline { font-size: clamp(2.1rem, .9rem + 1.85vw, 3.4rem); line-height: 1.1; }
+  html[lang="ar"] .endline { font-size: clamp(1.7rem, .8rem + 1.45vw, 2.7rem); line-height: 1.42; }
+  .of-go i { bottom: 22px; inset-inline-start: 22px; min-height: 58px; font-size: 1.12rem; }
 }
-@media (min-width: 1240px) and (max-width: 1499px) {
-  .mhd, .mfoot { padding-inline: 26px; }
-  .mfoot::before { left: 26px; right: 26px; }
-  .mcols { padding-inline: 26px; column-gap: 34px; }
-  html[lang="ar"] .mcol .ln { font-size: .96rem; }
-}
-@media (min-width: 1240px) and (max-width: 1439px) {
-  .mcols { column-gap: 28px; }
-  .mcol .ln { font-size: .98rem; }
-}
-@media (min-width: 1240px) and (max-width: 1339px) {
-  .menu-two { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); }
-  .sig-top .k { font-size: 1.7rem; }
-  .mcol .ln { font-size: .96rem; }
-  html[lang="ar"] .mcol .ln { font-size: .92rem; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .mtabs button:not([aria-current]):hover { color: var(--red-d); }
-  .mcol button.ln:hover { color: var(--red-d); }
-  .mcol button.ln:hover .nb::after { border-color: var(--red-d); }
-  .plate:not([aria-pressed="true"]):hover img { opacity: 1; transform: scale(.94); }
-}
+@media (hover: hover) and (pointer: fine) { .of-go:hover i { background: #C41A31; transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); } }
 
-/* ---------- a dish's photo, large ----------
-   A white sheet: the section's name and the way out in one line, then the photo and the dish under it. The next dish shows its edge, and is swiped in like the next photo on a
-   phone; a mouse has an arrow on each side of the sheet. Nothing is written or laid over the photo. */
-#dish-sheet .sheet-back { background: rgba(26, 20, 16, .72); }
-#dish-sheet .sheet-panel { max-width: none; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); background: #fff; overflow-x: hidden; }
-.album-top { display: flex; align-items: center; justify-content: space-between; min-height: 58px; padding: 4px 16px 0; padding-inline-end: 8px; }
-.album-top p { font-size: 1.5rem; color: var(--red-d); }
-#dish-sheet .sheet-x { position: static; background: none; }
-.album { gap: 12px; padding: 0 16px; scroll-padding-inline: 16px; cursor: grab; }
-.album:focus-visible { outline-offset: -3px; }
-.swipe.album > .shot { flex: 0 0 calc(100% - 14px); }
-.shot .ph { aspect-ratio: 4 / 3; border-radius: 12px; }
-.shot .ph img { -webkit-user-drag: none; }
-#dish-sheet .shot h2 { margin: 14px 0 0; font-size: 1.5rem; line-height: 1.12; color: var(--ink); }
-html[lang="ar"] #dish-sheet .shot h2 { line-height: 1.3; }
-.shot h2 .price { font-size: 1.62rem; color: var(--red-d); }
-.shot h2 .gap { width: 4.1em; }
-.shot > p { margin-top: 6px; color: var(--muted); }
-/* The words belong to the photo in front: those of its neighbours, whose edge shows on a phone, come with their own photo. */
-.shot h2, .shot > p { transition: opacity 220ms var(--ease); }
-.shot[aria-hidden="true"] h2, .shot[aria-hidden="true"] > p { opacity: 0; }
-.turn { display: none; }
-@media (min-width: 700px) {
-  #dish-sheet .sheet-panel { --w: min(78vw, 760px, (100vh - 250px) * 1.3333 + 56px); width: var(--w); padding-bottom: 26px; border-radius: 18px; overflow: visible; }
-  .album-top { min-height: 62px; padding: 6px 28px 0; padding-inline-end: 12px; }
-  .album-top p { font-size: 1.7rem; }
-  .album { gap: 56px; padding: 0 28px; scroll-padding-inline: 28px; }
-  .swipe.album > .shot { flex: 0 0 100%; }
-  #dish-sheet .shot h2 { margin-top: 18px; font-size: 1.9rem; }
-  .shot h2 .price { font-size: 2rem; }
-  .shot > p { font-size: 1.08rem; max-width: 60ch; }
-}
-@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
-  .turn { position: absolute; top: calc(62px + (var(--w) - 56px) * .375 - 28px); display: grid; width: 56px; height: 56px; background: #fff; }
-  .turn.prev { inset-inline-start: -80px; }
-  .turn.next { inset-inline-end: -80px; }
-  .turn svg { width: 24px; height: 24px; }
-  .turn.prev svg, html[dir="rtl"] .turn.next svg { transform: scaleX(-1); }
-  html[dir="rtl"] .turn.prev svg { transform: none; }
-  .turn:not([disabled]):hover { background: var(--yellow); }
-  #dish-sheet .sheet-x:hover { background: var(--sand); }
-}
-
-/* ---------- the call sheet ----------
-   The same white sheet: the number, then the two branches, each with its way there, a perforation between them. */
-#call-sheet .sheet-back { background: rgba(26, 20, 16, .72); }
-#call-sheet .sheet-panel { padding: 20px 20px calc(14px + env(safe-area-inset-bottom)); background: #fff; }
-#call-sheet .sheet-x { background: none; }
-#call-sheet h2 { color: var(--red-d); }
-#call-sheet .sheet-tel { font: 400 1.75rem/1 var(--display); letter-spacing: .02em; }
-#call-sheet .sheet-br { gap: 0; margin-top: 12px; }
-#call-sheet .sheet-br li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 14px; padding: 12px 0; border-radius: 0; background: none; }
-#call-sheet .sheet-br li + li { border-top: 2px dashed var(--rule); }
-#call-sheet .sheet-br b { font: 400 1.4rem/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
-html[lang="ar"] #call-sheet .sheet-br b { text-transform: none; letter-spacing: 0; line-height: 1.3; }
-#call-sheet .sheet-br span { grid-row: 2; }
-#call-sheet .sheet-br a { grid-column: 2; grid-row: 1 / span 2; padding: 14px 0 14px 14px; color: var(--red-d); }
-html[dir="rtl"] #call-sheet .sheet-br a { padding: 14px 14px 14px 0; }
-@media (min-width: 700px) { #call-sheet .sheet-panel { max-width: 500px; padding: 24px 28px 14px; border-radius: 18px; } }
-@media (hover: hover) and (pointer: fine) {
-  #call-sheet .sheet-x:hover { background: var(--sand); }
-  #call-sheet .sheet-br a:hover { color: var(--red); }
-}
-
-/* ---------- chapter 2: what guests say ----------
-   The yellow of the logo from edge to edge, torn off the white menu above it: the title, how each branch is rated on Google in large figures, and the reviews on paper
-   slips that pass by slowly. The mankal of the next chapter stands on its foot, the coals heaped in it before the yellow: --bank is its height, and four fifths of it stand here. */
-.says, .firec { --bank: 48vw; --clear: -8px; }
-.says { position: relative; margin: var(--air) calc(var(--pad) * -1) calc(var(--air) * -1); padding: calc(var(--air) + 4px) var(--pad) calc(var(--bank) * .8 + var(--clear)); background: var(--yellow); }
-.says-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 14px; }
-.says .t { color: var(--red-d); }
-.says-head .graph { grid-column: 1 / -1; grid-row: 2; margin: 0; --g-rule: rgba(92, 44, 0, .26); --g-mark: var(--red); --g-soft: var(--on-y); }
-.mk .says .strip-toggle { background: #FFFCF4; }
-.mk .says .rated { margin: 0; gap: 14px; }
-.mk .says .rt { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 0; }
-.mk .says .rt-line { display: contents; }
-.mk .says .rt-v { grid-column: 1; grid-row: 1 / span 2; font-size: 3.5rem; line-height: .9; color: var(--deep); min-width: 1.75em; }
-.mk .says .rt-k { grid-column: 2; grid-row: 1; font-size: 1.28rem; }
-.mk .says .rt-stars { grid-column: 2; grid-row: 2; }
-.mk .says .rt-n { grid-column: 1 / -1; grid-row: 3; margin-top: 4px; }
-.mk .says .st, .mk .says .st svg { width: 23px; height: 23px; }
-.mk .feedstrip.says-strip { margin: 24px calc(var(--pad) * -1) 0; padding: 12px 0 24px; border-radius: 0; }
-.mk .says-strip .strip-row { gap: clamp(16px, 1.8vw, 26px); align-items: flex-start; }
-.mk .say { width: min(82vw, 420px); }
-/* A slip is torn at both ends. */
-.mk .slip { gap: 14px; padding: 24px 24px 18px; background: var(--slip); border-top: 0; box-shadow: none; transform: none; }
-.mk .slip::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 9px; background: var(--slip-up) 50% 0 / 14px 9px repeat-x; }
-.mk .slip::after { top: calc(100% - 1px); background: var(--slip-dn) 50% 0 / 14px 9px repeat-x; }
-.mk .say-stars { gap: 4px; }
-.mk .say-stars svg { width: 25px; height: 25px; }
-.mk .say blockquote p { font-size: 1.14rem; line-height: 1.5; }
-.mk .say blockquote p::before { content: '\201C'; }
-.mk .say blockquote p::after { content: '\201D'; }
-.mk .say figcaption { border-top-color: var(--rule); }
-.mk .say figcaption b { font-size: 1.32rem; }
-@media (min-width: 700px) {
-  .mk .says .rated { grid-auto-flow: column; justify-content: start; gap: clamp(34px, 5vw, 84px); }
-  .mk .says .rt-v { grid-row: 1 / span 3; }
-  .mk .says .rt-n { grid-column: 2; margin-top: 0; }
-}
-@media (min-width: 700px) { .says, .firec { --bank: max(calc((100vw - var(--railw)) * .2103), 225px); --clear: 22px; } }
-@media (min-width: 900px) { .mk .says .rt-v { font-size: 4.2rem; } .mk .feedstrip.says-strip { margin-top: 34px; } }
-@media (hover: hover) and (pointer: fine) { .mk .says .strip-toggle:hover { background: #fff; } }
-
-/* ---------- chapter 3: cooked over charcoal ----------
-   The mankal stands on the edge between the yellow and the dark, its coals heaped in it: burnt wood against the yellow, the fire between and under them, and its straight black
-   side with the air slots below. The page stops where the coals are still in sight. Under it one scene: the film on the far side, sharp and in its own colours; the
-   words on the charcoal beside it. The only soft edge is the film's inner one, short, so the picture belongs to the dark and no letter stands on food. */
+/* ---------- chapter 3: the signature ----------
+   The mankal stands on the edge between the paper and the dark, its coals heaped in it: burnt wood against the cream, the fire between and under them, and its straight black
+   side with the air slots below. Under it one scene: the film on the far side, sharp and in its own colours; the words on the charcoal beside it. The only soft edge is the
+   film's inner one, short, so the picture belongs to the dark and no letter stands on food. */
 .firec { --cl: #F7EFE3; z-index: 1; padding-top: 0; padding-bottom: 0; color: var(--cl); background: var(--char); scroll-margin-top: calc(var(--bank) * .36); }
 .bank { --gh: var(--bank); position: absolute; z-index: 5; left: 0; right: 0; top: calc(var(--bank) * -.8); height: var(--bank); overflow: hidden; pointer-events: none; }
 .firec :focus-visible { outline-color: var(--yellow); }
@@ -456,13 +402,8 @@ html[dir="rtl"] #call-sheet .sheet-br a { padding: 14px 14px 14px 0; }
 .fire-film video.was { opacity: 1; z-index: 1; transition: none; }
 .fire-film::before { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 46px; pointer-events: none; background: linear-gradient(180deg, rgba(10, 8, 6, .82), rgba(10, 8, 6, .34) 42%, rgba(10, 8, 6, 0)); }   /* the mankal's shadow */
 .fire-film::after { content: ''; position: absolute; z-index: 3; left: 0; right: 0; bottom: -1px; height: 17%; pointer-events: none; background: linear-gradient(180deg, rgba(26, 20, 16, 0), rgba(26, 20, 16, .5) 52%, #1A1410); }
-.fire-tx { position: relative; z-index: 4; margin-top: 10px; }
-.firec .fire-tx .t { color: #FFF8EA; }
-.beats { position: relative; display: flex; flex-direction: column-reverse; margin-top: 14px; }
-.words { display: flex; justify-content: space-between; gap: 8px; }
-.word { min-height: 48px; min-width: 48px; padding: 6px 0; border: 0; background: none; cursor: pointer; color: #A79D91; font-size: clamp(1.3rem, 6.2vw, 1.9rem); text-align: start; -webkit-tap-highlight-color: transparent; transition: color 320ms var(--ease), transform 260ms var(--ease-out); }
-.word.on { color: #FFF8EA; }
-.word:active { transform: scale(.97); }
+.fire-tx { position: relative; z-index: 4; margin-top: 8px; }
+.firec .fire-tx .t { color: var(--yellow); }
 /* A long mankal seen from above, as the cook sees it: its coals lie there fresh and black (the picture), and the fire travels along it as far as main.js says (M.reach): on the
    graphics chip (canvas, mankal.js), or, where that cannot be, as a second picture that is uncovered up to --at with a soft edge (.plain). From above it can lie or stand. */
 @property --at { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
@@ -474,49 +415,43 @@ html[dir="rtl"] #call-sheet .sheet-br a { padding: 14px 14px 14px 0; }
 .longm > i { display: none; background-size: 100% 100%; -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--at) - 1.6%), transparent calc(var(--at) + .4%)); mask-image: linear-gradient(90deg, #000 calc(var(--at) - 1.6%), transparent calc(var(--at) + .4%)); }
 .longm.plain > i { display: block; }
 .longm.plain { transition: --at var(--ms, 0ms) linear; }
-/* The slim one, for the four words: under them on a phone, upright beside them on a laptop. The fire reaches the word whose film is playing. */
-.coal { --ct: 22px; position: relative; height: var(--ct); margin-top: 2px; }
-.coal .longm { width: var(--len, 100%); height: var(--ct); }
+/* The three names, one under the other, and beside them the slim mankal, upright: its fire stands at the name whose film is playing. */
+.beats { --ct: 22px; position: relative; display: grid; grid-template-columns: var(--ct) minmax(0, 1fr); column-gap: 16px; margin-top: 14px; }
+.coal { position: relative; }
+.coal .longm { left: var(--ct); width: var(--len, 100%); height: var(--ct); transform: rotate(90deg); transform-origin: 0 0; }
 .coal .longm > i { background-image: url(../img/coal/slim.webp); }
-html[dir="rtl"] .coal .longm { transform: scaleX(-1); }
-.beat-tx { display: grid; margin-top: 12px; }
-.beat-tx > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 180ms var(--ease), visibility 0s 180ms; }
-.beat-tx > div.on { opacity: 1; visibility: visible; transition: opacity 380ms var(--ease) 160ms, visibility 0s; }
-.beat-tx p { font-size: 1.14rem; line-height: 1.5; max-width: 34ch; color: #F7EFE3; text-wrap: pretty; }
-.film-go { display: inline-flex; align-items: center; min-height: 44px; color: var(--yellow); font-weight: 600; font-size: 1rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.film-go:active { opacity: .6; }
+.words { display: grid; justify-items: start; margin: 0; padding: 0; list-style: none; }
+.word { display: block; min-height: 50px; padding: 7px 0; border: 0; background: none; cursor: pointer; color: #A89C8D; font-size: clamp(1.5rem, 1.1rem + 2vw, 2rem); line-height: 1.08; text-align: start; text-wrap: balance; -webkit-tap-highlight-color: transparent; transform-origin: 0 50%; transition: color 320ms var(--ease), transform 260ms var(--ease-out); }
+html[lang="ar"] .word { line-height: 1.34; font-size: clamp(1.36rem, 1rem + 1.8vw, 1.8rem); }
+html[dir="rtl"] .word { transform-origin: 100% 50%; }
+.word.on { color: #FFF6E6; }
+.word:active { transform: scale(.97); }
+.beat-tx { display: grid; margin-top: 14px; }
+.beat-tx > p { grid-area: 1 / 1; opacity: 0; visibility: hidden; font-size: 1.14rem; line-height: 1.52; max-width: 36ch; color: var(--on-night); text-wrap: pretty; transition: opacity 180ms var(--ease), visibility 0s 180ms; }
+html[lang="ar"] .beat-tx > p { line-height: 1.72; }
+.beat-tx > p.on { opacity: 1; visibility: visible; transition: opacity 380ms var(--ease) 160ms, visibility 0s; }
 @media (min-width: 900px) {
   .fire-scene { display: grid; align-items: center; min-height: min(86 * var(--vh), 860px); padding-block: calc(var(--bank) * .2 + clamp(26px, 4.4vh, 48px)) clamp(48px, 8vh, 84px); }
-  .fire-film { position: absolute; top: calc(var(--bank) * .2 - 1px); bottom: 0; inset-inline-end: 0; width: 60%; height: auto; margin: 0; }
+  .fire-film { position: absolute; top: calc(var(--bank) * .2 - 1px); bottom: 0; inset-inline-end: 0; width: 58%; height: auto; margin: 0; }
   .fire-film::after { top: 0; bottom: 0; right: auto; left: -1px; width: 21%; height: auto; background: linear-gradient(90deg, #1A1410, rgba(26, 20, 16, .52) 44%, rgba(26, 20, 16, 0)); }
   html[dir="rtl"] .fire-film::after { left: auto; right: -1px; background: linear-gradient(270deg, #1A1410, rgba(26, 20, 16, .52) 44%, rgba(26, 20, 16, 0)); }
-  .fire-tx { margin-top: 0; width: min(43%, 620px); }
-  .beats { --ct: clamp(24px, 1.7vw, 32px); display: grid; grid-template-columns: var(--ct) minmax(0, 1fr); column-gap: clamp(18px, 1.4vw, 26px); margin-top: clamp(18px, 3.4vh, 34px); }
-  .words { display: grid; justify-content: start; gap: 0; }
-  .word { min-height: 0; padding: 6px 0; font-size: clamp(2.1rem, 1.1rem + 2.4vw, 3.6rem); transform-origin: 0 50%; }
-  html[dir="rtl"] .word { transform-origin: 100% 50%; }
-  .beats .coal { --ct: inherit; height: auto; margin-top: 0; }
-  .coal .longm, html[dir="rtl"] .coal .longm { left: var(--ct); transform: rotate(90deg); transform-origin: 0 0; }
-  .beat-tx { margin-top: 18px; }
-  .beat-tx p { font-size: 1.2rem; }
+  .fire-tx { margin-top: 0; width: min(42%, 640px); }
+  .beats { --ct: clamp(24px, 1.7vw, 32px); column-gap: clamp(18px, 1.4vw, 26px); margin-top: clamp(18px, 3.4vh, 34px); }
+  .word, html[lang="ar"] .word { padding: 9px 0; font-size: clamp(1.7rem, .9rem + 1.5vw, 2.6rem); }
+  html[lang="ar"] .word { font-size: clamp(1.6rem, .8rem + 1.35vw, 2.4rem); }
+  .beat-tx { margin-top: 20px; }
+  .beat-tx > p { font-size: clamp(1.14rem, .9rem + .45vw, 1.36rem); }
 }
-@media (min-width: 900px) and (max-height: 800px) {
-  .firec .fire-tx .t { font-size: clamp(2.8rem, 1rem + 3.4vw, 4rem); }
-  .word { font-size: clamp(1.9rem, .9rem + 1.9vw, 2.6rem); padding: 5px 0; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .word:not(.on):hover { color: #FFF8EA; }
-  .film-go:hover { text-decoration-thickness: 3px; }
-}
+@media (hover: hover) and (pointer: fine) { .word:not(.on):hover { color: #FFF6E6; } }
 
-/* ---------- chapter 3: "See it before you taste it" ----------
-   White paper torn off the charcoal. Al Mankal's Instagram as it stands there: the account's picture in a ring, its name, the way to follow, and the reels passing by. */
-.insta { position: relative; z-index: 2; margin-inline: calc(var(--pad) * -1); padding: calc(var(--air) - 8px) var(--pad); color: var(--ink); background: #fff; }
+/* ---------- the reels: "See it before you taste it" ----------
+   Paper torn off the charcoal. Al Mankal's Instagram as it stands there: the account's picture in a ring, its name, the way to follow, and the reels passing by. */
+.insta { position: relative; z-index: 2; margin-inline: calc(var(--pad) * -1); padding: calc(var(--air) - 8px) var(--pad); color: var(--ink); background: var(--cream); }
 .insta :focus-visible { outline-color: var(--red); }
 .insta-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 22px 16px; }
-.insta .t { color: var(--red); }
+.insta .t { color: var(--red-d); }
 .acct { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 16px; }
-.acct-ring { display: block; flex: none; width: clamp(92px, 26vw, 112px); aspect-ratio: 1; padding: 4px; border: 4px solid var(--red); border-radius: 50%; background: #fff; transition: transform 320ms var(--spring); }
+.acct-ring { display: block; flex: none; width: clamp(92px, 26vw, 112px); aspect-ratio: 1; padding: 4px; border: 4px solid var(--red); border-radius: 50%; background: var(--paper); transition: transform 320ms var(--spring); }
 .acct-ring img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; }   /* not height: 100%: Safari counts the ring's own edge with it and draws an oval */
 .acct-tx { display: grid; justify-items: start; gap: 12px; min-width: 0; }
 .acct-who { display: block; text-decoration: none; color: var(--ink); }
@@ -528,7 +463,7 @@ html[dir="rtl"] .coal .longm { transform: scaleX(-1); }
 .mk .reels-strip .strip-row { gap: 14px; }
 .mk .reels-strip .tile { border-radius: var(--r); }
 .rl p { margin-top: 10px; font-weight: 600; font-size: 1.02rem; line-height: 1.3; text-align: center; }
-/* A press on a reel, or on its name, opens that same reel on Instagram (Basha Kishtaini, 26 December 2026): one link lies over both, and the small mark in the corner says where it
+/* A press on a reel, or on its name, opens that same reel on Instagram: one link lies over both, and the small mark in the corner says where it
    goes. The film sinks a little under the finger. */
 .rl { position: relative; isolation: isolate; cursor: pointer; }
 .rl .tile { transition: transform 220ms var(--ease-out); }
@@ -579,319 +514,489 @@ html[dir="rtl"] .coal .longm { transform: scaleX(-1); }
   .mk .acct-go:hover svg { transform: rotate(-10deg) scale(1.12); }
 }
 
-/* ---------- chapter 4: the two branches ----------
-   The sign's deep red, one flat colour. Each branch is a slip of the menu's paper, one under the other: the tour of the branch, its name, street, hours and Directions, and
-   its map. On a phone the map lies across the top of the slip. Nothing lies on the map: Google's name and terms stay readable. */
-.brc { padding-bottom: calc(var(--air) + 22px); color: #FFF8EA; background: var(--deep); }
+/* ---------- chapter 4: the nine branches, and what guests say ----------
+   The sign's deep red, one flat colour. The nine names stand in the titles' own letters; the chosen one is gold, with a live coal beside it. Beside them (under them on a phone)
+   lies that branch's slip, swiped like the photos on a phone: the tour of the branch where there is a film of it, its name, street and hours, the way there, the call, and its map.
+   Nothing lies on the map: Google's name and terms stay readable. */
+.brc { color: #FFF6E6; background: var(--deep); }
 .brc :focus-visible { outline-color: var(--yellow); }
-.br-head { display: grid; gap: 10px; }
-.brc .big-call { color: #F6E0CB; }
-.brc .big-num { color: var(--yellow); }
-.brc .big-num i { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 #B98F00; }
-.mk .places { margin-top: 32px; gap: 44px; }
-.mk .place, .mk .place:nth-child(even) { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "map map" "tour what" "tour go"; column-gap: 18px; row-gap: 0; align-content: start; padding: 14px; background: var(--slip); color: var(--ink); scroll-margin-top: 24px; }
+.brc .t { color: #FFF6E6; }
+.brc .say-line { color: var(--yellow); }
+.ch-head { display: grid; gap: 14px; }
+.ch-head > p { max-width: 46ch; font-size: 1.1rem; line-height: 1.55; text-wrap: pretty; }
+html[lang="ar"] .ch-head > p { line-height: 1.75; }
+.brc .ch-head > p { color: var(--on-deep); }
+.br-two { display: grid; gap: 26px; margin-top: 26px; }
+.br-pick { min-width: 0; }
+.br-names { position: relative; display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; padding: 0; list-style: none; }
+.br-name { position: relative; display: block; min-height: 46px; padding: 6px 0 4px; border: 0; background: none; cursor: pointer; color: #E9C9B4; font-size: clamp(1.42rem, 6vw, 1.9rem); line-height: 1.1; text-align: start; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color 260ms var(--ease), transform 200ms var(--ease-out); }
+html[lang="ar"] .br-name { font-size: clamp(1.3rem, 5.4vw, 1.7rem); line-height: 1.4; }
+.br-name:active { transform: scale(.97); }
+.br-name[aria-pressed="true"] { color: var(--yellow); }
+.br-name small { display: block; font: 500 .92rem/1.3 var(--text); color: var(--on-deep); }
+.br-coal { display: none; }
+/* Sorting by distance: a press, and only then, asks the phone where it is. */
+.br-near { margin-top: 12px; }
+.near-go { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0; border: 0; background: none; cursor: pointer; color: #FFF6E6; font: 600 1.02rem/1.2 var(--text); text-align: start; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: rgba(255, 246, 230, .5); -webkit-tap-highlight-color: transparent; }
+.near-go svg { flex: none; width: 22px; height: 22px; color: var(--yellow); }
+.near-go:active { opacity: .7; }
+/* The button keeps the room of its longer wording, so the slips beside it stand still when the wording changes. */
+.near-go span { display: grid; }
+.near-go span::after { content: attr(data-other); height: 0; overflow: hidden; visibility: hidden; }
+.near-say { min-height: 1.4em; margin-top: 2px; color: var(--on-deep); font-size: .96rem; line-height: 1.4; }
+.mk .places { display: flex; gap: 12px; margin: 0 calc(var(--pad) * -1); padding: 10px var(--pad); scroll-padding-inline: var(--pad); align-items: stretch; cursor: grab; }
+.mk .places:focus-visible { outline-offset: -2px; }
+.mk .swipe.places > .place { flex: 0 0 calc(100% - 10px); }
+.mk .place, .mk .place:nth-child(even) { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(190px, 1fr) auto; grid-template-areas: "map map" "tour what"; column-gap: 16px; row-gap: 14px; margin: 0; padding: 14px; border-radius: 0; background: var(--slip); color: var(--ink); box-shadow: none; transform: none; }
+.mk .place.bare { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "what"; }
 .mk .place::before, .mk .place::after { content: ''; position: absolute; left: 0; right: 0; height: 9px; pointer-events: none; }
 .mk .place::before { bottom: calc(100% - 1px); background: var(--slip-up) 50% 0 / 14px 9px repeat-x; }
 .mk .place::after { top: calc(100% - 1px); background: var(--slip-dn) 50% 0 / 14px 9px repeat-x; }
 .mk .place :focus-visible { outline-color: var(--edge); }
-.mk .place-map { width: auto; height: clamp(180px, 48vw, 230px); margin: 0 0 14px; border-radius: 10px; box-shadow: none; background: #F3E7C4; }
-.mk .tile.reel.place-tour { z-index: 2; width: clamp(120px, 40vw, 168px); height: auto; aspect-ratio: 9 / 16; margin: 0; border-radius: 10px; box-shadow: none; align-self: start; }
+.mk .place-map { grid-area: map; width: auto; height: auto; min-height: 0; margin: 0; border-radius: 10px; box-shadow: none; background: var(--sand); }
+.mk .tile.reel.place-tour { grid-area: tour; z-index: 2; width: clamp(112px, 37vw, 156px); height: auto; min-height: calc(clamp(112px, 37vw, 156px) * 1.6); aspect-ratio: auto; margin: 0; border-radius: 10px; box-shadow: none; align-self: stretch; }
 .mk .tour-chip { top: 8px; left: 8px; padding: 4px 10px; font-size: .8rem; }
 html[dir="rtl"] .mk .tour-chip { right: 8px; left: auto; }
 .mk .place-tour .reel-sound { bottom: 6px; right: 6px; }
-.mk .place-what { padding: 2px 0 14px; gap: 6px; align-content: start; }
-.mk .place h3 { font-size: clamp(1.7rem, 7.4vw, 2.2rem); color: var(--red-d); }
-.mk .place .addr { font-size: 1.06rem; text-wrap: balance; }
-.mk .place [data-hours] { margin-top: 6px; font-size: 1.04rem; line-height: 1.4; }
+.mk .place-what { grid-area: what; display: grid; align-content: end; gap: 0; padding: 0; min-width: 0; }
+.mk .place h3 { font-size: clamp(1.8rem, 7.6vw, 2.3rem); color: var(--red-d); }
+.place .first { margin-bottom: 2px; font-weight: 700; font-size: 1rem; line-height: 1.3; color: var(--red); }
+.mk .place .addr { margin-top: 4px; font-size: 1.04rem; line-height: 1.4; text-wrap: balance; }
+.mk .place [data-hours] { margin-top: 8px; font-size: 1.02rem; line-height: 1.4; }
 .hr-now, .hr-when { display: block; }
 .hr-now { font-weight: 700; }
 .hr-now::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-inline-end: 8px; border-radius: 50%; background: currentColor; vertical-align: .06em; }
 .hr-when { color: var(--ink); font-weight: 500; text-wrap: balance; }
 .hr-when::first-letter { text-transform: uppercase; }
-.mk .route { margin: 0; padding-top: 14px; border-top: 2px dashed var(--rule); justify-self: stretch; align-self: start; }
-.mk .route i { width: 48px; height: 48px; }
+.place .far { margin-top: 6px; font-size: .96rem; color: var(--muted); }
+/* The two ways to the branch: the route and the phone. */
+.ways { display: grid; margin-top: 12px; border-top: 2px dashed var(--rule); }
+.way { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; color: var(--ink); font-weight: 600; font-size: 1.06rem; line-height: 1.2; text-decoration: none; }
+.way + .way { border-top: 2px dashed var(--rule); }
+.way i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sand); color: var(--ink); transition: transform 220ms var(--ease-out), background-color 180ms var(--ease), color 180ms var(--ease); }
+.way i svg { width: 21px; height: 21px; }
+.way.go i { background: var(--red); color: #FFF6E6; }
+.way:active i { transform: scale(.92); }
+html[dir="rtl"] .way.go i svg { transform: scaleX(-1); }
 @media (max-width: 359px) {
   .mk .place, .mk .place:nth-child(even) { column-gap: 12px; }
-  .mk .tile.reel.place-tour { width: 106px; }
-  .mk .route { gap: 8px; font-size: 1rem; }
-  .mk .route i { width: 40px; height: 40px; }
+  .mk .tile.reel.place-tour { width: 98px; }
+  .way { gap: 9px; font-size: .98rem; }
 }
-@media (min-width: 700px) {
-  .mk .places { gap: clamp(46px, 6vh, 64px); margin-top: clamp(34px, 5vh, 52px); }
-  .mk .place, .mk .place:nth-child(even) { --fh: clamp(420px, 56vw, 500px); grid-template-columns: calc(var(--fh) * .5625) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "tour what" "tour go" "tour map"; column-gap: clamp(24px, 3vw, 40px); padding: 18px; }
-  .mk .tile.reel.place-tour { width: 100%; height: var(--fh); aspect-ratio: auto; border-radius: var(--r); }
+@media (min-width: 560px) { .mk .place, .mk .place:nth-child(even) { grid-template-rows: minmax(240px, 1fr) auto; } }
+@media (min-width: 900px) {
+  .ch-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: clamp(36px, 5vw, 92px); }
+  .ch-head > p { font-size: clamp(1.08rem, .86rem + .42vw, 1.3rem); padding-bottom: .5em; }
+  .br-two { grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(34px, 4.4vw, 84px); align-items: center; margin-top: clamp(28px, 4.6vh, 48px); }
+  .br-names { display: grid; justify-items: start; }
+  /* What the page answers runs on below its line: it neither widens the names' column nor moves anything. */
+  .near-say { width: 0; min-width: 100%; height: 1.4em; }
+  .br-name { min-height: 0; padding: 6px 0 5px; font-size: clamp(1.7rem, 1rem + 1.25vw, 2.5rem); }
+  html[lang="ar"] .br-name { padding-block: 3px; font-size: clamp(1.45rem, .9rem + 1vw, 2.1rem); }
+  /* The live coal: one picture that glides to the chosen name. */
+  .br-coal { --c: clamp(40px, 3.4vw, 54px); position: absolute; display: block; inset-inline-start: calc(var(--c) * -1.1); top: 0; width: var(--c); height: var(--c); margin-top: calc(var(--c) * -.5); pointer-events: none; transition: transform 420ms var(--ease-out); }
+  .br-coal img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .br-coal img:first-child { animation: coal-breath 2.8s ease-in-out infinite; }
+  .mk .places { margin: 0; margin-inline-end: calc(var(--pad) * -1); padding: 10px 0; padding-inline-end: var(--pad); scroll-padding-inline: 0 var(--pad); gap: 18px; }
+  .mk .swipe.places > .place { flex: 0 0 calc(100% - 24px); }
+  .mk .place, .mk .place:nth-child(even) { --fh: clamp(430px, 62vh, 560px); min-height: calc(var(--fh) + 36px); grid-template-columns: calc(var(--fh) * .5625) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "tour what" "tour map"; column-gap: clamp(22px, 2.2vw, 38px); row-gap: 20px; padding: 18px; }
+  .mk .place.bare { grid-template-columns: minmax(0, 1fr); grid-template-areas: "what" "map"; }
+  .mk .tile.reel.place-tour { width: 100%; height: var(--fh); aspect-ratio: auto; border-radius: var(--r); align-self: start; }
   .mk .tour-chip { top: 12px; left: 12px; font-size: .9rem; }
   html[dir="rtl"] .mk .tour-chip { right: 12px; left: auto; }
-  .mk .place-map { height: auto; min-height: 0; margin: 20px 0 0; border-radius: var(--r); }
-  .mk .place-what { padding: 6px 0 18px; gap: 8px; }
-  .mk .place h3 { font-size: clamp(2.1rem, 1rem + 2.6vw, 3.9rem); }
-  .mk .place .addr { font-size: clamp(1.1rem, .9rem + .5vw, 1.34rem); }
-  .mk .place [data-hours] { font-size: clamp(1.06rem, .9rem + .4vw, 1.22rem); }
-  .mk .route { padding-top: 18px; font-size: 1.16rem; }
-  .mk .route i { width: 56px; height: 56px; }
+  .mk .place-map { border-radius: var(--r); }
+  .mk .place h3 { font-size: clamp(2.3rem, 1.1rem + 2vw, 3.6rem); }
+  .mk .place .addr { font-size: clamp(1.06rem, .9rem + .35vw, 1.24rem); }
+  .mk .place [data-hours] { font-size: clamp(1.04rem, .9rem + .3vw, 1.18rem); }
+  .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; margin-top: 16px; padding-top: 8px; }
+  .way + .way { border-top: 0; }
+  .place.bare .place-what { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 30px; align-items: end; }
+  .place.bare .ways { grid-column: 2; grid-row: 1 / span 5; margin: 0; padding: 0; border-top: 0; align-self: end; }
 }
-@media (min-width: 1100px) {
-  .mk .place, .mk .place:nth-child(even) { --fh: clamp(330px, 43vh, 470px); grid-template-columns: calc(var(--fh) * .5625) minmax(220px, .82fr) minmax(0, 1.18fr); grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr); grid-template-areas: "tour . map" "tour what map" "tour go map" "tour . map"; column-gap: clamp(26px, 3.2vw, 54px); }
-  .mk .place-map { height: var(--fh); margin: 0; }
-  .mk .place-what { padding: 0 0 22px; gap: 10px; }
-  .mk .route { padding-top: 22px; }
+@media (min-width: 900px) and (max-width: 1239px) {
+  .mk .place, .mk .place:nth-child(even) { --fh: clamp(380px, 52vh, 460px); column-gap: 20px; }
+  .ways, .place.bare .ways { grid-template-columns: minmax(0, 1fr); }
+  .way + .way { border-top: 2px dashed var(--rule); }
+}
+@keyframes coal-breath { 0%, 100% { opacity: .62; } 50% { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) {
+  .br-name:not([aria-pressed="true"]):hover { color: #FFF6E6; }
+  .near-go:hover { text-decoration-color: var(--yellow); }
+  .way:hover i { background: var(--yellow); color: var(--ink); }
+}
+
+/* What guests say, on the same red: how each of two branches is rated on Google in large figures, and the reviews on paper slips that pass by slowly. */
+.says { position: relative; margin: calc(var(--air) * 1.1) calc(var(--pad) * -1) 0; padding: 0 var(--pad); }
+.says-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 14px; }
+.says .t { font-size: clamp(2.3rem, 1.4rem + 3vw, 4rem); }
+html[lang="ar"] .says .t { font-size: clamp(2rem, 1.2rem + 2.4vw, 3.3rem); }
+.says-head .graph { grid-column: 1 / -1; grid-row: 2; margin: 0; --g-rule: rgba(255, 246, 230, .26); --g-mark: var(--yellow); --g-soft: var(--on-deep); }
+.mk .says .strip-toggle, .mk .strip-toggle { background: var(--paper); color: var(--ink); }
+.mk .feedstrip.says-strip { margin: 24px calc(var(--pad) * -1) 0; padding: 12px 0 24px; border-radius: 0; }
+.mk .says-strip .strip-row { gap: clamp(16px, 1.8vw, 26px); align-items: flex-start; }
+.mk .say { width: min(82vw, 420px); }
+/* A slip is torn at both ends. */
+.mk .slip { gap: 14px; padding: 24px 24px 18px; background: var(--slip); color: var(--ink); border-top: 0; box-shadow: none; transform: none; }
+.mk .slip::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 9px; background: var(--slip-up) 50% 0 / 14px 9px repeat-x; }
+.mk .slip::after { top: calc(100% - 1px); background: var(--slip-dn) 50% 0 / 14px 9px repeat-x; }
+.mk .say-stars { gap: 4px; }
+.mk .say-stars svg { width: 25px; height: 25px; }
+.mk .say blockquote p { font-size: 1.14rem; line-height: 1.5; }
+.mk .say blockquote p::before { content: '\201C'; }
+.mk .say blockquote p::after { content: '\201D'; }
+.mk .say figcaption { border-top-color: var(--rule); }
+.mk .say figcaption b { font-size: 1.32rem; }
+@media (min-width: 700px) {
+  .mk .feedstrip.says-strip { margin-top: 34px; }
+}
+@media (min-width: 1700px) {
+  .says-head { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 44px; }
+  .says-head .graph { grid-column: 2; grid-row: 1; }
+}
+@media (hover: hover) and (pointer: fine) { .mk .strip-toggle:hover { background: #fff; } }
+
+/* ---------- chapter 5: the menu ----------
+   The restaurant's printed card: four index tabs, a red head in which the page's name and the dish itself stand, and under it every dish on a dotted line with its price.
+   The red tab goes to the page that comes. Beside it the four dishes the house is known for. */
+.menuc { --card: #FFFAEF; --card-2: #EBDCBC; --rowh: 47px; --head: 112px; --gap: 0px; background: var(--cream); }
+.menu-two { display: grid; row-gap: 26px; }
+.menuc .ch-head > p { color: var(--ink); }
+.menuc .t { color: var(--red-d); }
+.mcard { position: relative; z-index: 2; min-width: 0; }
+/* On a phone the tabs stay in reach while the long page goes by under them. */
+.mtabs { position: sticky; z-index: 2; top: 0; background: var(--cream); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mtabs button { position: relative; min-width: 0; min-height: 50px; padding: 3px 2px 0; border: 0; border-radius: 12px 12px 0 0; background: none; color: var(--muted); font: 600 clamp(.8rem, 3.5vw, .94rem)/1.1 var(--text); text-align: center; cursor: pointer; transition: color 180ms var(--ease); }
+.mtabs::before { content: ''; position: absolute; inset: 4px 0 0; border-radius: 12px 12px 0 0; background: var(--card-2); }
+.mtabs button[aria-current] { color: #FFF6E6; }
+.mtab-on { position: absolute; left: 0; top: 0; bottom: -1px; width: 25%; border-radius: 12px 12px 0 0; background: var(--red); transition: transform 380ms var(--ease-out); }
+html[dir="rtl"] .mtab-on { left: auto; right: 0; }
+/* Every page is one whole sheet, with its own paper, ready drawn before it is turned to. */
+.mpages, .mpage { background: linear-gradient(var(--red) 0 var(--head), var(--card) var(--head)); }
+.mpage { --rh: max(var(--rowh), calc(799px / var(--m))); display: flex; flex-direction: column; will-change: transform; }
+.mhd { position: relative; z-index: 1; flex: none; height: var(--head); display: flex; align-items: center; padding: 0 20px; }
+.mhd h3 { width: 56%; color: var(--yellow); font-size: clamp(1.75rem, 1.05rem + 3.2vw, 3rem); line-height: .96; text-wrap: balance; }
+html[lang="ar"] .mhd h3 { font-size: clamp(1.5rem, .85rem + 2.8vw, 2.8rem); line-height: 1.1; }
+.mhd img { position: absolute; inset-inline-end: 6px; top: 4px; width: min(43%, 172px); height: auto; }
+.mcols { flex: 1; padding: 16px 20px 8px; }
+.mcol { min-width: 0; }
+.mcol h4 { display: flex; align-items: flex-end; min-height: var(--rh); padding-bottom: 9px; font-size: 1.42rem; line-height: 1; color: var(--red-d); }
+.mcol .ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; align-items: last baseline; align-content: center; width: 100%; min-height: var(--rh); padding: 0; border: 0; background: none; color: var(--ink); font: 500 1.04rem/1.2 var(--text); text-align: start; }
+/* The dots run from the end of the name's last word to the price, also when a long name takes two lines. */
+.ln .nm { overflow: hidden; padding-bottom: .35em; margin-bottom: -.35em; }
+.ln .nb::after { content: ''; display: inline-block; width: 100%; margin-inline: 8px -100%; border-bottom: 2px dotted rgba(36, 24, 17, .4); vertical-align: 3px; }
+.mcol .ln > b { font: 400 1.26rem/1 var(--figs); color: var(--red-d); }
+.mcol button.ln { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 160ms var(--ease); }
+.mcol button.ln:active { color: var(--red-d); }
+.nb { white-space: nowrap; }
+.mfoot { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px 18px; background: var(--card); }
+.mfoot::before { content: ''; position: absolute; left: 20px; right: 20px; top: 0; border-top: 2px dashed var(--rule); }
+.mfoot::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='11'%3E%3Cpath d='M0 0h18v1L9 11 0 1z' fill='%23FFFAEF'/%3E%3C/svg%3E") 50% 0 / 18px 11px repeat-x; }
+.mfoot p { color: var(--muted); font-size: .98rem; }
+
+/* The signature dishes: no box. The plate itself, cut out of Al Mankal's own photo, on the page's own paper with the shade it throws (baked into the picture). */
+.sigs { position: relative; z-index: 1; min-width: 0; margin-top: 44px; }
+.sig-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.sig-row { margin: 0 calc(var(--pad) * -1); cursor: grab; }
+.sig { display: flex; flex-direction: column; padding: 0 var(--pad); }
+.sig-ph { position: relative; aspect-ratio: 920 / 700; }
+.sig-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scale(.88); transition: transform 460ms var(--ease-out); }
+.sig.on .sig-ph img { transform: none; }
+.sig-tx { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; row-gap: 4px; margin-top: 8px; }
+.sig-n { font-size: clamp(1.6rem, .9rem + 1vw, 2.1rem); text-wrap: balance; }
+.sig-n .chilli { width: .72em; height: .72em; vertical-align: 0; }
+.sig-p { font-size: clamp(1.5rem, .9rem + .9vw, 1.95rem); color: var(--red-d); }
+.sig-d { grid-column: 1 / -1; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+.thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 14px; }
+.plate { position: relative; min-height: 60px; padding: 4px 2px 12px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 200ms var(--ease-out); }
+.plate img { width: 100%; height: auto; aspect-ratio: 232 / 168; object-fit: contain; transition: transform 260ms var(--ease-out), opacity 260ms var(--ease); }
+.plate:not([aria-pressed="true"]) img { opacity: .7; transform: scale(.86); }
+.plate:active { transform: scale(.95); }
+/* Under each plate a thin line; under the chosen one it fills in the brand's red, and when it is full the next dish comes. */
+.plate i { position: absolute; left: 14%; right: 14%; bottom: 3px; height: 4px; border-radius: 2px; background: rgba(36, 24, 17, .16); overflow: hidden; }
+.plate i b { position: absolute; inset: 0; border-radius: 2px; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; }
+html[dir="rtl"] .plate i b { transform-origin: 100% 50%; }
+.plate[aria-pressed="true"] i b { transform: none; }
+.sigs.run .plate[aria-pressed="true"] i b { animation: sig-run var(--sig-ms, 5s) linear both; }
+.sigs.run.hold .plate i b, .sigs.run:not(.seen) .plate i b { animation-play-state: paused; }
+@keyframes sig-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (min-width: 700px) {
+  .menuc { --rowh: 42px; --head: 132px; --list: clamp(462px, 47vh, 550px); }
+  .mpage { --rh: max(var(--rowh), calc(var(--list) / var(--n))); }
+  .mtabs { position: relative; background: none; }
+  .mtabs button { min-height: 54px; font: 400 1.18rem/1 var(--display); letter-spacing: .02em; }
+  html[lang="ar"] .mtabs button { letter-spacing: 0; font-size: 1.1rem; }
+  .mhd { padding: 0 34px; }
+  .mhd h3 { width: 60%; font-size: clamp(2.5rem, 1.7rem + 1.2vw, 3.1rem); }
+  html[lang="ar"] .mhd h3 { font-size: clamp(2.2rem, 1.5rem + 1vw, 2.65rem); }
+  .mhd img { inset-inline-end: 26px; top: 6px; width: 236px; }
+  .mcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 46px; padding: 14px 34px 10px; }
+  .mcol + .mcol { margin-top: calc(var(--rh) * 2); }
+  .mfoot { padding: 14px 34px 18px; }
+  .mfoot::before { left: 34px; right: 34px; }
+}
+@media (min-width: 700px) and (max-width: 1239px) {
+  .sigs { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sig { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; column-gap: 34px; }
 }
 @media (min-width: 1240px) {
-  .br-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 40px; }
-  .mk .big-call { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .menuc { --gap: clamp(36px, 3.6vw, 60px); }
+  .menu-two { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); column-gap: var(--gap); }
+  .menu-two > .ch-head { grid-column: 1 / -1; }
+  .sigs { display: flex; flex-direction: column; margin-top: 0; }
+  .sig-top { min-height: 54px; }
+  .sig-row { flex: 1; margin: 0 calc(var(--pad) * -1) 0 calc((var(--gap) + 40px) * -1); }
+  html[dir="rtl"] .sig-row { margin: 0 calc((var(--gap) + 40px) * -1) 0 calc(var(--pad) * -1); }
+  .sig { padding: 0; padding-inline: calc(var(--gap) + 40px) var(--pad); }
+  .sig-ph { flex: 1 1 auto; aspect-ratio: auto; min-height: 220px; margin: 0 -14px; }
 }
-
-/* ---------- chapter 5: the story, along one long mankal: a coal for every year ----------
-   White paper torn off the deep red. On it lies a mankal seen from above, a coal for every year since 1985 and a bar of its grate over every second one; a match lights the
-   first coal, and the fire goes from coal to coal up to this year. Everything is measured in --p, the room one year takes: the picture is 50.4 of them long and 3.6 high, and
-   1985 begins half a one from its edge. On a laptop it runs out of the page at its far end; a phone has the whole of it, upright. The coals after this year are not lit yet.
-   The year and the title are one block: on a phone two lines of one width, on a laptop the title's two lines stand exactly as tall as the year. */
-.storyc { --fy: calc((100vw - 2 * var(--pad)) / 2.13); --ft: calc((100vw - 2 * var(--pad)) / 10.55); color: var(--ink); background: #fff; }
-html[lang="ar"] .storyc { --fy: calc((100vw - 2 * var(--pad)) / 2.21); --ft: calc((100vw - 2 * var(--pad)) / 7.55); }
-.year { display: flex; direction: ltr; width: max-content; margin: 0; font-size: var(--fy); line-height: .86; color: var(--red); font-variant-numeric: tabular-nums; }
-.storyc .t { font-size: var(--ft); }
-html[dir="rtl"] .year { margin-inline-start: 0; }
-html[lang="ar"] .year { line-height: 1; }
-/* The four digits rise into their places one after another; each one is only ever itself, so no other year is ever shown. */
-.year span { display: block; overflow: hidden; overflow: clip; }
-.year span i { display: block; font-style: normal; }
-.year.wait span i { transform: translateY(104%); }
-.year.up span i { transform: none; transition: transform 900ms var(--ease-out); transition-delay: calc(var(--i) * 120ms); }
-.years { --p: 14px; --h: calc(var(--p) * 3.6); position: relative; margin-top: 40px; }
-.coals { position: absolute; top: calc(var(--p) * -.5); left: var(--h); width: calc(var(--p) * 50.4); height: var(--h); transform: rotate(90deg); transform-origin: 0 0; }
-html[dir="rtl"] .coals { left: 100%; }
-.coals .longm { width: calc(var(--p) * 50.4); height: var(--h); }
-.coals .longm > i { background-image: url(../img/coal/sm-row.webp); }
-.lane { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
-.tens { display: none; }
-/* The year the fire stands at, on its way: on a phone it goes down beside the row, where no dated line stands; on a laptop it rides ahead of the flame. */
-.yr-at { position: absolute; top: 0; inset-inline-start: calc(var(--h) + 24px); font-size: 1.7rem; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 160ms var(--ease); }
-.yr-at::before { content: ''; position: absolute; inset-inline-start: -20px; top: 50%; width: 13px; height: 2px; margin-top: -1px; background: var(--red); }
-.going .yr-at { opacity: 1; will-change: transform; }
-.going.near .yr-at { opacity: 0; }
-/* The air over the row: the match that lights the first coal, and the flames, over coals and paper alike (mankal.js draws them, main.js moves both). */
-.blaze { position: absolute; z-index: 2; left: calc(var(--pad) * -1); top: -84px; bottom: calc(var(--air) * -1 - 12px); width: calc(100% + 2 * var(--pad)); overflow: hidden; pointer-events: none; direction: ltr; }
-/* It reaches down to the torn edge of the yellow chapter below, whose teeth lie over the match: it comes up from behind them. */
-.blaze::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 1v12h22V1L11 13z' fill='%23F5C518'/%3E%3C/svg%3E") 50% 0 / 22px 13px repeat-x; }
-.blaze canvas { position: absolute; left: 0; top: 0; }
-.match { --u: 25px; position: absolute; left: 0; top: 0; width: calc(var(--u) * 17); height: calc(var(--u) * .7222); max-width: none; transform-origin: 95.06% 50%; visibility: hidden; }
-.struck .match { visibility: visible; will-change: transform; }
-/* The dated lines: upright, each one starts beside its own coal. */
-.dates { display: grid; grid-template-rows: repeat(50, var(--p)); padding-inline-start: calc(var(--h) + 24px); }
-.dates li { position: relative; grid-row: calc(var(--k) + 1) / span var(--w); grid-column: 1; align-self: start; margin-top: -4px; }
-.dates li::before { content: ''; position: absolute; inset-inline-start: -20px; top: .82em; width: 13px; height: 2px; background: var(--red); }
-.dates .yr { display: block; font-size: 1.7rem; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
-.dates p { margin-top: 6px; font-size: 1.1rem; line-height: 1.45; text-wrap: pretty; }
-.dates blockquote { margin: 0; }
-.dates blockquote p { font-weight: 500; }
-.dates blockquote p::before { content: '\201C'; }
-.dates blockquote p::after { content: '\201D'; }
-.dates .by { margin-top: 4px; font-size: .98rem; color: var(--muted); }
-.cold .dates li { transition: opacity 420ms var(--ease), transform 420ms var(--ease-out); }
-.cold .dates .yet { opacity: .16; }
-.cold:not(.lit) .dates .yet { opacity: 0; transform: translateY(8px); }
-@media (min-width: 700px) {
-  .storyc, html[lang="ar"] .storyc { --fy: min(15rem, calc((100vw - var(--railw) - 2 * var(--pad)) / 4.75)); --ft: calc(var(--fy) * .413); }
-  .story-tx { display: flex; align-items: flex-end; column-gap: calc(var(--fy) * .2); }
-  .storyc .t { max-width: 5.95em; margin-bottom: calc(var(--fy) * .017); line-height: 1; }
-  html[lang="ar"] .storyc .t { max-width: 4.9em; margin-bottom: calc(var(--fy) * .05); }
-  .years { --p: calc((100vw - var(--railw) - 2 * var(--pad)) / 46); margin-top: 6px; }
-  .lane { position: relative; inset: auto; overflow: visible; height: clamp(54px, 5.4vw, 84px); }
-  .tens { display: block; }
-  .tens span { position: absolute; bottom: 2px; inset-inline-start: calc((var(--k) + .5) * var(--p)); transform: translateX(-50%); font-weight: 600; font-size: clamp(.86rem, .7rem + .3vw, 1.02rem); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
-  html[dir="rtl"] .tens span { transform: translateX(50%); }
-  html[lang="ar"] .tens span { font-size: clamp(1.06rem, .86rem + .4vw, 1.3rem); }   /* its figures are drawn smaller than ours */
-  .tens { transition: opacity 200ms var(--ease); }
-  .tens span { transition: opacity 420ms var(--ease); }
-  .cold .tens span:not(.on) { opacity: 0; }
-  .yr-at { top: auto; bottom: 0; inset-inline-start: 0; font-size: clamp(2.1rem, 1.2rem + 1.9vw, 3.3rem); line-height: .8; }
-  .yr-at::before { content: none; }
-  .at .tens { opacity: 0; }
-  .at .yr-at { opacity: 1; transition: opacity 160ms var(--ease), transform 130ms var(--ease-out); }
-  .coals, html[dir="rtl"] .coals { position: relative; top: 0; left: auto; width: auto; margin-inline: calc(var(--p) * -.5) calc(var(--pad) * -1); overflow: hidden; transform: none; cursor: default; }
-  html[dir="rtl"] .coals { transform: scaleX(-1); transform-origin: 50% 50%; }
-  .coals .longm > i { background-image: url(../img/coal/row.webp); }
-  .dates { grid-template-rows: none; grid-template-columns: repeat(var(--n, 42), var(--p)); padding: 0; margin-top: 4px; }
-  .dates li { grid-row: 1; grid-column: calc(var(--k) + 1) / span var(--w); margin: 0; padding-top: 42px; }
-  .dates li::before { inset-inline-start: 0; top: 0; width: 2px; height: 30px; }
-  .dates .now { grid-column: calc(var(--k) + 2 - var(--w)) / span var(--w); text-align: end; }
-  .dates .now::before { inset-inline: auto 0; }
-  .dates .yr { font-size: clamp(1.7rem, 1.1rem + 1.3vw, 2.5rem); }
-  .dates p { margin-top: 10px; font-size: clamp(1.06rem, .9rem + .45vw, 1.24rem); line-height: 1.45; }
-  .dates blockquote p { font-size: clamp(1.1rem, .9rem + .6vw, 1.36rem); line-height: 1.4; }
-  .dates .by { font-size: 1.02rem; }
+@media (min-width: 1240px) and (max-width: 1499px) {
+  .mhd, .mfoot { padding-inline: 26px; }
+  .mfoot::before { left: 26px; right: 26px; }
+  .mcols { padding-inline: 26px; column-gap: 34px; }
+  html[lang="ar"] .mcol .ln { font-size: .96rem; }
 }
-
-/* ---------- chapter 6: franchising ----------
-   On the logo's yellow, torn off the white story above it. What a partner would carry: the title, one line, the two shops on film as they are, and four figures set like the
-   lines of the menu. The enquiry is a slip of paper with Al Mankal's logo stamped on its corner: beside all that on laptops, under it on phones. */
-.frc { padding-bottom: calc(var(--air) + 10px); background: var(--yellow); }
-.frc .t { color: var(--red-d); }
-.fr-tx .lead { margin-top: 12px; max-width: 36em; color: var(--on-y); text-wrap: pretty; }
-.frc .fr-go { margin-top: 20px; }
-.fr-has { margin-top: 30px; }
-.shopfilm { margin: 0; aspect-ratio: 12 / 13; border-radius: var(--r); overflow: hidden; background: #C9A02A; }
-.shopfilm video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.frc .facts { margin-top: 10px; }
-.frc .fact { column-gap: 18px; padding: 15px 0; }
-.frc .fact + .fact { border-top: 2px dashed var(--rule); }
-.frc .fact-n { color: var(--deep); }
-.frc .fact .n { font-size: 1.42rem; text-wrap: balance; }
-/* The slip: the paper of the reviews and the branches, torn at both ends. White fields stand on one ink line, like a form that is filled in with a pen. */
-.mk .enq-box { --bx: var(--slip); --bx-soft: var(--muted); --bx-rule: var(--rule); --bx-title: var(--ink); --bx-line: rgba(36, 27, 21, .62); margin: 62px 0 0; padding: 26px 20px 14px; border-radius: 0; box-shadow: none; }
-.mk .enq-box::before, .mk .enq-box::after { content: ''; position: absolute; left: 0; right: 0; height: 9px; pointer-events: none; }
-.mk .enq-box::before { bottom: calc(100% - 1px); background: var(--slip-up) 50% 0 / 14px 9px repeat-x; }
-.mk .enq-box::after { top: calc(100% - 1px); background: var(--slip-dn) 50% 0 / 14px 9px repeat-x; }
-.mk .enq-head { min-height: 44px; }
-.mk .enq-t { font-size: clamp(1.7rem, 1.35rem + 1vw, 1.95rem); }
-.mk .enq-logo { top: -40px; inset-inline-end: 14px; box-shadow: 0 0 0 5px var(--slip), 0 0 0 7px var(--red); }
-.mk .enq { margin-top: 20px; gap: 18px; }
-.mk .enq .two { display: grid; gap: 18px; align-items: start; }
-.mk .enq label, .mk .enq legend { font-size: .95rem; }
-.mk .enq input[type="text"], .mk .enq input[type="tel"], .mk .enq textarea { padding-inline: 14px; border: 0; border-bottom: 2px solid var(--bx-line); border-radius: 10px 10px 0 0; }
-.mk .enq input[type="text"], .mk .enq input[type="tel"], html[dir="rtl"] .mk .enq input[dir="ltr"] { padding: 0 14px; padding-inline-end: 38px; }
-html[dir="rtl"] .mk .enq input[dir="ltr"] { padding: 0 14px 0 38px; }
-.mk .enq .tick { inset-inline-end: 9px; }
-.mk .enq textarea { min-height: 88px; }
-.mk .enq input[type="text"]:focus, .mk .enq input[type="tel"]:focus, .mk .enq textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--red); }
-.mk .enq .f.bad input { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); }
-.mk .enq .picks { margin-top: 8px; }   /* a fieldset's own title keeps no gap to what follows it */
-.mk .pick span { box-shadow: inset 0 0 0 2px var(--bx-line); }
-.mk .enq-alt { gap: 0 14px; margin-top: 12px; padding-top: 6px; border-top: 2px dashed var(--rule); font-size: .94rem; }
-@media (min-width: 700px) {
-  .fr-has { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(26px, 3vw, 46px); }
-  .frc .facts { display: grid; grid-auto-rows: 1fr; margin: 0; }
-  .frc .fact { padding: 0; }
-  .mk .enq-box { margin-top: 78px; padding: 32px 30px 18px; }
-  .mk .enq-logo { width: 118px; height: 118px; top: -46px; inset-inline-end: 24px; box-shadow: 0 0 0 5px var(--slip), 0 0 0 8px var(--red); }
-  .mk .enq-head { padding-inline-end: 124px; }
-  .mk .enq label, .mk .enq legend { font-size: 1rem; }
+@media (min-width: 1240px) and (max-width: 1439px) {
+  .mcols { column-gap: 28px; }
+  .mcol .ln { font-size: .98rem; }
 }
-@media (min-width: 1200px) {
-  /* Two columns that begin and end level: the words at the head and the film with the four figures at the foot, beside the slip. */
-  .frc { display: grid; grid-template-columns: minmax(0, 1fr) clamp(430px, 33vw, 508px); grid-template-rows: auto minmax(0, 1fr); column-gap: clamp(40px, 4.4vw, 80px); align-items: start; }
-  .fr-tx { grid-area: 1 / 1; }
-  .fr-tx .lead { margin-top: 16px; max-width: 29em; font-size: clamp(1.16rem, .82rem + .62vw, 1.42rem); line-height: 1.5; }
-  .fr-has { grid-area: 2 / 1; align-self: end; grid-template-columns: minmax(0, 1fr) clamp(290px, 40%, 420px); max-width: 860px; margin-top: clamp(28px, 4.6vh, 44px); }
-  .mk .enq-box { grid-area: 1 / 2 / span 2 / auto; margin-top: 34px; padding: 30px clamp(24px, 2vw, 34px) 16px; }
-  .mk .enq-head { padding-inline-end: 98px; }
-  .mk .enq-t { font-size: 1.8rem; }
-  .mk .enq-logo { top: -52px; inset-inline-end: -10px; }
-  .frc .fr-go { display: none; }
-  .mk .enq-alt { font-size: .86rem; }
-  .frc .fact-n { font-size: clamp(3.5rem, 2.2rem + 2.2vw, 4.8rem); }
-  html[lang="ar"] .frc .fact .n { font-size: 1.24rem; }
-}
-@media (min-width: 1200px) and (max-width: 1699px) {
-  .fr-has { grid-template-columns: minmax(0, 1fr) clamp(214px, 41%, 290px); max-width: none; gap: 24px; }
-  .frc .fact { column-gap: 12px; }
-  .frc .fact-n { font-size: 3.1rem; }
-  .frc .fact .n, html[lang="ar"] .frc .fact .n { font-size: 1.16rem; line-height: 1.15; }
-  .mk .enq-alt { gap: 0 10px; font-size: .83rem; }
-}
-@media (min-width: 1200px) and (max-height: 800px) {
-  .mk .enq { gap: 14px; margin-top: 16px; }
-  .mk .enq input[type="text"], .mk .enq input[type="tel"] { min-height: 50px; }
-  .mk .enq textarea { min-height: 72px; }
+@media (min-width: 1240px) and (max-width: 1339px) {
+  .menu-two { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); }
+  .sig-top .k { font-size: 1.7rem; }
+  .mcol .ln { font-size: .96rem; }
+  html[lang="ar"] .mcol .ln { font-size: .92rem; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .pick:hover input:not(:checked) + span { background: #FFF1C9; }
-  .enq-alt a:hover { color: var(--red); }
+  .mtabs button:not([aria-current]):hover { color: var(--red-d); }
+  .mcol button.ln:hover { color: var(--red-d); }
+  .mcol button.ln:hover .nb::after { border-color: var(--red-d); }
+  .plate:not([aria-pressed="true"]):hover img { opacity: 1; transform: scale(.94); }
+}
+
+/* ---------- a dish's photo, large ----------
+   A sheet of paper: the section's name and the way out in one line, then the photo and the dish under it. The next dish shows its edge, and is swiped in like the next photo on a
+   phone; a mouse has an arrow on each side of the sheet. Nothing is written or laid over the photo. */
+#dish-sheet .sheet-back { background: rgba(26, 20, 16, .72); }
+#dish-sheet .sheet-panel { max-width: none; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); background: var(--paper); overflow-x: hidden; }
+.album-top { display: flex; align-items: center; justify-content: space-between; min-height: 58px; padding: 4px 16px 0; padding-inline-end: 8px; }
+.album-top p { font-size: 1.5rem; color: var(--red-d); }
+#dish-sheet .sheet-x { position: static; background: none; }
+.album { gap: 12px; padding: 0 16px; scroll-padding-inline: 16px; cursor: grab; }
+.album:focus-visible { outline-offset: -3px; }
+.swipe.album > .shot { flex: 0 0 calc(100% - 14px); }
+.shot .ph { aspect-ratio: 4 / 3; border-radius: 12px; }
+.shot .ph img { -webkit-user-drag: none; }
+#dish-sheet .shot h2 { margin: 14px 0 0; font-size: 1.5rem; line-height: 1.12; color: var(--ink); }
+html[lang="ar"] #dish-sheet .shot h2 { line-height: 1.3; }
+.shot h2 .price { font-size: 1.62rem; color: var(--red-d); }
+#dish-sheet .hd .price { background: var(--paper); }   /* the dots end at the price: its ground is the sheet's own */
+.shot h2 .gap { width: 4.1em; }
+.shot > p { margin-top: 6px; color: var(--muted); }
+/* The words belong to the photo in front: those of its neighbours, whose edge shows on a phone, come with their own photo. */
+.shot h2, .shot > p { transition: opacity 220ms var(--ease); }
+.shot[aria-hidden="true"] h2, .shot[aria-hidden="true"] > p { opacity: 0; }
+.turn { display: none; }
+@media (min-width: 700px) {
+  #dish-sheet .sheet-panel { --w: min(78vw, 760px, (100vh - 250px) * 1.3333 + 56px); width: var(--w); padding-bottom: 26px; border-radius: 18px; overflow: visible; }
+  .album-top { min-height: 62px; padding: 6px 28px 0; padding-inline-end: 12px; }
+  .album-top p { font-size: 1.7rem; }
+  .album { gap: 56px; padding: 0 28px; scroll-padding-inline: 28px; }
+  .swipe.album > .shot { flex: 0 0 100%; }
+  #dish-sheet .shot h2 { margin-top: 18px; font-size: 1.9rem; }
+  .shot h2 .price { font-size: 2rem; }
+  .shot > p { font-size: 1.08rem; max-width: 60ch; }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .turn { position: absolute; top: calc(62px + (var(--w) - 56px) * .375 - 28px); display: grid; width: 56px; height: 56px; background: var(--paper); }
+  .turn.prev { inset-inline-start: -80px; }
+  .turn.next { inset-inline-end: -80px; }
+  .turn svg { width: 24px; height: 24px; }
+  .turn.prev svg, html[dir="rtl"] .turn.next svg { transform: scaleX(-1); }
+  html[dir="rtl"] .turn.prev svg { transform: none; }
+  .turn:not([disabled]):hover { background: var(--yellow); }
+  #dish-sheet .sheet-x:hover { background: var(--sand); }
+}
+
+/* ---------- chapter 6: contact ----------
+   The restaurant's own photograph of its telephone is the chapter: the words are printed on the bare wall over the table, in the sign's red. The photograph stands as it was
+   taken, never mirrored; the wall's own colour is the ground, so on a phone the wall simply goes on above the picture. The menu's paper is torn over its upper edge. */
+.callc { --wall: #D6B593; padding-bottom: 0; background: var(--wall); overflow: hidden; overflow: clip; }
+.callc .t { color: var(--red-d); }
+.callc .say-line { max-width: none; color: var(--ink); }
+.callc-for { margin-top: 20px; font-weight: 600; font-size: 1.06rem; color: var(--ink); }
+.mk .callc .big-num { display: inline-flex; align-items: center; gap: 14px; margin-top: 4px; color: var(--red-d); text-decoration: none; font: 400 clamp(2.2rem, 11.3vw, 4rem)/1 var(--figs); white-space: nowrap; }
+.mk .callc .big-num b { font: inherit; letter-spacing: 0; }
+.mk .callc .big-num i { flex: none; display: grid; place-items: center; width: 1.18em; height: 1.18em; border-radius: 50%; background: var(--red); color: #FFF6E6; box-shadow: 0 4px 0 var(--edge); transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.mk .callc .big-num i svg { width: 54%; height: 54%; }
+.mk .callc .big-num:active i { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.mk .callc .socials { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 14px; }
+.mk .callc .socials a.soc { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0; border-radius: 0; background: none; color: var(--ink); box-shadow: none; font-weight: 600; font-size: 1.02rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: rgba(36, 24, 17, .34); }
+.mk .callc .socials a.soc svg { width: 23px; height: 23px; }
+@media (max-width: 479px) { .mk .callc .socials { gap: 0 14px; } .mk .callc .socials a.soc { gap: 6px; font-size: .97rem; } .mk .callc .socials a.soc svg { width: 21px; height: 21px; } }
+.callc-tx { position: relative; z-index: 2; }
+.callc-ph { position: relative; display: block; max-width: none; margin: 18px calc(var(--pad) * -1) 0; }
+.callc-ph img { display: block; width: 100%; height: auto; }
+/* On a phone the picture's own wall runs up into the ground: over its first pixels the ground lets go of it. */
+.callc-ph::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: -1px; height: 24%; background: linear-gradient(180deg, #D6B593, rgba(214, 181, 147, .72) 34%, rgba(214, 181, 147, .26) 70%, rgba(214, 181, 147, 0)); }
+@media (min-width: 900px) {
+  .callc { --cw: calc(100vw - var(--railw)); padding-top: 0; min-height: calc(var(--cw) * .66719); }
+  .callc-ph { position: absolute; inset: 0; margin: 0; }
+  .callc-ph img { height: 100%; object-fit: cover; object-position: 50% 0; }
+  .callc-ph::before { content: none; }
+  .callc-tx { position: absolute; left: 21%; right: 34%; top: calc(var(--cw) * .044); }   /* the wall is in shadow left of here: too dark for the red */
+  .callc .t { font-size: clamp(2.8rem, 4.6vw, 5rem); }
+  html[lang="ar"] .callc .t { font-size: clamp(2.4rem, 3.9vw, 4.2rem); }
+  .callc .say-line { margin-top: 6px; font-size: clamp(1.14rem, 1.55vw, 1.6rem); }
+  .callc-for { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mk .callc .big-num { margin-top: calc(var(--cw) * .018); font-size: clamp(3rem, 5vw, 5.8rem); }
+  .mk .callc .socials { margin-top: calc(var(--cw) * .008); font-size: 1rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .mk .callc .big-num:hover i { transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); }
+  .mk .callc .socials a.soc:hover { color: var(--red-d); text-decoration-color: currentColor; }
+}
+
+/* ---------- chapter 7: franchise ----------
+   The deep red again, with one straight edge under the table of the picture above. Beside the words lies the inquiry, a slip of paper with Al Mankal's logo stamped on its corner
+   (enquiry.css). Under them stand the three figures, the five reasons and the last line, just over the fire of the mankal that ends the page. */
+.frc { color: #FFF6E6; background: var(--deep); padding-bottom: calc(var(--air) + 6px); }
+.frc :focus-visible { outline-color: var(--yellow); }
+.frc .enq-box :focus-visible { outline-color: var(--edge); }
+.frc .t { color: #FFF6E6; }
+.fr-line { margin-top: 12px; font-size: clamp(1.9rem, 1.1rem + 2.8vw, 3.4rem); line-height: 1.08; color: var(--yellow); }
+html[lang="ar"] .fr-line { font-size: clamp(1.7rem, 1rem + 2.3vw, 2.8rem); line-height: 1.34; }
+.fr-line span { display: block; }
+.fr-copy { display: grid; gap: 14px; margin-top: 20px; }
+.fr-copy p { max-width: 60ch; font-size: 1.08rem; line-height: 1.58; color: var(--on-deep); text-wrap: pretty; }
+html[lang="ar"] .fr-copy p { line-height: 1.8; }
+.fr-go { margin-top: 24px; }
+.facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px 16px; margin: 44px 0 0; padding: 0; list-style: none; }
+.fact { display: grid; align-content: start; gap: 6px; max-width: 7.4em; }
+.fact-n { color: var(--yellow); font: 400 clamp(2.7rem, 12.4vw, 4rem)/.9 var(--display); }
+html[lang="ar"] .fact-n { line-height: 1.2; font-size: clamp(2.3rem, 10.4vw, 3.4rem); }
+.fact .n { font-weight: 500; font-size: 1rem; line-height: 1.3; color: var(--on-deep); }
+.fr-why { margin-top: 40px; }
+.fr-why .k { color: #FFF6E6; }
+.why { margin: 10px 0 0; padding: 0; list-style: none; }
+.why li { padding: 12px 0; font-weight: 500; font-size: 1.1rem; line-height: 1.35; }
+.why li + li { border-top: 2px dashed rgba(243, 226, 198, .3); }
+.frc .enq-box { margin-top: 74px; }
+.fr-end { margin: 60px 0 0; font-size: clamp(1.8rem, 1.1rem + 2.4vw, 3.1rem); line-height: 1.12; color: var(--yellow); text-wrap: balance; }
+html[lang="ar"] .fr-end { font-size: clamp(1.5rem, .95rem + 2vw, 2.5rem); line-height: 1.4; }
+@media (min-width: 700px) {
+  .frc .enq-box { margin-top: 88px; }
+  .facts { justify-content: start; column-gap: clamp(34px, 6vw, 84px); }
+}
+@media (min-width: 1100px) {
+  .frc { display: grid; grid-template-columns: minmax(0, 1fr) clamp(440px, 37vw, 580px); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "tx box" "facts why" "end why"; column-gap: clamp(44px, 5vw, 96px); align-items: start; }
+  .fr-tx { grid-area: tx; }
+  .frc .enq-box { grid-area: box; margin-top: 40px; }
+  .facts { grid-area: facts; column-gap: clamp(28px, 3.4vw, 64px); margin-top: calc(var(--air) * .8); }
+  .fact-n { font-size: clamp(3.4rem, 1.8rem + 2.6vw, 5.4rem); }
+  html[lang="ar"] .fact-n { font-size: clamp(2.9rem, 1.5rem + 2.2vw, 4.5rem); }
+  .fr-why { grid-area: why; margin-top: calc(var(--air) * .8); padding-inline: 30px; }
+  .fr-end { grid-area: end; align-self: end; margin-top: 48px; padding-bottom: 6px; }
+  .fr-go { display: none; }
+  .fr-copy { gap: 12px; }
+  .fr-copy p { font-size: clamp(1.06rem, .84rem + .4vw, 1.24rem); }
 }
 
 /* ---------- the foot ----------
-   The sign's deep red with one straight edge. The number is the only yellow thing of any size; the branches, Directions and the accounts are cream and quiet. */
-.mk .ft { position: relative; padding: calc(var(--air) * .8) var(--pad) calc(var(--barh) + 22px + env(safe-area-inset-bottom)); color: #F9E6D2; background: var(--deep); }
-.mk .ft-top { gap: 24px 48px; }
-.mk .ft .brand img { width: 88px; height: 88px; }
-.mk .ft .brand small, .mk .ft-call > span, .mk .ft-br p { color: #F9E6D2; }
-.mk .ft-call { gap: 0; }
-.mk .ft-num i { background: var(--yellow); color: var(--ink); }
-.mk .ft-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 26px; padding-top: 24px; border-top: 2px dashed rgba(249, 230, 210, .34); }
-.mk .ft h2 { margin: 0; font-size: 1.6rem; }
-.mk .ft-br { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; justify-items: stretch; }
-.mk .ft a.ft-where { gap: 12px; }
-.mk .ft-pin { width: 28px; height: 28px; background: none; color: var(--yellow); }
-.mk .ft-pin svg { width: 28px; height: 28px; }
-.mk .ft-br p { font-size: .95rem; }
-.mk .ft .ft-br .btn { min-height: 48px; padding: 0 4px; border-radius: 10px; background: none; color: #FFF8EA; box-shadow: none; font-size: 1.04rem; text-decoration: underline 2px rgba(249, 230, 210, .5); text-underline-offset: 6px; }
-.mk .ft .ft-br .btn svg { width: 22px; height: 22px; color: var(--yellow); }
-.mk .ft-follow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
-.mk .ft a.soc { background: #FFF8EA; color: var(--deep); box-shadow: none; }
+   The mankal stands once more along the foot of the page, its fire against the red, and the page ends in the same night it began in: the closing line in gold, the six names,
+   the number, the accounts. */
+.stand.last { z-index: 1; }
+.stand.last::after { content: none; }
+.mk .ft { position: relative; padding: 34px var(--pad) calc(var(--barh) + 20px + env(safe-area-inset-bottom)); color: var(--on-night); background: #171412; }
+.ft-line { font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4.4rem); line-height: 1.04; color: var(--yellow); text-wrap: balance; }
+html[lang="ar"] .ft-line { font-size: clamp(1.75rem, 1.05rem + 2.9vw, 3.5rem); line-height: 1.36; }
+.ft-row { display: grid; gap: 22px; margin-top: 24px; padding-top: 20px; border-top: 2px dashed rgba(234, 219, 194, .28); }
+.ft-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 0; padding: 0; list-style: none; }
+.ft-nav a { display: inline-flex; align-items: center; min-height: 44px; color: #FFF6E6; font: 400 1.36rem/1.1 var(--display); text-decoration: none; transition: color 180ms var(--ease), transform 160ms var(--ease-out); }
+html[lang="ar"] .ft-nav a { font-size: 1.14rem; line-height: 1.4; }
+.ft-nav a:active { transform: scale(.97); }
+.mk .ft a.ft-num { display: inline-flex; align-items: center; gap: 12px; color: #FFF6E6; font: 400 clamp(2.3rem, 10.6vw, 3rem)/1 var(--figs); white-space: nowrap; text-decoration: none; }
+.mk .ft-num i { flex: none; display: grid; place-items: center; width: 1.14em; height: 1.14em; border-radius: 50%; background: var(--yellow); color: var(--ink); }
+.mk .ft-num i svg { width: 54%; height: 54%; }
+.mk .ft .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.mk .ft a.soc { background: #FFF6E6; color: var(--ink); box-shadow: none; }
 .mk .ft a.soc:active { box-shadow: none; transform: scale(.94); }
-/* The phone's bottom bar: "Franchising" is the longest word, so its place is a little wider. */
-/* (A hair short of solid white: under a solid bar Chrome cuts the living fires into pieces to save work, and leaves some of the pieces out.) */
-.mk .bar { grid-template-columns: 1fr 1fr 1.18fr 1.18fr; background: rgba(255, 255, 255, .997); }
-/* The part being read is marked as on the side panel of a laptop: its name on yellow. */
+.mk .ft .credits { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 22px; margin-top: 22px; padding-top: 8px; border-top: 2px dashed rgba(234, 219, 194, .28); font-size: .86rem; color: #CBB99C; }
+.mk .ft .credits > * { display: inline-flex; align-items: center; min-height: 38px; }
+/* The phone's bottom bar: five places, the menu in the middle. */
+/* (A hair short of a solid ground: under a solid bar Chrome cuts the living fires into pieces to save work, and leaves some of the pieces out.) */
+.mk .bar { grid-template-columns: repeat(5, minmax(0, 1fr)); background: rgba(255, 250, 239, .997); }
+.mk .bar :is(a, button) { min-width: 0; padding-inline: 2px; font-size: clamp(.72rem, 3.2vw, .84rem); }
+/* The part being read is marked as on the side panel of a laptop: its name on gold. */
 .mk .bar.gl .g-pill b, .mk .bar:not(.gl) a[aria-current], .mk .bar:not(.gl) a:active { background: var(--yellow); }
 .mk .bar a[aria-current], .mk .bar.gl a.glide-to { color: var(--ink); }
-.mk .ft .credits { justify-content: space-between; margin-top: 24px; padding-top: 8px; border-top: 2px dashed rgba(249, 230, 210, .34); font-size: .82rem; color: #F0D2BC; }
-.mk .ft .credits > * { display: inline-flex; align-items: center; min-height: 40px; }
-@media (min-width: 700px) and (max-width: 899px) { .mk .ft-grid { grid-template-columns: 1fr 1fr; gap: 24px 40px; } .mk .ft-follow { grid-column: 1 / -1; } }
-@media (min-width: 900px) {
-  .mk .ft-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(24px, 3.4vw, 60px); }
-  .mk .ft-br { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .mk .ft-br p { font-size: 1.04rem; }
-  .mk .ft .ft-br .btn { justify-self: start; margin-inline-start: 36px; }
-  .mk .ft-follow { display: grid; align-content: start; justify-content: start; }
+.mk .bar a[data-call], .mk .bar.gl a[data-call] { color: #FFF6E6; background: var(--red); }
+.mk .bar a[data-call]:active { background: var(--red-d); }
+/* A tablet and a small laptop: the names over the whole width, and under them the number and the accounts in one line. Beside each other only where every name keeps its own line. */
+@media (min-width: 700px) {
+  .ft-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ft-row > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; }
+  .mk .ft .socials { margin-top: 0; }
+}
+@media (min-width: 1280px) {
+  .ft-row { grid-template-columns: minmax(0, 1.4fr) auto; align-items: start; column-gap: 48px; }
+  .ft-row > div { display: block; }
+  .mk .ft .socials { margin-top: 16px; }
 }
 @media (min-width: 900px) {
-  .mk .ft { padding: clamp(54px, 8vh, 84px) var(--pad) 20px; }
-  .mk .ft .brand img { display: none; }
-  .mk .ft .brand b { font-size: clamp(2.6rem, 1.6rem + 2.2vw, 4rem); }
-  .mk .ft .brand small { font-size: 1.06rem; }
-  .mk .ft a.ft-num { font-size: clamp(3.2rem, 1.6rem + 3.6vw, 5.4rem); }
-  .mk .ft-grid { margin-top: 34px; padding-top: 32px; }
+  .mk .ft { padding: clamp(40px, 6vh, 64px) var(--pad) 18px; }
+  .ft-row { margin-top: 34px; padding-top: 26px; }
+  .ft-nav a { font-size: 1.5rem; }
+  html[lang="ar"] .ft-nav a { font-size: 1.24rem; }
+  .mk .ft a.ft-num { font-size: clamp(2.8rem, 1.6rem + 2.4vw, 4.4rem); }
 }
 @media (hover: hover) and (pointer: fine) {
-  .mk .ft .ft-br .btn:hover { background: none; color: #fff; box-shadow: none; transform: none; text-decoration-color: var(--yellow); }
+  .ft-nav a:hover { color: var(--yellow); }
   .mk .ft a.soc:hover { background: var(--yellow); color: var(--ink); box-shadow: none; }
 }
 
 /* ---------- the menu page ----------
-   The whole menu on white paper. It comes out from under a yellow bar that stays at the top of the window, the way a receipt comes out of its printer: the bar's lower edge
+   The whole menu on warm paper. It comes out from under a dark bar that stays at the top of the window, the way a receipt comes out of its printer: the bar's lower edge
    is the row of teeth the paper is torn on, so nothing fades over the dishes. Every section is a printed list (the name and the price on one dotted line, then what is in the
    dish, in full) with the dishes' photos in one row that walks along and turns to the dish being read. */
 .mk[data-page="menu"] { --pad: max(var(--gutter), var(--side)); }
 .mk[data-page="menu"] .veil { z-index: 5; }   /* a far jump changes the paper, not the bar */
-.mhead { padding: 0 var(--pad); background: var(--yellow); }
+.mhead { padding: 0 var(--pad); color: var(--on-night); background: var(--night); }
 .mhead .cover-top { position: static; padding-inline: 0; }
-.mhead h1 { margin-top: 16px; font-size: clamp(3rem, 1.7rem + 5.8vw, 5rem); color: var(--red-d); }
-.legend { color: var(--on-y); font-size: 1rem; line-height: 1.45; font-weight: 500; }
+.mhead h1 { margin-top: 16px; font-size: clamp(3rem, 1.7rem + 5.8vw, 5rem); color: var(--yellow); }
+.legend { color: var(--on-night); font-size: 1rem; line-height: 1.45; font-weight: 500; }
 .legend .chilli { margin-inline-start: 0; width: 1.15em; height: 1.15em; }
 .legend .nb { white-space: normal; }
 /* While the page is still being drawn nothing jumps: the pepper and the row of sections have their place, and the foot waits below the window. */
-#tabs:empty { min-height: 48px; }
+#tabs { min-height: 48px; }
 .lg-ch:empty { display: inline-block; width: 1.15em; }
 #msecs:empty { min-height: 100vh; }
-.of-head { margin-top: 6px; }
-.of-head > span { display: block; }
-.of-bar { display: none; }
+.mhead .legend { margin-top: 6px; }
+.mhead .legend > span { display: block; }
 
-.tabbar { position: sticky; top: 0; z-index: 6; padding: 12px var(--pad) 0; background: var(--yellow); transition: transform 240ms var(--ease-out); }
-.tabbar::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 13px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 0h22v1L11 13 0 1z' fill='%23F5C518'/%3E%3C/svg%3E") 50% 0 / 22px 13px repeat-x; }
+.tabbar { position: sticky; top: 0; z-index: 6; padding: 12px var(--pad) 0; color: var(--on-night); background: var(--night); transition: transform 240ms var(--ease-out); }
+.tabbar::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 13px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13'%3E%3Cpath d='M0 0h22v1L11 13 0 1z' fill='%231A1410'/%3E%3C/svg%3E") 50% 0 / 22px 13px repeat-x; }
 .tabbar.tuck { transform: translateY(calc(var(--sh, 64px) * -1)); }
 .search { position: relative; display: block; }
 .search > svg { position: absolute; inset-inline-start: 17px; top: 50%; width: 21px; height: 21px; margin-top: -10.5px; color: var(--ink); pointer-events: none; }
-.search input { width: 100%; min-height: 50px; border: 0; border-radius: 999px; background: #fff; padding: 0 50px; font: 500 max(1rem, 16px)/1.2 var(--text); color: var(--ink); -webkit-appearance: none; appearance: none; }
+.search input { width: 100%; min-height: 50px; border: 0; border-radius: 999px; background: var(--paper); padding: 0 50px; font: 500 max(1rem, 16px)/1.2 var(--text); color: var(--ink); -webkit-appearance: none; appearance: none; }
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 .search input::placeholder { color: var(--muted); opacity: 1; }
-.search input:focus { outline: 3px solid var(--edge); outline-offset: 1px; }
+.search input:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
 .q-x { position: absolute; inset-inline-end: 3px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 50%; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform 140ms var(--ease-out); }
 .q-x svg { width: 18px; height: 18px; }
 .q-x:active { transform: scale(.9); }
-/* Phones: the sections as a row of names. The one being read is deep red with a line under it, and the row slides to keep it in its middle. */
+/* The sections as a row of names. The one being read is gold with a line under it; where the row is longer than the window it slides to keep that name in its middle. */
 .tabs { position: relative; display: flex; gap: 2px; margin: 4px calc(var(--pad) * -1) 0; padding: 0 calc(var(--pad) - 10px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs a { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; font: 400 1.16rem/1 var(--display); text-transform: uppercase; letter-spacing: .01em; white-space: nowrap; text-decoration: none; color: var(--on-y); transition: color 180ms var(--ease), transform 140ms var(--ease-out); }
+.tabs a { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; font: 400 1.16rem/1 var(--display); white-space: nowrap; text-decoration: none; color: var(--on-night); transition: color 180ms var(--ease), transform 140ms var(--ease-out); }
 .tabs a:active { transform: scale(.96); }
-html[lang="ar"] .tabs a { text-transform: none; letter-spacing: 0; font-size: 1.24rem; }
-.tabs a::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 7px; height: 3px; border-radius: 2px; background: var(--deep); transform: scaleX(0); transition: transform 260ms var(--ease-out); }
-.tabs a[aria-current] { color: var(--deep); }
+html[lang="ar"] .tabs a { font-size: 1.08rem; }
+.tabs a::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 7px; height: 3px; border-radius: 2px; background: var(--yellow); transform: scaleX(0); transition: transform 260ms var(--ease-out); }
+.tabs a[aria-current] { color: var(--yellow); }
 .tabs a[aria-current]::after { transform: scaleX(1); }
-.mk .tabs .g-line { bottom: 7px; background: var(--deep); }
+.mk .tabs .g-line { bottom: 7px; background: var(--yellow); }
 
-.mbody { min-height: 70vh; padding: 4px var(--pad) 58px; background: #fff; }
+.mbody { min-height: 70vh; padding: 4px var(--pad) 58px; background: var(--cream); }
 .found { padding-top: 26px; font-weight: 600; color: var(--muted); }
 .empty { padding-top: 30px; font-size: 1.1rem; font-weight: 500; }
 #msecs { display: flex; flex-wrap: wrap; }
@@ -908,18 +1013,18 @@ button.dish { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hd > * { grid-area: 1 / 1; }
 .hd .nm { overflow: hidden; padding-bottom: .35em; margin-bottom: -.35em; }
 .hd .gap { position: relative; display: inline-block; width: 3.5em; }
-.hd .gap::before { content: ''; position: absolute; inset-inline-start: 7px; bottom: 3px; width: 100vw; border-bottom: 2px dotted rgba(36, 27, 21, .36); }
-.hd .price { position: relative; justify-self: end; padding-inline-start: 7px; background: #fff; }   /* the dots end at the price */
+.hd .gap::before { content: ''; position: absolute; inset-inline-start: 7px; bottom: 3px; width: 100vw; border-bottom: 2px dotted rgba(36, 24, 17, .4); }
+.hd .price { position: relative; justify-self: end; padding-inline-start: 7px; background: var(--cream); }   /* the dots end at the price */
 .dish .nm { font-weight: 600; font-size: 1.08rem; line-height: 1.24; }
 .dish .price { font-size: 1.22rem; color: var(--red-d); }
 .dish .s { display: block; margin-top: 4px; color: var(--muted); font-size: .94rem; line-height: 1.42; }
 html[lang="ar"] .dish .s { line-height: 1.6; }
 
-/* The photos walk along (main.js, walkUp). The row stays in the window while the list goes by, and turns to the dish that is being read; that dish is marked in the yellow of
-   the sign. On a phone the row stands over the list, right under the bar, the last and the next photo at its sides. */
-.show { --pw: min(70vw, 40 * var(--vh)); position: sticky; z-index: 3; top: var(--bt, 52px); margin: 10px calc(var(--pad) * -1) 0; padding: 20px 0 8px; background: #fff; touch-action: pan-y pinch-zoom; cursor: grab; transition: top 240ms var(--ease-out); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* The photos walk along (main.js, walkUp). The row stays in the window while the list goes by, and turns to the dish that is being read; that dish is marked in
+   gold. On a phone the row stands over the list, right under the bar, the last and the next photo at its sides. */
+.show { --pw: min(70vw, 40 * var(--vh)); position: sticky; z-index: 3; top: var(--bt, 52px); margin: 10px calc(var(--pad) * -1) 0; padding: 20px 0 8px; background: var(--cream); touch-action: pan-y pinch-zoom; cursor: grab; transition: top 240ms var(--ease-out); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .frame { overflow: hidden; }
-.show::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px; background: linear-gradient(#fff, rgba(255, 255, 255, 0)); pointer-events: none; }   /* the list goes under the photos softly */
+.show::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px; background: linear-gradient(#F6EAD3, rgba(246, 234, 211, 0)); pointer-events: none; }   /* the list goes under the photos softly */
 .belt { display: flex; gap: 12px; width: max-content; will-change: transform; transition: transform 520ms var(--ease-out); }
 .belt.held { transition: none; cursor: grabbing; }
 .leaf { position: relative; flex: none; width: var(--pw); aspect-ratio: 4 / 3; opacity: .5; transform: scale(.9); transition: transform 520ms var(--ease-out), opacity 320ms var(--ease); }
@@ -936,10 +1041,10 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
 .walk .dish.on .s { color: var(--ink); }
 
 /* A dish without a photo: what is in it, printed on a slip that stands where the photo would. */
-.paper { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; margin-block: 0; padding: 12px 18px; background: #FCF1CD; color: var(--ink); font-size: .94rem; font-weight: 500; line-height: 1.25; }
+.paper { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; margin-block: 0; padding: 12px 18px; background: var(--paper); color: var(--ink); font-size: .94rem; font-weight: 500; line-height: 1.25; }
 .paper::before, .paper::after { content: ''; position: absolute; left: 0; right: 0; height: 8px; background: 50% 0 / 14px 8px repeat-x; }
-.paper::before { top: -1px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 0h14v1L7 8 0 1z' fill='%23fff'/%3E%3C/svg%3E"); }
-.paper::after { bottom: -1px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 8h14V7L7 0 0 7z' fill='%23fff'/%3E%3C/svg%3E"); }
+.paper::before { top: -1px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 0h14v1L7 8 0 1z' fill='%23F6EAD3'/%3E%3C/svg%3E"); }
+.paper::after { bottom: -1px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M0 8h14V7L7 0 0 7z' fill='%23F6EAD3'/%3E%3C/svg%3E"); }
 .pl { display: block; }
 .nums .pl { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); }
 .pl b { font-weight: 700; color: var(--red-d); font-variant-numeric: tabular-nums; }
@@ -990,19 +1095,40 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
 }
 @media (min-width: 900px) {
   .mk[data-page="menu"] { --pad: max(clamp(30px, 4.6vw, 84px), var(--side)); }
-  .mhead { padding-top: clamp(22px, 4.4vh, 46px); padding-bottom: 0; }
-  .mhead h1 { margin-top: 0; font-size: clamp(3.4rem, 1.8rem + 3.4vw, 5.6rem); }
-  .tabbar { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 12px var(--pad) 11px; }
+  .mhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 40px; padding-top: clamp(34px, 7vh, 76px); padding-bottom: clamp(8px, 1.6vh, 18px); }
+  .mhead h1 { margin-top: 0; font-size: clamp(3.6rem, 1.8rem + 3.8vw, 6rem); }
+  .mhead .legend { flex: none; margin: 0 0 .7em; text-align: end; }
+  /* One line: the sections, and the search at its end. Where there is no room for both, the search is a round button that opens over the names while it is used. */
+  .tabbar { padding: 8px var(--pad) 7px; }
   .tabbar.tuck { transform: none; }
-  .tabs { display: none; }
-  .search { flex: 0 1 440px; }
-  .search input { min-height: 48px; }
-  .msec { scroll-margin-top: 69px; }
+  .tabs { gap: 0; margin: 0 -10px; padding: 0; margin-inline-end: 58px; }
+  .tabs a { padding: 0 10px; font-size: clamp(.94rem, 1.44vw, 1.3rem); }
+  html[lang="ar"] .tabs a { font-size: clamp(.9rem, 1.2vw, 1.07rem); }
+  .search { position: absolute; z-index: 2; inset-inline-end: var(--pad); top: 8px; width: 48px; height: 48px; border-radius: 999px; transition: width 260ms var(--ease-out); }
+  .search > svg { inset-inline-start: 13.5px; z-index: 1; }
+  .search input { height: 48px; min-height: 48px; padding: 0 0 0 48px; cursor: pointer; }
+  html[dir="rtl"] .search input { padding: 0 48px 0 0; }
+  .search input::placeholder { opacity: 0; transition: opacity 160ms var(--ease); }
+  .search:focus-within, .search:has(input:not(:placeholder-shown)) { width: 300px; box-shadow: 0 0 0 12px var(--night); }
+  .search:focus-within input, .search input:not(:placeholder-shown) { cursor: text; padding-inline-end: 46px; }
+  .search:focus-within input::placeholder { opacity: 1; }
+  .msec { scroll-margin-top: var(--smt, 62px); }
 }
-/* The note on the prices and the pepper stands at the end of the bar where one line holds it; on narrower windows it stays under the title. */
-@media (min-width: 1100px) {
-  .of-head { display: none; }
-  .of-bar { flex: none; display: flex; gap: 28px; white-space: nowrap; }
+@media (min-width: 900px) and (max-width: 1319px) {
+  /* Where the names are longer than the row they run out softly at its end. */
+  .tabs { padding-inline-end: 14px; -webkit-mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 24px), transparent); }
+  html[dir="rtl"] .tabs { -webkit-mask-image: linear-gradient(to left, transparent, #000 10px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, transparent, #000 10px, #000 calc(100% - 24px), transparent); }
+  .tabs a { padding: 0 8px; }
+  .tabs a:first-child { padding-inline-start: 10px; }
+  .tabs a:first-child::after { left: 10px; right: 8px; }
+  html[dir="rtl"] .tabs a:first-child::after { left: 8px; right: 10px; }
+  .tabs a::after { left: 8px; right: 8px; }
+}
+@media (min-width: 1800px) {
+  .tabs { margin-inline-end: 262px; }
+  .search, .search:focus-within, .search:has(input:not(:placeholder-shown)) { width: 240px; box-shadow: none; }
+  .search input { cursor: text; }
+  .search input::placeholder { opacity: 1; }
 }
 @media (min-width: 1200px) {
   .list .dishes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1017,6 +1143,7 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
   button.dish:hover .nm { color: var(--red-d); }
   button.dish:hover .gap::before { border-color: var(--red-d); }
   .q-x:hover { background: var(--sand); }
+  .tabs a:not([aria-current]):hover { color: #FFF6E6; }
 }
 
 /* ---------- low windows: a phone on its side, a page magnified on a laptop ----------
@@ -1028,28 +1155,22 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
   .rail ul::-webkit-scrollbar { display: none; }
   .rail li a { min-height: clamp(26px, 8.4vh, 42px); padding: 2px 4px 1px; font-size: 1.04rem; }
   html[lang="ar"] .rail li a { font-size: 1.06rem; }
-  /* Call, the language and Instagram on one line: Call is its sign alone (its name is still read aloud). */
-  .rail-foot { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 2px; }
-  .rail-foot .btn { grid-column: auto; width: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
-  .rail .rail-ig { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  /* The number, the song, the language and Instagram on one line: the number is its sign alone (it is still read aloud). */
+  .rail-foot { grid-template-columns: 40px 40px minmax(0, 1fr) 40px; gap: 0; margin-inline: -5px; }
+  .rail-foot .btn { grid-column: auto; width: 40px; min-width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+  .rail :is(.rail-ig, .tape) { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
   .rail-foot .btn svg { width: 22px; height: 22px; }
   .rail-foot .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .rail .lang { justify-self: center; min-width: 0; min-height: 44px; padding: 0 2px; }
-  html[lang="ar"] .rail .lang { font-size: .84rem; }
-  .mk[data-page="menu"] .rail li a, html[lang="ar"] .mk[data-page="menu"] .rail li a { min-height: clamp(24px, 7.3vh, 38px); font-size: .92rem; }
-  .mk[data-page="menu"] .rail ul { gap: 0; }
-  .rail .way-home { padding-bottom: 3px; margin-bottom: 3px; }
+  .rail .lang { justify-self: center; min-width: 0; min-height: 40px; padding: 0; }
+  html[lang="ar"] .rail .lang { font-size: .74rem; }
   /* The opening: the words, both buttons and the mankal in one low window; of the mankal the grill and the coals, not the whole front. */
   .cover, .lost, .stand { --sill: calc(var(--gh) * .5); }
   .cover { padding-block: clamp(12px, 4vh, 26px); }
-  .mk .still { margin-top: 8px; }
   .intro-tx .lead { margin-top: 4px; font-size: 1.06rem; line-height: 1.4; }
   .intro-tx .go2 { margin-top: 10px; gap: 8px; }
   .go2 .btn { min-height: 48px; padding: 0 16px; font-size: .96rem; }
 }
-/* Ten names need the whole height: on the menu page the logo steps aside ("Home" stays the first name). */
-@media (min-width: 900px) and (max-height: 539px) { .mk[data-page="menu"] .rail-brand { display: none; } }
-/* The sheets: a dish's words stand beside its photo, and the two branches beside each other. */
+/* The sheet: a dish's words stand beside its photo. */
 @media (min-width: 560px) and (max-height: 559px) {
   #dish-sheet .sheet-panel { --w: min(100vw - 2 * var(--pad), 860px); --pw: min((100 * var(--vh) - 104px) * 1.3333, 453px, (var(--w) - 68px) * .54); width: var(--w); padding-bottom: 18px; overflow: hidden; }
   .album-top { min-height: 54px; padding: 2px 22px 0; padding-inline-end: 8px; }
@@ -1059,11 +1180,6 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
   #dish-sheet .shot h2 { margin-top: 2px; font-size: clamp(1.06rem, 2.7vw, 1.5rem); }
   #dish-sheet .shot h2 .price { font-size: 1.08em; }
   .shot > p { font-size: 1rem; }
-  #call-sheet .sheet-panel { max-width: 740px; }
-  #call-sheet .sheet-br { grid-template-columns: 1fr 1fr; }
-  #call-sheet .sheet-br li + li { border-top: 0; border-inline-start: 2px dashed var(--rule); }
-  #call-sheet .sheet-br li:first-child { padding-inline-end: 16px; }
-  #call-sheet .sheet-br li + li { padding-inline-start: 16px; }
 }
 @media (min-width: 900px) and (max-height: 559px) and (hover: hover) and (pointer: fine) {
   #dish-sheet .sheet-panel { --w: min(100vw - 210px, 860px); overflow: visible; }
@@ -1072,9 +1188,10 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
 }
 
 /* ---------- the page for a lost address (404.html) ----------
-   One screen in the look of the opening: the words on the yellow, the mankal along the foot of the window (on a phone right above the bar). */
-.lost { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: calc(100 * var(--vh) - var(--sill) - var(--barh) - env(safe-area-inset-bottom, 0px)); padding: 108px var(--pad) calc(var(--gh) * .228 + 10px); background: var(--yellow); }
-.lost h1 { max-width: 12ch; color: var(--red-d); font-size: min(clamp(3rem, 1.2rem + 7.4vw, 6.6rem), 15 * var(--vh)); text-wrap: balance; }   /* 15vh: in a low window both ways on stay above its foot */
+   One screen in the look of the opening: the words on the charcoal, the mankal along the foot of the window (on a phone right above the bar). */
+.lost { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: calc(100 * var(--vh) - var(--sill) - var(--barh) - env(safe-area-inset-bottom, 0px)); padding: 108px var(--pad) calc(var(--gh) * .228 + 10px); background: var(--night); }
+.lost h1 { max-width: 12ch; color: var(--yellow); font-size: min(clamp(3rem, 1.2rem + 7.4vw, 6.6rem), 15 * var(--vh)); text-wrap: balance; }   /* 15vh: in a low window both ways on stay above its foot */
+.lost .lead { margin-top: 12px; color: var(--on-night); text-wrap: balance; }
 .lost .more { margin-top: clamp(18px, 3.4vh, 34px); }
 @media (max-width: 899px) and (max-height: 480px) { .lost { padding-top: 92px; } .lost h1 { max-width: none; font-size: calc(13 * var(--vh)); } }   /* a phone on its side: the title on one line, the buttons above the bar */
 .lost + .stand { box-shadow: 0 120px 0 #171412; }
@@ -1084,13 +1201,13 @@ html[lang="ar"] .dish .s { line-height: 1.6; }
 /* ---------- the opening settles, once ----------
    Nothing comes from nothing and nothing blinks: at the first paint the film stands a touch larger and the title a touch lower, and both come to rest when the page is
    ready. Then the fire lights (assets/js/mankal.js) and the man in the logo nods (main.js). */
-.mk:not(.lit) .cover-film video { scale: 1.07; }
+.mk:not(.lit) .cover-film video { scale: 1.06; }
 .mk.lit .cover-film video { transition: scale 1600ms var(--ease-out); }
 .mk:not(.lit) .lock .ln { translate: 0 14px; }
 .mk.lit .lock .ln { transition: translate 700ms var(--ease-out); }
 .mk.lit .lock .l2 { transition-delay: 70ms; }
 .mk.lit .lock .l3 { transition-delay: 140ms; }
-/* The pages are written in English and turned into Arabic by the script: an Arabic visitor sees the words when they are Arabic, never the English ones first.
+/* The words are turned into the visitor's language by the script: an Arabic visitor sees the words when they are Arabic, never the English ones first.
    (Should the script not arrive, the words show by themselves after three seconds.) */
 html[lang="ar"] .mk:not(.lit) :is(.intro-tx, .lost-tx, .rail ul, .rail-foot, .bar, .mhead h1, .legend, .search, .tabs) { opacity: 0; animation: words-in 1ms linear 3s forwards; }
 html[lang="ar"] .mk.lit :is(.intro-tx, .lost-tx, .rail ul, .rail-foot, .mhead h1, .legend, .search, .tabs) { transition: opacity 200ms ease; }
@@ -1098,10 +1215,39 @@ html[lang="ar"] .mk.lit :is(.intro-tx, .lost-tx, .rail ul, .rail-foot, .mhead h1
 
 /* Laptops: the window's scroll bar runs down the outer edge of the red panel, so it takes the panel's colours. In Arabic the panel stands on the other side and the bar
    stays the browser's own. */
-@media (min-width: 900px) { html:not([lang="ar"]) { scrollbar-color: rgba(255, 252, 244, .78) #C8102E; } }
+@media (min-width: 900px) { html:not([lang="ar"]) { scrollbar-color: rgba(255, 246, 230, .78) #8E1022; } }
 
 @media (prefers-reduced-motion: reduce) {
   .mk:not(.lit) .cover-film video { scale: 1; }
   .mk:not(.lit) .lock .ln { translate: none; }
   .mk *, .mk *::before, .mk *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
 }
+
+/* ---------- the opening's still picture ----------
+   The film's own first picture, in the cut the window needs, stands under it from the start; the film covers it once it plays. */
+.cover-film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.mk:not(.lit) .cover-film img { scale: 1.06; }
+.mk.lit .cover-film img { transition: scale 1600ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .mk:not(.lit) .cover-film img { scale: 1; } }
+
+/* ---------- the song's small cassette ----------
+   It stands at the foot of the window while the song plays and no other cassette is in sight, and it says so when the song did not come. */
+html:not(.tunes) .tape { visibility: hidden; }
+.tune { position: fixed; z-index: 45; inset-inline-start: 12px; bottom: calc(var(--barh) + 12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 24px); color: #FFF6E6; background: var(--night); border-radius: 999px; box-shadow: 0 0 0 1px rgba(255, 246, 230, .2); transition: opacity 220ms var(--ease), transform 260ms var(--ease-out); }
+.tune[hidden] { display: none; }
+@starting-style { .tune { opacity: 0; transform: translateY(12px); } }
+.tune button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 13px; border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer; font: 400 1.16rem/1.1 var(--display); -webkit-tap-highlight-color: transparent; }
+html[dir="rtl"] .tune button { padding: 0 13px 0 18px; }
+html[lang="ar"] .tune button { font-size: 1.02rem; }
+.tune svg { width: 28px; height: 28px; color: var(--yellow); }
+.tune .rl-a, .tune .rl-b { transform-box: fill-box; transform-origin: 50% 50%; }
+.tune button[aria-pressed="true"] :is(.rl-a, .rl-b) { animation: reel-turn 2.2s linear infinite; }
+.tune p:empty { display: none; }
+.tune p { padding-inline-end: 18px; font-size: .92rem; line-height: 1.3; }
+.tune a { display: inline-block; padding: 8px 0; color: var(--yellow); }
+@media (min-width: 900px) { .tune { inset-inline-start: 14px; bottom: 14px; } }
+@media (prefers-reduced-motion: reduce) { .tune button[aria-pressed="true"] :is(.rl-a, .rl-b) { animation: none; } }
+
+/* ---------- the band of photographs: its stop stands on the band itself ---------- */
+.memories-box { position: relative; }
+.mk .mem-stop { position: absolute; z-index: 3; bottom: 14px; inset-inline-end: calc(var(--pad) * -1 + 14px); }

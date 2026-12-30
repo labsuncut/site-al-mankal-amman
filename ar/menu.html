@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+  <!-- Written by tools/arabic.cjs from the English page and the words in assets/js/content.js: change those, not this file. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Written by tools/build.cjs from content/. Change the words there, not here. PREVIEW: hidden from search engines until the launch. -->
+  <!-- PREVIEW: hidden from search engines until the launch.
+       THE MENU PAGE: a restaurant's menu to read, not a shop: every dish with Al Mankal's photo of it, its name and price on one dotted line, and what is in it, in full. The
+       sections and the search stay within reach down the whole page. -->
   <meta name="robots" content="noindex, nofollow">
   <title>القائمة والأسعار | المنقل تشكن تكا</title>
   <meta name="description" content="قائمة طعام المنقل تشكن تكا بالأسعار: دجاج تكا، كباب، طاووق، ساندويشات، وجبات، مقبلات وصوصات.">
-  <meta name="theme-color" content="#1D1411">
+  <meta name="theme-color" content="#1A1410">
   <link rel="canonical" href="https://al-mankal-amman.pages.dev/ar/menu">
   <link rel="alternate" hreflang="en" href="https://al-mankal-amman.pages.dev/menu">
   <link rel="alternate" hreflang="ar" href="https://al-mankal-amman.pages.dev/ar/menu">
@@ -15,326 +18,100 @@
   <link rel="icon" href="../assets/img/s/icon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="../assets/img/s/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="../assets/img/s/icon-180.png">
-  <link rel="preload" href="../assets/fonts/aref-ruqaa-words-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/plex-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/markazi-arabic-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/site.css?v=ae4b11a0">
-  <script src="../assets/js/site.js?v=422ddb5c" defer></script>
-  <script src="../assets/js/menu-page.js?v=7ec401fb" defer></script>
+  <link rel="preload" href="../assets/fonts/marhey-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/rubik-arabic-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/base.css?v=2">
+  <link rel="stylesheet" href="../assets/css/main.css?v=5">
+  <link rel="stylesheet" href="../assets/css/polish.css?v=8">
+  <script src="../assets/js/lang.js?v=8"></script>
+  <script src="../assets/js/pages.js?v=3"></script>
+  <link rel="expect" href="#bar" blocking="render">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Al Mankal Chicken Tikka">
   <meta property="og:title" content="القائمة والأسعار | المنقل تشكن تكا">
   <meta property="og:description" content="قائمة طعام المنقل تشكن تكا بالأسعار: دجاج تكا، كباب، طاووق، ساندويشات، وجبات، مقبلات وصوصات.">
+  <meta property="og:url" content="https://al-mankal-amman.pages.dev/ar/menu">
   <meta property="og:locale" content="ar_JO">
   <meta property="og:locale:alternate" content="en_JO">
-  <meta property="og:url" content="https://al-mankal-amman.pages.dev/ar/menu">
-  <meta property="og:image" content="https://al-mankal-amman.pages.dev/assets/img/h/link-ar-1200x630.jpg">
+  <meta property="og:image" content="https://al-mankal-amman.pages.dev/assets/img/h/share-ar-1200x630.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="شعار المنقل وعبارة «الأصل من عام ١٩٨٥» إلى جانب أسياخ دجاج فوق الفحم.">
   <meta name="twitter:card" content="summary_large_image">
 </head>
-<body class="p-menu">
-  <a class="skip" href="#main">انتقل إلى المحتوى</a>
-  <header class="top" id="top">
-    <a class="mark" href="./" aria-label="المنقل تشكن تكا، الصفحة الرئيسية"><img src="../assets/img/h/mark-144.webp" srcset="../assets/img/h/mark-144.webp 2x, ../assets/img/h/mark-216.webp 3x" width="61" height="72" alt=""></a>
-    <nav class="nav" aria-label="الصفحات الرئيسية"><a href="./">الرئيسية</a><a href="story">قصتنا</a><a href="locations">فروعنا</a><a href="menu" aria-current="page">قائمة الطعام</a><a href="contact">تواصل معنا</a><a href="franchise">الامتياز التجاري</a></nav>
-    <div class="top-end">
-      <button class="song-mini" type="button" hidden data-song-mini data-play="شغّل الأغنية" data-pause="أوقف الأغنية"><svg class="i a" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z"/></svg><svg class="i b" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><span>وال شو زمان</span></button>
-      <a class="top-call" href="tel:+962793335500" aria-label="اتصل بالمنقل على ⁦079 333 5500⁩"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 3h4l1.5 5-2.3 1.6a12.2 12.2 0 0 0 5.2 5.2l1.6-2.3 5 1.5v4a3 3 0 0 1-3.2 3A15.8 15.8 0 0 1 3 6.2 3 3 0 0 1 6 3z"/></svg><span><bdi class="tel" dir="ltr">079&nbsp;333&nbsp;5500</bdi></span></a>
-      <a class="lang" href="../menu" lang="en" hreflang="en" data-lang="en" title="Show this page in English">English</a>
-      <a class="burger" href="#pages" aria-label="افتح قائمة الصفحات" data-drawer><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
+<body class="mk" data-root="../" data-page="menu">
+  <a class="skip" href="#main" data-t="skip_main">روح للمحتوى</a>
+
+  <!-- Laptops: the panel of the home page, unchanged; it stands still while the page beside it changes. -->
+  <nav class="rail" id="rail" aria-label="الفصول" data-t-aria="chapters">
+    <a class="rail-brand" href="index.html"><span class="man" aria-hidden="true"><img class="man-head" src="../assets/img/s/logo-head-380.webp" alt="" width="380" height="380"><img src="../assets/img/s/logo-words-380.webp" alt="" width="380" height="380"></span><b data-t="brand">المنقل</b></a>
+    <ul>
+      <li><a href="index.html" data-t="nav_home">الرئيسية</a></li>
+      <li><a href="index.html#story" data-t="nav_story">قصتنا</a></li>
+      <li><a href="index.html#branches" data-t="nav_locations">فروعنا</a></li>
+      <li><a href="menu.html" aria-current="page" data-t="nav_menu">قائمة الطعام</a></li>
+      <li><a href="index.html#contact" data-t="nav_contact">تواصل معنا</a></li>
+      <li><a href="index.html#franchise" data-t="nav_franchise">الامتياز التجاري</a></li>
+    </ul>
+    <div class="rail-foot">
+      <a class="btn btn-yellow btn-small" href="tel:+962793335500" data-call aria-label="اتصل بالمنقل على 079 333 5500" data-t-aria="call_a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span dir="ltr">079 333 5500</span></a>
+      <button class="tape" type="button" data-song aria-pressed="false" aria-label="شغّل الأغنية: وال شو زمان" data-t-aria="song_play"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="6" width="23" height="16" rx="2.600"/><path d="M7.200 22l1.700-3.700h10.200l1.700 3.700"/><g class="rl-a"><circle cx="9.200" cy="12.700" r="2.900"/><path d="M9.200 9.800v1.700M6.700 14.100l1.500-.8M11.700 14.100l-1.500-.8"/></g><g class="rl-b"><circle cx="18.800" cy="12.700" r="2.900"/><path d="M18.800 9.800v1.700M16.300 14.100l1.500-.8M21.300 14.100l-1.500-.8"/></g></svg></button>
+      <button class="lang" type="button" data-lang aria-label="Show this page in English" data-t-aria="lang_a"><span data-t="lang_btn">English</span></button>
+      <a class="rail-ig" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" aria-label="المنقل على انستغرام" data-t-aria="ig_corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a>
     </div>
-  </header>
-  <main id="main" tabindex="-1">
-    <section class="mn" aria-labelledby="t-page">
-      <div class="mn-top">
-        <h1 class="name" id="t-page">قائمة الطعام</h1>
-        <p class="big">الطعم اللي بتعرفه، واللي دايماً بترجعله.</p>
-        <form class="find js-only" role="search" action="" data-find hidden><label for="q">ابحث في قائمة الطعام</label><div><input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="تكا، حمص، كباب…"><button type="button" data-clear hidden aria-label="امسح البحث"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button></div></form>
-        <p class="note">الأسعار بالدينار الأردني.</p>
-      </div>
-      <nav class="cats" id="sections" aria-label="أقسام قائمة الطعام"><ul><li><a href="#meals">الوجبات</a></li><li><a href="#chicken">الدجاج</a></li><li><a href="#sandwiches">الساندويشات</a></li><li><a href="#diet-meal">وجبة الدايت</a></li><li><a href="#jm3at-offer">وجبة الجمعات</a></li><li><a href="#hot-appetizers">المقبلات الساخنة</a></li><li><a href="#cold-appetizers">المقبلات الباردة</a></li><li><a href="#drinks">المشروبات</a></li><li><a href="#sauces">الصوصات</a></li></ul></nav>
-      <div class="secs" data-secs data-found="عدد النتائج: {n}">
-        <p class="find-say" role="status" data-find-say data-none="لا توجد نتائج. جرّب كلمة أخرى."></p>
-        <section class="sec" id="meals" aria-labelledby="s-meals">
-          <h2 id="s-meals">الوجبات</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-23504857" data-k="Single Meal 2 chicken tikka pieces (half a chicken), fries, puri bread, garlic dip, 1 cola Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>الوجبة الفردية<i class="dots" aria-hidden="true"></i></b><span class="price">6.00</span></p><p class="d-text">قطعتين دجاج تكا (نصف دجاجة)، بطاطا، خبز بوري، مثومة، علبة كولا <span class="d-hot">بتقدر تطلبها حارّة</span></p></div>
-            <a class="d-pic" href="../assets/img/m/meal-single-960.webp" data-photo aria-label="صورة أكبر: الوجبة الفردية"><picture><source type="image/avif" srcset="../assets/img/m/meal-single-480.avif 480w, ../assets/img/m/meal-single-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/meal-single-960.webp" srcset="../assets/img/m/meal-single-480.webp 480w, ../assets/img/m/meal-single-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23505187" data-k="Rashmi Meal 1 kg chicken kebab, 4 puri breads, 3 sumac garlic dips, 4 Kinza colas Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة رشمي<i class="dots" aria-hidden="true"></i></b><span class="price">17.20</span></p><p class="d-text">كيلو كباب دجاج، 4 خبز بوري، 3 مثومة سماقية، 4 كينزا كولا <span class="d-hot">بتقدر تطلبها حارّة</span></p></div>
-          </li>
-          <li class="dish" id="d-23598066" data-k="Giant Meal 4 chicken tikka pieces (a whole chicken), 500 g shish tawook, 500 g chicken kebab, hummus, coleslaw, 5 puri breads, 2 garlic dips, 2 sumac garlic dips, 4 colas Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>الوجبة العملاقة<i class="dots" aria-hidden="true"></i></b><span class="price">27.00</span></p><p class="d-text">4 قطع دجاج تكا (دجاجة كاملة)، 500 غرام شيش طاووق، 500 غرام كباب دجاج، حمص، سلطة ملفوف، 5 خبز بوري، 2 مثومة، 2 مثومة سماقية، 4 كولا <span class="d-hot">بتقدر تطلبها حارّة</span></p></div>
-            <a class="d-pic" href="../assets/img/m/meal-giant-960.webp" data-photo aria-label="صورة أكبر: الوجبة العملاقة"><picture><source type="image/avif" srcset="../assets/img/m/meal-giant-480.avif 480w, ../assets/img/m/meal-giant-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/meal-giant-960.webp" srcset="../assets/img/m/meal-giant-480.webp 480w, ../assets/img/m/meal-giant-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818918" data-k="Chicken Carnival 1 chicken tikka piece (a quarter chicken), 100 g shish tawook, 100 g chicken kebab, puri bread, pickles, sumac garlic dip, 1 Kinza cola Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة كرنفال الدجاج<i class="dots" aria-hidden="true"></i></b><span class="price">7.50</span></p><p class="d-text">قطعة دجاج تكا (ربع دجاجة)، 100 غرام شيش طاووق، 100 غرام كباب دجاج، خبز بوري، مخلل، مثومة سماقية، كينزا كولا</p></div>
-            <a class="d-pic" href="../assets/img/m/meal-carnival-960.webp" data-photo aria-label="صورة أكبر: وجبة كرنفال الدجاج"><picture><source type="image/avif" srcset="../assets/img/m/meal-carnival-480.avif 480w, ../assets/img/m/meal-carnival-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/meal-carnival-960.webp" srcset="../assets/img/m/meal-carnival-480.webp 480w, ../assets/img/m/meal-carnival-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23513825" data-k="Double Meal 4 chicken tikka pieces (a whole chicken), biryani rice, coleslaw, 3 puri breads, 2 garlic dips, 2 colas Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة دبل<i class="dots" aria-hidden="true"></i></b><span class="price">13.75</span></p><p class="d-text">4 قطع دجاج تكا (دجاجة كاملة)، رز برياني، سلطة ملفوف، 3 خبز بوري، 2 مثومة، 2 كولا <span class="d-hot">بتقدر تطلبها حارّة</span></p></div>
-            <a class="d-pic" href="../assets/img/m/meal-double-960.webp" data-photo aria-label="صورة أكبر: وجبة دبل"><picture><source type="image/avif" srcset="../assets/img/m/meal-double-480.avif 480w, ../assets/img/m/meal-double-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/meal-double-960.webp" srcset="../assets/img/m/meal-double-480.webp 480w, ../assets/img/m/meal-double-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818917" data-k="Value Meal 6 chicken tikka pieces (1½ chickens), hummus, 2 garlic dips, 1 sumac garlic dip, 4 puri breads, 2 fries, pickles, 3 Kinza colas Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة التوفير<i class="dots" aria-hidden="true"></i></b><span class="price">20.00</span></p><p class="d-text">6 قطع دجاج تكا (دجاجة ونصف)، حمص، 2 مثومة، مثومة سماقية، 4 خبز بوري، 2 بطاطا، مخلل، 3 كينزا كولا</p></div>
-            <a class="d-pic" href="../assets/img/m/meal-value-960.webp" data-photo aria-label="صورة أكبر: وجبة التوفير"><picture><source type="image/avif" srcset="../assets/img/m/meal-value-480.avif 480w, ../assets/img/m/meal-value-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/meal-value-960.webp" srcset="../assets/img/m/meal-value-480.webp 480w, ../assets/img/m/meal-value-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818916" data-k="Chicken Biryani Combo 6 chicken tikka pieces (1½ chickens), 500 g shish tawook, biryani rice, curry sauce, hummus, 3 garlic dips, 5 puri breads, pickles, 4 colas Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>كومبو دجاج برياني<i class="dots" aria-hidden="true"></i></b><span class="price">24.00</span></p><p class="d-text">6 قطع دجاج تكا (دجاجة ونصف)، 500 غرام شيش طاووق، رز برياني، صوص الكاري، حمص، 3 مثومة، 5 خبز بوري، مخلل، 4 كولا</p></div>
-            <a class="d-pic" href="../assets/img/m/meal-combo-960.webp" data-photo aria-label="صورة أكبر: كومبو دجاج برياني"><picture><source type="image/avif" srcset="../assets/img/m/meal-combo-480.avif 480w, ../assets/img/m/meal-combo-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/meal-combo-960.webp" srcset="../assets/img/m/meal-combo-480.webp 480w, ../assets/img/m/meal-combo-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818915" data-k="Shish Tawook with Fries 300 g shish tawook, fries, garlic dip, puri bread Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة شيش طاووق مع بطاطا<i class="dots" aria-hidden="true"></i></b><span class="price">6.50</span></p><p class="d-text">300 غرام شيش طاووق، بطاطا، مثومة، خبز بوري</p></div>
-          </li>
-          <li class="dish" id="d-34818913" data-k="Biryani Shish Tawook Meal 300 g shish tawook, biryani rice, curry sauce, garlic dip, puri bread Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة شيش طاووق مع برياني<i class="dots" aria-hidden="true"></i></b><span class="price">6.50</span></p><p class="d-text">300 غرام شيش طاووق، رز برياني، صوص الكاري، مثومة، خبز بوري</p></div>
-          </li>
-          <li class="dish" id="d-34818922" data-k="Chicken Kebab with Fries 300 g chicken kebab, fries, garlic dip, puri bread Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة كباب دجاج مع بطاطا<i class="dots" aria-hidden="true"></i></b><span class="price">6.50</span></p><p class="d-text">300 غرام كباب دجاج، بطاطا، مثومة، خبز بوري</p></div>
-          </li>
-          <li class="dish" id="d-34818921" data-k="Chicken Kebab Biryani 300 g chicken kebab, biryani rice, curry sauce, garlic dip, puri bread Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة كباب دجاج مع برياني<i class="dots" aria-hidden="true"></i></b><span class="price">6.50</span></p><p class="d-text">300 غرام كباب دجاج، رز برياني، صوص الكاري، مثومة، خبز بوري</p></div>
-          </li>
-          <li class="dish" id="d-90000001" data-k="Thigh Meal 10 chicken tikka thigh pieces (2½ chickens), 2 biryani rice, 2 curry sauces, 2 coleslaws, 6 puri breads, 1 large fries, 5 garlic dips, 5 soft drinks Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة الأفخاذ<i class="dots" aria-hidden="true"></i></b><span class="price">35.00</span></p><p class="d-text">10 قطع فخذ دجاج تكا (دجاجتين ونصف)، 2 رز برياني، 2 صوص الكاري، 2 سلطة ملفوف، 6 خبز بوري، بطاطا كبيرة، 5 مثومة، 5 مشروب غازي</p></div>
-          </li>
-          <li class="dish" id="d-34818931" data-k="Chicken Puri Tikka 2 tikka sandwiches, fries, pickles, 1 small Kinza cola Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة تكا<i class="dots" aria-hidden="true"></i></b><span class="price">5.00</span></p><p class="d-text">2 ساندويش دجاج تكا، بطاطا، مخلل، كينزا كولا صغيرة</p></div>
-            <a class="d-pic" href="../assets/img/m/meal-tikka-960.webp" data-photo aria-label="صورة أكبر: وجبة تكا"><picture><source type="image/avif" srcset="../assets/img/m/meal-tikka-480.avif 480w, ../assets/img/m/meal-tikka-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/meal-tikka-960.webp" srcset="../assets/img/m/meal-tikka-480.webp 480w, ../assets/img/m/meal-tikka-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-90000002" data-k="Mixed Tikka &amp; Shish Puri Meal 1 tikka sandwich with garlic, 1 shish tawook sandwich with mayonnaise, both in puri bread, fries, 1 Kinza cola Meals الوجبات">
-            <div class="d-say"><p class="d-top"><b>وجبة بوري مشكل تكا وشيش<i class="dots" aria-hidden="true"></i></b><span class="price">5.40</span></p><p class="d-text">ساندويش تكا مع مثومة وساندويش شيش طاووق مع مايونيز، بخبز البوري، بطاطا، كينزا كولا</p></div>
-          </li>
-          </ul>
-        </section>
-        <section class="sec" id="chicken" aria-labelledby="s-chicken">
-          <h2 id="s-chicken">الدجاج</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-23359335" data-k="2 Pieces Chicken Tikka Half chicken Chicken الدجاج">
-            <div class="d-say"><p class="d-top"><b>قطعتين دجاج تكا<i class="dots" aria-hidden="true"></i></b><span class="price">4.00</span></p><p class="d-text"><span class="d-size">نصف دجاجة</span> <span class="d-hot">بتقدر تطلبها حارّة</span></p></div>
-            <a class="d-pic" href="../assets/img/m/half-chicken-960.webp" data-photo aria-label="صورة أكبر: قطعتين دجاج تكا"><picture><source type="image/avif" srcset="../assets/img/m/half-chicken-480.avif 480w, ../assets/img/m/half-chicken-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/half-chicken-960.webp" srcset="../assets/img/m/half-chicken-480.webp 480w, ../assets/img/m/half-chicken-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359337" data-k="1 Piece Breast Chicken Tikka A quarter chicken Chicken الدجاج">
-            <div class="d-say"><p class="d-top"><b>قطعة صدر دجاج تكا<i class="dots" aria-hidden="true"></i></b><span class="price">2.95</span></p><p class="d-text">ربع دجاجة <span class="d-hot">بتقدر تطلبها حارّة</span></p></div>
-            <a class="d-pic" href="../assets/img/m/breast-960.webp" data-photo aria-label="صورة أكبر: قطعة صدر دجاج تكا"><picture><source type="image/avif" srcset="../assets/img/m/breast-480.avif 480w, ../assets/img/m/breast-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/breast-960.webp" srcset="../assets/img/m/breast-480.webp 480w, ../assets/img/m/breast-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818919" data-k="Shish Tawook 300 g, with fries Chicken الدجاج">
-            <div class="d-say"><p class="d-top"><b>شيش طاووق<i class="dots" aria-hidden="true"></i></b><span class="price">5.00</span></p><p class="d-text">300 غرام، مع بطاطا</p></div>
-            <a class="d-pic" href="../assets/img/m/shish-tawook-960.webp" data-photo aria-label="صورة أكبر: شيش طاووق"><picture><source type="image/avif" srcset="../assets/img/m/shish-tawook-480.avif 480w, ../assets/img/m/shish-tawook-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/shish-tawook-960.webp" srcset="../assets/img/m/shish-tawook-480.webp 480w, ../assets/img/m/shish-tawook-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818920" data-k="Chicken Kebab 300 g, with fries Chicken الدجاج">
-            <div class="d-say"><p class="d-top"><b>كباب دجاج<i class="dots" aria-hidden="true"></i></b><span class="price">5.00</span></p><p class="d-text">300 غرام، مع بطاطا</p></div>
-            <a class="d-pic" href="../assets/img/m/chicken-kebab-960.webp" data-photo aria-label="صورة أكبر: كباب دجاج"><picture><source type="image/avif" srcset="../assets/img/m/chicken-kebab-480.avif 480w, ../assets/img/m/chicken-kebab-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/chicken-kebab-960.webp" srcset="../assets/img/m/chicken-kebab-480.webp 480w, ../assets/img/m/chicken-kebab-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359360" data-k="Plain Biryani Rice With curry sauce 350 g Chicken الدجاج">
-            <div class="d-say"><p class="d-top"><b>رز برياني سادة<i class="dots" aria-hidden="true"></i></b><span class="price">2.25</span></p><p class="d-text"><span class="d-size">350 غرام</span> مع صوص الكاري</p></div>
-            <a class="d-pic" href="../assets/img/m/biryani-rice-960.webp" data-photo aria-label="صورة أكبر: رز برياني سادة"><picture><source type="image/avif" srcset="../assets/img/m/biryani-rice-480.avif 480w, ../assets/img/m/biryani-rice-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/biryani-rice-960.webp" srcset="../assets/img/m/biryani-rice-480.webp 480w, ../assets/img/m/biryani-rice-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818923" data-k="Chicken Curry Spicy chicken curry with biryani rice Chicken الدجاج">
-            <div class="d-say"><p class="d-top"><b>دجاج بالكاري<i class="dots" aria-hidden="true"></i></b><span class="price">6.70</span></p><p class="d-text">دجاج بالكاري الحار مع رز برياني</p></div>
-            <a class="d-pic" href="../assets/img/m/chicken-curry-960.webp" data-photo aria-label="صورة أكبر: دجاج بالكاري"><picture><source type="image/avif" srcset="../assets/img/m/chicken-curry-480.avif 480w, ../assets/img/m/chicken-curry-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/chicken-curry-960.webp" srcset="../assets/img/m/chicken-curry-480.webp 480w, ../assets/img/m/chicken-curry-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818933" data-k="Butter Chicken Chicken cubes in creamy butter sauce, with biryani rice Chicken الدجاج">
-            <div class="d-say"><p class="d-top"><b>دجاج بالزبدة<i class="dots" aria-hidden="true"></i></b><span class="price">6.70</span></p><p class="d-text">مكعبات دجاج بصلصة الزبدة الكريمية، مع رز برياني</p></div>
-            <a class="d-pic" href="../assets/img/m/butter-chicken-960.webp" data-photo aria-label="صورة أكبر: دجاج بالزبدة"><picture><source type="image/avif" srcset="../assets/img/m/butter-chicken-480.avif 480w, ../assets/img/m/butter-chicken-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/butter-chicken-960.webp" srcset="../assets/img/m/butter-chicken-480.webp 480w, ../assets/img/m/butter-chicken-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          </ul>
-        </section>
-        <section class="sec" id="sandwiches" aria-labelledby="s-sandwiches">
-          <h2 id="s-sandwiches">الساندويشات</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-34818932" data-k="Chicken Puri Mix 2 sandwiches of your choice, fries, pickles, 1 small Kinza cola Sandwiches الساندويشات">
-            <div class="d-say"><p class="d-top"><b>وجبة دجاج بوري<i class="dots" aria-hidden="true"></i></b><span class="price">5.00</span></p><p class="d-text">2 ساندويش من اختيارك، بطاطا، مخلل، كينزا كولا صغيرة</p></div>
-          </li>
-          <li class="dish" id="d-34818926" data-k="Tikka Sandwich Boneless chicken thigh with mayonnaise, in fried puri bread. Cheese or spicy can be added Sandwiches الساندويشات">
-            <div class="d-say"><p class="d-top"><b>ساندويش دجاج تكا<i class="dots" aria-hidden="true"></i></b><span class="price">2.30</span></p><p class="d-text">دجاج مسحب من فخذ الدجاج مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار</p></div>
-            <a class="d-pic" href="../assets/img/m/tikka-sandwich-960.webp" data-photo aria-label="صورة أكبر: ساندويش دجاج تكا"><picture><source type="image/avif" srcset="../assets/img/m/tikka-sandwich-480.avif 480w, ../assets/img/m/tikka-sandwich-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/tikka-sandwich-960.webp" srcset="../assets/img/m/tikka-sandwich-480.webp 480w, ../assets/img/m/tikka-sandwich-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818928" data-k="Chicken Kebab Sandwich 200 g chicken kebab with mayonnaise, in fried puri bread. Cheese or spicy can be added Sandwiches الساندويشات">
-            <div class="d-say"><p class="d-top"><b>ساندويش كباب دجاج<i class="dots" aria-hidden="true"></i></b><span class="price">2.30</span></p><p class="d-text">200 غرام كباب دجاج مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار</p></div>
-            <a class="d-pic" href="../assets/img/m/kebab-sandwich-960.webp" data-photo aria-label="صورة أكبر: ساندويش كباب دجاج"><picture><source type="image/avif" srcset="../assets/img/m/kebab-sandwich-480.avif 480w, ../assets/img/m/kebab-sandwich-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/kebab-sandwich-960.webp" srcset="../assets/img/m/kebab-sandwich-480.webp 480w, ../assets/img/m/kebab-sandwich-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34818927" data-k="Shish Tawook Sandwich Shish tawook with mayonnaise, in fried puri bread. Cheese or spicy can be added Sandwiches الساندويشات">
-            <div class="d-say"><p class="d-top"><b>ساندويش شيش طاووق<i class="dots" aria-hidden="true"></i></b><span class="price">2.30</span></p><p class="d-text">شيش طاووق مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار</p></div>
-            <a class="d-pic" href="../assets/img/m/tawook-sandwich-960.webp" data-photo aria-label="صورة أكبر: ساندويش شيش طاووق"><picture><source type="image/avif" srcset="../assets/img/m/tawook-sandwich-480.avif 480w, ../assets/img/m/tawook-sandwich-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/tawook-sandwich-960.webp" srcset="../assets/img/m/tawook-sandwich-480.webp 480w, ../assets/img/m/tawook-sandwich-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          </ul>
-        </section>
-        <section class="sec" id="diet-meal" aria-labelledby="s-diet-meal">
-          <h2 id="s-diet-meal">وجبة الدايت</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-34818925" data-k="Diet Meal 1 chicken breast, rice, cucumber yoghurt, pickles, 1 Kinza cola Diet Meal وجبة الدايت">
-            <div class="d-say"><p class="d-top"><b>وجبة الدايت<i class="dots" aria-hidden="true"></i></b><span class="price">5.00</span></p><p class="d-text">قطعة صدر دجاج، رز، لبن بخيار، مخلل، كينزا كولا</p></div>
-          </li>
-          </ul>
-        </section>
-        <section class="sec" id="jm3at-offer" aria-labelledby="s-jm3at-offer">
-          <h2 id="s-jm3at-offer">وجبة الجمعات</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-90000003" data-k="Jm3at Offer 16 chicken tikka pieces, 2 hummus, 2 pickles, 4 small fries, 10 puri breads, 4 garlic dips, 2 smoked garlic dips, 8 Kinza drinks Jm3at Offer وجبة الجمعات">
-            <div class="d-say"><p class="d-top"><b>وجبة الجمعات<i class="dots" aria-hidden="true"></i></b><span class="price">46.30</span></p><p class="d-text">16 قطعة دجاج تكا، 2 حمص، 2 مخلل، 4 بطاطا صغيرة، 10 خبز بوري، 4 مثومة، 2 مثومة مدخنة، 8 عبوات كينزا</p></div>
-          </li>
-          </ul>
-        </section>
-        <section class="sec" id="hot-appetizers" aria-labelledby="s-hot-appetizers">
-          <h2 id="s-hot-appetizers">المقبلات الساخنة</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-23359364" data-k="Puri Bread Fried bread Hot Appetizers المقبلات الساخنة">
-            <div class="d-say"><p class="d-top"><b>خبز بوري<i class="dots" aria-hidden="true"></i></b><span class="price">0.50</span></p><p class="d-text">خبز مقلي</p></div>
-            <a class="d-pic" href="../assets/img/m/puri-bread-960.webp" data-photo aria-label="صورة أكبر: خبز بوري"><picture><source type="image/avif" srcset="../assets/img/m/puri-bread-480.avif 480w, ../assets/img/m/puri-bread-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/puri-bread-960.webp" srcset="../assets/img/m/puri-bread-480.webp 480w, ../assets/img/m/puri-bread-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359368" data-k="Fried Kibbeh Filled with meat 3 pieces Hot Appetizers المقبلات الساخنة">
-            <div class="d-say"><p class="d-top"><b>كبة مقلية<i class="dots" aria-hidden="true"></i></b><span class="price">2.86</span></p><p class="d-text"><span class="d-size">3 حبات</span> محشية باللحم</p></div>
-            <a class="d-pic" href="../assets/img/m/fried-kibbeh-960.webp" data-photo aria-label="صورة أكبر: كبة مقلية"><picture><source type="image/avif" srcset="../assets/img/m/fried-kibbeh-480.avif 480w, ../assets/img/m/fried-kibbeh-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/fried-kibbeh-960.webp" srcset="../assets/img/m/fried-kibbeh-480.webp 480w, ../assets/img/m/fried-kibbeh-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359370" data-k="Cheese Sambousek Filled with cheese 3 pieces Hot Appetizers المقبلات الساخنة">
-            <div class="d-say"><p class="d-top"><b>سمبوسك جبنة<i class="dots" aria-hidden="true"></i></b><span class="price">2.86</span></p><p class="d-text"><span class="d-size">3 حبات</span> محشية بالجبنة</p></div>
-            <a class="d-pic" href="../assets/img/m/cheese-sambousek-960.webp" data-photo aria-label="صورة أكبر: سمبوسك جبنة"><picture><source type="image/avif" srcset="../assets/img/m/cheese-sambousek-480.avif 480w, ../assets/img/m/cheese-sambousek-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/cheese-sambousek-960.webp" srcset="../assets/img/m/cheese-sambousek-480.webp 480w, ../assets/img/m/cheese-sambousek-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359377" data-k="French Fries Hot Appetizers المقبلات الساخنة">
-            <div class="d-say"><p class="d-top"><b>بطاطا مقلية<i class="dots" aria-hidden="true"></i></b><span class="price">1.50</span></p></div>
-            <a class="d-pic" href="../assets/img/m/french-fries-960.webp" data-photo aria-label="صورة أكبر: بطاطا مقلية"><picture><source type="image/avif" srcset="../assets/img/m/french-fries-480.avif 480w, ../assets/img/m/french-fries-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/french-fries-960.webp" srcset="../assets/img/m/french-fries-480.webp 480w, ../assets/img/m/french-fries-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359380" data-k="Curry Sauce Hot Appetizers المقبلات الساخنة">
-            <div class="d-say"><p class="d-top"><b>صوص الكاري<i class="dots" aria-hidden="true"></i></b><span class="price">0.85</span></p></div>
-            <a class="d-pic" href="../assets/img/m/curry-sauce-960.webp" data-photo aria-label="صورة أكبر: صوص الكاري"><picture><source type="image/avif" srcset="../assets/img/m/curry-sauce-480.avif 480w, ../assets/img/m/curry-sauce-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/curry-sauce-960.webp" srcset="../assets/img/m/curry-sauce-480.webp 480w, ../assets/img/m/curry-sauce-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          </ul>
-        </section>
-        <section class="sec" id="cold-appetizers" aria-labelledby="s-cold-appetizers">
-          <h2 id="s-cold-appetizers">المقبلات الباردة</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-23359392" data-k="Hummus Chickpeas, olive oil Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>حمص<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p><p class="d-text">حمص، زيت زيتون</p></div>
-            <a class="d-pic" href="../assets/img/m/hummus-960.webp" data-photo aria-label="صورة أكبر: حمص"><picture><source type="image/avif" srcset="../assets/img/m/hummus-480.avif 480w, ../assets/img/m/hummus-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/hummus-960.webp" srcset="../assets/img/m/hummus-480.webp 480w, ../assets/img/m/hummus-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359393" data-k="Cucumber with Yoghurt Yoghurt, cucumber, a touch of garlic Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>خيار باللبن<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p><p class="d-text">لبن، خيار، لمسة ثوم</p></div>
-            <a class="d-pic" href="../assets/img/m/cucumber-yoghurt-960.webp" data-photo aria-label="صورة أكبر: خيار باللبن"><picture><source type="image/avif" srcset="../assets/img/m/cucumber-yoghurt-480.avif 480w, ../assets/img/m/cucumber-yoghurt-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/cucumber-yoghurt-960.webp" srcset="../assets/img/m/cucumber-yoghurt-480.webp 480w, ../assets/img/m/cucumber-yoghurt-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359391" data-k="Mutabbal Grilled aubergine, tahini, lemon Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>متبل باذنجان<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p><p class="d-text">باذنجان مشوي، طحينية، ليمون</p></div>
-            <a class="d-pic" href="../assets/img/m/mutabbal-960.webp" data-photo aria-label="صورة أكبر: متبل باذنجان"><picture><source type="image/avif" srcset="../assets/img/m/mutabbal-480.avif 480w, ../assets/img/m/mutabbal-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/mutabbal-960.webp" srcset="../assets/img/m/mutabbal-480.webp 480w, ../assets/img/m/mutabbal-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-27194244" data-k="Beetroot Mutabbal Beetroot, tahini, lemon Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>متبل شمندر<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p><p class="d-text">شمندر، طحينية، ليمون</p></div>
-            <a class="d-pic" href="../assets/img/m/beetroot-960.webp" data-photo aria-label="صورة أكبر: متبل شمندر"><picture><source type="image/avif" srcset="../assets/img/m/beetroot-480.avif 480w, ../assets/img/m/beetroot-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/beetroot-960.webp" srcset="../assets/img/m/beetroot-480.webp 480w, ../assets/img/m/beetroot-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359382" data-k="Spicy Turkish Salad Finely chopped vegetables, Turkish spices Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>سلطة تركية حارة<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p><p class="d-text">خضار مفرومة، بهارات تركية</p></div>
-            <a class="d-pic" href="../assets/img/m/turkish-salad-960.webp" data-photo aria-label="صورة أكبر: سلطة تركية حارة"><picture><source type="image/avif" srcset="../assets/img/m/turkish-salad-480.avif 480w, ../assets/img/m/turkish-salad-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/turkish-salad-960.webp" srcset="../assets/img/m/turkish-salad-480.webp 480w, ../assets/img/m/turkish-salad-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359384" data-k="Fattoush Vegetables, crisp bread, sumac Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>فتوش<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p><p class="d-text">خضار، خبز مقرمش، سماق</p></div>
-            <a class="d-pic" href="../assets/img/m/fattoush-960.webp" data-photo aria-label="صورة أكبر: فتوش"><picture><source type="image/avif" srcset="../assets/img/m/fattoush-480.avif 480w, ../assets/img/m/fattoush-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/fattoush-960.webp" srcset="../assets/img/m/fattoush-480.webp 480w, ../assets/img/m/fattoush-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359387" data-k="Rocca Salad Rocca, lemon, olive oil Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>سلطة جرجير<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p><p class="d-text">جرجير، ليمون، زيت زيتون</p></div>
-            <a class="d-pic" href="../assets/img/m/rocca-salad-960.webp" data-photo aria-label="صورة أكبر: سلطة جرجير"><picture><source type="image/avif" srcset="../assets/img/m/rocca-salad-480.avif 480w, ../assets/img/m/rocca-salad-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/rocca-salad-960.webp" srcset="../assets/img/m/rocca-salad-480.webp 480w, ../assets/img/m/rocca-salad-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359390" data-k="Baqdounsieh Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>بقدونسية<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p></div>
-            <a class="d-pic" href="../assets/img/m/baqdounsieh-960.webp" data-photo aria-label="صورة أكبر: بقدونسية"><picture><source type="image/avif" srcset="../assets/img/m/baqdounsieh-480.avif 480w, ../assets/img/m/baqdounsieh-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/baqdounsieh-960.webp" srcset="../assets/img/m/baqdounsieh-480.webp 480w, ../assets/img/m/baqdounsieh-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359388" data-k="Coleslaw Salad Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>سلطة ملفوف<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p></div>
-            <a class="d-pic" href="../assets/img/m/coleslaw-960.webp" data-photo aria-label="صورة أكبر: سلطة ملفوف"><picture><source type="image/avif" srcset="../assets/img/m/coleslaw-480.avif 480w, ../assets/img/m/coleslaw-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/coleslaw-960.webp" srcset="../assets/img/m/coleslaw-480.webp 480w, ../assets/img/m/coleslaw-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359386" data-k="Tabbouleh Cold Appetizers المقبلات الباردة">
-            <div class="d-say"><p class="d-top"><b>تبولة<i class="dots" aria-hidden="true"></i></b><span class="price">2.00</span></p></div>
-            <a class="d-pic" href="../assets/img/m/tabbouleh-960.webp" data-photo aria-label="صورة أكبر: تبولة"><picture><source type="image/avif" srcset="../assets/img/m/tabbouleh-480.avif 480w, ../assets/img/m/tabbouleh-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/tabbouleh-960.webp" srcset="../assets/img/m/tabbouleh-480.webp 480w, ../assets/img/m/tabbouleh-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          </ul>
-        </section>
-        <section class="sec" id="drinks" aria-labelledby="s-drinks">
-          <h2 id="s-drinks">المشروبات</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-32509051" data-k="Kinza Cola Drinks المشروبات">
-            <div class="d-say"><p class="d-top"><b>كينزا كولا<i class="dots" aria-hidden="true"></i></b><span class="price">0.85</span></p></div>
-          </li>
-          <li class="dish" id="d-32576567" data-k="Kinza Orange Drinks المشروبات">
-            <div class="d-say"><p class="d-top"><b>كينزا برتقال<i class="dots" aria-hidden="true"></i></b><span class="price">0.85</span></p></div>
-          </li>
-          <li class="dish" id="d-23359400" data-k="Kinza Lemon Drinks المشروبات">
-            <div class="d-say"><p class="d-top"><b>كينزا ليمون<i class="dots" aria-hidden="true"></i></b><span class="price">0.85</span></p></div>
-          </li>
-          <li class="dish" id="d-90000004" data-k="Kinza Cola Diet Drinks المشروبات">
-            <div class="d-say"><p class="d-top"><b>كينزا كولا دايت<i class="dots" aria-hidden="true"></i></b><span class="price">0.90</span></p></div>
-          </li>
-          <li class="dish" id="d-90000005" data-k="Kinza Diet Lemon White Drinks المشروبات">
-            <div class="d-say"><p class="d-top"><b>كينزا ليمون دايت<i class="dots" aria-hidden="true"></i></b><span class="price">0.90</span></p></div>
-          </li>
-          <li class="dish" id="d-23359402" data-k="Shaneeneh Yoghurt Drinks المشروبات">
-            <div class="d-say"><p class="d-top"><b>لبن شنينة<i class="dots" aria-hidden="true"></i></b><span class="price">0.85</span></p></div>
-          </li>
-          <li class="dish" id="d-23359403" data-k="Mineral Water Small Drinks المشروبات">
-            <div class="d-say"><p class="d-top"><b>مياه معدنية<i class="dots" aria-hidden="true"></i></b><span class="price">0.40</span></p><p class="d-text"><span class="d-size">صغيرة</span></p></div>
-          </li>
-          </ul>
-        </section>
-        <section class="sec" id="sauces" aria-labelledby="s-sauces">
-          <h2 id="s-sauces">الصوصات</h2>
-          <ul class="dishes">
-          <li class="dish" id="d-23359396" data-k="Garlic Dip Sauces الصوصات">
-            <div class="d-say"><p class="d-top"><b>مثومة<i class="dots" aria-hidden="true"></i></b><span class="price">0.50</span></p></div>
-            <a class="d-pic" href="../assets/img/m/garlic-dip-960.webp" data-photo aria-label="صورة أكبر: مثومة"><picture><source type="image/avif" srcset="../assets/img/m/garlic-dip-480.avif 480w, ../assets/img/m/garlic-dip-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/garlic-dip-960.webp" srcset="../assets/img/m/garlic-dip-480.webp 480w, ../assets/img/m/garlic-dip-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359397" data-k="Spicy Garlic Dip Sauces الصوصات">
-            <div class="d-say"><p class="d-top"><b>مثومة حارة<i class="dots" aria-hidden="true"></i></b><span class="price">0.50</span></p></div>
-            <a class="d-pic" href="../assets/img/m/spicy-garlic-960.webp" data-photo aria-label="صورة أكبر: مثومة حارة"><picture><source type="image/avif" srcset="../assets/img/m/spicy-garlic-480.avif 480w, ../assets/img/m/spicy-garlic-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/spicy-garlic-960.webp" srcset="../assets/img/m/spicy-garlic-480.webp 480w, ../assets/img/m/spicy-garlic-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-23359398" data-k="Smoked Garlic Dip Sauces الصوصات">
-            <div class="d-say"><p class="d-top"><b>مثومة مدخنة<i class="dots" aria-hidden="true"></i></b><span class="price">0.50</span></p></div>
-            <a class="d-pic" href="../assets/img/m/smoked-garlic-960.webp" data-photo aria-label="صورة أكبر: مثومة مدخنة"><picture><source type="image/avif" srcset="../assets/img/m/smoked-garlic-480.avif 480w, ../assets/img/m/smoked-garlic-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/smoked-garlic-960.webp" srcset="../assets/img/m/smoked-garlic-480.webp 480w, ../assets/img/m/smoked-garlic-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          <li class="dish" id="d-34802919" data-k="Sumakye Sauces الصوصات">
-            <div class="d-say"><p class="d-top"><b>مثومة سماقية<i class="dots" aria-hidden="true"></i></b><span class="price">0.50</span></p></div>
-            <a class="d-pic" href="../assets/img/m/sumac-garlic-960.webp" data-photo aria-label="صورة أكبر: مثومة سماقية"><picture><source type="image/avif" srcset="../assets/img/m/sumac-garlic-480.avif 480w, ../assets/img/m/sumac-garlic-960.avif 960w" sizes="(min-width: 56.25em) 136px, 104px"><img src="../assets/img/m/sumac-garlic-960.webp" srcset="../assets/img/m/sumac-garlic-480.webp 480w, ../assets/img/m/sumac-garlic-960.webp 960w" sizes="(min-width: 56.25em) 136px, 104px" width="960" height="720" alt="" loading="lazy" decoding="async"></picture></a>
-          </li>
-          </ul>
-        </section>
-        <p class="mn-back"><a class="go" href="#sections">العودة إلى الأقسام</a></p>
-      </div>
-    </section>
-    <section class="order" aria-label="للطلب، اتصل على ⁦079 333 5500⁩.">
-      <p>للطلب، اتصل على <bdi class="tel" dir="ltr">079&nbsp;333&nbsp;5500</bdi>.</p><a class="btn cream" href="tel:+962793335500"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 3h4l1.5 5-2.3 1.6a12.2 12.2 0 0 0 5.2 5.2l1.6-2.3 5 1.5v4a3 3 0 0 1-3.2 3A15.8 15.8 0 0 1 3 6.2 3 3 0 0 1 6 3z"/></svg><span>اتصل للطلب</span></a>
-    </section>
-    <dialog class="look" id="look" aria-labelledby="look-name">
-      <button type="button" class="x" data-close aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button>
-      <img alt="" width="960" height="720">
-      <div><p class="d-top"><b><span id="look-name"></span><i class="dots" aria-hidden="true"></i></b><span class="price"></span></p><p class="d-text"></p><a class="btn" href="tel:+962793335500"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 3h4l1.5 5-2.3 1.6a12.2 12.2 0 0 0 5.2 5.2l1.6-2.3 5 1.5v4a3 3 0 0 1-3.2 3A15.8 15.8 0 0 1 3 6.2 3 3 0 0 1 6 3z"/></svg><span>اتصل للطلب</span></a></div>
-    </dialog>
-  </main>
-  <footer class="foot ink">
-    <div class="foot-in">
-      <div class="foot-brand">
-        <img src="../assets/img/h/mark-216.webp" srcset="../assets/img/h/mark-216.webp 1x, ../assets/img/h/mark-560.webp 2x" width="122" height="144" alt="" loading="lazy">
-        <p class="foot-line">من عمّان بدأت الحكاية، وللأجيال تستمر.</p>
-      </div>
-      <nav class="foot-nav" id="pages" aria-label="الصفحات" tabindex="-1"><a href="./">الرئيسية</a><a href="story">قصتنا</a><a href="locations">فروعنا</a><a href="menu" aria-current="page">قائمة الطعام</a><a href="contact">تواصل معنا</a><a href="franchise">الامتياز التجاري</a></nav>
-      <div class="foot-end">
-        <a class="foot-call" href="tel:+962793335500" aria-label="اتصل بالمنقل على ⁦079 333 5500⁩"><bdi class="tel" dir="ltr">079&nbsp;333&nbsp;5500</bdi></a>
-        <p class="foot-social"><a href="https://www.instagram.com/almankal/" target="_blank" rel="noopener">انستغرام</a><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">فيسبوك</a><a href="https://www.youtube.com/@almankal" target="_blank" rel="noopener">يوتيوب</a></p>
-        <p class="foot-small">الأردن · منذ عام ١٩٨٥</p>
-        <p class="foot-small">© ٢٠٢٦ المنقل. جميع الحقوق محفوظة.</p>
-      </div>
-    </div>
-  </footer>
-  <nav class="bar" aria-label="روابط سريعة">
-    <a href="menu" aria-current="page"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 6h9M5 12h9M5 18h9M18 6h1.5M18 12h1.5M18 18h1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span>قائمة الطعام</span></a>
-    <a href="locations"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5c-3.7 0-6.5 2.8-6.5 6.4 0 4.6 6.5 12.1 6.5 12.1s6.5-7.5 6.5-12.1c0-3.6-2.8-6.4-6.5-6.4zm0 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span>أقرب فرع</span></a>
-    <a class="bar-call" href="tel:+962793335500" aria-label="اتصل بالمنقل على ⁦079 333 5500⁩"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 3h4l1.5 5-2.3 1.6a12.2 12.2 0 0 0 5.2 5.2l1.6-2.3 5 1.5v4a3 3 0 0 1-3.2 3A15.8 15.8 0 0 1 3 6.2 3 3 0 0 1 6 3z"/></svg><span>اتصل</span></a>
   </nav>
-  <noscript><style>.bar.off{transform:none!important;visibility:visible!important}.js-only{display:none!important}</style></noscript>
-  <dialog class="drawer" id="drawer" aria-label="الصفحات">
-    <div class="drawer-top"><img src="../assets/img/h/mark-144.webp" width="61" height="72" alt="" loading="lazy"><button type="button" class="x" data-close aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button></div>
-    <nav aria-label="الصفحات الرئيسية"><a href="./">الرئيسية</a><a href="story">قصتنا</a><a href="locations">فروعنا</a><a href="menu" aria-current="page">قائمة الطعام</a><a href="contact">تواصل معنا</a><a href="franchise">الامتياز التجاري</a></nav>
-    <div class="drawer-end"><a class="btn" href="tel:+962793335500"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6 3h4l1.5 5-2.3 1.6a12.2 12.2 0 0 0 5.2 5.2l1.6-2.3 5 1.5v4a3 3 0 0 1-3.2 3A15.8 15.8 0 0 1 3 6.2 3 3 0 0 1 6 3z"/></svg><span><bdi class="tel" dir="ltr">079&nbsp;333&nbsp;5500</bdi></span></a><a class="lang" href="../menu" lang="en" hreflang="en" data-lang="en">English</a></div>
-  </dialog>
+
+  <!-- Phones: the bar at the thumb. -->
+  <nav class="bar" id="bar" aria-label="اختصارات" data-t-aria="bar_aria">
+    <a href="index.html#story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c.7 3.3 5.6 5.2 5.6 10.1A5.6 5.6 0 0 1 12 19a5.600 5.600 0 0 1-5.600-5.700c0-2.300 1.200-3.700 2.200-4.800.2 1.500.8 2.300 1.700 2.700-.3-3 .2-5.900 1.700-8Z"/><path d="M5 21.500h14"/></svg><span data-t="bar_story">قصتنا</span></a>
+    <a href="index.html#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="bar_locations">فروعنا</span></a>
+    <a href="menu.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="bar_menu">القائمة</span></a>
+    <a href="index.html#franchise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="bar_franchise">الامتياز</span></a>
+    <a href="tel:+962793335500" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="bar_call">اتصل</span></a>
+  </nav>
+
+  <main id="main">
+    <header class="mhead">
+      <div class="cover-top">
+        <a class="brand" href="index.html"><span class="man" aria-hidden="true"><img class="man-head" src="../assets/img/s/logo-head-380.webp" alt="" width="380" height="380"><img src="../assets/img/s/logo-words-380.webp" alt="" width="380" height="380"></span><span><b data-t="brand">المنقل</b><small data-t="brand_sub">دجاج تكا · عمّان</small></span></a>
+        <div class="top-end"><button class="tape" type="button" data-song aria-pressed="false" aria-label="شغّل الأغنية: وال شو زمان" data-t-aria="song_play"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="6" width="23" height="16" rx="2.600"/><path d="M7.200 22l1.700-3.700h10.200l1.700 3.700"/><g class="rl-a"><circle cx="9.200" cy="12.700" r="2.900"/><path d="M9.200 9.800v1.700M6.700 14.100l1.500-.8M11.700 14.100l-1.500-.8"/></g><g class="rl-b"><circle cx="18.800" cy="12.700" r="2.900"/><path d="M18.800 9.800v1.700M16.300 14.100l1.500-.8M21.300 14.100l-1.500-.8"/></g></svg></button><a class="soc ico" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" aria-label="المنقل على انستغرام" data-t-aria="ig_corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><button class="lang" type="button" data-lang aria-label="Show this page in English" data-t-aria="lang_a"><span data-t="lang_btn">English</span></button></div>
+      </div>
+      <h1 class="d" data-t="mn_title">قائمة الطعام</h1>
+      <p class="legend"><span data-t="mn_note">الأسعار بالدينار الأردني.</span> <span class="nb"><span class="lg-ch"></span> <span data-t="mn_legend">بتقدر تطلبها حارّة، بس اطلب.</span></span></p>
+    </header>
+
+    <div class="mwrap">
+      <!-- The sections and the search stay with the reader, in one bar pinned to the top of the window. Its lower edge is the row of teeth a receipt is torn on, and the paper comes
+           out from under it. On a phone the search steps out of the way while the page is read downward and comes back on the way up. It forgives spelling and works in both
+           languages (main.js). -->
+      <div class="tabbar" id="tabbar">
+        <div class="search" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input type="search" id="q" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="ابحث في القائمة" data-t-ph="mn_search" aria-label="ابحث في القائمة" data-t-aria="mn_search">
+          <button class="q-x" id="q-x" type="button" aria-label="امسح البحث" data-t-aria="mn_clear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <nav class="tabs" id="tabs" aria-label="أقسام القائمة" data-t-aria="rail_aria"></nav>
+      </div>
+
+      <div class="mbody">
+        <p class="found" id="found" role="status" hidden></p>
+        <div id="msecs"></div>
+        <p class="empty" id="empty" hidden data-t="mn_empty">ما في نتائج. جرّب كلمة ثانية.</p>
+      </div>
+    </div>
+
+    <!-- The mankal along the foot of the page, as on the home page. -->
+    <div class="stand last" aria-hidden="true"><div class="mankal" id="embers"><picture><source media="(max-width: 699px)" srcset="../assets/img/coal/sm-mankal.webp" width="1400" height="520"><img src="../assets/img/coal/mankal-1484.webp" srcset="../assets/img/coal/mankal-1484.webp 1484w, ../assets/img/coal/mankal.webp 2968w" sizes="100vw" alt="" width="2968" height="520" loading="lazy" decoding="async"></picture><canvas></canvas></div></div>
+    <footer class="ft" data-foot></footer>
+  </main>
+
+  <script src="../assets/js/content.js?v=30"></script>
+  <script src="../assets/js/menu-data.js?v=12"></script>
+  <script src="../assets/js/core.js?v=4"></script>
+  <script src="../assets/js/main.js?v=5"></script>
+  <script src="../assets/js/mankal.js?v=11"></script>
+  <script src="../assets/js/polish.js?v=8"></script>
+  <script src="../assets/js/song.js?v=1"></script>
 </body>
 </html>

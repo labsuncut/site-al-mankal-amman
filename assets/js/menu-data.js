@@ -1,7 +1,7 @@
-// AL MANKAL, the menu: every dish, portion and price in both languages. This is the one place where they are kept; tools/build.cjs writes the pages from it.
+// AL MANKAL, the menu: every dish, portion and price in both languages. This is the one place where they are kept; the scripts draw the menu card and the menu page from it.
 // MENU_ALL is the restaurant's own catalogue, as its online store showed it on 28 October 2026 and again on 22 December 2026: names, descriptions and prices in its own words. Prices in Jordanian dinars.
 // MORE holds five dishes that the store does not list. SHOWN says which dishes the pages show, in which section and in what order. MENU, at the end, is what the pages draw.
-// label: the portion (300 g, for example). img: the photo in the store; the pages use the photos named in content/dishes.cjs.
+// label: the portion (300 g, for example). img: the photo in the store; the pages use the photos named in assets/js/content.js.
 
 const MENU_ALL = [
   { key: "collection-9877883", en: "Offers", ar: "عروض", items: [

@@ -1,4 +1,4 @@
-// AL MANKAL: from one page of the site to the other (Basha Kishtaini, 26 December 2026: "use transitional awareness, make the transitions from page to page smooth").
+// AL MANKAL: from one page of the site to the other, without a cut.
 // The full menu lies one step further in than the home page. So it comes in from the side the menu card's next page comes from, over the page that was open, and it goes back
 // out by the same side, while the red panel (laptops) and the bar at the foot (phones) stand still. The browser carries the two pages itself (a view transition between
 // documents: Chrome and Edge from version 126, Safari from 18.2); this script, which runs before the page paints, only says which way, and holds the open page a moment until the

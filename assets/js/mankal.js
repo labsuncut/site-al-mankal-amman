@@ -1,5 +1,5 @@
-// AL MANKAL: the fires of the site: the mankal along the foot of the first page, the word "coals" of the title, the heap over the charcoal chapter, the slim mankal beside its
-// four words, and the long one with a coal for every year. (Redrawn on 26 December 2026, in burnt wood with grain and ash: DESIGN.md, sections 21 and 22.)
+// AL MANKAL: the fires of the site: the mankal along the foot of the first page and again along the foot of the last chapter, the word ORIGINAL of the title, the heap over the dark
+// scene, the slim mankal beside its three names, and the long one with a coal for every year.
 // They are models of our own, built and lit in 3D for this page, and saved as three pictures each (assets/img/coal/): how the thing looks in daylight, the light its fire
 // throws on it, and how hot each point of it is. This script puts the three together on the graphics chip, so the coals can breathe: the heat rises and falls in slow
 // patches, it creeps through the grain and the ash as the air reaches them, a hand passing over them (the pointer) fans them, and when the page opens one breath of air runs
@@ -244,11 +244,12 @@ void main(){
     near('bank', () => lay('bank', 'heap', { burn: 1 }));
     near('bed', () => lay('bed', 'slim', { row: .06, burn: 1.05, one: true }));
     near('coals', () => lay('coals', 'row', { row: .026, burn: 1 }));
+    near('embers', () => lay('embers', 'mankal', { film: 'coal-fire', burn: 1 }));
     // The title's word is written again when the language changes (main.js); the same canvas moves into it.
     const wc = document.createElement('canvas'), word = Fire(wc, { burn: 1 });
     if (word) {
       fires.push(word);
-      M.charWord = () => { const w = document.querySelector('.char'), ov = w && w.querySelector('.ov'); if (!ov) return; if (wc.parentNode !== ov) ov.appendChild(wc); word.light(w, 'char-' + M.lang); };
+      M.charWord = () => { const w = document.querySelector('.char'), ov = w && w.querySelector('.ov'); if (!ov) return; if (wc.parentNode !== ov) ov.appendChild(wc); word.light(w, 'original-' + M.lang); };
       M.charWord();
     }
     const again = () => { lie.forEach((f) => f()); if (M.charWord) M.charWord(); };

@@ -1,6 +1,6 @@
-# Old addresses of this preview, sent on to the site as it stands since the redesign of 29 December 2026: every page has its own address in each language (/menu and /ar/menu,
-# /story, /locations, /contact, /franchise). One rule a line: old address, new address, code. The first rule that fits wins, so the exact ones come first. 302 says "for now": no
-# browser remembers it for good before the launch. The browser carries a place on the page (#sandwiches) over by itself.
+# Old addresses of this preview, sent on to the site as it stands: one home page whose chapters carry the six names of the menu, and the full menu page; in English at / and in
+# Arabic at /ar/. One rule a line: old address, new address, code. The first rule that fits wins, so the exact ones come first. 302 says "for now": no browser remembers it for good
+# before the launch. The browser carries a place on the page (#menu, #sandwiches) over by itself.
 # /ask/ must never be caught here: the answers to the story questions wait in the owner's own browser under exactly that address.
 /t3                 /             302
 /t3/                /             302
@@ -14,31 +14,35 @@
 /t2/index.html      /             302
 /t2/menu            /menu         302
 /t2/menu.html       /menu         302
-/t2/branches        /locations    302
-/t2/branches.html   /locations    302
-/t2/franchise       /franchise    302
-/t2/franchise.html  /franchise    302
+/t2/branches        /#branches    302
+/t2/branches.html   /#branches    302
+/t2/franchise       /#franchise   302
+/t2/franchise.html  /#franchise   302
 /templates          /             302
 /templates.html     /             302
-/branches           /locations    302
-/branches.html      /locations    302
+/branches           /#branches    302
+/branches.html      /#branches    302
+# The chapters under their own names.
+/story              /#story       302
+/story.html         /#story       302
+/locations          /#branches    302
+/locations.html     /#branches    302
+/contact            /#contact     302
+/contact.html       /#contact     302
+/franchise          /#franchise   302
+/franchise.html     /#franchise   302
+/ar/story           /ar/#story      302
+/ar/story.html      /ar/#story      302
+/ar/locations       /ar/#branches   302
+/ar/locations.html  /ar/#branches   302
+/ar/contact         /ar/#contact    302
+/ar/contact.html    /ar/#contact    302
+/ar/franchise       /ar/#franchise  302
+/ar/franchise.html  /ar/#franchise  302
 # The workshop: sources, tools and notes for the people who build the site. The host would show them too, so their addresses lead to the first page.
 /README.md          /             302
 /DESIGN.md          /             302
 /business.json      /             302
-/assets/js/menu-data.js /         302
-# The design before this one: no page asks for these scripts and style sheets any more, so their addresses lead to the first page too (assets/css/base.css still dresses /ask/).
-/assets/js/content.js       /     302
-/assets/js/core.js          /     302
-/assets/js/enquiry.js       /     302
-/assets/js/main.js          /     302
-/assets/js/mankal.js        /     302
-/assets/js/pages.js         /     302
-/assets/js/polish.js        /     302
-/assets/js/strip.js         /     302
-/assets/css/enquiry.css     /     302
-/assets/css/main.css        /     302
-/assets/css/polish.css      /     302
 /content/*          /             302
 /tools/*            /             302
 /t3/*               /             302

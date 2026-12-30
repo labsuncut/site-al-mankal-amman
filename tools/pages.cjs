@@ -1,22 +1,19 @@
 // A small local server that answers the way Cloudflare Pages does, so the checks meet the site at its real addresses:
 //   - the forwards of _redirects come first: exact addresses before the ones with a star, the first rule that fits wins, also where a file exists;
 //   - index.html is shown at "/", menu.html at "/menu": the address with the file's ending is sent on to the short one (308), and a folder without its slash to the one with it;
-//   - text goes out packed (Brotli) to a browser that takes it;
 //   - an address that does not exist shows the nearest 404.html, at that address, with the answer 404;
 //   - every answer carries the headers of _headers, each rule for the addresses it names ("/*", "/assets/*"). Two things only a secure address can use are left out:
 //     Strict-Transport-Security, and the policy's upgrade-insecure-requests;
 //   - a file is asked for again every time unless _headers says otherwise, and one that has not changed is answered with a short "still the same" (ETag, 304).
 // Written from Cloudflare's documentation (read on 25 December 2026); the real host has the last word.
 //   const { serve } = require('./pages.cjs'); const s = await serve(root); s.base; s.close();
-//   serve(root, port, own): own(req, res) may answer an address itself (return true), as the test receiver of the franchise form does (shoot-form.cjs)
 //   node tools/pages.cjs [port]      looks at the site by hand: http://127.0.0.1:8788/
 const { createServer } = require('http');
 const { readFileSync, existsSync, statSync } = require('fs');
 const { createHash } = require('crypto');
-const { brotliCompressSync, constants } = require('zlib');
 const { join, extname, dirname } = require('path');
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4a': 'audio/mp4', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
 
 // The rules of _redirects: exact ones first, then those with a star.
 function rules(root) {
@@ -43,19 +40,17 @@ function headers(root) {
   return (path) => Object.assign({}, ...all.filter((r) => r.is(path)).map((r) => r.set));
 }
 
-function serve(root, port, own) {
+function serve(root, port) {
   const list = rules(root), said = headers(root), tags = new Map(), isFile = (f) => f.startsWith(root) && existsSync(f) && statSync(f).isFile();
   const server = createServer((req, res) => {
-    if (own && own(req, res)) return;
     const [raw, query] = req.url.split('?'), q = query === undefined ? '' : '?' + query; let path; try { path = decodeURIComponent(raw); } catch (e) { path = raw; }
     const head = said(path);
     const go = (to, code) => { const at = to.indexOf('#'); res.writeHead(code, { ...head, location: at < 0 ? to + q : to.slice(0, at) + q + to.slice(at) }); res.end(); };
-    const send = (f, code) => { const pack = /\bbr\b/.test(req.headers['accept-encoding'] || '') && /\.(html|css|js|svg|json|xml|txt)$/.test(f);
-      const at = statSync(f).mtimeMs, old = tags.get(f), body = !old || old.at !== at || req.method !== 'HEAD' ? readFileSync(f) : null, tag = old && old.at === at ? old.tag : '"' + createHash('md5').update(body).digest('hex') + '"'; if (!old || old.at !== at) tags.set(f, { at, tag });
+    const send = (f, code) => {
+      const at = statSync(f).mtimeMs, old = tags.get(f), body = !old || old.at !== at || req.method !== 'HEAD' ? readFileSync(f) : null, tag = old && old.at === at ? old.tag : '"' + createHash('md5').update(body).digest('hex') + '"'; tags.set(f, { at, tag });
       const h = { 'cache-control': 'public, max-age=0, must-revalidate', ...head, etag: tag }; if (code !== 200) { h['cache-control'] = 'no-store'; delete h.etag; }
       if (code === 200 && req.headers['if-none-match'] === tag) { res.writeHead(304, h); return res.end(); }
-      if (pack) h.vary = 'accept-encoding'; let out = req.method === 'HEAD' ? undefined : body; if (out && pack) { const t = tags.get(f); out = t.packed || (t.packed = brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } })); h['content-encoding'] = 'br'; }
-      res.writeHead(code, { ...h, 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(out);
+      res.writeHead(code, { ...h, 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(req.method === 'HEAD' ? undefined : body);
     };
     const r = forward(list, path); if (r) return go(r.to, r.code);
     if (/^\/_(redirects|headers)$/.test(path)) path = '/none';   // the host reads these two and shows them to nobody
