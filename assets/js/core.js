@@ -194,7 +194,7 @@
 
   // ---------- a branch's own map: a small window. It is made when its slip is the one in front (main.js), because nine empty windows at once would hold a slow phone up. On a touch screen a press anywhere on it opens the branch in Google Maps
   // (a map that moves under the finger would catch the page's scroll); under a mouse the map itself can be moved. ----------
-  const mapHtml = (b, cls) => `<div class="${cls}" data-map="${esc(b.embed)}" data-map-of="${esc(b.key)}"><span class="map-wait" aria-hidden="true">${ICON.pin}<b data-t="br_${esc(b.key)}_addr"></b></span><a class="map-tap" href="${esc(b.map)}" target="_blank" rel="noopener" data-map-open="${esc(b.key)}"><span class="map-chip" aria-hidden="true">${ICON.pin}<span data-t="map_open"></span></span></a></div>`;
+  const mapHtml = (b, cls) => `<div class="${cls}" data-map="${esc(b.embed)}" data-map-of="${esc(b.key)}"><span class="map-wait" aria-hidden="true">${ICON.pin}<b data-t="br_${esc(b.key)}_addr"></b></span><a class="map-tap" href="${esc(b.map)}" target="_blank" rel="noopener" data-map-open="${esc(b.key)}"></a></div>`;
   // Two branches have a walk-through film of their own (Al Mankal's), which stands large on their slip.
   const TOUR = { gardens: 'reel-8', sweifieh: 'reel-4' };
   const SPEAKER = '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>';
