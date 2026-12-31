@@ -2,6 +2,9 @@
 # Arabic at /ar/. One rule a line: old address, new address, code. The first rule that fits wins, so the exact ones come first. 302 says "for now": no browser remembers it for good
 # before the launch. The browser carries a place on the page (#menu, #sandwiches) over by itself.
 # /ask/ must never be caught here: the answers to the story questions wait in the owner's own browser under exactly that address.
+# The new version was first shown under /round/.
+/round              /             302
+/round/*            /:splat       302
 /t3                 /             302
 /t3/                /             302
 /t3/index           /             302

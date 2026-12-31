@@ -26,7 +26,7 @@ html[lang=en] .head .big{padding:.12em 0 .3em}
 .secrow li a{display:flex;align-items:center;min-height:54px;padding:0 10px;white-space:nowrap;font-size:16.5px;color:var(--dim);transition:color .3s}
 .secrow li a[aria-current]{color:var(--ink)}
 .spark{position:absolute;left:0;bottom:7px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#D5411C;box-shadow:0 0 7px 2px rgba(231,104,34,.5);transition:transform .5s var(--swing);pointer-events:none}
-.secrow .num{display:none}
+.secrow .num,.secrow .crest{display:none}
 .b-find{flex:none;width:50px;height:54px;display:grid;place-items:center;margin-inline-start:calc(var(--pad) - 14px)}
 .b-find[hidden]{display:none}
 .find{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 var(--pad);background:var(--cream);margin:0}
@@ -123,7 +123,7 @@ html[lang=en] .tx .big{padding-top:.35em}
   .secrow ul,.js .secrow ul{padding:0}
   .secrow li a{min-height:64px;padding:0 13px;font-size:16.5px}
   .spark{bottom:12px}
-  .b-find{width:48px;height:64px;margin-inline-start:-12px}
+  .b-find{width:48px;height:64px}
   .find{padding-inline:max(var(--side),calc(50vw - 420px))}
   .round{position:absolute;left:calc(50% - var(--rd)/2);top:calc(53*var(--v) - var(--rd)/2);margin:0}
   .secs{padding-block:calc(64px + 5*var(--v)) calc(50*var(--v))}
@@ -144,8 +144,17 @@ html[lang=en] .tx .big{padding-top:.35em}
   html[lang=ar] .one .ds{padding:4px 0 0 8%}
   .none{padding-top:calc(24*var(--v));max-width:calc((100vw - var(--rd))/2);font-size:clamp(30px,2.6vw,46px)}
 }
-@media (min-width:1260px){
+@media (min-width:900px){
+  /* the row keeps a way home and the number in reach all the way down: the sign of the house opens at its start as soon as the header has gone */
   [data-page=menu] .top .num{visibility:hidden}
-  .secrow .num{display:inline-flex;font-size:17px}
+  .secrow{padding-inline:var(--side,var(--pad))}
+  .secrow nav{order:1;-webkit-mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 26px),transparent)}
+  html[lang=ar] .secrow nav{-webkit-mask-image:linear-gradient(to left,transparent,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to left,transparent,#000 12px,#000 calc(100% - 26px),transparent)}
+  .secrow ul,.js .secrow ul{padding-inline-end:22px}
+  .secrow .crest{display:block;flex:none;width:44px;height:44px}
+  .js .secrow .crest{transform:scale(0);visibility:hidden;transition:transform .45s var(--soft),visibility 0s .45s}
+  .js .stuck .secrow .crest{transform:none;visibility:visible;transition:transform .45s var(--soft),visibility 0s}
+  .b-find{order:2;margin-inline:4px 6px}
+  .secrow .num{order:3;display:inline-flex;font-size:17px}
 }
 @media (min-width:1180px) and (hover:hover) and (pointer:fine){.secrow li a:hover{color:var(--ink)}}

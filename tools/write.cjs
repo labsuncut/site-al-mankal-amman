@@ -12,9 +12,23 @@ const box = {};
 runInNewContext(read('assets/js/content.js') + '\n' + read('assets/js/menu-data.js') + '\n;Object.assign(this, { TEXT, BUSINESS, HOURS, REVIEWS, RATED, DISH_PHOTOS, LAID, REELS, WATCH, ENQUIRY, MENU });', box);
 const { TEXT, BUSINESS, HOURS, REVIEWS, RATED, DISH_PHOTOS, LAID, REELS, WATCH, MENU } = box;
 const SITE = 'https://al-mankal-amman.pages.dev';
-const AT = '/round/';                                    // where the home page stands
-const V = { css: 2, js: 2, first: 2, carte: 1, cartejs: 1 };   // raised with every change of round.css, round.js, round-first.js, carte.css, carte.js
+const AT = '/';                                          // where the home page stands
+const V = { css: 3, js: 4, first: 4, carte: 3, cartejs: 3 };   // raised with every change of round.css, round.js, round-first.js, carte.css, carte.js
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// What search engines and shared links are told. Titles come from content.js; the facts of the two branches with confirmed hours are in content/facts.jsonld.
+// At launch: the site's final address in SITE, in content/facts.jsonld and in sitemap.xml.
+const HEAD = {
+  home: { at: { en: '/', ar: '/ar/' }, title: 'title_home',
+    en: ['Al Mankal Chicken Tikka: chicken tikka, kebab and tawook over charcoal in Amman since 1985. See the menu with prices, and find the Gardens and Sweifieh branches.', 'Chicken tikka, kebab and tawook over charcoal in Amman since 1985. The menu with prices, and the Gardens and Sweifieh branches.'],
+    ar: ['المنقل تشكن تكا: دجاج تكا وكباب وطاووق على الفحم في عمّان منذ عام 1985. قائمة الطعام بالأسعار، والفروع في الأردن.'] },
+  menu: { at: { en: '/menu', ar: '/ar/menu' }, title: 'title_menu',
+    en: ['The Al Mankal Chicken Tikka menu with prices: chicken tikka, kebab, tawook, sandwiches, meals, appetizers and dips. Gardens and Sweifieh, Amman.'],
+    ar: ['قائمة طعام المنقل تشكن تكا بالأسعار: دجاج تكا، كباب، طاووق، ساندويشات، وجبات، مقبلات وصوصات.'] },
+  lost: { title: 'title_lost', en: ['This page is not here.'], ar: ['هذه الصفحة غير موجودة.'] }
+};
+const SHARE = { en: 'The Al Mankal logo and the words "The original. Since 1985." beside skewers of chicken over charcoal.', ar: 'شعار المنقل وعبارة «الأصل من عام ١٩٨٥» إلى جانب أسياخ دجاج فوق الفحم.' };
+const FACTS = read('content/facts.jsonld').trim();
 
 // Where the small round pictures stand in the sentences of the story: before the first of these words.
 const ROUNDS = {
@@ -32,7 +46,7 @@ const PARTS = { meals: 's-meals', chicken: 's-chicken', sandwiches: 's-sandwich'
 const TOUR = { gardens: 'reel-8', sweifieh: 'reel-4' };                              // the branches that have a film of their own
 
 function page(l, up, kind = 'home') {     // up: the way to the site's root from the page; kind: home, menu, lost (the page for an address that does not exist)
-  const T = TEXT[l], ar = l === 'ar', t = (k) => { if (T[k] === undefined) throw new Error(`no words for ${k} in ${l}`); return esc(T[k]); };
+  const T = TEXT[l], ar = l === 'ar', t = (k) => { if (T[k] === undefined) throw new Error(`no words for ${k} in ${l}`); return esc(T[k]).replace(/079 333 5500/g, '079\u00A0333\u00A05500'); };   // the number never breaks over two lines
   const a = `${up}assets/`, img = `${a}img/`;
   const icon = (d, box = 24) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = {
@@ -169,13 +183,13 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
 
   // ---- 5. the menu: the last ember opens into a bright ground with a round table on it; the dishes go round with the finger
   const all = Object.fromEntries(MENU.flatMap((s) => s.items.map((i) => [i.id, i]))), menu = 'menu';
-  const eight = ROUND8.map(([id, cut, four], n) => { const i = all[id], name = four ? T['four_' + four] : i[l], more = four ? T[`four_${four}_p`] : (i.label ? i.label[l] : i['d' + l]); return { id, cut, n, name, more, price: i.price }; });
+  const eight = ROUND8.map(([id, cut, four], n) => { const i = all[id], name = four ? T['four_' + four] : i[l], more = four ? T[`four_${four}_p`] : (i.label ? i.label[l] : i['d' + l].split('. ')[0]); return { id, cut, n, name, more, price: i.price }; });
   const food = `<section class="menu" id="menu" aria-labelledby="h-menu">
   <div class="shaft"><div class="leaf"><div class="hole"><div class="back"><div class="page">
     <h2 class="big" id="h-menu">${t('mn_line')}</h2>
     <div class="eight" role="group" aria-label="${t('plates_title')}">
       <i class="cloth" aria-hidden="true"></i>
-      <ul>${eight.map((d) => `<li><a href="${menu}#d-${d.id}"><img src="${img}s/cut-${d.cut}.webp" alt="" width="920" height="700" loading="lazy" decoding="async" draggable="false"><span class="told"><b>${esc(d.name)}</b><span>${esc(d.more)}</span><span class="jd">${price(d.price)}</span></span></a></li>`).join('')}</ul>
+      <ul>${eight.map((d) => `<li><a href="${menu}#d-${d.id}"><img src="${img}s/cut-${d.cut}.webp" alt="" width="920" height="700" loading="lazy" decoding="async" draggable="false"><span class="told"><b>${esc(d.name)}</b><span class="jd">${price(d.price)}</span><span>${esc(d.more)}</span></span></a></li>`).join('')}</ul>
       <p class="turns"><button type="button" data-by="-1" aria-label="${t('prev')}">${ICON.back}</button><button type="button" data-by="1" aria-label="${t('next')}">${ICON.on}</button></p>
     </div>
   </div></div></div></div></div>
@@ -222,7 +236,8 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
 </section>`;
 
   // ---- 9. the franchise: a deep red ground that rises with one round edge; the inquiry opens as a page of its own
-  const field = (k, type, more = '', must = true, area = false) => `<p class="f"><label for="q-${k}">${t('fq_' + k)}${must ? '' : ` <small>(${t('fq_opt')})</small>`}</label>${area ? `<textarea id="q-${k}" name="${k}" rows="3"${more}></textarea>` : `<input id="q-${k}" name="${k}" type="${type}"${must ? ` required data-say="${t('fq_e_' + k)}"` : ''}${more}>`}${must ? `<span class="e" id="e-${k}" hidden></span>` : ''}</p>`;
+  const HALF = ['company', 'place', 'email', 'phone'];   // beside each other on a laptop
+  const field = (k, type, more = '', must = true, area = false) => `<p class="f${HALF.includes(k) ? ' h' : ''}"><label for="q-${k}">${t('fq_' + k)}${must ? '' : ` <small>(${t('fq_opt')})</small>`}</label>${area ? `<textarea id="q-${k}" name="${k}" rows="3"${more}></textarea>` : `<input id="q-${k}" name="${k}" type="${type}" enterkeyhint="${k === 'budget' ? 'done' : 'next'}"${must ? ` required data-say="${t('fq_e_' + k)}"` : ''}${more}>`}${must ? `<span class="e" id="e-${k}" hidden></span>` : ''}</p>`;
   const franchise = `<section class="franchise" id="franchise" aria-labelledby="h-fr">
   <i class="dome" aria-hidden="true"></i>
   <div class="fr">
@@ -261,7 +276,7 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
   <div class="done" tabindex="-1" hidden><p class="big">${t('fq_done_t')}</p><p>${t('fq_done_p')}</p></div>
 </dialog>`;
 
-  return paper(t('title_home'), `${cover}
+  return paper(`${cover}
 ${tale}
 ${table}
 ${places}
@@ -298,12 +313,13 @@ ${ask}`, skip: 'story', image: `
     };
     // two sections of one dish each stand side by side on a laptop
     const all = []; MENU.forEach((s) => { const was = all[all.length - 1]; if (s.items.length === 1 && was && was.length === 1 && was[0].items.length === 1) was.push(s); else all.push([s]); });
-    return paper(t('title_menu'), `<header class="head">
+    return paper(`<header class="head">
   <h1 class="big">${t('mn_title')}</h1>
 </header>
 <div class="hall">
   <div class="desk">
     <div class="secrow">
+      ${logo(' home')}
       <button class="b-find" type="button" aria-expanded="false" aria-controls="find" aria-label="${t('mn_search')}" hidden>${ICON.find}</button>
       <nav aria-label="${t('rail_aria')}"><ul>${MENU.map((s) => `<li><a href="#${s.key}">${esc(s[l])}</a></li>`).join('')}</ul></nav>
       <a class="num" href="tel:${BUSINESS.phone}" aria-label="${t('call_a')}"><bdi>${BUSINESS.phoneDisplay}</bdi></a>
@@ -333,7 +349,7 @@ ${ask}`, skip: 'story', image: `
 
   // ---- an address that does not exist: the 0 of 404 is the fire, or, between Arabic figures, the ember
   function lost() {
-    return paper(t('title_lost'), `<section class="lost" id="cover" aria-labelledby="h-lost">
+    return paper(`<section class="lost" id="cover" aria-labelledby="h-lost">
   <p class="n404" aria-hidden="true">${ar ? '٤<i class="em on"></i>٤' : `4<i class="fire">${pic(['open', [480, 720]], '40vw', 720, 720)}</i>4`}</p>
   <h1 class="big" id="h-lost">${t('nf_title')}</h1>
   <p>${t('nf_text')}</p>
@@ -343,24 +359,38 @@ ${ask}`, skip: 'story', image: `
   }
 
   // ---- the sheet every page is written on
-  function paper(title, parts, o) {
+  function told() {     // the addresses of the page in both languages, the facts, and what a shared link shows
+    const h = HEAD[kind], tag = (k, v) => `\n  <meta property="og:${k}" content="${esc(v)}">`; if (!h.at) return '';
+    return `
+  <link rel="canonical" href="${SITE}${h.at[l]}">
+  <link rel="alternate" hreflang="en" href="${SITE}${h.at.en}">
+  <link rel="alternate" hreflang="ar" href="${SITE}${h.at.ar}">
+  <link rel="alternate" hreflang="x-default" href="${SITE}${h.at.en}">${kind === 'home' ? `
+  <script type="application/ld+json">
+${FACTS}
+  </script>` : ''}${tag('type', 'website')}${tag('site_name', TEXT.en.ig_name)}${tag('title', T[h.title])}${tag('description', h[l][1] || h[l][0])}${tag('url', SITE + h.at[l])}${tag('locale', ar ? 'ar_JO' : 'en_JO')}${tag('locale:alternate', ar ? 'en_JO' : 'ar_JO')}${tag('image', `${SITE}/assets/img/h/share-${l}-1200x630.jpg`)}${tag('image:type', 'image/jpeg')}${tag('image:width', '1200')}${tag('image:height', '630')}${tag('image:alt', SHARE[l])}
+  <meta name="twitter:card" content="summary_large_image">`;
+  }
+  function paper(parts, o) {
     return `<!doctype html>
-<html lang="${l}" dir="${ar ? 'rtl' : 'ltr'}" data-page="${kind}">
+<html lang="${l}" dir="${ar ? 'rtl' : 'ltr'}" data-page="${kind}"${ar ? '' : ` data-ar="${kind === 'lost' ? '*' : other}"`}>
 <head>
   <!-- Written by tools/write.cjs: change the words in assets/js/content.js or the parts in the tool, not this file. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <!-- PREVIEW: hidden from search engines until the launch. -->
   <meta name="robots" content="noindex, nofollow">
-  <title>${title}</title>
+  <title>${t(HEAD[kind].title)}</title>
+  <meta name="description" content="${esc(HEAD[kind][l][0])}">
   <meta name="theme-color" content="${o.theme || '#140F0B'}">
   <link rel="icon" href="${img}s/icon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="${img}s/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="${img}s/icon-180.png">
+  <script src="${a}js/round-first.js?v=${V.first}"></script>
   <link rel="preload" href="${a}fonts/${ar ? 'gulzar' : 'gloock'}-titles-400.woff2" as="font" type="font/woff2" crossorigin>${o.image || ''}
   <link rel="stylesheet" href="${a}css/round.css?v=${V.css}">${o.css || ''}
-  <script src="${a}js/round-first.js?v=${V.first}"></script>
-  <script src="${a}js/round.js?v=${V.js}" defer></script>${o.js || ''}
+  <script src="${a}js/round.js?v=${V.js}" defer></script>${o.js || ''}${told()}
 </head>
 <body data-root="${up}">
 <a class="skip" href="#${o.skip}">${t('skip_main')}</a>
@@ -394,7 +424,7 @@ ${sheet}${o.rest ? '\n' + o.rest : ''}
   }
 }
 
-const OUT = { 'round/index.html': page('en', '../'), 'round/ar/index.html': page('ar', '../../'), 'round/menu.html': page('en', '../', 'menu'), 'round/ar/menu.html': page('ar', '../../', 'menu'), 'round/404.html': page('en', '/', 'lost'), 'round/ar/404.html': page('ar', '/', 'lost') };
+const OUT = { 'index.html': page('en', ''), 'ar/index.html': page('ar', '../'), 'menu.html': page('en', '', 'menu'), 'ar/menu.html': page('ar', '../', 'menu'), '404.html': page('en', '/', 'lost'), 'ar/404.html': page('ar', '/', 'lost') };
 // Every line that is set in Gulzar on an Arabic page: tools/letters.py makes its words into finished shapes.
 const TITLES = ['hero_lines', 'story_title', 'story_line', 'story_end', 'song', 'sig_title', 'sig_1', 'sig_2', 'sig_3', 'loc_title', 'loc_line', 'mn_title', 'mn_line', 'mn_empty', 'plates_title', 'reels_title', 'says_title', 'ct_title', 'ct_line', 'fr_title', 'fr_line', 'fr_end', 'why_1', 'why_2', 'why_3', 'why_4', 'why_5', 'fact_1', 'fact_2', 'fact_3', 'ft_line', 'nf_title', 'lead', 'fq_form_t', 'fq_done_t', 'four_1', 'four_2', 'four_3', 'four_4', 'whole_menu', 'brand', 'nav_home', 'nav_story', 'nav_locations', 'nav_menu', 'nav_contact', 'nav_franchise'];
 const said = new Set(TITLES.flatMap((k) => TEXT.ar[k].split('|').map((s) => s.trim())).concat(BUSINESS.branches.map((b) => TEXT.ar['br_' + b.key]), REELS.map((r) => r.ar), box.MENU.flatMap((s) => [s.ar, ...s.items.map((i) => i.ar)])));

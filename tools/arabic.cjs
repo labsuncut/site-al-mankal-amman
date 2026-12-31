@@ -1,3 +1,5 @@
+// Not used any more: tools/write.cjs writes the pages in both languages. This tool belongs to the version before it and writes nothing.
+console.log('The pages are written by tools/write.cjs now, in both languages: node tools/write.cjs'); process.exit(1);
 // Writes the Arabic addresses of the site, /ar/ and /ar/menu (and the page for a lost address under /ar/), from the English pages and the Arabic words in assets/js/content.js.
 // The two languages are one site: the scripts change every word in place. But an Arabic link opens in Arabic for everyone, search engines and link previews read the Arabic words, and
 // nobody sees an English page first, so the Arabic pages stand ready as files of their own. They are never edited by hand:

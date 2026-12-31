@@ -196,7 +196,7 @@ html[lang=en] .song .big{font-size:clamp(40px,12.2vw,84px)}
 .loc>p{max-width:23em;margin:.7em auto 0;font:400 18.5px/1.6 var(--read);color:var(--dim);text-wrap:balance}
 html[lang=ar] .loc>p{font-size:18.5px;line-height:1.85}
 .near{margin-top:22px}
-.near p{max-width:25em;margin:12px auto 0;font-size:15px;color:var(--dim)}
+.near p{max-width:25em;margin:12px auto 0;font-size:15px;color:var(--dim);text-wrap:balance}
 .near p:empty{display:none}
 .list{list-style:none;margin:calc(9*var(--v)) 0 0;padding:0}
 .br{padding:calc(4.6*var(--v)) 0}
@@ -231,6 +231,10 @@ html[lang=ar] .loc>p{font-size:18.5px;line-height:1.85}
 .moves .br>*{transition:color .3s}
 /* a phone: the names go out of sight softly just below the round window */
 @media (max-width:899.9px){
+  .lost{padding-top:80px;padding-bottom:calc(var(--bar) + 2*var(--v))}
+  .n404{font-size:min(38vw,20*var(--v))}
+  html[lang=ar] .n404{font-size:min(56vw,30*var(--v))}
+  .lost .links{column-gap:20px}
   .moves .places .pin{z-index:1;pointer-events:none}
   .moves .places .pin::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--wy) + var(--wd)/2 + 6*var(--v));background:linear-gradient(var(--coal) calc(100% - 7*var(--v)),rgba(20,15,11,0))}
   .moves .osm{pointer-events:auto}
@@ -249,10 +253,10 @@ html[lang=ar] .loc>p{font-size:18.5px;line-height:1.85}
 .cloth{display:none}
 .told{display:block;margin-top:12px;line-height:1.5}
 .told b,.told span{display:block;font-weight:400}
-.told b{font:400 clamp(27px,7.4vw,40px)/var(--tall) var(--title)}
+.told b{font:400 clamp(23px,7.4vw,40px)/var(--tall) var(--title);white-space:nowrap}
 html[lang=ar] .told b{line-height:1.7}
-.told span{font-size:16px;color:var(--dim)}
-.told .jd{font-size:19px;color:var(--ink);margin-top:3px}
+.told span{font-size:16px;color:var(--dim);text-wrap:balance}
+.told .jd{font-size:19px;color:var(--ink);margin:3px 0 1px}
 .eight .turns{display:none}
 .rest{padding:calc(10*var(--v)) var(--pad) calc(12*var(--v));text-align:center}
 .carte{max-width:20em;margin:calc(9*var(--v)) auto;text-align:center;font:400 clamp(34px,9.4vw,46px)/1.62 var(--title);text-wrap:balance}
@@ -278,7 +282,8 @@ html[lang=ar] .carte a{text-underline-offset:.42em}
 .moves .eight a{-webkit-user-drag:none}
 .moves .eight .told{position:absolute;left:50%;top:calc(100% + 1*var(--v));width:88vw;transform:translateX(-50%);opacity:0;transition:opacity .16s;pointer-events:none}
 .moves .eight .front .told{opacity:1;transition:opacity .3s .06s}
-.moves .eight .turns{display:flex;position:absolute;inset:auto 0 calc(1.2*var(--v))}
+.moves .eight .turns{display:flex;position:absolute;inset:calc(var(--at,90%) - 24px) 0 auto;gap:102px;pointer-events:none}  /* one on each side of the price */
+.moves .eight .turns button{pointer-events:auto}
 
 /* ---- 6. the reels ---- */
 .reels{position:relative;background:var(--coal);text-align:center}
@@ -384,11 +389,11 @@ html[lang=ar] .why ul{line-height:2.15}
 .n404{display:flex;align-items:center;justify-content:center;direction:ltr;font:400 min(38vw,30*var(--v))/1 var(--title)}
 .n404 .fire{position:relative;display:block;width:.74em;height:.74em;margin:0 .03em;border-radius:50%;overflow:hidden}
 .n404 .fire img{width:100%;height:100%;object-fit:cover}
-html[lang=ar] .n404{font-size:min(58vw,40*var(--v));height:.62em;margin-bottom:.06em}
+html[lang=ar] .n404{position:relative;top:.137em;font-size:min(56vw,36*var(--v));height:.58em;margin-bottom:.17em}
 .n404 .em{position:relative;left:auto;top:auto;margin:0 .17em;transform:scale(1.7)}
 .lost p{text-wrap:balance}
 .lost .big{margin:.35em 0 .3em}
-.lost .links{margin:.4em 0 1.4em}
+.lost .links{margin:.4em 0 1.2em}
 [data-page=lost] .foot{height:auto}
 [data-page=lost] .foot .shut{display:none}
 
@@ -424,8 +429,8 @@ html[lang=ar] .ask input[dir=ltr]{text-align:right}
 .ask .trap{position:absolute;inset-inline-start:-9999px}
 .ask .done{text-align:center;outline:0}
 
-/* ---- from one chapter or page to the other: the new one opens as a circle out of the name that was pressed ---- */
-@view-transition{navigation:auto}
+/* ---- from one chapter or page to the other: the new one opens as a circle out of the name that was pressed. (That the pages
+   take part in it is said in their own heads, tools/write.cjs: a page that says it only here is not heard when its stylesheet comes late.) ---- */
 ::view-transition-old(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){animation:opening .62s var(--swing) both;mix-blend-mode:normal}
 @keyframes opening{from{clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}to{clip-path:circle(var(--vr,150vmax) at var(--vx,50%) var(--vy,50%))}}
@@ -433,7 +438,6 @@ html[lang=ar] .ask input[dir=ltr]{text-align:right}
 .closing::view-transition-old(root){z-index:2;animation:closing .5s var(--swing) both}
 .closing::view-transition-new(root){animation:none}
 @keyframes closing{from{clip-path:circle(var(--vr,150vmax) at var(--vx,50%) var(--vy,50%))}to{clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 section:focus,footer:focus{outline:0}
 
 /* ---- laptops, and tablets held across ---- */
@@ -477,7 +481,7 @@ section:focus,footer:focus{outline:0}
   .moves .rise .sig p{margin-inline:0}
   .moves .rise .sig{padding:calc(10*var(--v)) 0 calc(22*var(--v))}
   .moves .rise .end{margin-bottom:calc(44*var(--v))}
-  html[lang=en] .moves .rise .end{font-size:clamp(44px,4.5vw,92px)}
+  .moves[lang=en] .rise .end{font-size:clamp(40px,4.7vw,92px)}
 
   /* the branches: the city on the side where the plate stood, the names where the words were */
   .places{--wd:min(46vw,78*var(--v));--wy:50*var(--v)}
@@ -505,8 +509,8 @@ section:focus,footer:focus{outline:0}
   .carte{font-size:clamp(42px,4.4vw,76px);max-width:17em}
   .moves .page{padding-top:calc(11*var(--v))}
   .moves .page .big{font-size:clamp(44px,4.6vw,84px)}
-  .moves .eight .told{width:30vw}
-  .moves .eight .turns{inset:auto 0 calc(7*var(--v));gap:24vw}
+  .moves .eight .told{width:34vw}
+  .moves .eight .turns{gap:140px}
 
   .moves .reels #h-watch,.moves .reels .shut .big{top:calc(9*var(--v));font-size:clamp(44px,4.6vw,84px)}
   .moves .ring{--rd:min(40vw,50*var(--v));top:calc(24*var(--v))}
@@ -519,7 +523,7 @@ section:focus,footer:focus{outline:0}
 
   .moves .ct{padding:calc(13*var(--v)) clamp(40px,7vw,130px) calc(6*var(--v));align-items:flex-start;text-align:start}
   .moves .ct .big{max-width:8.5em}
-  html[lang=ar] .moves .ct .big{max-width:9em}
+  .moves[lang=ar] .ct .big{max-width:9em}
   .no{font-size:clamp(90px,13.6vw,230px);line-height:1}
   .moves .ct .no{align-self:center}
   .moves .ct p{align-self:center}
@@ -538,6 +542,16 @@ section:focus,footer:focus{outline:0}
   .why ul,html[lang=en] .why ul{font-size:clamp(34px,3.3vw,58px)}
   html[lang=en] .why ul{line-height:1.5}
   .foot .big{font-size:min(clamp(44px,4.6vw,84px),9*var(--v))}
+
+  /* the inquiry form: its name on one side, the answers on the other, all of it in one window */
+  .ask form{max-width:none;min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.75fr) minmax(0,.75fr);grid-auto-rows:min-content;align-content:center;column-gap:clamp(24px,3.2vw,64px);padding:calc(10*var(--v)) clamp(40px,7vw,130px) calc(5*var(--v))}
+  .ask form>*{grid-column:2/-1}
+  .ask form>.h{grid-column:auto}
+  .ask h2.big{grid-column:1;grid-row:1/span 12;font-size:clamp(46px,5vw,96px);text-align:start;margin:0;align-self:start;text-wrap:wrap}
+  .ask .wrong{margin-bottom:calc(2.6*var(--v))}
+  .ask .f{margin-top:0;padding-bottom:calc(2.6*var(--v))}
+  .ask .mid{margin-top:calc(1*var(--v));text-align:start}
+  .ask .tell{margin-top:14px;text-align:start;min-height:3.2em}
   .lost p:not(.n404){font-size:18.5px}
 }
 @media (hover:hover) and (pointer:fine){

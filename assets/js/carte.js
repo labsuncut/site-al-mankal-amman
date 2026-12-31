@@ -64,6 +64,7 @@
     return line[line.length - 1];
   }
   function follow() {
+    desk.classList.toggle('stuck', window.scrollY >= hallTop - 1);
     if (!line.length) { mark(null); return; }
     var y = window.scrollY, way = y < was ? -1 : 1; if (held && Math.abs(y - held.y) > 40) held = null; was = y; choose(hot || held && held.t || reading(), way);
   }

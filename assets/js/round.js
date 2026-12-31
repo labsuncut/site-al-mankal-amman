@@ -14,6 +14,15 @@
   var land = {}, busy = false, quiet = [];                                       // where a chapter is reached; whether a film with sound is open; who then keeps quiet
   var each = [], sized = [], came = [];                                          // what another script does with every movement of the page, with every new size, and when a chapter was reached
 
+  // ---- films. A phone in Low Power Mode, or an app's own browser, may refuse to start one, and a phone may stop one by itself: it is asked for again at the next touch, click or key, when
+  // the page comes back to the front, and, when it was stopped, by itself, four times at most. Each film is fetched whole, with two more tries on a weak connection.
+  var asks = [], ask4 = function () { asks.forEach(function (f) { f(); }); };
+  ['touchend', 'click', 'keydown'].forEach(function (k) { addEventListener(k, ask4, { capture: true, passive: true }); }); addEventListener('pageshow', ask4); document.addEventListener('visibilitychange', ask4);
+  function resume(v, run) { var n = 0; v.addEventListener('pause', function () { setTimeout(function () { if (n < 4 && v.paused && !v.ended) { n++; run(); } }, 350); }); }
+  function whole(url, n) {
+    return fetch(url).then(function (r) { return r.ok ? r.blob() : Promise.reject(r.status); }).catch(function (x) { if (x === 404 || n > 1) throw x; return new Promise(function (ok) { setTimeout(ok, 900); }).then(function () { return whole(url, (n || 0) + 1); }); });
+  }
+
   // ---- scenes, and the one loop that draws them. What is drawn follows the page by a few hundredths of a second, so the steps of a mouse wheel become one movement.
   var scenes = [], asleep = true, last = 0;
   function scene(el, o) { if (el) { o.el = el; o.p = o.d = -1; scenes.push(o); } }
@@ -61,7 +70,7 @@
         var pin = $('.pin', open).getBoundingClientRect(), D = lens.offsetWidth, yr = parseFloat(getComputedStyle(at).fontSize), a = at.getBoundingClientRect();
         s.len = s.h - pin.height;
         // the middle of the ring and its width, measured in the letters themselves: Gulzar's ٥ and Gloock's 9
-        g = { x0: lens.offsetLeft + D / 2, y0: lens.offsetTop + D / 2, x1: a.left - pin.left - (ar ? .208 : .322) * yr, y1: a.top - pin.top - (ar ? .287 : .5315) * yr, s1: (ar ? .325 : .54) * yr / D };
+        g = { x0: lens.offsetLeft + D / 2, y0: lens.offsetTop + D / 2, x1: a.left - pin.left - (ar ? .201 : .322) * yr, y1: a.top - pin.top - (ar ? .289 : .5315) * yr, s1: (ar ? .28 : .54) * yr / D };
       },
       draw: function (p) {
         var q = swing(part(p, 0, .72)), s = Math.exp(Math.log(g.s1) * q), k = (1 - s) / (1 - g.s1);
@@ -73,15 +82,15 @@
   })();
   // The film is fetched whole, when the page has everything else; then it can run on and be set back on every phone. In the ring it shows only its first two seconds, which are fire.
   function burn() { if (film && small && film.currentTime > 2.24) film.currentTime = 0; }
-  function play() { var go = film && film.src && film.play(); if (go && go.catch) go.catch(function () {}); }
+  var near0 = false; function play() { var go = film && film.src && near0 && !busy && !document.hidden && film.paused && film.play(); if (go && go.catch) go.catch(function () {}); }
   function start() {
     var c = navigator.connection || {}; if (!film || film.src || c.saveData || /2g/.test(c.effectiveType || '')) return;
     var name = body.dataset.root + 'assets/video/open-' + (W * (window.devicePixelRatio || 1) > 1300 && wide ? 1080 : 720);
     var kinds = [['av1', 'av01.0.08M.08'], ['hevc', 'hvc1.1.6.L120.90'], ['h264', 'avc1.640028']].filter(function (f) { return film.canPlayType('video/mp4; codecs="' + f[1] + '"') === 'probably'; }).map(function (f) { return f[0]; });
-    film.muted = true; film.addEventListener('playing', function () { film.classList.add('on'); }, { once: true }); film.addEventListener('timeupdate', burn);
-    (function next() { var k = kinds.shift(); if (!k) return; film.onerror = next; fetch(name + '-' + k + '.mp4').then(function (r) { return r.ok ? r.blob() : Promise.reject(); }).then(function (b) { film.src = URL.createObjectURL(b); play(); }).catch(function () {}); })();
+    film.muted = true; film.addEventListener('playing', function () { film.classList.add('on'); }, { once: true }); film.addEventListener('timeupdate', burn); resume(film, play); asks.push(play);
+    (function next() { var k = kinds.shift(); if (!k) return; film.onerror = next; whole(name + '-' + k + '.mp4').then(function (b) { film.src = URL.createObjectURL(b); play(); }).catch(function () {}); })();
   }
-  if (film && window.IntersectionObserver) new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) play(); else film.pause(); }).observe(open);
+  if (film && window.IntersectionObserver) new IntersectionObserver(function (e) { near0 = e[e.length - 1].isIntersecting; if (near0) play(); else film.pause(); }).observe(open);
   if (!still) { if (document.readyState === 'complete') start(); else addEventListener('load', start); }
 
   // ---- 2. sentences light up word by word as they are read; the words still waiting can be read too (3 to 1, on the dark ground and on the bright one)
@@ -202,6 +211,7 @@
       if (town.me) { var q = (town.me[0] - m[0]) * f, t = (town.me[1] - m[1]) * f; me.style.transform = 'translate3d(' + q + 'px,' + t + 'px,0)'; me.style.opacity = 1 - part(Math.hypot(q, t) / D * 2, .86, .99); }
     };
     land.branches = function () { return places.getBoundingClientRect().top + window.scrollY + H * .9; };
+    rows.forEach(function (li) { land[li.id] = function () { var r = li.getBoundingClientRect(); return r.top + r.height / 2 + window.scrollY - sc.line; }; });   // a link that names a branch
     town.sorted = function () { rows = $$('.br', list); now = null; measure(); };
   })();
 
@@ -214,9 +224,10 @@
         var h = $('.leaf', menu).offsetHeight, x = town ? town.x : W / 2, y = town ? town.y : h / 2, D = 2 * Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, h - y)) + 2);
         s.len = H * .8; g = { x: x, y: y, D: D }; hole.style.setProperty('--dd', D + 'px');
         // the round table: the front dish as large as the room allows, the way round it, and how far back it goes
-        var w = room.offsetWidth, he = room.offsetHeight, foot = $('.told', room).offsetHeight + (wide ? H * .05 : 58), up = he - foot, dw = Math.min(w * (wide ? .34 : .74), up * (wide ? .8 : .92));
+        var w = room.offsetWidth, he = room.offsetHeight, told = $$('.told', room), jd = $('.jd', told[0]), foot = Math.max.apply(null, told.map(function (x) { return x.offsetHeight; })) + H * (wide ? .05 : .024) + (wide ? 0 : 8), up = he - foot, dw = Math.min(w * (wide ? .34 : .74), up * (wide ? .8 : .92));
         t = { w: w, dw: dw, rx: wide ? Math.min(w * .37, dw * 1.35) : w * .6, y: up - dw * .4, ry: Math.min(up - dw * .72, dw * .5) };
         room.style.setProperty('--dw', dw + 'px'); room.style.setProperty('--tw', 2 * t.rx + dw * 1.16 + 'px'); room.style.setProperty('--th', (t.ry + dw * .34) * 1.42 + 'px'); room.style.setProperty('--ty', t.y - t.ry / 2 + dw * .16 + 'px'); front = -1; lay();
+        room.style.setProperty('--at', t.y - dw * .38 + told[0].offsetTop + jd.offsetTop + jd.offsetHeight / 2 + 'px');
       },
       draw: function (p) {
         var R = g.D / 2, r = pow(3, R, Math.pow(swing(part(p, .04, 1)), .8));
@@ -293,8 +304,8 @@
         v = document.createElement('video'); v.li = li; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.style.opacity = 0; var it = v;
         v.addEventListener('playing', function () { it.style.transition = 'opacity .3s'; it.style.opacity = 1; }, { once: true });
         v.addEventListener('timeupdate', function () { if (it === v && it.duration) run.style.strokeDashoffset = 1 - it.currentTime / it.duration; });
-        v.addEventListener('ended', function () { if (it === v && !off) turnTo(Math.round(pos) + 1); });
-        fetch(body.dataset.root + 'assets/video/' + b.dataset.film + '.mp4').then(function (r) { return r.ok ? r.blob() : Promise.reject(); }).then(function (x) { if (it !== v) return; it.src = URL.createObjectURL(x); b.appendChild(it); film(); }).catch(function () {});
+        v.addEventListener('ended', function () { if (it === v && !off) turnTo(Math.round(pos) + 1); }); resume(v, function () { if (it === v) film(); });
+        whole(body.dataset.root + 'assets/video/' + b.dataset.film + '.mp4').then(function (x) { if (it !== v) return; it.src = URL.createObjectURL(x); b.appendChild(it); film(); }).catch(function () {});
       } else if (v.src && v.paused && !v.ended) { var q = v.play(); if (q && q.catch) q.catch(function () {}); }
     }
     var turnTo = function (to, s) { glide(ring, pos, to, s || 0, function (x) { pos = x; lay(); }, film); };
@@ -304,7 +315,7 @@
     lis.forEach(function (li, i) { li.addEventListener('click', function (e) { if (i !== mid) { e.stopPropagation(); turnTo(Math.round(pos + d(i))); } }, true); });
     hold.addEventListener('click', function () { off = !off; press(hold, off); film(); });
     new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; film(); }, { threshold: .25 }).observe(ring);
-    document.addEventListener('visibilitychange', film); quiet.push(film);
+    asks.push(film); quiet.push(film);
   })();
   function press(b, off) { b.setAttribute('aria-pressed', off); b.setAttribute('aria-label', off ? b.dataset.off : b.dataset.on); }
 
@@ -362,6 +373,7 @@
   // ---- the frame: on a laptop the names step aside while the page goes on, and come back as soon as it goes back
   var head = $('.top'), was = 0;
   function top() { var y = window.scrollY; if (Math.abs(y - was) < 6 && y > 4) return; head.classList.toggle('away', y > H * .5 && y > was); head.classList.toggle('solid', y > H * .5); was = y; }
+  function aside() { was = window.scrollY; head.classList.toggle('away', was > H * .5); head.classList.toggle('solid', was > H * .5); }   // a chapter that was asked for by its name has the window to itself
 
   // The six names on a phone: a page of their own that opens out of the button that was pressed.
   var sheet = $('#sheet');
@@ -380,24 +392,29 @@
   if (names) $$('[data-sheet]').forEach(function (b) { b.addEventListener('click', function (e) { names.open(from(e)); }); });
 
   // ---- from one chapter to the other: nothing rushes past; the chapter opens as a circle out of the name that was pressed
-  function where(id) { var el = document.getElementById(id); if (land[id]) return land[id](); if (!el || id === 'cover') return 0; return el.getBoundingClientRect().top + window.scrollY - (id === 'franchise' ? H * .12 : 0); }
+  function where(id) { var el = document.getElementById(id); if (land[id]) return land[id](); if (!el || id === 'cover') return 0; return el.getBoundingClientRect().top + window.scrollY - (id === 'franchise' || !id.indexOf('br-') ? H * .12 : 0); }
   function settle() { scenes.forEach(function (s) { s.p = goal(s); s.d = s.p; s.draw(s.p, s); }); lit.forEach(function (l) { l.done = null; }); read(); top(); each.forEach(function (f) { f(); }); }
   function go(id, at, before) {
-    var to = function () { if (before) before(); window.scrollTo(0, Math.max(0, Math.round(where(id)))); settle(); came.forEach(function (f) { f(id); }); };
+    var el = document.getElementById(id), to = function () { if (before) before(); window.scrollTo(0, Math.max(0, Math.round(where(id)))); settle(); aside(); came.forEach(function (f) { f(id); }); if (el) { el.tabIndex = -1; el.focus({ preventScroll: true }); } };
     if (still || !at || !document.startViewTransition) to();
     else { root.style.setProperty('--vx', at[0] + 'px'); root.style.setProperty('--vy', at[1] + 'px'); root.style.setProperty('--vr', Math.hypot(Math.max(at[0], innerWidth - at[0]), Math.max(at[1], innerHeight - at[1])) + 8 + 'px'); document.startViewTransition(to); }
-    var el = document.getElementById(id); if (el) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.origin !== location.origin || a.pathname !== location.pathname) return;
-    var id = a.hash.slice(1); if (!document.getElementById(id)) return; e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash);
-    var inside = names && sheet.contains(a), vt = !still && document.startViewTransition; if (inside && !vt) { go(id); names.shut(); return; }
+    var id = a.hash.slice(1); if (!document.getElementById(id)) return; e.preventDefault(); if (location.hash !== a.hash) history.pushState(1, '', a.hash);
+    var inside = names && sheet.contains(a), vt = !still && document.startViewTransition; if (inside && !vt) { names.shut(function () { go(id); }); return; }
     go(id, e.detail ? [e.clientX, e.clientY] : from(null, a), inside ? function () { sheet.close(); } : null);
   });
-  addEventListener('popstate', function () { go(location.hash.slice(1) || 'cover'); });
-  // Opened at a chapter: the page stands there as soon as everything has its size, unless the visitor has gone on already.
-  var first = location.hash.slice(1), stood = -1;
-  function stand() { if (!first || !document.getElementById(first) || (stood >= 0 && Math.abs(window.scrollY - stood) > 2)) return; window.scrollTo(0, Math.max(0, Math.round(where(first)))); stood = window.scrollY; settle(); came.forEach(function (f) { f(first); }); }
+  // The browser's back and forward keys: the page stands again where it stood. A name typed into the address leads to its chapter.
+  try { if (history.state === null) history.replaceState(1, ''); } catch (x) {}
+  addEventListener('popstate', function (e) { if (!e.state) { go(location.hash.slice(1) || 'cover'); return; } var n = 4; (function f() { settle(); if (n--) requestAnimationFrame(f); })(); });
+  // Opened at a place that has a name: the page stands there as soon as everything has its size, and until the visitor goes on; the browser's own jump to the name would end somewhere
+  // else. Opened again, or with the back key, it stands where the browser puts it.
+  var first = location.hash.slice(1), how = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], free = !document.getElementById(first) || !!how && how.type !== 'navigate', early = true;
+  function stand() { if (free || !early) return; var y = Math.max(0, Math.round(where(first))); if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); settle(); aside(); came.forEach(function (f) { f(first); }); }
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (k) { addEventListener(k, function () { free = true; }, { capture: true, passive: true, once: true }); });
+  addEventListener('scroll', function () { if (!early) return; if (free) { if (how && how.type !== 'navigate') settle(); } else stand(); }, { passive: true });
+  addEventListener('load', function () { setTimeout(function () { stand(); early = false; }, 600); });
   // Another page of the site opens out of the name that was pressed as well: assets/js/round-first.js asks for this point there.
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && a.origin === location.origin && a.pathname !== location.pathname && !a.target) try { sessionStorage.setItem('mankal-at', JSON.stringify(e.detail ? [e.clientX, e.clientY] : from(null, a))); } catch (x) {} }, true);
   // The other language opens at the same chapter.
@@ -416,13 +433,14 @@
   var box = $('#show');
   if (box && box.showModal) (function () {
     var v = $('video', box), name = $('.cap b', box), link = $('.cap a', box), kept = null, stop = function () { v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); if (kept) { URL.revokeObjectURL(kept); kept = null; } busy = false; quiet.forEach(function (f) { f(); }); }, win = opens(box, stop);
+    link.addEventListener('click', function () { v.pause(); });
     $$('[data-film]').forEach(function (b) { b.addEventListener('click', function (e) {
       var f = b.dataset.film, src = body.dataset.root + 'assets/video/' + f + (f.indexOf('reel') ? '-' + (v.canPlayType('video/mp4; codecs="av01.0.05M.08"') === 'probably' ? 'av1' : v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.90"') === 'probably' ? 'hevc' : 'h264') : '') + '.mp4', at = from(null, b);
       busy = true; quiet.forEach(function (f) { f(); }); name.textContent = b.dataset.name || ''; box.setAttribute('aria-label', b.dataset.name || '');
       link.hidden = !b.dataset.code && !b.dataset.tube; if (!link.hidden) { link.href = b.dataset.tube || 'https://www.instagram.com/reel/' + b.dataset.code + '/'; link.textContent = b.dataset.link || box.dataset.insta; }
       v.poster = b.dataset.poster || body.dataset.root + 'assets/img/s/' + f + '.webp'; v.muted = false;
       // A film that breaks off on the way is fetched whole and goes on from the browser's own memory.
-      v.onerror = function () { v.onerror = null; fetch(src).then(function (r) { return r.ok ? r.blob() : Promise.reject(); }).then(function (x) { if (!busy) return; v.src = kept = URL.createObjectURL(x); var q = v.play(); if (q && q.catch) q.catch(function () {}); }).catch(function () {}); };
+      v.onerror = function () { v.onerror = null; whole(src).then(function (x) { if (!busy) return; v.src = kept = URL.createObjectURL(x); var q = v.play(); if (q && q.catch) q.catch(function () {}); }).catch(function () {}); };
       v.src = src; win.open(at); var p = v.play(); if (p && p.catch) p.catch(function () {});
     }); });
   })();
@@ -472,6 +490,8 @@
       return ok;
     }
     must.forEach(function (f) { f.el.addEventListener('input', function () { if (!f.err.hidden) check(f, true); }); f.el.addEventListener('blur', function () { if (f.el.value.trim()) check(f, true); }); });
+    // The keyboard's own key goes on to the next answer, and after the last one puts the keyboard away; it never sends a letter that is only half written.
+    var all = $$('.f input,.f textarea', form); all.forEach(function (el, i) { if (el.tagName === 'INPUT') el.addEventListener('keydown', function (e) { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (all[i + 1]) all[i + 1].focus(); else el.blur(); }); });
     var state = function (on) { wait = on; btn.textContent = on ? t.sending : label; if (on) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled'); }, speak = function (w) { tell.textContent = w; if (w) tell.scrollIntoView({ block: 'nearest' }); };
     form.addEventListener('submit', function (e) {
       e.preventDefault(); if (wait) return; speak(''); var bad = must.filter(function (f) { return !check(f, true); });
@@ -483,12 +503,13 @@
       wrong.hidden = true; if (!t.to) { speak(t.off); return; }
       var data = { lang: root.lang }; [].forEach.call(form.elements, function (el) { if (el.name) data[el.name] = value(el); }); data.ref = ref = ref || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
       state(true); speak(t.sending); var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 15000);
-      fetch(t.to, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: ctl.signal }).then(function (r) { if (!r.ok) throw 0; clearTimeout(timer); state(false); speak(''); form.hidden = true; done.hidden = false; done.focus(); }).catch(function () { clearTimeout(timer); state(false); speak(t.fail); });
+      // An answer in the field that nobody sees is a robot's: it is told that all is well, and nothing is sent.
+      (data.website ? Promise.resolve({ ok: true }) : fetch(t.to, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: ctl.signal })).then(function (r) { if (!r.ok) throw 0; clearTimeout(timer); state(false); speak(''); form.hidden = true; done.hidden = false; done.focus(); }).catch(function () { clearTimeout(timer); state(false); speak(t.fail); });
     });
   })();
 
-  // A chapter's moving layers are kept ready only while it is near the screen.
-  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('near-by', e.isIntersecting); }); }, { rootMargin: '70% 0px' }); $$('.table,.places,.menu,.reels,.contact,.foot').forEach(function (el) { io.observe(el); }); }
+  // A chapter's moving layers are kept ready only while it is near the screen; its pictures come then too, also those that wait beyond the window's sides.
+  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('near-by', e.isIntersecting); if (e.isIntersecting) $$('img[loading=lazy]', e.target).forEach(function (i) { i.loading = 'eager'; }); }); }, { rootMargin: '70% 0px' }); $$('.table,.places,.menu,.reels,.contact,.foot').forEach(function (el) { io.observe(el); }); }
 
   addEventListener('resize', function () { if (root.clientWidth !== W || ruler.offsetHeight !== H) measure(); });
   var size = function () { measure(); stand(); };
