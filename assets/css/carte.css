@@ -1,0 +1,151 @@
+/* THE MENU PAGE of Al Mankal: a printed menu, and one round table that stays beside it. On the table always stands the dish that is being read, in Al Mankal's own photograph.
+   It is loaded after round.css, which holds the letters, the frame and the end of the page. The movement is in assets/js/carte.js. */
+
+:root{--rd:min(41vw,22*var(--v))}
+html[data-page=menu]{background:var(--cream);scroll-padding-block:calc(var(--desk,60px) + 18px) calc(var(--bar) + 18px)}
+[data-page=menu] body{background:var(--cream);color:var(--ink);--gold:#8A1C22;--dim:#6B5240}
+[data-page=menu] .foot,[data-page=menu] .sheet,[data-page=menu] .look{color:var(--cream);--gold:#E3AE4F;--dim:#C9B79C}
+[data-page=menu] .foot .shut{background:var(--cream)}
+
+[data-page=menu] .top{position:absolute;background:none;transform:none}
+.head{padding:calc(74px + 1*var(--v)) var(--pad) calc(1*var(--v));text-align:center}
+.head .big{font-size:clamp(46px,13.2vw,66px)}
+html[lang=en] .head .big{padding:.12em 0 .3em}
+
+/* ---- the desk: the names of the sections in one row, and the round table under it ---- */
+.hall{position:relative;padding-bottom:calc(12*var(--v))}
+.desk{position:sticky;top:0;z-index:5;background:var(--cream)}
+.desk::after{content:'';position:absolute;inset:100% 0 auto;height:18px;background:linear-gradient(var(--cream),rgba(245,234,215,0));pointer-events:none}
+.secrow{position:relative;display:flex;align-items:center;height:54px}
+.secrow nav{flex:1;min-width:0}
+.secrow ul{position:relative;list-style:none;margin:0;padding:0 calc(var(--pad) - 10px);display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.js .secrow ul{padding-inline-start:0}
+.secrow ul::-webkit-scrollbar{display:none}
+.secrow li{flex:none}
+.secrow li[hidden]{display:none}
+.secrow li a{display:flex;align-items:center;min-height:54px;padding:0 10px;white-space:nowrap;font-size:16.5px;color:var(--dim);transition:color .3s}
+.secrow li a[aria-current]{color:var(--ink)}
+.spark{position:absolute;left:0;bottom:7px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#D5411C;box-shadow:0 0 7px 2px rgba(231,104,34,.5);transition:transform .5s var(--swing);pointer-events:none}
+.secrow .num{display:none}
+.b-find{flex:none;width:50px;height:54px;display:grid;place-items:center;margin-inline-start:calc(var(--pad) - 14px)}
+.b-find[hidden]{display:none}
+.find{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 var(--pad);background:var(--cream);margin:0}
+.find[hidden]{display:none}
+.find input{flex:1;min-width:0;height:46px;padding:0;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:400 19px/1.4 var(--ui);outline:0;-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:var(--dim);opacity:1}
+.find input::-webkit-search-cancel-button{display:none}
+.find p{font-size:15px;color:var(--dim);white-space:nowrap}
+.find button{width:44px;height:48px;display:grid;place-items:center;margin-inline-end:-10px}
+
+.round{display:none;position:relative;width:var(--rd);height:var(--rd);margin:0 auto 6px;border-radius:50%;background:#EADBC1}
+.js .round{display:block}
+.round .word{position:absolute;inset:0;display:none;place-items:center;padding:0 10%;font-size:calc(var(--rd)*.19);line-height:1.45;text-align:center}
+.plate{position:absolute;inset:4%;border-radius:50%;overflow:hidden;isolation:isolate}
+.plate.empty{visibility:hidden}
+.ly{position:absolute;inset:0}
+.ly picture{display:block;width:100%;height:100%}
+.ly img{width:100%;height:100%;object-fit:cover}
+.ly.laid{background:#EADBC1}
+.ly.laid .pl{position:absolute;border-radius:50%;overflow:hidden}
+
+/* ---- the menu itself ---- */
+.sec{max-width:calc(620px + 2*var(--pad));margin:0 auto;padding:calc(5.5*var(--v)) var(--pad) 0}
+.sec[hidden],.it[hidden]{display:none}
+.sec .big{text-align:center;font-size:clamp(42px,11.8vw,58px)}
+.sec ul{list-style:none;margin:0;padding:0}
+/* Nothing on the table: the drinks have no photographs. On a phone the title of the section comes up and lies down on the bare table; on a laptop it stands there. */
+.bare>.big{position:sticky;top:calc(54px + var(--rd)*.305);z-index:6;margin-bottom:calc(14px + var(--rd)*.195);font-size:calc(var(--rd)*.27);transition:opacity .25s}
+html[lang=en] .bare>.big{top:calc(54px + var(--rd)*.34);margin-bottom:calc(14px + var(--rd)*.34);font-size:calc(var(--rd)*.3)}
+.bare.gone>.big{opacity:0}
+.it{position:relative;padding:9px 0 13px}
+.ln{display:flex;align-items:baseline;align-items:last baseline;gap:9px}
+.ln h3{font:400 clamp(25px,6.7vw,30px)/1.86 var(--title);transition:color .3s;text-wrap:balance}
+.ln i{flex:1;min-width:18px;border-bottom:2px dotted rgba(43,27,18,.3)}
+.ln .jd{font-size:17.5px;white-space:nowrap}
+.ds{font:400 17px/1.75 var(--read);color:var(--dim);padding-inline-end:13%;text-wrap:pretty}
+.hot{font-size:14.5px;line-height:1.7;color:#9E1B1B}
+.see{text-align:start;font:inherit;color:inherit}
+.see::after{content:'';position:absolute;inset:0 -8px;border-radius:6px}
+.see:focus-visible{outline:0}
+.see:focus-visible::after{outline:2px solid var(--gold)}
+.it.on .ln h3{color:#A3151F}
+.one{position:relative}
+.one .it{position:static;padding-top:0}
+.one .ln i{display:none}
+.one .ln{justify-content:center}
+.one .ds{text-align:center;padding:4px 6% 0;text-wrap:balance}
+.one .it.on ~ *,.one:has(.it.on) .big{color:#A3151F}
+.one .big{transition:color .3s}
+html[lang=en] .it{padding:11px 0 13px}
+html[lang=en] .ln h3{font-size:clamp(21px,5.7vw,26px);line-height:1.3}
+html[lang=en] .ds{line-height:1.5}
+.none{padding:calc(9*var(--v)) var(--pad);text-align:center;font-size:clamp(30px,8vw,46px)}
+
+/* ---- one dish, large: the whole photograph, and the next one under the finger ---- */
+.look{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:var(--coal);overflow:hidden;touch-action:pan-y}
+.look::backdrop{background:none}
+.look[open]{--ph:min(75vw,46*var(--v));display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(62px + env(safe-area-inset-top,0px)) 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.strip{position:relative;flex:none;width:100%;height:var(--ph);cursor:grab;user-select:none;-webkit-user-select:none}
+.look.held .strip{cursor:grabbing}
+.cell{position:absolute;top:0;left:50%;width:calc(var(--ph)*4/3);height:100%;margin-left:calc(var(--ph)*-2/3);will-change:transform}
+.cell .ly.laid{left:12.5%;right:12.5%;border-radius:50%}
+.cell img{-webkit-user-drag:none;pointer-events:none}
+.tx{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;width:100%;padding:calc(3*var(--v)) var(--pad) 0}
+.tx .big{font-size:clamp(33px,8.8vw,48px)}
+html[lang=en] .tx .big{padding-top:.35em}
+.tx .jd{font-size:19px;color:var(--gold)}
+.tx .ds{max-width:27em;padding:6px 0 0;color:var(--cream);text-wrap:balance}
+.tx .hot{color:#FFB49A;margin-top:4px}
+.look .turns{padding-top:6px}
+
+/* ---- laptops: the round table in the middle, the dishes on both sides of it ---- */
+@media (min-width:900px){
+  .head{padding-top:112px}
+  .look[open]{--ph:56*var(--v);--ph:calc(56*var(--v))}
+  .tx{padding-top:calc(4.6*var(--v))}
+  .tx .big{font-size:clamp(44px,3.9vw,68px);line-height:1.6}
+  html[lang=en] .tx .big{line-height:1.1}
+  .tx .ds{font-size:clamp(18px,1.35vw,22px)}
+}
+@media (min-width:1180px){
+  :root{--rd:min(34vw,56*var(--v))}
+  .head{position:absolute;inset:166px 0 auto;z-index:1;padding:0;height:calc(53*var(--v) - var(--rd)/2 - 64px);display:grid;place-items:center;pointer-events:none}
+  .head .big{font-size:calc((53*var(--v) - var(--rd)/2 - 64px)*.5);line-height:1;padding:0}
+  html[lang=en] .head .big{font-size:calc((53*var(--v) - var(--rd)/2 - 64px)*.62);font-size:min(calc((53*var(--v) - var(--rd)/2 - 64px)*.62),7.6vw);padding:0}
+  .hall{--gap:clamp(36px,3.8vw,76px);--side:clamp(40px,5.2vw,104px);display:grid;margin-top:88px;padding-bottom:0}
+  .hall>*{grid-area:1/1;min-width:0}
+  .desk{align-self:start;height:100vh;height:calc(100*var(--l));background:none;pointer-events:none}
+  .desk::after{inset:64px 0 auto;height:20px}
+  .round .word{display:grid}
+  .bare>.big,html[lang=en] .bare>.big{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .secrow{height:64px;padding-inline:var(--side);background:var(--cream);pointer-events:auto}
+  .secrow nav{display:flex;justify-content:center}
+  .secrow ul,.js .secrow ul{padding:0}
+  .secrow li a{min-height:64px;padding:0 13px;font-size:16.5px}
+  .spark{bottom:12px}
+  .b-find{width:48px;height:64px;margin-inline-start:-12px}
+  .find{padding-inline:max(var(--side),calc(50vw - 420px))}
+  .round{position:absolute;left:calc(50% - var(--rd)/2);top:calc(53*var(--v) - var(--rd)/2);margin:0}
+  .secs{padding-block:calc(64px + 5*var(--v)) calc(50*var(--v))}
+  .sec,.pair{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(var(--rd) + 2*var(--gap));padding:0 var(--side) calc(17*var(--v))}
+  .pair .sec:not([hidden]){display:block;padding:0}
+  .sec .big{text-align:start;font-size:clamp(46px,4.5vw,80px);margin-bottom:.12em}
+  html[lang=en] .sec .big{font-size:clamp(40px,3.9vw,70px);margin-bottom:.45em}
+  .sec>.big{grid-column:1}
+  .sec>.a{grid-area:2/1}
+  .sec>.b{grid-area:2/2}
+  .it{padding:7px 0 13px}
+  .ln h3{font-size:clamp(23px,1.9vw,34px)}
+  html[lang=en] .ln h3{font-size:clamp(20px,1.55vw,28px)}
+  .ln .jd{font-size:clamp(17px,1.2vw,20px)}
+  .ds{font-size:clamp(16.5px,1.18vw,20px);padding-inline-end:8%}
+  .one .ln{justify-content:flex-start}
+  .one .ds{text-align:start;padding:4px 8% 0 0}
+  html[lang=ar] .one .ds{padding:4px 0 0 8%}
+  .none{padding-top:calc(24*var(--v));max-width:calc((100vw - var(--rd))/2);font-size:clamp(30px,2.6vw,46px)}
+}
+@media (min-width:1260px){
+  [data-page=menu] .top .num{visibility:hidden}
+  .secrow .num{display:inline-flex;font-size:17px}
+}
+@media (min-width:1180px) and (hover:hover) and (pointer:fine){.secrow li a:hover{color:var(--ink)}}

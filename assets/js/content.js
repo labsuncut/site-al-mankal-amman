@@ -56,6 +56,20 @@ const DISH_PHOTOS = {
   34818919: 'shish-tawook', 34818920: 'chicken-kebab', 34818923: 'chicken-curry', 34818926: 'tikka-sandwich', 34818927: 'tawook-sandwich', 34818928: 'kebab-sandwich', 34818931: 'meal-tikka',
   34818933: 'butter-chicken'
 };
+// A meal without a photo of its own is shown as a laid table: the photos of the dishes it is made of, the main one first (names as above; pickles, thigh and whole-chicken are photos of
+// their own). Only what the meal's own line says is on the table; drinks have no photo.
+const LAID = {
+  23505187: 'chicken-kebab puri-bread sumac-garlic',
+  34818915: 'shish-tawook french-fries puri-bread garlic-dip',
+  34818913: 'shish-tawook biryani-rice puri-bread curry-sauce garlic-dip',
+  34818922: 'chicken-kebab french-fries puri-bread garlic-dip',
+  34818921: 'chicken-kebab biryani-rice puri-bread curry-sauce garlic-dip',
+  90000001: 'thigh biryani-rice puri-bread french-fries coleslaw curry-sauce garlic-dip',
+  90000002: 'tikka-sandwich tawook-sandwich french-fries',
+  34818932: 'tikka-sandwich kebab-sandwich french-fries pickles',
+  34818925: 'breast biryani-rice cucumber-yoghurt pickles',
+  90000003: 'whole-chicken puri-bread hummus french-fries garlic-dip pickles smoked-garlic'
+};
 // The four dishes the house is known for, by their number on the menu; their names on the plates are four_1 to four_4 in the words below.
 const SIGNATURE = [23359335, 23359360, 34818923, 23359364];
 

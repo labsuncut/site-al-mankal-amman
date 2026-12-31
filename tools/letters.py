@@ -122,6 +122,6 @@ if __name__ == '__main__':
     titles()
     ar = ' ' + ''.join(chr(c) for c in list(range(0x621, 0x63b)) + list(range(0x640, 0x653)) + list(range(0x660, 0x66a))) + '،؛؟٪٫٬.,:;!()«»-–+/٠١٢٣٤٥٦٧٨٩\u200f\u2066\u2069'
     plain('noto-naskh-arabic-400.woff2', 'noto-naskh-400.woff2', ar)
-    la = ''.join(chr(c) for c in range(0x20, 0x7f)) + '’‘“”–—·©…éèûıİ•'
+    la = ''.join(chr(c) for c in range(0x20, 0x7f)) + '’‘“”–—·©…½éèûıİ•'
     plain('gloock-latin-400.woff2', 'gloock-titles-400.woff2', la)
     plain('newsreader-latin-400.woff2', 'newsreader-400.woff2', la)
