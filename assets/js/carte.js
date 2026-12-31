@@ -9,13 +9,13 @@
   var $ = K.$, $$ = K.$$, ar = K.ar, still = K.still, base = document.body.dataset.root + 'assets/img/m/', saver = (navigator.connection || {}).saveData;
   var desk = $('.desk'), row = $('.secrow'), names = $('ul', row), round = $('.round'), plate = $('.plate', round), word = $('.word', round), three = matchMedia('(min-width: 1180px)'), wide = false, H = 0;
   var secs = $$('.sec').map(function (el) { return { el: el, a: $$('a', names).filter(function (a) { return a.hash === '#' + el.id; })[0], name: $('h2', el).textContent, its: [] }; }), its = [];
-  secs.forEach(function (s) { $$('.it', s.el).forEach(function (el) { var t = { el: el, sec: s, of: (el.dataset.pic || el.dataset.laid || '').split(' ').filter(Boolean), b: el.parentNode.className === 'b' }; s.its.push(t); its.push(t); }); s.bare = !s.its.some(function (t) { return t.of.length; }); s.el.classList.toggle('bare', s.bare); });
+  secs.forEach(function (s) { $$('.it', s.el).forEach(function (el) { var t = { el: el, sec: s, of: (el.dataset.pic || el.dataset.laid || '').split(' ').filter(Boolean), b: el.parentNode.className === 'b', alone: s.el.classList.contains('one') }; s.its.push(t); its.push(t); }); s.bare = !s.its.some(function (t) { return t.of.length; }); s.el.classList.toggle('bare', s.bare); });
 
   // ---- what lies on the table: a dish's photograph, or, for a meal without one, the round pictures of what it is made of. x, y and size of each plate, in halves of the table's width.
   var LAY = { 3: [[-.06, -.41, .53], [-.42, .45, .37], [.41, .4, .4]], 4: [[-.05, -.42, .52], [-.61, .25, .33], [.62, .2, .34], [.02, .62, .35]], 5: [[0, -.44, .5], [-.68, .1, .29], [.67, .14, .31], [-.33, .62, .28], [.34, .63, .27]], 7: [[0, 0, .39], [0, -.68, .3], [.61, -.32, .29], [.6, .36, .28], [0, .69, .29], [-.6, .35, .28], [-.61, -.33, .29]] };
   function photo(name, w) {                                                     // w: how wide the picture is drawn
     var p = document.createElement('picture'), s = document.createElement('source'), i = document.createElement('img'), f = base + name + (w * Math.min(2, window.devicePixelRatio || 1) > 540 ? '-960' : '-480');
-    s.type = 'image/avif'; s.srcset = f + '.avif'; i.alt = ''; i.decoding = 'async'; i.draggable = false; p.appendChild(s); p.appendChild(i); i.src = f + '.webp'; return p;
+    s.type = 'image/avif'; s.srcset = f + '.avif'; i.alt = ''; i.draggable = false; p.appendChild(s); p.appendChild(i); i.src = f + '.webp'; return p;
   }
   function layer(t, D) {
     var d = document.createElement('div'); d.className = 'ly' + (t.of.length > 1 ? ' laid' : '');
@@ -72,7 +72,7 @@
     if (t === cur) return; if (cur) cur.el.classList.remove('on'); cur = t; t.el.classList.add('on'); mark(t.sec);
     clearTimeout(wait); wait = setTimeout(function () { lay(t, way); ahead(t); }, shown === null ? 0 : 70);
   }
-  $('.secs').addEventListener('pointerover', function (e) { if (e.pointerType !== 'mouse' || !wide || (mute && e.clientX === mute[0] && e.clientY === mute[1])) return; mute = null; var li = e.target.closest('.it'); if (!li) return; hot = its.filter(function (t) { return t.el === li; })[0]; choose(hot, 1); });
+  $('.secs').addEventListener('pointerover', function (e) { if (e.pointerType !== 'mouse' || !wide || (mute && e.clientX === mute[0] && e.clientY === mute[1])) return; mute = null; var li = e.target.closest('.it,.one'); if (!li) return; hot = its.filter(function (t) { return t.el === li || (t.alone && t.sec.el === li); })[0]; choose(hot, 1); });
   $('.secs').addEventListener('pointerleave', function () { hot = null; });
   var mute = null, last = [0, 0]; addEventListener('pointermove', function (e) { last = [e.clientX, e.clientY]; }, { passive: true });   // where the mouse was when the large picture closed: resting there chooses nothing
 
@@ -80,8 +80,12 @@
   var spark = document.createElement('i'), now = null; spark.className = 'spark'; spark.setAttribute('aria-hidden', 'true'); names.appendChild(spark);
   function place(s, soft) {
     spark.style.transform = 'translate3d(' + (s.a.offsetLeft + s.a.offsetWidth / 2) + 'px,0,0)';
-    var a = s.a.getBoundingClientRect(), b = names.getBoundingClientRect(), by = a.left + a.width / 2 - b.left - b.width / 2; if (Math.abs(by) > 1) names.scrollBy({ left: by, behavior: soft && !still ? 'smooth' : 'auto' });
+    middle(s.a, soft);
   }
+  function middle(el, soft) {
+    var a = el.getBoundingClientRect(), b = names.getBoundingClientRect(), by = a.left + a.width / 2 - b.left - b.width / 2; if (Math.abs(by) > 1) names.scrollBy({ left: by, behavior: soft && !still ? 'smooth' : 'auto' });
+  }
+  names.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) middle(e.target); });   // with the keyboard, too, a name is seen whole
   function mark(s) {
     if (s === now) return; var first = !now, i = secs.indexOf(s); secs.forEach(function (x, n) { if (x.bare) x.el.classList.toggle('gone', n < i); }); if (now) now.a.removeAttribute('aria-current'); now = s; spark.style.opacity = s ? 1 : 0; if (!s) return; s.a.setAttribute('aria-current', 'true');
     if (first) spark.style.transition = 'none'; place(s, true); if (first) { void spark.offsetWidth; spark.style.transition = ''; }
@@ -158,7 +162,7 @@
   if (look && look.showModal) (function () {
     var strip = $('.strip', look), tx = $('.tx', look), title = $('h2', tx), jd = $('.jd', tx), ds = $('.ds', tx), warm = $('.hot', tx), list = [], pos = 0, at = -1, cells = {}, w = 0, dir = ar ? -1 : 1;
     var win = K.opens(look, function () { Object.keys(cells).forEach(function (k) { cells[k].remove(); }); cells = {}; }, function () {      // it closes into the table, on which the last dish lies by then
-      var t = list[at]; if (t && t !== start) { window.scrollTo(0, Math.max(0, K.land[t.el.id]())); held = { t: t, y: window.scrollY }; hot = null; choose(t, 1); } mute = last; if (t) setTimeout(function () { var b = $('.see', t.el); if (b) b.focus({ preventScroll: true }); }, 420);
+      var t = list[at]; if (t && t !== start) { window.scrollTo(0, Math.max(0, K.land[t.el.id]())); held = { t: t, y: window.scrollY }; hot = null; choose(t, 1); } mute = last; if (t) setTimeout(function () { t.see.focus({ preventScroll: true }); }, 420);
       var r = round.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];
     }), start = null;
     function cell(i) {
@@ -182,8 +186,8 @@
     addEventListener('resize', function () { if (look.open) { w = step(); draw(); } });
     function step() { var c = strip.offsetHeight * 4 / 3; return Math.max(c + 26, Math.min(strip.offsetWidth, c + 60)); }
     its.forEach(function (t) {
-      if (!t.of.length) return; var h = $('h3', t.el), b = $('.see', h);
-      if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'see'; b.textContent = h.textContent; h.textContent = ''; h.appendChild(b); } else b.setAttribute('role', 'button');
+      if (!t.of.length) return; var h = t.alone ? $('h2', t.sec.el) : $('h3', t.el), b = t.see = $('.see', h);   // alone: the dish is a section of its own, and the name one sees is the section's
+      if (!b) { b = t.see = document.createElement('button'); b.type = 'button'; b.className = 'see'; b.textContent = h.textContent; h.textContent = ''; h.appendChild(b); } else b.setAttribute('role', 'button');
       b.setAttribute('aria-haspopup', 'dialog');
       var open = function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); start = t; list = its.filter(function (x) { return x.of.length && !x.el.hidden; }); at = -1; pos = list.indexOf(t); var p = e.detail ? [e.clientX, e.clientY] : K.from(null, b); win.open(p); w = step(); draw(); };
       b.addEventListener('click', open); b.addEventListener('keydown', function (e) { if (e.key === ' ' && b.tagName === 'A') open(e); });

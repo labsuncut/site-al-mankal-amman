@@ -13,7 +13,7 @@ runInNewContext(read('assets/js/content.js') + '\n' + read('assets/js/menu-data.
 const { TEXT, BUSINESS, HOURS, REVIEWS, RATED, DISH_PHOTOS, LAID, REELS, WATCH, MENU } = box;
 const SITE = 'https://al-mankal-amman.pages.dev';
 const AT = '/';                                          // where the home page stands
-const V = { css: 3, js: 4, first: 4, carte: 3, cartejs: 3 };   // raised with every change of round.css, round.js, round-first.js, carte.css, carte.js
+const V = { css: 4, js: 5, first: 4, carte: 4, cartejs: 4 };   // raised with every change of round.css, round.js, round-first.js, carte.css, carte.js
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // What search engines and shared links are told. Titles come from content.js; the facts of the two branches with confirmed hours are in content/facts.jsonld.
@@ -61,15 +61,15 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
   };
   const pic = (name, sizes, w, h, more = '', dir = 'r') => {     // [widths], what it takes on the page, its shape
     const [n, ws] = name, set = (e) => ws.map((x) => `${img}${dir}/${n}-${x}.${e} ${x}w`).join(', ');
-    return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img src="${img}${dir}/${n}-${ws[0]}.webp" srcset="${set('webp')}" sizes="${sizes}" alt="" width="${w}" height="${h}" decoding="async"${more}></picture>`;
+    return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img src="${img}${dir}/${n}-${ws[0]}.webp" srcset="${set('webp')}" sizes="${sizes}" alt="" width="${w}" height="${h}"${more}></picture>`;
   };
-  const dot = (n) => { const f = `${img}r/${n === 'table' ? 'table-dot-240' : n + '-192'}`; return `<span class="o o-${n}" aria-hidden="true"><picture><source type="image/avif" srcset="${f}.avif"><img src="${f}.webp" alt="" width="192" height="192" loading="lazy" decoding="async"></picture></span>`; };
+  const dot = (n) => { const f = `${img}r/${n === 'table' ? 'table-dot-240' : n + '-192'}`; return `<span class="o o-${n}" aria-hidden="true"><picture><source type="image/avif" srcset="${f}.avif"><img src="${f}.webp" alt="" width="192" height="192" loading="lazy"></picture></span>`; };
   const story = (k) => { let s = t(k); ((ROUNDS[k] || {})[l] || []).forEach(([w, n]) => { if (!s.includes(w)) throw new Error(`${k}: no "${w}"`); s = s.replace(w, () => `${dot(n)} ${w}`); }); return s; };
-  const small = (n, c = 'o') => `<span class="${c}" aria-hidden="true"><picture><source type="image/avif" srcset="${img}r/${n}-192.avif"><img src="${img}r/${n}-192.webp" alt="" width="192" height="192" loading="lazy" decoding="async"></picture></span>`;
+  const small = (n, c = 'o') => `<span class="${c}" aria-hidden="true"><picture><source type="image/avif" srcset="${img}r/${n}-192.avif"><img src="${img}r/${n}-192.webp" alt="" width="192" height="192" loading="lazy"></picture></span>`;
   const fill = (k, v) => Object.entries(v).reduce((s, [a, b]) => s.replace('{' + a + '}', esc(b)), t(k));
   const clock = (m) => { m %= 1440; const h = Math.floor(m / 60), n = m % 60; return `${h % 12 || 12}${n ? ':' + String(n).padStart(2, '0') : ''}\u00A0${T[h < 12 ? 'am' : 'pm']}`; };
   const price = (n) => `<bdi>${n.toFixed(2)}</bdi> ${t('jd')}`;
-  const lines = (k) => t(k).split('|').map((s) => `<span class="ln">${s.trim()}</span>`).join(' ');
+  const lines = (k) => t(k).split(/\||(?<=\.)\s/).map((s) => `<span class="ln">${s.trim()}</span>`).join(' ');
 
   // ---- the frame: the six names, the logo between them, the language, the bar at the foot of a phone
   const home = kind === 'home' ? '' : kind === 'menu' ? './' : AT + (ar ? 'ar/' : '');
@@ -77,7 +77,7 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
   const other = kind === 'lost' ? AT + (ar ? '' : 'ar/') : (ar ? '../' : 'ar/') + (kind === 'menu' ? 'menu' : '');
   const names = (from, to) => NAV.slice(from, to).map(([k, h]) => (kind === 'menu' && k === 'nav_menu' ? `<a href="menu" aria-current="page">${t(k)}</a>` : `<a href="${home}${h}">${t(k)}</a>`)).join('');
   const lang = (c = '') => `<a class="lang${c}" href="${other}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}" data-lang>${t('lang_btn')}</a>`;
-  const logo = (c = '') => `<a class="crest${c}" href="${home}#cover" aria-label="${t('ig_name')}"><img src="${img}s/logo-380.webp" srcset="${img}s/logo-124.webp 124w, ${img}s/logo-380.webp 380w" sizes="64px" alt="" width="380" height="380" decoding="async"></a>`;
+  const logo = (c = '') => `<a class="crest${c}" href="${home}#cover" aria-label="${t('ig_name')}"><img src="${img}s/logo-380.webp" srcset="${img}s/logo-124.webp 124w, ${img}s/logo-380.webp 380w" sizes="64px" alt="" width="380" height="380"></a>`;
   const top = `<header class="top" id="top">
   <nav class="names" aria-label="${t('chapters')}"><span class="side">${names(0, 3)}</span>${logo()}<span class="side">${names(3, 6)}</span></nav>
   <a class="num" href="tel:${BUSINESS.phone}" aria-label="${t('call_a')}"><bdi>${BUSINESS.phoneDisplay}</bdi></a>
@@ -115,7 +115,7 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
   // ---- 2. the story: sentences that light up as they are read, with small round pictures in them
   const since = REVIEWS[0];
   const tale = `<section class="story" id="story" aria-labelledby="h-story">
-  <h2 class="big" id="h-story">${t('story_line')}</h2>
+  <h2 class="big" id="h-story">${lines('story_line')}</h2>
   <p class="lit">${story('story_1')}</p>
   <p class="lit">${story('story_2')}</p>
   <button class="song" type="button" data-film="wal-shu-zaman" data-name="${t('song')}" data-tube="https://www.youtube.com/watch?v=88X_bWXsLzg" data-link="${t('soc_youtube')}" data-poster="${img}h/film-1120.webp" aria-label="${t('reel_go')}: ${t('song')}">
@@ -134,8 +134,8 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
   const table = `<section class="table" id="charcoal" aria-labelledby="h-sig">
   <div class="pin">
     <p class="lit pinned">${story('story_3')}</p>
-    <i class="red" aria-hidden="true"></i>
-    <div class="iris" aria-hidden="true"><div class="in"><picture><source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="${img}r/table-tall-720.avif 720w, ${img}r/table-tall-1080.avif 1080w" sizes="100vw" width="1080" height="1742"><source media="(max-aspect-ratio: 4/5)" srcset="${img}r/table-tall-720.webp 720w, ${img}r/table-tall-1080.webp 1080w" sizes="100vw" width="1080" height="1742"><source type="image/avif" srcset="${img}r/table-wide-1280.avif 1280w, ${img}r/table-wide-1920.avif 1920w, ${img}r/table-wide-2560.avif 2560w" sizes="100vw"><img src="${img}r/table-wide-1280.webp" srcset="${img}r/table-wide-1280.webp 1280w, ${img}r/table-wide-1920.webp 1920w, ${img}r/table-wide-2560.webp 2560w" sizes="100vw" alt="" width="1920" height="1200" loading="lazy" decoding="async"></picture></div></div>
+    <i class="red" aria-hidden="true"><i class="back"></i></i>
+    <div class="iris" aria-hidden="true"><div class="in"><picture><source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="${img}r/table-tall-720.avif 720w, ${img}r/table-tall-1080.avif 1080w" sizes="100vw" width="1080" height="1742"><source media="(max-aspect-ratio: 4/5)" srcset="${img}r/table-tall-720.webp 720w, ${img}r/table-tall-1080.webp 1080w" sizes="100vw" width="1080" height="1742"><source type="image/avif" srcset="${img}r/table-wide-1280.avif 1280w, ${img}r/table-wide-1920.avif 1920w, ${img}r/table-wide-2560.avif 2560w" sizes="100vw"><img src="${img}r/table-wide-1280.webp" srcset="${img}r/table-wide-1280.webp 1280w, ${img}r/table-wide-1920.webp 1920w, ${img}r/table-wide-2560.webp 2560w" sizes="100vw" alt="" width="1920" height="1200" loading="lazy"></picture></div></div>
   </div>
   <div class="rise">
     <p class="now">${t('story_4')}</p>
@@ -171,7 +171,7 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
   </div>
   <div class="rows">
     <div class="loc">
-      <h2 class="big" id="h-loc">${t('loc_line')}</h2>
+      <h2 class="big" id="h-loc">${lines('loc_line')}</h2>
       <p>${t('loc_text')}</p>
       <div class="near" hidden data-busy="${t('near_busy')}" data-done="${t('near_done')}" data-no="${t('near_no')}" data-rough="${t('near_rough')}" data-far="${t('near_far')}" data-back="${t('near_reset')}"><button class="btn line" type="button">${t('near')}</button><p role="status"></p></div>
     </div>
@@ -186,10 +186,10 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
   const eight = ROUND8.map(([id, cut, four], n) => { const i = all[id], name = four ? T['four_' + four] : i[l], more = four ? T[`four_${four}_p`] : (i.label ? i.label[l] : i['d' + l].split('. ')[0]); return { id, cut, n, name, more, price: i.price }; });
   const food = `<section class="menu" id="menu" aria-labelledby="h-menu">
   <div class="shaft"><div class="leaf"><div class="hole"><div class="back"><div class="page">
-    <h2 class="big" id="h-menu">${t('mn_line')}</h2>
+    <h2 class="big" id="h-menu">${lines('mn_line')}</h2>
     <div class="eight" role="group" aria-label="${t('plates_title')}">
       <i class="cloth" aria-hidden="true"></i>
-      <ul>${eight.map((d) => `<li><a href="${menu}#d-${d.id}"><img src="${img}s/cut-${d.cut}.webp" alt="" width="920" height="700" loading="lazy" decoding="async" draggable="false"><span class="told"><b>${esc(d.name)}</b><span class="jd">${price(d.price)}</span><span>${esc(d.more)}</span></span></a></li>`).join('')}</ul>
+      <ul>${eight.map((d) => `<li><a href="${menu}#d-${d.id}"><img src="${img}s/cut-${d.cut}.webp" alt="" width="920" height="700" loading="lazy" draggable="false"><span class="told"><b>${esc(d.name)}</b><span class="jd">${price(d.price)}</span><span>${esc(d.more)}</span></span></a></li>`).join('')}</ul>
       <p class="turns"><button type="button" data-by="-1" aria-label="${t('prev')}">${ICON.back}</button><button type="button" data-by="1" aria-label="${t('next')}">${ICON.on}</button></p>
     </div>
   </div></div></div></div></div>
@@ -206,7 +206,7 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
   <div class="pin">
     <h2 class="big" id="h-watch">${t('reels_title')}</h2>
     <div class="shut" aria-hidden="true"><div class="back"><p class="big">${t('reels_title')}</p></div></div>
-    <ul class="ring" aria-label="${t('watch_aria')}">${reels.map((x) => `<li><button type="button" data-film="${x.file}" data-code="${x.code}" data-name="${esc(x[l])}" aria-label="${t('watch_film').replace('{n}', esc(x[l]))}"><img src="${img}s/${x.file}.webp" alt="" width="540" height="960" loading="lazy" decoding="async" draggable="false"></button></li>`).join('')}</ul>
+    <ul class="ring" aria-label="${t('watch_aria')}">${reels.map((x) => `<li><button type="button" data-film="${x.file}" data-code="${x.code}" data-name="${esc(x[l])}" aria-label="${t('watch_film').replace('{n}', esc(x[l]))}"><img src="${img}s/${x.file}.webp" alt="" width="540" height="960" loading="lazy" draggable="false"></button></li>`).join('')}</ul>
     <p class="cap" aria-hidden="true"></p>
     <p class="turns"><button type="button" data-by="-1" aria-label="${t('prev')}">${ICON.back}</button><button type="button" class="hold" aria-pressed="false" data-on="${t('watch_pause')}" data-off="${t('watch_play')}" aria-label="${t('watch_pause')}"><svg class="clock" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5"/><circle class="run" cx="24" cy="24" r="22.5" pathLength="1"/></svg>${ICON.pause}${ICON.play}</button><button type="button" data-by="1" aria-label="${t('next')}">${ICON.on}</button></p>
   </div>
@@ -231,7 +231,7 @@ function page(l, up, kind = 'home') {     // up: the way to the site's root from
       <p class="for">${t('ct_for')}</p>
       <p><a class="btn" href="tel:${BUSINESS.phone}">${t('call')}</a></p>
     </div>
-    <div class="phone"><div class="in"><picture><source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="${img}r/dial-tall-720.avif 720w, ${img}r/dial-tall-1080.avif 1080w" sizes="130vw" width="1080" height="1742"><source media="(max-aspect-ratio: 4/5)" srcset="${img}r/dial-tall-720.webp 720w, ${img}r/dial-tall-1080.webp 1080w" sizes="130vw" width="1080" height="1742"><source type="image/avif" srcset="${img}r/dial-wide-1280.avif 1280w, ${img}r/dial-wide-1920.avif 1920w, ${img}r/dial-wide-2560.avif 2560w" sizes="140vw"><img src="${img}r/dial-wide-1280.webp" srcset="${img}r/dial-wide-1280.webp 1280w, ${img}r/dial-wide-1920.webp 1920w, ${img}r/dial-wide-2560.webp 2560w" sizes="140vw" alt="${t('pic_dial')}" width="1920" height="1281" loading="lazy" decoding="async"></picture></div></div>
+    <div class="phone"><div class="in"><picture><source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="${img}r/dial-tall-720.avif 720w, ${img}r/dial-tall-1080.avif 1080w" sizes="130vw" width="1080" height="1742"><source media="(max-aspect-ratio: 4/5)" srcset="${img}r/dial-tall-720.webp 720w, ${img}r/dial-tall-1080.webp 1080w" sizes="130vw" width="1080" height="1742"><source type="image/avif" srcset="${img}r/dial-wide-1280.avif 1280w, ${img}r/dial-wide-1920.avif 1920w, ${img}r/dial-wide-2560.avif 2560w" sizes="140vw"><img src="${img}r/dial-wide-1280.webp" srcset="${img}r/dial-wide-1280.webp 1280w, ${img}r/dial-wide-1920.webp 1920w, ${img}r/dial-wide-2560.webp 2560w" sizes="140vw" alt="${t('pic_dial')}" width="1920" height="1281" loading="lazy"></picture></div></div>
   </div>
 </section>`;
 
@@ -411,10 +411,10 @@ ${sheet}${o.rest ? '\n' + o.rest : ''}
     const social = ['instagram', 'facebook', 'youtube'].map((k) => `<a href="${esc(BUSINESS[k])}" target="_blank" rel="noopener">${t('soc_' + k)}</a>`).join('');
     return `<footer class="foot" id="foot">
   <div class="pin">
-    <div class="shut" aria-hidden="true"></div>
-    <p class="sign"><img src="${img}s/logo-380.webp" srcset="${img}s/logo-380.webp 380w, ${img}s/logo-760.webp 760w" sizes="(min-width: 900px) 34vh, 46vw" alt="${t('ig_name')}" width="760" height="760" loading="lazy" decoding="async"></p>
+    <div class="shut" aria-hidden="true"><i class="back"></i></div>
+    <p class="sign"><img src="${img}s/logo-380.webp" srcset="${img}s/logo-380.webp 380w, ${img}s/logo-760.webp 760w" sizes="(min-width: 900px) 34vh, 46vw" alt="${t('ig_name')}" width="760" height="760" loading="lazy"></p>
     <div class="fin">
-      <p class="big">${t('ft_line')}</p>
+      <p class="big">${lines('ft_line')}</p>
       <p class="since">${t('ft_since')}</p>
       <p class="links">${social}</p>
       <p class="fine"><span>${t('ft_c')}</span> <span lang="en" dir="ltr">${t('ft_made')}</span> <span>${t('ft_preview')}</span></p>

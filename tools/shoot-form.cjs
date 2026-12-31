@@ -1,13 +1,17 @@
-// Checks of the Franchise Inquiry Form of the home page, on a phone (390) and a laptop (1280), English and Arabic.
+// Checks of the Franchise Inquiry Form, which opens as a window of its own on the home page, on a phone (390) and a laptop (1280), English and Arabic.
 //   NODE_PATH=$(npm root -g) node tools/shoot-form.cjs [outdir]
-// Serves the repo on a local port (tools/pages.cjs) and blocks every outside request. For each language it checks that the form is on show with its seven questions, that every
-// field's text is at least 16 px (so iPhone Safari does not zoom in) and every control at least 48 px tall, that the three figures beside it stand still and say what the site's
+// Serves the repo on a local port (tools/pages.cjs) and blocks every outside request. For each language it checks that the button opens the form with its seven questions, that every
+// field's text is at least 16 px (so iPhone Safari does not zoom in) and every control at least 48 px tall, that the three figures of the chapter stand still and say what the site's
 // words say, and then walks the form:
-//   1. Send with nothing written names the four mistakes (name, place, email, phone) and puts the cursor in the first field; the three questions marked "optional" are never asked for.
-//   2. A good answer gets its tick at once and its mistake leaves; a two-digit phone and an address without an @ are refused; a phone in Arabic digits is accepted and sent in Latin digits.
-//   3. With no destination set (ENQUIRY in assets/js/content.js is empty), Send says the form is not open yet and never says Sent; nothing leaves the page and the answers stay.
-//   4. With a destination that accepts (mocked here): Send, Sending, Sent, then the confirmation takes the form's place and is focused; the answers arrive as written.
-//   5. With a destination that refuses (mocked): the form says it did not send and Send is ready again.
+//   1. Send with nothing written names the four mistakes (name, place, email, phone), beside their fields and in a list at the top that takes the cursor and leads to each field; the
+//      three questions marked "optional" are never asked for.
+//   2. A mistake leaves its field and the list the moment the answer is good; a two-digit phone and an address without an @ are refused; a phone in Arabic digits is accepted and sent in
+//      Latin digits.
+//   3. With no destination set (ENQUIRY in assets/js/content.js is empty), Send says the form is not open yet and never says that it was sent; nothing leaves the page and the answers
+//      stay, also when the window is closed and opened again.
+//   4. With a destination that accepts (mocked here): Send, Sending, then the confirmation takes the form's place and is focused; the answers arrive once, as written, however often
+//      Send is pressed.
+//   5. With a destination that refuses (mocked): the form says it did not send and Send is ready again; the second try carries the same mark, so that the receiver can tell a double.
 //   6. An answer in the unseen field (a robot's) is told "sent" and nothing is sent.
 //   7. The keyboard's own key goes from one answer to the next and never sends a half-written form.
 // With an outdir it also saves a capture of each state. Prints "no problems" when everything holds.
@@ -21,112 +25,116 @@ if (out) mkdirSync(out, { recursive: true });
 const { TEXT, ENQUIRY } = new Function(readFileSync(join(ROOT, 'assets/js/content.js'), 'utf8') + '\nreturn { TEXT, ENQUIRY };')();
 const problems = [];
 const ok = (c, m) => { if (!c) problems.push(m); };
+// The page writes the telephone number so that it neither breaks nor turns round; the words are compared without those marks.
+const plain = (s) => s.replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
 const NEEDED = ['name', 'place', 'email', 'phone'], ASKED = ['name', 'company', 'place', 'email', 'phone', 'experience', 'budget'];
 (async () => {
   const site = await serve(ROOT);
   const launch = existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {};
   const browser = await chromium.launch(launch);
   ok(!ENQUIRY.endpoint, 'the form has a destination in content.js: it may only be set once Al Mankal has said where the inquiries go');
-  for (const lang of ['en', 'ar']) for (const wide of [false, true]) {
+  await Promise.all(['en', 'ar'].flatMap((lang) => [false, true].map(async (wide) => {
     const T = `${lang} ${wide ? 'laptop' : 'phone'}`, W = TEXT[lang];
     const ctx = await browser.newContext(wide ? { viewport: { width: 1280, height: 800 }, locale: lang === 'ar' ? 'ar-JO' : 'en-US' } : { viewport: { width: 390, height: 700 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: lang === 'ar' ? 'ar-JO' : 'en-US' });
-    await ctx.addInitScript((l) => { try { localStorage.setItem('mankal-lang', l); } catch (e) {} }, lang);
     const sent = [], asked = []; let mode = 200;
-    await ctx.route((url) => url.origin !== new URL(site.base).origin, (r) => r.abort());
-    await ctx.route('**/api/franchise', async (r) => { sent.push(r.request().postDataJSON()); await new Promise((go) => setTimeout(go, 120)); r.fulfill({ status: mode, contentType: 'application/json', body: '{"ok":true}' }); });
+    await ctx.route((url) => url.origin !== new URL(site.base).origin && url.protocol !== 'blob:', (r) => r.abort());
+    await ctx.route('**/api/franchise', async (r) => { sent.push(r.request().postDataJSON()); await new Promise((go) => setTimeout(go, 500)); r.fulfill({ status: mode, contentType: 'application/json', body: '{"ok":true}' }); });
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', (e) => errs.push(e.message)); page.on('request', (r) => { if (r.method() !== 'GET') asked.push(r.method() + ' ' + r.url()); });
-    const press = (sel) => (wide ? page.locator(sel).first().click() : page.locator(sel).first().tap());
-    const open = async () => { await page.goto(site.base, { waitUntil: 'load' }); await page.waitForTimeout(900); await page.locator('#enquire').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); };
+    const press = (sel) => (wide ? page.locator(sel).first().click() : page.locator(sel).first().tap()), send = () => press('#ask [type=submit]');
+    const open = async () => { await page.goto(site.base + (lang === 'ar' ? 'ar/' : ''), { waitUntil: 'load' }); await page.waitForTimeout(900); await show(); };
+    const show = async () => { await page.evaluate(() => document.querySelector('[data-form]').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(400); await press('[data-form]'); await page.waitForTimeout(800); };
     const shot = async (n) => { if (out) await page.screenshot({ path: join(out, `form-${lang}-${wide ? 'laptop' : 'phone'}-${n}.png`) }); };
     const st = () => page.evaluate((need) => {
-      const el = (id) => document.getElementById(id), shown = (id) => !el(id).hidden && el(id).getClientRects().length > 0, f = el('enq');
+      const d = document.querySelector('#ask'), f = d.querySelector('form'), btn = f.querySelector('[type=submit]'), tell = f.querySelector('.tell'), wrong = f.querySelector('.wrong'), shown = (e) => !e.hidden && e.getClientRects().length > 0, seen = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; };
+      const fields = Array.from(f.querySelectorAll('.f input, .f textarea')), a = document.activeElement;
       return {
-        form: shown('enq'), state: document.querySelector('.enq-send').dataset.state, off: shown('enq-off'), fail: shown('enq-fail'), done: shown('enq-done'),
-        ticks: need.map((k) => { const x = f.elements[k].closest('.in'); return x.classList.contains('ok') && getComputedStyle(x.querySelector('.tick')).opacity === '1'; }),
-        errs: need.map((k) => shown(`enq-${k}-e`)), invalid: need.map((k) => f.elements[k].getAttribute('aria-invalid') === 'true'), allErrs: Array.from(f.querySelectorAll('.err')).length,
-        focus: document.activeElement ? document.activeElement.id : '', figs: Array.from(document.querySelectorAll('.facts .fact-n')).map((x) => x.textContent.trim()),
-        over: document.documentElement.scrollWidth - innerWidth, asked: Array.from(f.querySelectorAll('.f input, .f textarea')).map((x) => x.name),
-        fs: Array.from(f.querySelectorAll('.f input, .f textarea')).map((x) => parseFloat(getComputedStyle(x).fontSize)), hs: Array.from(f.querySelectorAll('.f input, .f textarea, .enq-send')).map((x) => Math.round(x.getBoundingClientRect().height)),
-        named: Array.from(f.querySelectorAll('.f input, .f textarea')).every((x) => { const l = f.querySelector(`label[for="${x.id}"]`); return !!l && l.textContent.trim().length > 2; }), optional: Array.from(f.querySelectorAll('.f')).filter((x) => x.querySelector('label small')).map((x) => x.querySelector('input, textarea').name),
-        kept: need.map((k) => f.elements[k].value), unseen: (() => { const box = el('enq-web').closest('.hp'), r = box.getBoundingClientRect(), o = getComputedStyle(box); return r.width <= 1 && r.height <= 1 && o.overflow === 'hidden' && o.clipPath === 'inset(50%)'; })()
+        open: d.open, form: shown(f), done: shown(d.querySelector('.done')), btn: btn.textContent.trim(), busy: btn.getAttribute('aria-disabled') === 'true', tell: tell.textContent.trim(), told: seen(tell),
+        errs: need.map((k) => { const e = d.querySelector('#e-' + k); return shown(e) && e.textContent.trim().length > 5; }), invalid: need.map((k) => f.elements[k].getAttribute('aria-invalid') === 'true'), described: need.map((k) => f.elements[k].getAttribute('aria-describedby') === 'e-' + k),
+        list: shown(wrong) ? Array.from(wrong.querySelectorAll('li a')).map((x) => x.getAttribute('href').replace('#q-', '')) : [], listSeen: shown(wrong) && seen(wrong), allErrs: f.querySelectorAll('.e').length,
+        focus: a ? a.id || a.className : '', in: d.contains(a), over: d.scrollWidth - innerWidth, asked: fields.map((x) => x.name),
+        fs: fields.map((x) => parseFloat(getComputedStyle(x).fontSize)), hs: fields.concat(btn, d.querySelector('[data-close]')).map((x) => Math.round(x.getBoundingClientRect().height)),
+        named: fields.every((x) => { const l = f.querySelector(`label[for="${x.id}"]`); return !!l && l.textContent.trim().length > 2; }), optional: fields.filter((x) => f.querySelector(`label[for="${x.id}"] small`)).map((x) => x.name),
+        kept: need.map((k) => f.elements[k].value), unseen: (() => { const box = f.elements.website.closest('.trap'), r = box.getBoundingClientRect(); return (r.right < 0 || r.left > innerWidth) && f.elements.website.tabIndex === -1 && box.getAttribute('aria-hidden') === 'true'; })()
       };
     }, NEEDED);
-    const write = async (v) => { for (const [k, x] of Object.entries(v)) await page.locator(`#enq-${k}`).fill(x); };
+    const write = async (v) => { for (const [k, x] of Object.entries(v)) await page.locator(`#q-${k}`).fill(x); };
 
-    // The form is there with its seven questions; fields are at least 16 px and 48 px tall; every field has its label; three figures that stand still.
-    await open(); let s = await st();
-    ok(s.form, `${T}: the form is hidden`);
+    // The three figures of the chapter stand still from the moment they come into sight.
+    await page.goto(site.base + (lang === 'ar' ? 'ar/' : ''), { waitUntil: 'load' }); await page.waitForTimeout(900);
+    const early = await page.evaluate(() => new Promise((go) => { const seen = new Set(), t0 = performance.now(), look = () => { seen.add(Array.from(document.querySelectorAll('.facts dd')).map((x) => x.textContent.trim()).join('|')); if (performance.now() - t0 < 1200) requestAnimationFrame(look); else go([...seen]); }; document.querySelector('.facts').scrollIntoView({ block: 'center', behavior: 'instant' }); look(); }));
+    ok(early.length === 1 && early[0] === [W.fact_1, W.fact_2, W.fact_3].join('|'), `${T}: the figures say ${early.join(' then ')}`);
+    // The form opens with its seven questions; fields are at least 16 px and 48 px tall; every field has its label.
+    await show(); let s = await st();
+    ok(s.open && s.form && s.in && !s.done, `${T}: the form does not open`);
     ok(s.asked.join() === ASKED.join(), `${T}: the form asks for ${s.asked}`);
     ok(s.optional.join() === ASKED.filter((k) => !NEEDED.includes(k)).join(), `${T}: marked optional are ${s.optional}`);
     ok(s.fs.every((x) => x >= 16), `${T}: a field's text is under 16 px (${s.fs})`);
     ok(s.hs.every((x) => x >= 48), `${T}: a control is under 48 px tall (${s.hs})`);
     ok(s.named, `${T}: a field has no label`);
-    ok(s.unseen, `${T}: the field that only robots answer can be seen`);
-    ok(s.over <= 0, `${T}: the page is wider than the screen by ${s.over}`);
-    ok(s.figs.join('|') === [W.fact_1, W.fact_2, W.fact_3].join('|'), `${T}: the figures say ${s.figs}`);
-    const early = await page.evaluate(() => new Promise((go) => { const seen = new Set(), t0 = performance.now(), look = () => { seen.add(Array.from(document.querySelectorAll('.facts .fact-n')).map((x) => x.textContent.trim()).join('|')); if (performance.now() - t0 < 1200) requestAnimationFrame(look); else go(seen.size); }; document.querySelector('.facts').scrollIntoView({ block: 'center', behavior: 'instant' }); look(); }));
-    ok(early === 1, `${T}: the figures change while they are read (${early} different states)`);
-    await page.locator('#enquire').scrollIntoViewIfNeeded(); await shot('0-empty');
+    ok(s.unseen, `${T}: the field that only robots answer can be seen or reached`);
+    ok(s.over <= 0, `${T}: the form is wider than the screen by ${s.over}`);
+    await shot('0-empty');
 
     // 1. Send with nothing written.
-    await press('.enq-send'); await page.waitForTimeout(350); s = await st();
-    ok(s.errs.every(Boolean) && s.invalid.every(Boolean) && s.allErrs === NEEDED.length, `${T}: empty Send did not name all four mistakes (${s.errs}, ${s.invalid}, ${s.allErrs})`);
-    ok(s.focus === 'enq-name', `${T}: empty Send did not focus the first field (${s.focus})`);
-    ok(!s.off && !s.done && !s.fail, `${T}: empty Send showed a result`);
+    await send(); await page.waitForTimeout(350); s = await st();
+    ok(s.errs.every(Boolean) && s.invalid.every(Boolean) && s.described.every(Boolean) && s.allErrs === NEEDED.length && s.list.join() === NEEDED.join(), `${T}: empty Send did not name all four mistakes (${s.errs}, ${s.invalid}, ${s.list})`);
+    ok(s.focus === 'wrong' && s.listSeen, `${T}: empty Send did not lead to the list of mistakes (${s.focus})`);
+    ok(!s.tell && !s.done && !s.busy, `${T}: empty Send showed a result (${s.tell})`);
     await shot('1-mistakes');
+    await press('#ask .wrong a[href="#q-email"]'); await page.waitForTimeout(250); s = await st(); ok(s.focus === 'q-email', `${T}: the list does not lead to the field (${s.focus})`);
 
-    // 2. The instant tick; a mistake leaves the moment the answer is good.
-    await write({ name: lang === 'ar' ? 'سامي' : 'Sami' }); await page.waitForTimeout(300); s = await st();
-    ok(s.ticks[0] && !s.errs[0] && !s.invalid[0], `${T}: the name's tick did not land or its mistake stayed (${s.ticks} ${s.errs})`);
-    await write({ phone: '12', email: 'sami.example.com' }); await page.locator('#enq-place').focus(); await page.waitForTimeout(250); s = await st();
-    ok(!s.ticks[3] && s.errs[3], `${T}: a two-digit phone was accepted`); ok(!s.ticks[2] && s.errs[2], `${T}: an email address without an @ was accepted`);
-    await write({ phone: lang === 'ar' ? '٠٧٩ ١٢٣ ٤٥٦٧' : '+962 79 123 4567', email: 'sami@example.com' }); await page.waitForTimeout(300); s = await st();
-    ok(s.ticks[3] && !s.errs[3], `${T}: a good phone did not get its tick`); ok(s.ticks[2] && !s.errs[2], `${T}: a good email address did not get its tick`);
-    await write({ place: lang === 'ar' ? 'الأردن، الزرقاء' : 'Zarqa, Jordan', experience: 'Two cafes', budget: '100,000 JOD' }); await page.waitForTimeout(250); s = await st();
-    ok(s.ticks.every(Boolean) && !s.errs.some(Boolean), `${T}: not every tick is on (${s.ticks} ${s.errs})`);
-    await shot('2-ticks');
+    // 2. A mistake leaves the moment the answer is good.
+    await write({ name: lang === 'ar' ? 'سامي' : 'Sami' }); await page.waitForTimeout(200); s = await st();
+    ok(!s.errs[0] && !s.invalid[0] && s.list.join() === 'place,email,phone', `${T}: the name's mistake stayed (${s.errs} ${s.list})`);
+    await write({ phone: '12', email: 'sami.example.com' }); await page.locator('#q-place').focus(); await page.waitForTimeout(250); s = await st();
+    ok(s.errs[3] && s.invalid[3], `${T}: a two-digit phone was accepted`); ok(s.errs[2] && s.invalid[2], `${T}: an email address without an @ was accepted`);
+    await write({ phone: lang === 'ar' ? '٠٧٩ ١٢٣ ٤٥٦٧' : '+962 79 123 4567', email: 'sami@example.com' }); await page.waitForTimeout(200); s = await st();
+    ok(!s.errs[3] && !s.invalid[3], `${T}: a good phone was refused`); ok(!s.errs[2] && !s.invalid[2], `${T}: a good email address was refused`);
+    await write({ place: lang === 'ar' ? 'الأردن، الزرقاء' : 'Zarqa, Jordan', experience: 'Two cafes', budget: '100,000 JOD' }); await page.waitForTimeout(200); s = await st();
+    ok(!s.errs.some(Boolean) && !s.list.length, `${T}: a mistake is named although every answer is good (${s.errs} ${s.list})`);
+    await shot('2-written');
 
     // 7. The keyboard's own key: from the name on to the last short answer, and never a half-written form sent.
-    await page.locator('#enq-name').focus(); const path = []; for (let i = 0; i < 5; i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(60); path.push(await page.evaluate(() => document.activeElement.name || document.activeElement.id || 'nothing')); }
-    ok(path.join() === 'company,place,email,phone,experience', `${T}: the keyboard's own key goes ${path}`); s = await st(); ok(!s.off && !s.fail && !s.done && s.state === 'idle', `${T}: the keyboard's own key sent the form`);
+    await page.locator('#q-name').focus(); const path = []; for (let i = 0; i < 5; i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(60); path.push(await page.evaluate(() => document.activeElement.name || document.activeElement.id || 'nothing')); }
+    ok(path.join() === 'company,place,email,phone,experience', `${T}: the keyboard's own key goes ${path}`); await page.locator('#q-budget').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(80);
+    s = await st(); ok(!s.tell && !s.done && !s.busy && s.focus !== 'q-budget', `${T}: the keyboard's own key sent the form, or the keyboard stays (${s.tell} ${s.focus})`);
 
-    // 3. No destination set: it says so, and never says Sent.
-    await press('.enq-send'); await page.waitForTimeout(500); s = await st();
-    ok(s.off && !s.done && !s.fail && s.state === 'idle' && s.form, `${T}: without a destination the form did not say it is not open (${JSON.stringify(s)})`);
-    ok(sent.length === 0 && asked.length === 0, `${T}: something was sent without a destination (${asked})`); ok(s.kept.every((v) => v.length > 2), `${T}: the answers are gone (${s.kept})`);
-    await page.waitForTimeout(600); await shot('3-off');
+    // 3. No destination set: it says so, and never says that it was sent; the answers outlive the closed window.
+    await send(); await page.waitForTimeout(500); s = await st();
+    ok(plain(s.tell) === plain(W.fq_off) && s.told && !s.done && s.btn === W.fr_cta && s.form, `${T}: without a destination the form did not say it is not open (${JSON.stringify({ t: s.tell, b: s.btn, in: s.told })})`);
+    await shot('3-off');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(700); await show(); s = await st();
+    ok(sent.length === 0 && asked.length === 0, `${T}: something was sent without a destination (${asked})`); ok(s.open && s.kept.every((v) => v.length > 2), `${T}: the answers are gone (${s.kept})`);
 
-    // 4. A destination that accepts: Sending, Sent, the confirmation; the answers arrive as written.
-    await page.evaluate(() => { ENQUIRY.endpoint = '/api/franchise'; });
-    await press('.enq-send'); await page.waitForTimeout(160); s = await st();
-    ok(s.state === 'busy' && !s.off, `${T}: Send did not turn to Sending (${s.state})`);
-    await shot('4-sending');
-    await page.waitForTimeout(700); s = await st();
-    ok(s.state === 'ok', `${T}: Sending did not turn to Sent (${s.state})`);
-    await shot('5-sent');
-    await page.waitForTimeout(1500); s = await st();
-    ok(s.done && !s.form && s.focus === 'enq-done', `${T}: the confirmation did not take the form's place (${JSON.stringify({ d: s.done, h: s.form, f: s.focus })})`);
+    // 4. A destination that accepts: Sending, then the confirmation; the answers arrive once, as written.
+    const to = () => page.evaluate(() => { document.querySelector('#ask form').dataset.to = '/api/franchise'; });
+    await to(); await send(); await page.waitForTimeout(120); s = await st();
+    ok(s.busy && s.btn === W.fq_sending && s.tell === W.fq_sending, `${T}: Send did not turn to Sending (${s.btn}, ${s.tell})`);
+    await page.locator('#ask [type=submit]').dispatchEvent('click'); await shot('4-sending');
+    await page.waitForTimeout(900); s = await st();
+    ok(s.done && !s.form && s.focus === 'done', `${T}: the confirmation did not take the form's place (${JSON.stringify({ d: s.done, h: s.form, f: s.focus })})`);
     const want = { phone: lang === 'ar' ? '079 123 4567' : '+962 79 123 4567', lang, name: lang === 'ar' ? 'سامي' : 'Sami', company: '', place: lang === 'ar' ? 'الأردن، الزرقاء' : 'Zarqa, Jordan', email: 'sami@example.com', experience: 'Two cafes', budget: '100,000 JOD', website: '' };
-    ok(sent.length === 1 && Object.keys(want).every((k) => sent[0][k] === want[k]) && Object.keys(sent[0]).length === Object.keys(want).length, `${T}: what was sent is wrong: ${JSON.stringify(sent)}`);
-    await shot('6-done');
+    ok(sent.length === 1 && Object.keys(want).every((k) => sent[0][k] === want[k]) && (sent[0].ref || '').length > 9 && Object.keys(sent[0]).length === Object.keys(want).length + 1, `${T}: what was sent is wrong: ${JSON.stringify(sent)}`);
+    await shot('5-done');
 
-    // 5. A destination that refuses: the form says it did not send, and Send is ready again.
+    // 5. A destination that refuses: the form says it did not send, Send is ready again, and the second try carries the same mark.
     const good = { name: 'Sami', place: 'Irbid, Jordan', email: 'sami@example.com', phone: '0791234567' };
-    await open(); await page.evaluate(() => { ENQUIRY.endpoint = '/api/franchise'; }); mode = 500;
-    await write(good); await press('.enq-send'); await page.waitForTimeout(900); s = await st();
-    ok(s.fail && !s.done && s.state === 'idle' && s.form && s.kept.every((v) => v.length > 2), `${T}: a refusal was not reported (${JSON.stringify(s)})`);
-    await shot('7-refused');
+    await open(); await to(); mode = 500;
+    await write(good); await send(); await page.waitForTimeout(1000); s = await st();
+    ok(plain(s.tell) === plain(W.fq_fail) && s.told && !s.done && !s.busy && s.btn === W.fr_cta && s.form && s.kept.every((v) => v.length > 2), `${T}: a refusal was not reported (${JSON.stringify(s)})`);
+    await shot('6-refused'); mode = 200; await send(); await page.waitForTimeout(1000); s = await st();
+    ok(s.done && sent.length === 3 && sent[1].ref === sent[2].ref && sent[0].ref !== sent[1].ref, `${T}: the second try (${JSON.stringify(sent.map((x) => x.ref))})`);
 
     // 6. A robot's answer in the unseen field: told "sent", nothing sent.
-    await open(); await page.evaluate(() => { ENQUIRY.endpoint = '/api/franchise'; }); mode = 200; const before = sent.length;
-    await write(good); await page.evaluate(() => { document.getElementById('enq-web').value = 'http://spam'; });
-    await press('.enq-send'); await page.waitForTimeout(2400); s = await st();
+    await open(); await to(); const before = sent.length;
+    await write(good); await page.evaluate(() => { document.getElementById('q-website').value = 'http://spam'; });
+    await send(); await page.waitForTimeout(1000); s = await st();
     ok(s.done && sent.length === before, `${T}: the unseen field did not stop a send (${sent.length - before})`);
 
     ok(errs.length === 0, `${T}: script errors: ${errs.join(' | ')}`);
     await ctx.close();
-  }
+  })));
   await browser.close(); site.close();
   console.log(problems.length ? problems.join('\n') : 'no problems');
 })();

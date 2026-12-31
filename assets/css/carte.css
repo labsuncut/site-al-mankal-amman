@@ -56,7 +56,7 @@ html[lang=en] .head .big{padding:.12em 0 .3em}
 /* Nothing on the table: the drinks have no photographs. On a phone the title of the section comes up and lies down on the bare table; on a laptop it stands there. */
 .bare>.big{position:sticky;top:calc(54px + var(--rd)*.305);z-index:6;margin-bottom:calc(14px + var(--rd)*.195);font-size:calc(var(--rd)*.27);transition:opacity .25s}
 html[lang=en] .bare>.big{top:calc(54px + var(--rd)*.34);margin-bottom:calc(14px + var(--rd)*.34);font-size:calc(var(--rd)*.3)}
-.bare.gone>.big{opacity:0}
+.bare.gone>.big{opacity:0;pointer-events:none}
 .it{position:relative;padding:9px 0 13px}
 .ln{display:flex;align-items:baseline;align-items:last baseline;gap:9px}
 .ln h3{font:400 clamp(25px,6.7vw,30px)/1.86 var(--title);transition:color .3s;text-wrap:balance}
@@ -70,6 +70,7 @@ html[lang=en] .bare>.big{top:calc(54px + var(--rd)*.34);margin-bottom:calc(14px 
 .see:focus-visible::after{outline:2px solid var(--gold)}
 .it.on .ln h3{color:#A3151F}
 .one{position:relative}
+.one .see::after{inset:calc(5.5*var(--v) - 6px) calc(var(--pad) - 8px) 0}
 .one .it{position:static;padding-top:0}
 .one .ln i{display:none}
 .one .ln{justify-content:center}
@@ -121,7 +122,7 @@ html[lang=en] .tx .big{padding-top:.35em}
   .secrow{height:64px;padding-inline:var(--side);background:var(--cream);pointer-events:auto}
   .secrow nav{display:flex;justify-content:center}
   .secrow ul,.js .secrow ul{padding:0}
-  .secrow li a{min-height:64px;padding:0 13px;font-size:16.5px}
+  .secrow li a{min-height:64px;padding:0 clamp(8px,calc((100vw - 940px)/30),13px);font-size:clamp(15.5px,1.29vw,16.5px)}   /* all nine names fit from the smallest laptop on */
   .spark{bottom:12px}
   .b-find{width:48px;height:64px}
   .find{padding-inline:max(var(--side),calc(50vw - 420px))}
@@ -140,6 +141,7 @@ html[lang=en] .tx .big{padding-top:.35em}
   .ln .jd{font-size:clamp(17px,1.2vw,20px)}
   .ds{font-size:clamp(16.5px,1.18vw,20px);padding-inline-end:8%}
   .one .ln{justify-content:flex-start}
+  .one .see::after{inset:0 -8px}
   .one .ds{text-align:start;padding:4px 8% 0 0}
   html[lang=ar] .one .ds{padding:4px 0 0 8%}
   .none{padding-top:calc(24*var(--v));max-width:calc((100vw - var(--rd))/2);font-size:clamp(30px,2.6vw,46px)}
@@ -148,8 +150,8 @@ html[lang=en] .tx .big{padding-top:.35em}
   /* the row keeps a way home and the number in reach all the way down: the sign of the house opens at its start as soon as the header has gone */
   [data-page=menu] .top .num{visibility:hidden}
   .secrow{padding-inline:var(--side,var(--pad))}
-  .secrow nav{order:1;-webkit-mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 26px),transparent)}
-  html[lang=ar] .secrow nav{-webkit-mask-image:linear-gradient(to left,transparent,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to left,transparent,#000 12px,#000 calc(100% - 26px),transparent)}
+  .secrow nav{order:1;-webkit-mask-image:linear-gradient(to right,transparent,#000 8px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 8px,#000 calc(100% - 26px),transparent)}
+  html[lang=ar] .secrow nav{-webkit-mask-image:linear-gradient(to left,transparent,#000 8px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to left,transparent,#000 8px,#000 calc(100% - 26px),transparent)}
   .secrow ul,.js .secrow ul{padding-inline-end:22px}
   .secrow .crest{display:block;flex:none;width:44px;height:44px}
   .js .secrow .crest{transform:scale(0);visibility:hidden;transition:transform .45s var(--soft),visibility 0s .45s}

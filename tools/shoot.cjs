@@ -13,7 +13,7 @@
 //   changed at a chapter; the way to the menu and back, on a slow machine too;
 //   the menu: every dish with its words and its price, the section names, the plate that follows the reading, the search (which forgives spelling, in both languages), a dish large, the
 //   next one after it, the language changed at a dish, an address that names a dish;
-//   low windows and small phones; the page with movement turned off and without scripts; Arabic readers and Arabic addresses.
+//   low windows and small phones; the page with movement turned off and without scripts; Arabic readers and Arabic addresses; and that every picture in sight is drawn after each jump.
 // It writes the first screen of every page, and a sheet with the whole way down each page as a visitor sees it.
 // PAGES=home,menu,lost limits a run to those pages and RUNS=en-phone,ar-laptop to those languages and sizes, so that parts can run side by side (for a pull request every page is
 // checked in all four; the last line says when a run was limited).
@@ -141,6 +141,12 @@ async function files(base, rules, bad) {
     require('fs').writeFileSync(join(out, file), Buffer.from(u, 'base64')); shots++;
   };
 
+  // The spots of a photograph of the window that hold a picture and yet are one flat colour: a picture that came and was not drawn.
+  const flat = (png, list) => eye.evaluate(async ({ png, list }) => {
+    const m = new Image(); m.src = 'data:image/jpeg;base64,' + png; await m.decode(); const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = m.width; c.height = m.height; x.drawImage(m, 0, 0);
+    return list.filter((o) => { const a = x.getImageData(...o.r).data, n = a.length / 4; let s = 0, q = 0; for (let i = 0; i < a.length; i += 4) { const v = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2]; s += v; q += v * v; } return Math.sqrt(Math.max(0, q / n - (s / n) ** 2)) < 3; }).map((o) => o.n);
+  }, { png, list });
+
   for (const l of ['en', 'ar']) for (const [sz, vp] of Object.entries(sizes)) {
     if (runs && !runs.includes(`${l}-${sz}`)) continue;
     const phone = sz === 'phone', T = TEXT[l], here = l === 'ar' ? base + 'ar/' : base;
@@ -248,6 +254,7 @@ async function files(base, rules, bad) {
           return { n: parts.length, over: document.documentElement.scrollWidth - innerWidth, off };
         });
         if (o.n < 5 || o.over > 0 || o.off.length) bad(`in a window of ${w} x ${h}: ${JSON.stringify(o)}`);
+        const lid = await ask(covered); if (lid.length) bad(`in a window of ${w} x ${h} something unseen lies over ${lid.join(', ')}`);
         if (p === 'menu') {
           await ask(() => document.querySelector('#d-23359335 .see').click()); await page.waitForTimeout(700);
           const big = await ask(large); if (big.off.length) bad(`a dish large in a window of ${w} x ${h}: ${big.off.join(', ')}`); await page.keyboard.press('Escape'); await page.waitForTimeout(500);
@@ -256,14 +263,24 @@ async function files(base, rules, bad) {
       }
       await page.setViewportSize(vp); await page.waitForTimeout(500);
 
+      // ----- a first visit in jumps of exactly a window, down to the start of a chapter with pictures: Chrome can leave a picture dark that waited just below the window (it did, with decoding="async") -----
+      if (p === 'home') await Promise.all(['charcoal', 'branches', 'menu', 'watch', 'contact', 'foot'].map(async (id) => {
+        const first = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, locale: locale(l), isMobile: phone, hasTouch: phone }), v = await first.newPage(); await v.goto(own, { waitUntil: 'load' }); await v.waitForTimeout(700);
+        const end = await v.evaluate((id) => Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY) - 2, id);
+        for (let y = end % vp.height; y <= end; y += vp.height) { await v.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y); await v.waitForTimeout(350); }
+        await v.waitForTimeout(500); const list = await v.evaluate(spots), dark = list.length ? await flat((await v.screenshot({ type: 'jpeg', quality: 80 })).toString('base64'), list) : [];
+        if (dark.length) bad(`at the start of #${id} pictures came and were not drawn: ${dark.join(', ')}`); await first.close();
+      }));
+
       // ----- the whole way down, as a visitor sees it: every picture comes, nothing is wider than the window, and the sheet of what was seen -----
       await page.goto(own, { waitUntil: 'load' }); await ask(() => document.fonts.ready); await page.waitForTimeout(700);
-      const pics = [], step = vp.height * (p === 'home' ? .5 : .8); let wide = 0;
+      const pics = [], step = vp.height * (p === 'home' ? .5 : .8), lids = new Set(); let wide = 0;
       for (let y = 0, n = 0; ; y += step, n++) {
         const end = await ask((v) => { scrollTo({ top: v, behavior: 'instant' }); return document.documentElement.scrollHeight - innerHeight; }, y); await page.waitForTimeout(phone ? 420 : 480);
-        wide = Math.max(wide, await ask(() => document.documentElement.scrollWidth - innerWidth)); pics.push((await page.screenshot({ type: 'jpeg', quality: 70 })).toString('base64')); if (y >= end || n > 90) break;
+        wide = Math.max(wide, await ask(() => document.documentElement.scrollWidth - innerWidth)); (await ask(covered)).forEach((x) => lids.add(x)); pics.push((await page.screenshot({ type: 'jpeg', quality: 70 })).toString('base64')); if (y >= end || n > 90) break;
       }
       if (wide > 0) bad(`the page grows ${wide}px wider than the window on the way down`);
+      if (lids.size) bad(`something unseen lies over ${[...lids].join(', ')}`);
       const k = phone ? .62 : .36; await sheet(pics, Math.round(vp.width * k), Math.round(vp.height * k), phone ? 9 : 5, `${p}-${l}-${sz}.jpg`);
       const broken = await ask(() => Array.from(document.images).filter((i) => i.getClientRects().length && !i.closest('dialog') && (!i.complete || !i.naturalWidth)).map((i) => (i.currentSrc || i.src).split('/').pop()));
       if (broken.length) bad(`pictures that did not come ${broken.join(' ')}`);
@@ -317,6 +334,44 @@ function ink() {
     }
     return lines;
   };
+}
+
+// ----- the pictures in sight: the middle of the part of each that is seen, when nothing lies over it and no round window cuts it off (runs in the page) -----
+function spots() {
+  const all = document.createElement('style'); all.textContent = '*{pointer-events:auto!important}'; document.head.append(all);
+  const list = Array.from(document.images).map((e) => {
+    const r = e.getBoundingClientRect(), l = Math.max(0, r.left), t = Math.max(0, r.top), w = Math.min(innerWidth, r.right) - l, h = Math.min(innerHeight, r.bottom) - t, x = l + w / 2, y = t + h / 2; let seen = 1;
+    if (w < 40 || h < 40) return null; const on = document.elementFromPoint(x, y); if (!on || !(on === e || on.contains(e))) return null;
+    for (let k = e; k; k = k.parentElement) {
+      const s = getComputedStyle(k), q = k.getBoundingClientRect(); if (s.visibility === 'hidden') return null; seen *= +s.opacity;
+      if (k !== e && s.borderRadius === '50%' && s.overflow !== 'visible' && Math.hypot(x - q.left - q.width / 2, y - q.top - q.height / 2) > q.width * .4) return null;
+    }
+    return seen < .5 ? null : { n: (e.currentSrc || e.src).split('/').pop(), r: [x - w * .2, y - h * .2, w * .4, h * .4].map(Math.round) };
+  }).filter(Boolean);
+  all.remove(); return list;
+}
+
+// ----- what can be pressed and is seen, but lies under something that is not seen: the tall empty box of a line of letters, a see-through layer (runs in the page) -----
+function covered() {
+  const seen = (e) => { let o = 1; for (let k = e; k; k = k.parentElement) { const s = getComputedStyle(k); if (s.visibility === 'hidden') return 0; o *= +s.opacity; } return o; };
+  const middle = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
+  // A picture or a ground at the very point, or words close by.
+  const drawn = (e, x, y) => { const s = getComputedStyle(e); return seen(e) > .3 && (e.matches('img,video,canvas,svg,svg *') || s.backgroundImage !== 'none' || !/^transparent$|, 0\)$/.test(s.backgroundColor) || __ink(e).some((q) => x > q.l - 24 && x < q.r + 24 && y > q.t - 24 && y < q.b + 24)); };
+  const lost = Array.from(document.querySelectorAll('a[href],button,input,textarea')).filter((e) => {
+    if (!e.getClientRects().length || (e.closest('dialog') && !e.closest('dialog').open) || e.closest('[aria-hidden="true"]')) return false;
+    const [x, y, w] = middle(e); if (w < 24 || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight || seen(e) < .5) return false;
+    const top = document.elementFromPoint(x, y); return !!top && !e.contains(top) && !top.contains(e);
+  });
+  if (!lost.length) return [];
+  // What lies over it may well be seen: a round window that has opened over a chapter, words that go by. Then the link itself is not in sight, and nothing is wrong. So the layers are lifted
+  // off one by one, down to the link.
+  const all = document.createElement('style'); all.textContent = '*{pointer-events:auto!important}'; document.head.append(all);
+  const bad = lost.filter((e) => {
+    const [x, y] = middle(e), up = []; let t; while ((t = document.elementFromPoint(x, y)) && !e.contains(t) && !t.contains(e)) { up.push([t, t.style.cssText]); t.style.setProperty('pointer-events', 'none', 'important'); }
+    up.forEach(([k, was]) => { k.style.cssText = was; }); return !!t && e.contains(t) && !up.some(([k]) => drawn(k, x, y));
+  });
+  all.remove();
+  return bad.map((e) => (e.getAttribute('aria-label') || e.textContent).trim().replace(/\s+/g, ' ').slice(0, 30));
 }
 
 // ----- deep in the menu, on a laptop: the row of names keeps a way home, the search and the number in sight, each a thumb tall and none over another (runs in the page) -----

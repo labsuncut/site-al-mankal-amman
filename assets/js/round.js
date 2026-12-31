@@ -51,9 +51,10 @@
     if (pic) pic.style.transform = 'translate3d(' + (D / 2 - mx * c / s) + 'px,' + (D / 2 - my * c / s) + 'px,0) scale(' + c / s + ')';
   }
 
-  // A window never looks past the edge of its picture: what it shows is drawn a little larger, or moved a little, where it would. g: the picture's size and the screen's height.
+  // A window never looks past the edge of its picture: what it shows is drawn a little larger, or moved a little, where it would. g: the picture's size and the screen's height; up: how far it
+  // may stand out above its own chapter.
   function look(g, x, y, r, mx, my, c) {
-    var l = Math.max(0, x - r), t = Math.max(0, y - r), w = Math.min(W, x + r), h = Math.min(g.h, y + r);
+    var l = Math.max(0, x - r), t = Math.max(-(g.up || 0), y - r), w = Math.min(W, x + r), h = Math.min(g.h, y + r);
     c = Math.max(c, (w - l) / g.pw, (h - t) / g.ph);
     return [Math.max((x - l) / c, Math.min(g.pw - (w - x) / c, mx)), Math.max((y - t) / c, Math.min(g.ph - (h - y) / c, my)), c];
   }
@@ -128,7 +129,7 @@
   // ---- 3. the family table: the small round picture in the sentence grows until the whole table fills the screen; then the page goes down to the plate in its middle, which stays and turns
   var table = $('.table');
   if (table && !still) (function () {
-    var pin = $('.pin', table), iris = $('.iris', table), inn = $('.in', iris), img = $('img', iris), red = $('.red', table), over = $('.over', table), dish = $('.dish', table), hole = $('.hole', table), back = $('.back', table), turn = $('.turn', table), rise = $('.rise', table), dot = $('.o-table', table), words = $('.pinned', table), g = {};
+    var pin = $('.pin', table), iris = $('.iris', table), inn = $('.in', iris), img = $('img', iris), red = $('.red', table), ground = $('.back', red), over = $('.over', table), dish = $('.dish', table), hole = $('.hole', table), back = $('.back', hole), turn = $('.turn', table), rise = $('.rise', table), dot = $('.o-table', table), words = $('.pinned', table), g = {};
     var main = {
       measure: function (s) {
         var h = pin.offsetHeight, D = Math.ceil(Math.hypot(W, h) * 1.03), b = pin.getBoundingClientRect(), f = dot.getBoundingClientRect(), pd = wide ? Math.min(H * 1.02, W * .66) : Math.min(W * 1.34, H * .98), tall = W / h <= .8;
@@ -149,7 +150,7 @@
           var e = swing(z), c1 = g.pd / 2 / g.pr; r = mix(R, g.pd / 2, e); x = mix(W / 2, g.x1, e); y = mix(g.h / 2, g.y1, e);
           m = look(g, x, y, r, mix(cx, g.px, e), mix(cy, g.py, e), Math.pow(c1, e));
         }
-        show(iris, a > 0 && z < 1); show(over, z > .16); show(red, z > 0); show(words, z < .1); round(red, g.D, W / 2, g.h / 2, 1);
+        show(iris, a > 0 && z < 1); show(over, z > .16); show(red, z > 0); show(words, z < .1); round(red, g.D, W / 2, g.h / 2, 1, ground, W / 2, g.h / 2, 1);
         round(iris, g.D, x, y, r / R, inn, m[0], m[1], m[2]);
         round(dish, g.pd, x + (g.px - m[0]) * m[2], y + (g.py - m[1]) * m[2], g.pr * m[2] / (g.pd / 2));
         v = Math.max(.001, wave(part(z, .16, .5))); hole.style.transform = 'scale(' + v + ')'; back.style.transform = 'scale(' + 1 / v + ')'; dish.classList.toggle('down', v === 1);
@@ -163,8 +164,8 @@
       measure: function (s) { s.len = H * .9; s.top += s.h - g.h - s.len; },
       draw: function (p) {
         var R = g.D / 2, E = 5, u = Math.pow(swing(part(p, 0, .9)), 1.15), r = pow(R, E, u), k = (R - r) / (R - E), at = town.at('gardens'), x = mix(W / 2, at[0], k), y = mix(g.h / 2, at[1], k), q = Math.pow(1 - u, 1.7) * r / R, rd = r * mix(g.pd / 2 / R, .88, Math.min(1, u * 1.15));
-        if (p > 0) { show(red, u < 1); show(over, u < 1); round(red, g.D, x, y, r / R); round(dish, g.pd, x + (g.x1 - W / 2) * q, y + (g.y1 - g.h / 2) * q, rd / (g.pd / 2)); }
-        else if (main.p === 1) { round(red, g.D, W / 2, g.h / 2, 1); round(dish, g.pd, g.x1, g.y1, 1); }
+        if (p > 0) { show(red, u < 1); show(over, u < 1); round(red, g.D, x, y, r / R, ground, x, y, 1); round(dish, g.pd, x + (g.x1 - W / 2) * q, y + (g.y1 - g.h / 2) * q, rd / (g.pd / 2)); }
+        else if (main.p === 1) { round(red, g.D, W / 2, g.h / 2, 1, ground, W / 2, g.h / 2, 1); round(dish, g.pd, g.x1, g.y1, 1); }
         last.style.opacity = 1 - part(p, 0, .16); town.light(part(p, .7, 1));
       }
     });
@@ -224,14 +225,14 @@
         var h = $('.leaf', menu).offsetHeight, x = town ? town.x : W / 2, y = town ? town.y : h / 2, D = 2 * Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, h - y)) + 2);
         s.len = H * .8; g = { x: x, y: y, D: D }; hole.style.setProperty('--dd', D + 'px');
         // the round table: the front dish as large as the room allows, the way round it, and how far back it goes
-        var w = room.offsetWidth, he = room.offsetHeight, told = $$('.told', room), jd = $('.jd', told[0]), foot = Math.max.apply(null, told.map(function (x) { return x.offsetHeight; })) + H * (wide ? .05 : .024) + (wide ? 0 : 8), up = he - foot, dw = Math.min(w * (wide ? .34 : .74), up * (wide ? .8 : .92));
-        t = { w: w, dw: dw, rx: wide ? Math.min(w * .37, dw * 1.35) : w * .6, y: up - dw * .4, ry: Math.min(up - dw * .72, dw * .5) };
-        room.style.setProperty('--dw', dw + 'px'); room.style.setProperty('--tw', 2 * t.rx + dw * 1.16 + 'px'); room.style.setProperty('--th', (t.ry + dw * .34) * 1.42 + 'px'); room.style.setProperty('--ty', t.y - t.ry / 2 + dw * .16 + 'px'); front = -1; lay();
+        var w = room.offsetWidth, he = room.offsetHeight, told = $$('.told', room), li0 = lis[0], jd = $('.jd', told[0]), foot = Math.max.apply(null, told.map(function (x) { return x.offsetHeight; })) + H * (wide ? .05 : .024) + (wide ? 0 : 8), up = he - foot, dw = Math.min(w * (wide ? .34 : .74), up * (wide ? .8 : .92));
+        t = { told: told, w: w, dw: dw, rx: wide ? Math.min(w * .37, dw * 1.35) : w * .6, y: up - dw * .4, ry: Math.min(up - dw * .72, dw * .5) };
+        room.style.setProperty('--dw', dw + 'px'); room.style.setProperty('--tw', 2 * t.rx + dw * 1.16 + 'px'); room.style.setProperty('--th', (t.ry + dw * .34) * 1.42 + 'px'); room.style.setProperty('--ty', t.y - t.ry / 2 + dw * .16 + 'px'); front = -1; t.cx = dw / 2; t.cy = li0.offsetHeight / 2; t.ox = told[0].offsetLeft; t.oy = told[0].offsetTop; lay();
         room.style.setProperty('--at', t.y - dw * .38 + told[0].offsetTop + jd.offsetTop + jd.offsetHeight / 2 + 'px');
       },
       draw: function (p) {
         var R = g.D / 2, r = pow(3, R, Math.pow(swing(part(p, .04, 1)), .8));
-        show(hole, p > .04); round(hole, g.D, g.x, g.y, r / R, back, g.x, g.y, 1); leaf.style.opacity = wave(part(p, .34, .66));
+        hole.classList.toggle('ajar', p > .04); round(hole, g.D, g.x, g.y, r / R, back, g.x, g.y, 1); leaf.style.opacity = wave(part(p, .34, .66));
         extra = 1.6 * (1 - wave(part(p, .2, 1))); lay();
       }
     });
@@ -239,7 +240,10 @@
       if (!t.dw) return;
       lis.forEach(function (li, i) {
         var a = (i - pos + extra) * step, c = Math.cos(a), s = mix(.34, 1, Math.pow((1 + c) / 2, 1.25)), q = Math.round(c * 50) + 60;
-        li.style.transform = 'translate3d(' + (dir * Math.sin(a) * t.rx).toFixed(2) + 'px,' + (t.y - (1 - c) / 2 * t.ry - t.dw * .38).toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')';
+        var x = dir * Math.sin(a) * t.rx, up = (1 - c) / 2 * t.ry, k = 1 / s;
+        li.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + (t.y - up - t.dw * .38).toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')';
+        // The words of a dish near the front stay where they are read, in the middle, while the dish goes by: its own way and size are taken back.
+        if (c > .3) t.told[i].style.transform = 'translate(' + ((1 - k) * (t.cx - t.ox) - k * x).toFixed(2) + 'px,' + ((1 - k) * (t.cy - t.oy) + k * up).toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
         if (z[i] !== q) { z[i] = q; li.style.zIndex = q; }
       });
       var f = ((Math.round(pos - extra) % n) + n) % n; if (f !== front) { front = f; lis.forEach(function (li, i) { li.classList.toggle('front', i === f); }); }
@@ -339,7 +343,7 @@
   // ---- 8. contact: a round window opens on the telephone, becomes the whole screen, and closes on the dial; then the number lights up figure by figure
   var contact = $('.contact');
   if (contact && !still) (function () {
-    var pin = $('.pin', contact), ph = $('.phone', contact), inn = $('.in', ph), ct = $('.ct', contact), title = $('h2', ct), no = $('.no', ct), figs = $$('i', no), was = [], g = {};
+    var pin = $('.pin', contact), free = getComputedStyle(pin).overflowY === 'visible', ph = $('.phone', contact), inn = $('.in', ph), ct = $('.ct', contact), title = $('h2', ct), no = $('.no', ct), figs = $$('i', no), was = [], g = {};
     scene(contact, {
       measure: function (s) {
         var h = pin.offsetHeight, D = cover(h), tall = W / h <= .8, A = tall ? 3244 / 5232 : 7846 / 5233, pw = Math.max(W, h * A), b = pin.getBoundingClientRect(), t = title.getBoundingClientRect(), q = no.getBoundingClientRect(), room = q.top - t.bottom, d;
@@ -348,9 +352,11 @@
         g = { h: h, D: D, a: h / s.len, pw: pw, ph: pw / A, px: (tall ? .496 : .7916) * pw, py: .458 * pw / A, c: d / 2 / (900 / (tall ? 3244 : 7846) * pw), r: d / 2, x: wide ? (ar ? pad + d / 2 : W - pad - d / 2) : W / 2, y: wide ? q.top - b.top - d / 2 - H * .02 : t.bottom - b.top + room / 2 };
         ph.style.setProperty('--dd', D + 'px'); inn.style.width = pw + 'px'; inn.style.height = g.ph + 'px';
       },
-      draw: function (p) {
+      draw: function (p, s) {
+        // While the chapter still comes up, the window opens over the one before it: the photograph then reaches as far as the screen does.
+        g.up = free ? Math.max(0, 1 - Math.min(p, goal(s)) / g.a) * g.h * 1.06 : 0;
         var R = g.D / 2, a = g.a, o = swing(part(p, a * .25, a * .98)), z = swing(part(p, a + (1 - a) * .1, a + (1 - a) * .78)), cx = g.pw / 2, cy = g.ph / 2, r, x, y, m, k;
-        if (z <= 0) { r = pow(Math.min(W * .3, g.r), R, o); x = W / 2; y = g.h * mix(.36, .5, o); m = look(g, x, y, r, cx + (x - W / 2), cy + (y - g.h / 2), 1); }
+        if (z <= 0) { var r0 = Math.min(W * .3, g.r); r = pow(r0, R, o); k = (r - r0) / (R - r0); x = W / 2; y = g.h * mix(.36, .5, o); m = look(g, x, y, r, mix(g.px, cx, k), mix(g.py, cy + (y - g.h / 2), k), 1); }
         else { r = pow(R, g.r, z); k = (R - r) / (R - g.r); x = mix(W / 2, g.x, k); y = mix(g.h / 2, g.y, k); m = look(g, x, y, r, mix(cx, g.px, k), mix(cy, g.py, k), pow(1, g.c, z)); }
         round(ph, g.D, x, y, r / R, inn, m[0], m[1], m[2]); ct.style.opacity = z > 0 || p >= a ? 1 : 0;   // the words wait behind the photograph
         var e = part(p, a + (1 - a) * .55, 1) * (figs.length + 2);
@@ -363,10 +369,10 @@
   // ---- 10. the end: the red ground closes into the round sign
   var foot = $('.foot');
   if (foot && !still) (function () {
-    var pin = $('.pin', foot), disc = $('.shut', foot), sign = $('.sign', foot), g = {};
+    var pin = $('.pin', foot), disc = $('.shut', foot), ground = $('.back', disc), sign = $('.sign', foot), g = {};
     scene(foot, {
       measure: function (s) { var h = pin.offsetHeight, D = cover(h); s.len = H * .66; g = { h: h, D: D, r: sign.offsetWidth / 2, x: sign.offsetLeft + sign.offsetWidth / 2, y: sign.offsetTop + sign.offsetHeight / 2 }; disc.style.setProperty('--dd', D + 'px'); },
-      draw: function (p) { var R = g.D / 2, u = 1 - Math.pow(1 - p, 1.9), r = pow(R, g.r - 1, u), k = (R - r) / (R - g.r + 1); show(disc, u < 1); round(disc, g.D, mix(W / 2, g.x, k), mix(g.h / 2, g.y, k), r / R); }
+      draw: function (p) { var R = g.D / 2, u = 1 - Math.pow(1 - p, 1.9), r = pow(R, g.r - 1, u), k = (R - r) / (R - g.r + 1), x = mix(W / 2, g.x, k), y = mix(g.h / 2, g.y, k); show(disc, u < 1); round(disc, g.D, x, y, r / R, ground, x, y, 1); }
     });
   })();
 
@@ -425,7 +431,7 @@
   // Whoever goes through the page with the keyboard finds each chapter open.
   document.addEventListener('focusin', function (e) {
     var t = e.target; if (still || !t.matches || !t.matches(':focus-visible') || t.closest('dialog')) return;
-    var y = t.closest('.leaf') ? where('menu') : t.closest('.reels .pin') ? reels.getBoundingClientRect().top + window.scrollY + H * .76 : t.closest('.ct') ? where('contact') : t.closest('.foot') ? 1e7 : null;
+    var y = t.closest('.leaf') ? where('menu') : t.closest('.reels .pin') ? reels.getBoundingClientRect().top + window.scrollY + H * .76 : t.closest('.ct') ? where('contact') : t.closest('.foot') ? 1e7 : t.closest('.osm') ? where('branches') : null;
     if (y !== null) { if (Math.abs(y - window.scrollY) > 4) { window.scrollTo(0, y); settle(); } } else if (t.closest('.br')) t.closest('.br').scrollIntoView({ block: 'center' });
   });
 
@@ -508,8 +514,9 @@
     });
   })();
 
-  // A chapter's moving layers are kept ready only while it is near the screen; its pictures come then too, also those that wait beyond the window's sides.
-  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('near-by', e.isIntersecting); if (e.isIntersecting) $$('img[loading=lazy]', e.target).forEach(function (i) { i.loading = 'eager'; }); }); }, { rootMargin: '70% 0px' }); $$('.table,.places,.menu,.reels,.contact,.foot').forEach(function (el) { io.observe(el); }); }
+  // A chapter's moving layers are kept ready only while it is near the screen; its pictures come then too, also those that wait beyond the window's sides,
+  // and are unpacked before they are needed: the circle that shows them does not wait for them.
+  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('near-by', e.isIntersecting); if (e.isIntersecting) $$('img', e.target).forEach(function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); }); }); }, { rootMargin: '70% 0px' }); $$('.table,.places,.menu,.reels,.contact,.foot').forEach(function (el) { io.observe(el); }); }
 
   addEventListener('resize', function () { if (root.clientWidth !== W || ruler.offsetHeight !== H) measure(); });
   var size = function () { measure(); stand(); };
