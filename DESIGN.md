@@ -1,117 +1,120 @@
 # Al Mankal: how the site is designed
 
-The rules the pages follow since 31 December 2026. Everything older is in the history of this repository: one page under one fire (30 December, commit `cc71205`, with its own notes) and a set of still pages (29 December, commit `b13b74d`).
+The rules the pages follow since 1 January 2027. Everything older is in the history of this repository: every chapter a circle (31 December, commit `5f3bb76`), one page under one fire (30 December, commit `cc71205`) and a set of still pages (29 December, commit `b13b74d`), each with its own notes.
 
 ## 1. The idea
 
-**Everything at Al Mankal is round.** The plate, the bread, the table the family sits at, the dial of the old telephone, the sign of the house, and the ring of the ٥ in ١٩٨٥. So every chapter opens out of a circle and closes back into one, and that circle is always a real thing of the restaurant.
+**Everything that moves on this site is one of Al Mankal's own things.** The yellow sign over the shop, the long grill with its coals, the plate with the gold rim, the printed menu card, the order slip, the cassette, the dial telephone, the streets of Amman by night. Words stand still and are clear from the first moment; only the things move, and each one moves the way it does in the restaurant.
 
-| From | Through the circle | To |
+| The thing | Where it stands | What it does |
 | --- | --- | --- |
-| The fire of the opening | closes into the ring of the ٥ (in English, of the 9) | the dark page on which the story is told |
-| The story | the small round picture beside "shared memories" grows | the family table, over the whole screen |
-| The table | closes on the plate in its middle, which stays and turns | the signature, on deep red |
-| The red ground | shrinks into one ember on Gardens Street, where it began in 1985 | the streets of Amman at night |
-| The ember of the last branch | opens | the bright room with the round table of eight dishes |
-| The bright room | closes into the middle film | the reels |
-| The wall behind the telephone | opens, fills the screen, and closes on the dial | the number, which lights up figure by figure |
-| Deep red with a round edge | rises, and closes | the round sign of the house, at the end |
+| The shop sign | the top of every page | Now and then its lamps go out and on again, one after the other, and the logo in its middle turns over like a coin |
+| The grill, filmed | the opening | Fills the window; with the page it closes into the plate that is the 9 of 1985 (in Arabic, the ٥ of ١٩٨٥) |
+| A match and the long grill | the story | The match lights the coals at 1985. The fire comes along with the reader to today, and goes on burning behind them |
+| The plate with the gold rim | the signature, the four dishes, the head of the menu page, the franchise and its form | Turns under the finger, and a little by itself every few seconds; rolls in when its turn comes; in the form it turns one notch with every answer |
+| The cassette | the story | Opens Al Mankal's own film and song, with sound, only after a press |
+| The printed menu card | Our Menu | Four pages with tabs, leafed through by a press or a finger |
+| The name board with its lamps | the branches | Stands in for a photograph that does not exist yet |
+| The map by night | the branches | Glides from light to light as a name is chosen |
+| The order slip | guests, contact, the franchise form | Carries what a guest wrote, the telephone number, and the questions to a future partner |
+| The dial telephone | contact | One wide picture, and a receiver that rings on the button beside it |
+| The coal | the reasons to become a partner, the end of every page | Catches fire, one reason after the other; the fire of the grill burns under the last line |
 
-**Old by what it is, new by how it moves.** The age comes from true things: the year, the street, the founder, the telephone, the song, the Arabic hand of the titles. Nothing is made to look old: no sepia, no torn or stained paper, no seals, no gold foil, no invented past. The movement is of today: quick to open, exact under the finger, never in the way.
+**The one detail that comes back is the gold rim of the house's own plates.** Round, it turns around the food, the year and the small pictures. Laid straight, it is the border between two grounds (`assets/img/r/rim-20.svg`, `rim-36.svg`, `band.svg`).
 
-**One picture, one sentence at a time.** A dark page with one lit sentence, a plate, a name. The space around a thing is what makes it valuable. Nothing competes with the food.
+**Old by what it is, new by how it moves.** The age comes from true things: the year, the street, the founder, the telephone, the song. Nothing is made to look old: no sepia, no stains, no seals, no invented past.
 
-Three visitors, three short ways: the hungry one (the menu and the call are always in reach, in the bar on a phone and in the row on a laptop), the curious one (scroll), the partner (Franchise, straight from the names).
+**Three visitors, three short ways.** Somebody hungry has the menu, the branches and a call in the first window, and the first button leads past the whole story, straight to the full menu. Somebody curious scrolls. A partner reaches the franchise and its inquiry straight from the names.
 
 ## 2. The order
 
-Al Mankal's own order. The six names are chapters of the one page; the full menu is a page of its own.
+The six names stand in Al Mankal's own order, in the sign on a laptop and in the list on a phone. Most of them are chapters of the one page; the full menu is a page of its own.
 
-| Chapter | Ground | What happens in it |
+| Chapter | Ground | What it shows |
 | --- | --- | --- |
-| Opening `#cover` | coal | The title in live letters over the fire, two ways on |
-| Our Story `#story` | coal | Four short passages that light up word by word as they are read, with small round pictures of the dishes they name; the song's film; a guest who has been coming since 1996 |
-| Our Signature `#charcoal` | deep red | The family table, then one plate and three short thoughts beside it |
-| Our Locations `#branches` | coal | The city drawn in its own streets; it glides from ember to ember as the nine names pass |
-| Our Menu `#menu` | cream | Eight dishes on a round table that turns under the finger, the nine sections as names, the way to the full menu |
-| The reels `#watch` | coal | Eight round films; the middle one runs, without sound |
-| What guests say `#guests` | coal | One voice at a time, and how guests rate two branches |
-| Contact Us `#contact` | coal | The telephone, and one number in large figures |
-| Franchise `#franchise` | deep red | Four passages, three facts, the reasons, the inquiry in a round window of its own |
-| The end `#foot` | coal | The sign, the closing line |
+| Opening `#cover` | the film, then coal | The title, one line, two ways on, a button that stops the film |
+| Our Story `#story` | coal | The introduction; 1985 with the first branch as it is today; the dishes it began with; a guest since 1996; the song; the family table; today, with the three figures |
+| The signature `#charcoal` | deep red | One large plate and three points beside it |
+| The reels `#watch` | deep red | A strip that goes along by itself; the one in the middle plays without sound |
+| Our Menu `#menu` | yellow with teeth, like the printed card | The card with every dish and price, and beside it the four dishes of the house |
+| Our Locations `#branches` | coal | The map, the nine names, and everything one needs for the chosen branch |
+| What guests say `#guests` | coal | A table with a backgammon board, the slips, how guests rate two branches |
+| Contact Us `#contact` | the telephone's own wall | One number on the order slip |
+| Franchise `#franchise` | deep red | The invitation, the kitchen at work, the vision, the reasons, the inquiry |
+| The end `#foot` | coal | The mark, the name, the six names again, the number, the living grill |
 
-The menu page is a printed menu with one round table that stays beside it: the dish that is being read stands on the table. The page for a wrong address turns the 0 of 404 into the fire (in Arabic, the round ٠ glows as an ember).
+The menu page is the printed menu: a yellow head with turning plates, a yellow bar with the search and the sections, every dish on its dotted line, and its photograph walking along beside the list. On the page for a wrong address the 0 of 404 is an empty plate; the Arabic nought is a dot, and there it is an ember.
 
-A chapter is built from what it has to say, not from a pattern. There is no row of three equal cards, no small label above a title, no "title, subtitle, paragraph, button" repeated down the page.
+A chapter is built from what it has to say, not from a pattern. A sentence of the house is never set as a grey paragraph: small words lead to the large ones, a list stands as a list, and a dish that is named can be pressed (`SET` in `tools/write.cjs`; together the pieces are the approved sentence, word for word, and the tool stops when they are not).
 
 ## 3. Colour
 
 | Name | Value | What it does |
 | --- | --- | --- |
-| Coal (`--coal`) | `#140F0B` | The ground of the evening: the opening, the story, the city, the films, the telephone, the end |
-| Deep red (`--wine`) | `#5B0D17` | The ground of the signature, the franchise and its form |
-| Cream (`--cream`) | `#F5EAD7` | The menu; words on dark grounds |
-| Ink (`--ink`) | `#2B1B12` | Words on cream |
-| Ember gold (`--gold`) | `#E3AE4F` | What is pressed or chosen, and a few chosen words on dark grounds. Never a ground |
-| Quiet (`--dim`) | `#C9B79C`, on cream `#6B5240` | Second lines |
-| The menu's red | `#8A1C22` | Prices and what is chosen on the menu page |
+| Yellow (`--yellow`) | `#F5C518` | The sign, the bar, the menu, the main button, titles on coal and red |
+| Red (`--red`) | `#C8102E` | The buttons for the menu and the call, the chosen name |
+| Deep red (`--deep`) | `#A00C24` | The signature and the franchise; titles and prices on cream |
+| Dark red (`--edge`) | `#7C0A1D` | Words on yellow |
+| Coal (`--coal`) | `#1A1410` | The ground of the evening |
+| Cream (`--cream`), card (`--card`) | `#FFF6DC`, `#FCF1CD` | Words on dark grounds; the card, the slips and the menu page |
+| Ink (`--ink`) | `#241B15` | Words on cream and on yellow |
+| Quiet (`--dim`) | `#CDBB98` | Second lines on coal |
+| Ember (`--ember`) | `#FF8A2A` | Fire only |
 
-Yellow belongs to the sign alone. Measured contrast: cream on coal 16.0 to 1, cream on deep red 11.6, gold on coal 9.5, gold on deep red 6.9, quiet on coal 9.7, quiet on deep red 7.1, ink on cream 13.9, ink on gold 8.2, the menu's red on cream 7.8, quiet brown on cream 6.1. **Gold on cream (1.7) is not used for words.**
+Measured contrast: cream on coal 16.9 to 1, yellow on coal 11.2, quiet on coal 9.7, cream on deep red 7.6, cream on red 5.5, yellow on deep red 5.0, dark red on yellow 6.7, ink on yellow 10.4, ink on cream 15.7, deep red on cream 7.6. **Red on yellow (3.6) is for large letters only, brass on cream (2.8) for no words at all.**
 
-Grounds are flat. No colour melts into another: one ground gives way to the next only through a circle.
+Grounds are flat. Where one ends and the next begins lies the gold border, the teeth of the card, or a picture.
 
 ## 4. Letters
 
 | Voice | English | Arabic |
 | --- | --- | --- |
-| Titles, names, large figures | Gloock | Gulzar, a flowing Nastaliq hand |
-| Everything that is read | Newsreader | Noto Naskh Arabic |
-| Buttons and small lines | Figtree | IBM Plex Sans Arabic |
+| Titles, names, figures, prices | Lilita One | Rubik, its heaviest weight |
+| The story, what guests wrote | Newsreader | Noto Naskh Arabic |
+| Buttons, dishes, small lines | Rubik | Rubik |
 
-- The Arabic titles are the voice of the house. Not every browser follows all the rules of such a hand, so each word is set once by `tools/letters.py` and stands in the font as one finished shape. In the page it stays text that can be read aloud, searched and copied.
-- Every chapter has one title of one size (`.big`). Every sentence of a title begins on its own line.
-- Arabic is never letter-spaced, has its own sizes and larger line heights, and is never made to copy the English line breaks. The years and counts use Arabic-Indic digits in Arabic; telephone numbers and prices use Latin digits in both.
-- A telephone number keeps its own left-to-right order inside an Arabic line, also in the form's field.
-- Capitals only where a word begins. The one exception is THE ORIGINAL. SINCE 1985., which Al Mankal wrote that way.
+- The fat letters are the ones of the brand's own sign. They speak in few words; whatever takes longer than a line is read in the quiet hand. Every word of 26 pixels or more stands in them, and `tools/shoot.cjs` looks.
+- Arabic is never letter-spaced, has its own sizes and larger line heights, and does not copy the English line breaks. Years and counts use Arabic-Indic digits in Arabic; telephone numbers and prices use Latin digits in both.
+- A telephone number keeps its own left-to-right order inside an Arabic line, also in the form's field, and never breaks over two lines.
 
 ## 5. Moving
 
-- **Every movement answers something**: the scroll, a press, a finger, or a film that is ready. Only `transform` and `opacity` move, on layers that are already finished, so a phone draws it without effort.
-- **A scene is short.** Each circle opens or closes within less than one screen of scrolling, and the page never stops answering the finger. The reader is never held.
-- What is drawn follows the scroll by a few hundredths of a second, so the steps of a mouse wheel become one movement.
-- **A round window has no ground of its own.** A disc larger than the screen is drawn in tiles, and Safari's engine can leave one of them as it was: a dark corner stays. So only the clip is round; the ground lies on a sheet of the screen's size inside it (`.back`).
-- **From name to name** nothing rushes past: the chapter opens as a circle out of the name that was pressed. From page to page it is the same circle, and on the way back it closes. An address that names a chapter, a branch or a dish shows exactly that from the first picture on.
-- **The finger**: what it holds follows it exactly. Let go, it glides on from the finger's own speed and comes to rest. One swipe is one step, for the round table, the reels and the large photographs. In Arabic everything goes the other way round.
-- On the round table the dishes go round, and the words of the dish in front stand still where they are read.
-- What moves by itself (the reels, the voices of the guests) rests when it is not on the screen, and has its own stop button.
-- Films play forward at their real speed, never back and forth. Films with sound wait for a press.
-- **Reduce Motion, or no JavaScript**: nothing travels, every circle is open, everything is lit and readable from the start.
-- **The keyboard** opens a chapter as the scroll does. What waits inside a closed circle is see-through (`opacity`), never hidden (`visibility`): hidden things cannot be reached with the Tab key, and a screen reader does not find them.
-- What a phone can carry sets the limit. Measured on 31 December 2026 on a processor slowed down four times: no frame longer than a twentieth of a second on a phone's screen from the top of the home page to its end. Measure again when a scene is added.
+- **Words never wait.** Every sentence can be read before, during and after any movement. `tools/shoot.cjs` walks down every page and stops at a word that is see-through.
+- **Nobody is held.** The page scrolls the way the browser scrolls. Nothing is pinned, no screen has to be got through, and no chapter is longer than what stands in it.
+- Only `transform`, `opacity` and the one round clip of the opening move, on layers that are already finished.
+- **From name to name**: what lies near is scrolled to; what lies far comes as the next sheet, from below or from above, whichever way it lies, and the sign stands still. The menu page lies beside the home page: it slides in from the side and back out the same way. The other language takes the place of this one without a movement, at the same chapter, branch or dish.
+- **A sheet** (the list of names, a film, a dish, the inquiry) comes up and goes away in a third of a second. Its way out has its own keyframes: a browser does not begin the same movement a second time.
+- **The finger**: what it holds follows it exactly; let go, it glides on from the finger's own speed and comes to rest. One swipe is one step. In Arabic everything goes the other way round.
+- What moves by itself (the film of the opening, the reels, the guests, the four dishes) rests when it is out of sight, while a mouse or the keyboard is in it, and after its own button said stop.
+- Films play forward at their real speed. Films with sound wait for a press.
+- **The fire** is drawn from noise by the phone's own graphics chip (`assets/js/fire.js`) over coals that are pictures. Where that chip is missing, a film of the same fire takes its place.
+- **Less movement asked for, or no JavaScript**: nothing travels, every sentence and every branch is there, the grill burns as a picture.
+- **The place is kept**: when the page is loaded again, when the visitor comes back from the menu, and when a phone is turned on its side and back.
+- **No pause**: a picture that a script works on is taken apart away from the page (`bitmap` in `round.js`) and handed over in small pieces, so scrolling never stops for it. What turns is drawn once and then only turned (`will-change` on the large plate), and where many plates lie at once their rims are finished pictures (`rim-20-480.webp`, `rim-20-720.webp`).
+- **The keyboard** reaches everything, sees where it is, and never makes the page jump. The arrow keys go along the strip of the guests' slips.
 
 ## 6. The city
 
-The streets are the real ones of Amman and of Aqaba, drawn from OpenStreetMap: the larger the road, the brighter it glows, and Gardens Street, where the first branch stands, is the brightest. The nine embers stand at the places of the branches' own map listings (`at` in `content.js`). The window glides over one large picture; it is no map that has to load, and it asks nobody outside for anything. "Directions" opens the listing itself.
+The streets are the real ones of Amman and of Aqaba, drawn from OpenStreetMap: the larger the road, the brighter it glows. The nine lights stand at the places of the branches' own map listings (`at` in `content.js`). It is no map that has to load, and it asks nobody outside for anything. "Directions" opens the listing itself.
 
 No first branch in the list is ever called the nearest. "Sort by distance from me" asks for the position only after a press, works on the visitor's device, says that the distances are straight lines, and leaves the list as it is when the answer is no.
 
 ## 7. Pictures and films
 
-- Food is shown whole and clean: no haze, no darkening and no words over it. The one place where words lie on a picture is the opening, on the dark side of the fire.
-- People and hands at a table carry the story; a plate alone belongs to the signature and the menu.
-- A meal that has no photograph of its own is laid on the menu's table from the photographs of the things it is made of. A dish without any photograph is listed with none.
-- A recent photograph is never given a date it does not have. A picture shows its own branch or none: two branches have a film of their own, the other seven show their place in the city.
+- Food is shown whole and clean: no haze, no darkening and no words over it.
+- Round belongs to plates, the year, the dial and the small pictures of the vision. Every other photograph is a rectangle.
+- A meal that has no photograph of its own is laid on deep red from the photographs of the things it is made of. A dish without any photograph is listed with none.
+- A recent photograph is never given a date it does not have: the first branch is shown "today". A picture shows its own branch or none; a branch without one shows its name board.
 - Photographs, films and the logo are never mirrored in Arabic. The names, the arrows and the direction of swiping are.
-- The logo stays exactly as it is, on its yellow disc.
+- The logo stays exactly as it is, on its yellow disc. It turns over; it is never rolled or tilted.
 
 ## 8. Buttons and fields
 
-- One gold button per place is the main way; the second one is a line. The same button never stands twice in one place.
+- One strong button per place. The same button never stands twice in one place: while a phone's opening shows its own two ways, the bar at the foot steps aside and the call stands in the sign.
 - Everything that can be pressed is 44 px or more. Fields use text of at least 16 px, labels stand above them, a mistake is pointed out only after the visitor has left the field or pressed the button, and the answers stay when the sending fails or the window is closed.
-- Focus is always visible, and what has it never lies under the row of names, the bar or a picture.
-- The box of a line of Gulzar is far larger than its letters. Where such a line stands close to something that can be pressed, it lets the press through (`pointer-events: none`).
+- Focus is always visible, and what has it never lies under the sign, the bar or a picture.
 - The number is a link everywhere it stands, and it is always the central one.
 
 ## 9. Before something is shown
 
-Look at it in Arabic on a phone first, then in English on a laptop, then the other two, then a tablet held both ways (768 and 1024) and a large screen. Scroll slowly from top to bottom and ask at every border: does the next thing come out of this one? Hide the logo and the headline: if the page could belong to any other grill, it is not finished.
+Look at it in Arabic on a phone first, then in English on a laptop, then the other two, then a tablet held both ways (768 and 1024) and a large screen. Scroll slowly from top to bottom and ask at every chapter: which of Al Mankal's own things is this? Hide the logo and the headline: if the page could belong to any other grill, it is not finished.

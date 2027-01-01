@@ -55,7 +55,7 @@ const NEEDED = ['name', 'place', 'email', 'phone'], ASKED = ['name', 'company', 
         focus: a ? a.id || a.className : '', in: d.contains(a), over: d.scrollWidth - innerWidth, asked: fields.map((x) => x.name),
         fs: fields.map((x) => parseFloat(getComputedStyle(x).fontSize)), hs: fields.concat(btn, d.querySelector('[data-close]')).map((x) => Math.round(x.getBoundingClientRect().height)),
         named: fields.every((x) => { const l = f.querySelector(`label[for="${x.id}"]`); return !!l && l.textContent.trim().length > 2; }), optional: fields.filter((x) => f.querySelector(`label[for="${x.id}"] small`)).map((x) => x.name),
-        kept: need.map((k) => f.elements[k].value), unseen: (() => { const box = f.elements.website.closest('.trap'), r = box.getBoundingClientRect(); return (r.right < 0 || r.left > innerWidth) && f.elements.website.tabIndex === -1 && box.getAttribute('aria-hidden') === 'true'; })()
+        kept: need.map((k) => f.elements[k].value), unseen: (() => { const box = f.elements.website.closest('.trap'), r = box.getBoundingClientRect(); return (r.right < 0 || r.left > innerWidth || (getComputedStyle(box).clipPath === 'inset(50%)' && r.width <= 1 && r.height <= 1)) && f.elements.website.tabIndex === -1 && box.getAttribute('aria-hidden') === 'true'; })()
       };
     }, NEEDED);
     const write = async (v) => { for (const [k, x] of Object.entries(v)) await page.locator(`#q-${k}`).fill(x); };

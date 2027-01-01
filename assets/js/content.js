@@ -75,14 +75,14 @@ const SIGNATURE = [23359335, 23359360, 34818923, 23359364];
 
 // Al Mankal's own reels (assets/video). code: the reel's address on Instagram, which a press on it opens. sec: its length.
 const REELS = [
-  { file: 'reel-1', code: 'Dd9joOsRJ92', sec: 19, en: 'The grill', ar: 'المنقل' },
-  { file: 'reel-2', code: 'DdT25uUoRO0', sec: 20, en: 'Out the door', ar: 'من المطعم' },
+  { file: 'reel-1', code: 'Dd9joOsRJ92', sec: 19, en: 'Wrapped in poori', ar: 'بخبز البوري' },
+  { file: 'reel-2', code: 'DdT25uUoRO0', sec: 20, en: 'Step inside', ar: 'تفضّلوا' },
   { file: 'reel-3', code: 'DXRaIvGiHMg', sec: 22, en: 'A full tray', ar: 'صينية كاملة' },
   { file: 'reel-6', code: 'DhDxNXDxhYY', sec: 21, en: 'Ready to take home', ar: 'جاهز للبيت' },
   { file: 'reel-7a', code: 'DgXrxSuxYPg', sec: 7, en: 'The table fills up', ar: 'السفرة تكمل' },
   { file: 'reel-9', code: 'DgNusznRxkR', sec: 11, en: 'At the table', ar: 'عالسفرة' },
   { file: 'reel-10', code: 'Da5lpfyxEs8', sec: 5, en: 'The secret', ar: 'السرّ' },
-  { file: 'reel-11', code: 'DTmx0yCCHlf', sec: 14, en: 'The family table', ar: 'سفرة العيلة' }
+  { file: 'reel-11', code: 'DTmx0yCCHlf', sec: 14, en: 'Which meal today?', ar: 'أي وجبة اليوم؟' }
 ];
 // The order in which they pass by.
 const WATCH = ['reel-1', 'reel-9', 'reel-3', 'reel-10', 'reel-7a', 'reel-6', 'reel-11', 'reel-2'];
@@ -206,6 +206,16 @@ const TEXT = {
     nav_franchise: 'Franchise',
     hero_lines: 'The original.|Since 1985.',
     lead: 'Born in Amman. Grilled over charcoal. Loved for generations.',
+    lead_2: 'An authentic taste that has brought people together since 1985.',
+    film_pause: 'Pause the film',
+    film_play: 'Play the film',
+    st_where: 'Gardens Street, Amman',
+    st_gardens: 'The Gardens branch today',
+    st_branch: 'Branch details',
+    pic_tape: 'A hand holds an old cassette with the name of Al Mankal’s song on its label.',
+    since: 'Since 1985',
+    ct_copy: 'Copy the number',
+    ct_copied: 'Copied',
     explore_menu: 'Explore Our Menu',
     find_branch: 'Find Your Nearest Branch',
     story_title: 'Our Story',
@@ -449,6 +459,16 @@ const TEXT = {
     nav_franchise: 'الامتياز التجاري',
     hero_lines: 'الأصل|من عام ١٩٨٥',
     lead: 'من عمّان بدأت الحكاية، وعلى الفحم صنعنا نكهتنا، وعبر الأجيال أصبحنا جزءاً من موائدكم.',
+    lead_2: 'طعم أصيل يجمعنا منذ عام ١٩٨٥.',
+    film_pause: 'أوقف الفيلم',
+    film_play: 'شغّل الفيلم',
+    st_where: 'شارع الجاردنز، عمّان',
+    st_gardens: 'فرع الجاردنز اليوم',
+    st_branch: 'تفاصيل الفرع',
+    pic_tape: 'يد تمسك شريط كاسيت قديماً عليه اسم أغنية المنقل.',
+    since: 'منذ عام ١٩٨٥',
+    ct_copy: 'انسخ الرقم',
+    ct_copied: 'تم النسخ',
     explore_menu: 'اكتشف قائمة الطعام',
     find_branch: 'أقرب فرع إليك',
     story_title: 'حكاية المنقل',
