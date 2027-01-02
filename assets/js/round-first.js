@@ -2,12 +2,14 @@
 (function (d) {
   var r = d.documentElement, own = null, KEY = 'mankal-page', me = r.dataset.page + ' ' + r.lang;
   // An Arabic reader who comes from outside to an English address is led to the same page in Arabic; whoever has chosen a language keeps it. An Arabic address always stays Arabic, and
-  // inside the site nobody is led anywhere.
-  if (r.dataset.ar && d.referrer.indexOf(location.origin + '/') !== 0) {
+  // inside the site, on the way back, or when a page is loaded again, nobody is led anywhere.
+  var way = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (r.dataset.ar && d.referrer.indexOf(location.origin + '/') !== 0 && !(way && /^(reload|back_forward)$/.test(way.type))) {
     try { own = localStorage.getItem('mankal-lang'); } catch (x) {}
-    if (own ? own === 'ar' : /^ar\b/i.test(navigator.language || '')) { r.style.visibility = 'hidden'; setTimeout(function () { r.style.visibility = ''; }, 2500); location.replace((r.dataset.ar === '*' ? '/ar' + location.pathname : r.dataset.ar) + location.search + location.hash); return; }
+    if (own ? own === 'ar' : /^ar\b/i.test(navigator.language || '')) { r.style.visibility = 'hidden'; setTimeout(function () { r.style.visibility = ''; }, 2500); location.replace((r.dataset.ar === '*' ? location.pathname.replace(/^(\/b)?\//, '$1/ar/') : r.dataset.ar) + location.search + location.hash); return; }
   }
   r.className = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'js' : 'js moves';
+  addEventListener('error', function (e) { var s = e.target; if (s && s.tagName === 'SCRIPT' && /\/(round|carte|b)\.js/.test(s.src)) r.className = ''; }, true);      // one of the page's own scripts has not arrived: everything stands there, as without scripts
   // From page to page (browsers that carry the two pages themselves): the menu lies beside the home page. It comes in from the side and goes out by the same side, while the yellow sign
   // stays where it is. The other language takes the place of this one without a movement. An address that names a chapter waits, at most a second, until the page stands there.
   var note = function () { try { sessionStorage.setItem(KEY, me); } catch (x) {} }; addEventListener('pageswap', note); addEventListener('pagehide', note);

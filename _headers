@@ -1,7 +1,7 @@
 # Security headers for Cloudflare Pages (GitHub Pages ignores this file).
 # img-src allows only this site's own files, so no picture can be loaded from the shop's store or any other site.
 # media-src allows this site's own films and the song, also from the browser's own memory (blob:, round.js hands a film over whole).
-# geolocation=(self): the branches' chapter may ask for the visitor's position, only after a press on "Sort by distance from me". It is used on the visitor's own device and sent nowhere.
+# geolocation=(self): the branches' chapter may ask for the visitor's position, only after a press on "Nearest to me". It is used on the visitor's own device and sent nowhere.
 # PREVIEW: X-Robots-Tag noindex keeps this address out of Google. Remove it at launch, with the meta robots tags and the Disallow line in robots.txt.
 /*
   Strict-Transport-Security: max-age=31536000
@@ -22,4 +22,6 @@
 /menu
   Cache-Control: public, max-age=60
 /ar/*
+  Cache-Control: public, max-age=60
+/b/*
   Cache-Control: public, max-age=60

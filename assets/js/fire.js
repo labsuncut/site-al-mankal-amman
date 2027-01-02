@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var M = window.MK, box = document.getElementById('mankal'), cv = box && box.querySelector('canvas'); if (!M || M.still || !cv || !window.IntersectionObserver) return;
-  var root = document.body.dataset.root + 'assets/', small = matchMedia('(max-width: 699px)');
+  var root = document.body.dataset.root + 'assets/', sign = document.querySelector('.b-fire'), small = matchMedia('(max-width: 699px) and (max-aspect-ratio: 11/10)');
   var VS = 'attribute vec2 a;varying vec2 b;void main(){b=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
   var FS = [
     'precision highp float;varying vec2 b;',
@@ -32,6 +32,8 @@
   function light() {
     var opt = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !window.MANKAL_ANY }, gl = null, two = true;
     try { gl = cv.getContext('webgl2', opt); if (!gl) { two = false; gl = cv.getContext('webgl', opt); } } catch (x) { gl = null; } if (!gl) return;
+    // a computer without a graphics chip would draw the fire with the very processor that the page needs: it keeps the still picture (Firefox names the chip itself, the others when asked)
+    var chip = String(gl.getParameter(gl.RENDERER)), tell = /^WebKit/.test(chip) && gl.getExtension('WEBGL_debug_renderer_info'); if (tell) chip = String(gl.getParameter(tell.UNMASKED_RENDERER_WEBGL)); if (!window.MANKAL_ANY && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(chip)) return;
     var sh = function (type, text) { var x = gl.createShader(type); gl.shaderSource(x, text); gl.compileShader(x); return gl.getShaderParameter(x, gl.COMPILE_STATUS) ? x : null; }, vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS), pr = gl.createProgram(); if (!vs || !fs) return;
     gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return; gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
@@ -48,13 +50,15 @@
       gl.uniform1f(U.t, clock); gl.uniform1f(U.sweep, -.4 + air * 1.1); gl.uniform3f(U.hand, hx, hy, hz); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     function frame(now) {
-      if (!on) return; if (!seen || document.hidden || lost || !ready) { on = false; if (flame) flame.pause(); return; } requestAnimationFrame(frame);
+      if (!on) return; if (!seen || document.hidden || lost || !ready || M.rest()) { on = false; if (flame) flame.pause(); return; } requestAnimationFrame(frame);
       if (now - last < 31 || M.busy()) return;      // about thirty pictures a second is all a calm fire needs; it holds still while one part of the site slides over another
       var gap = now - last, dt = Math.min(.06, gap / 1000); last = now; clock += dt; air += dt * .72; hz += (want - hz) * Math.min(1, dt * (want > hz ? 7 : 1.6)); want *= Math.pow(.2, dt);
-      late = gap > 52 && gap < 400 ? late + 1 : Math.max(0, late - 1); if (late > 24 && fine > 1) { fine -= .5; late = 0; size(); }     // a chip that cannot keep up draws fewer points
+      late = gap > 52 && gap < 400 ? late + Math.min(3, gap / 52) : Math.max(0, late - 1);      // a chip that cannot keep up draws fewer points; one that is too slow for that as well goes back to the still picture
+      if (late > 24) { late = 0; if (fine > 1) { fine = gap > 90 ? 1 : fine - .5; size(); } else if (window.MANKAL_ANY !== true) { out(); return; } }
       draw();
     }
-    function go() { if (on || !seen || document.hidden || lost || !ready) return; if (flame && flame.paused) { var p = flame.play(); if (p && p.catch) p.catch(function () {}); } on = true; last = performance.now(); requestAnimationFrame(frame); }
+    function out() { lost = true; on = false; flame.pause(); M.loops.splice(M.loops.indexOf(flame), 1); box.classList.remove('live'); if (sign) sign.hidden = true; }
+    function go() { if (on || !seen || document.hidden || lost || !ready || M.rest()) return; if (flame && flame.paused) { var p = flame.play(); if (p && p.catch) p.catch(function () {}); } on = true; last = performance.now(); requestAnimationFrame(frame); }
     function burning(name) {
       return new Promise(function (yes, no) {
         var v = document.createElement('video'); v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.dataset.of = name;
@@ -67,13 +71,14 @@
         var p = r[0], old = function () { if (id === load && !lost) return false; if (r[1] !== flame) r[1].pause(); return true; };
         (function next(k) {            // one picture at a time goes to the chip, so that the page never stands still for it
           if (old()) return; if (k < 3) { ready = false; put(k, p[k]); setTimeout(next, 24, k + 1); return; }
-          if (r[1] !== flame) { if (flame) flame.pause(); flame = r[1]; shown = -1; } gl.uniform1f(U.asp, p[0].width / p[0].height); ready = true; size(); draw(); box.classList.add('live'); air = 0; go();
+          if (r[1] !== flame) { if (flame) { flame.pause(); M.loops.splice(M.loops.indexOf(flame), 1); } M.loops.push(flame = r[1]); shown = -1; } gl.uniform1f(U.asp, p[0].width / p[0].height); ready = true; size(); draw(); box.classList.add('live'); if (sign) sign.hidden = false; air = 0; go();
         })(0);
       }).catch(function () {});      // a phone that saves power refuses to play films: the still picture, with its own flames, stays
     }
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; box.classList.remove('live'); });
-    document.addEventListener('visibilitychange', go); M.sized.push(function () { if (ready && !lost) { size(); draw(); } }); if (small.addEventListener) small.addEventListener('change', fetchAll);
-    new IntersectionObserver(function (e) { var s = e[e.length - 1].isIntersecting; if (s && !seen) air = 0; seen = s; go(); }).observe(box);
+    M.asks.push(function () { if (on && flame && flame.paused) { var p = flame.play(); if (p && p.catch) p.catch(function () {}); } });
+    document.addEventListener('visibilitychange', go); M.calm.push(function (off) { if (!off) go(); }); M.sized.push(function () { if (ready && !lost) { size(); draw(); } }); if (small.addEventListener) small.addEventListener('change', fetchAll);
+    new IntersectionObserver(function (e) { var s = e[e.length - 1].isIntersecting; if (s && !seen) air = 0; seen = s; go(); }, { rootMargin: '-12px 0px' }).observe(box);
     if (M.fine) addEventListener('pointermove', function (e) {
       if (!ready || !seen) return; var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (x < -.15 || x > 1.15 || y < -.25 || y > 1.25) return; hx += (x - hx) * .5; hy += (y - hy) * .5; want = 1;
     }, { passive: true });

@@ -182,18 +182,18 @@ const SHOWN = [
 ];
 
 // How the words are written. TIDY changes how the words of the store are written and never what they say; MENU_ALL keeps every word exactly as the store has it.
-//   names: each word starts with a capital, small joining words do not ("Single Meal", "Cucumber with Yoghurt"); one spelling for the fried bread, "puri";
+//   names: each word starts with a capital, small joining words do not ("Single Meal", "Cucumber with Yoghurt"); one spelling for the fried bread, "poori", as in the story of the house;
 //   one name for the garlic dip; descriptions read as one plain list, with a space between a number and its unit ("500 g", "1 kg"); "yoghurt" everywhere.
 //   Arabic: no spaces inside brackets, one spelling each for "شيش طاووق" and "كينزا", "ونصف" in one piece.
 // FIXES holds the one place where a word was missing.
 const TIDY = (function () {
   const SMALL = /^(with|and|of|or|in|the|a)$/i;
-  const PURI = /\b(bouri|boori|pouri|bori)\b/gi;
+  const POORI = /\b(puri|puori|bouri|boori|pouri|bori)\b/gi;
   const BRANDS = ['Kinza', 'Matrix'];
-  const name = (s) => String(s || '').replace(PURI, 'Puri').split(' ').map((w, i) => (i && SMALL.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+  const name = (s) => String(s || '').replace(POORI, 'Poori').split(' ').map((w, i) => (i && SMALL.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
   const en = (s) => {
     if (!s) return '';
-    let t = String(s).replace(PURI, 'puri')
+    let t = String(s).replace(POORI, 'poori')
       .replace(/(\d)\s*(kg|gm|g)\b/gi, (m, d, u) => d + ' ' + (u.toLowerCase() === 'kg' ? 'kg' : 'g'))
       .replace(/\byogurt\b/gi, 'yoghurt').replace(/\bgarlic sauce(s?)\b/gi, 'garlic dip$1')
       .replace(/\s*\(\s*/g, ' (').replace(/\s+\)/g, ')')
@@ -218,20 +218,20 @@ const SECTION_EN = { 'diet-meal': 'Diet Meal', 'jm3at-offer': 'Jm3at Offer' };
 // The Arabic names and the lines under the dishes. The Arabic names are written in Arabic: "وجبة" for a meal, "دجاج" for chicken, one spelling each for "شيش طاووق", "تكا", "رز", "صوص" and
 // "ساندويش". The restaurant's own name stays "المنقل تشكن تكا". The lines say what a dish holds. A field left out keeps the word of the store (tidied); a dish without a line here has none.
 const WORDS = {
-  23504857: { ar: 'الوجبة الفردية', den: '2 chicken tikka pieces (half a chicken), fries, puri bread, garlic dip, 1 cola', dar: 'قطعتين دجاج تكا (نصف دجاجة)، بطاطا، خبز بوري، مثومة، علبة كولا' },
+  23504857: { ar: 'الوجبة الفردية', den: '2 chicken tikka pieces (half a chicken), fries, poori bread, garlic dip, 1 cola', dar: 'قطعتين دجاج تكا (نصف دجاجة)، بطاطا، خبز بوري، مثومة، علبة كولا' },
   23505187: { ar: 'وجبة رشمي', dar: 'كيلو كباب دجاج، 4 خبز بوري، 3 مثومة سماقية، 4 كينزا كولا' },
-  23598066: { ar: 'الوجبة العملاقة', den: '4 chicken tikka pieces (a whole chicken), 500 g shish tawook, 500 g chicken kebab, hummus, coleslaw, 5 puri breads, 2 garlic dips, 2 sumac garlic dips, 4 colas', dar: '4 قطع دجاج تكا (دجاجة كاملة)، 500 غرام شيش طاووق، 500 غرام كباب دجاج، حمص، سلطة ملفوف، 5 خبز بوري، 2 مثومة، 2 مثومة سماقية، 4 كولا' },
-  34818918: { ar: 'وجبة كرنفال الدجاج', den: '1 chicken tikka piece (a quarter chicken), 100 g shish tawook, 100 g chicken kebab, puri bread, pickles, sumac garlic dip, 1 Kinza cola', dar: 'قطعة دجاج تكا (ربع دجاجة)، 100 غرام شيش طاووق، 100 غرام كباب دجاج، خبز بوري، مخلل، مثومة سماقية، كينزا كولا' },
-  23513825: { ar: 'وجبة دبل', den: '4 chicken tikka pieces (a whole chicken), biryani rice, coleslaw, 3 puri breads, 2 garlic dips, 2 colas', dar: '4 قطع دجاج تكا (دجاجة كاملة)، رز برياني، سلطة ملفوف، 3 خبز بوري، 2 مثومة، 2 كولا' },
-  34818917: { ar: 'وجبة التوفير', den: '6 chicken tikka pieces (1½ chickens), hummus, 2 garlic dips, 1 sumac garlic dip, 4 puri breads, 2 fries, pickles, 3 Kinza colas', dar: '6 قطع دجاج تكا (دجاجة ونصف)، حمص، 2 مثومة، مثومة سماقية، 4 خبز بوري، 2 بطاطا، مخلل، 3 كينزا كولا' },
-  34818916: { ar: 'كومبو دجاج برياني', den: '6 chicken tikka pieces (1½ chickens), 500 g shish tawook, biryani rice, curry sauce, hummus, 3 garlic dips, 5 puri breads, pickles, 4 colas', dar: '6 قطع دجاج تكا (دجاجة ونصف)، 500 غرام شيش طاووق، رز برياني، صوص الكاري، حمص، 3 مثومة، 5 خبز بوري، مخلل، 4 كولا' },
-  34818915: { ar: 'وجبة شيش طاووق مع بطاطا', den: '300 g shish tawook, fries, garlic dip, puri bread', dar: '300 غرام شيش طاووق، بطاطا، مثومة، خبز بوري' },
-  34818913: { ar: 'وجبة شيش طاووق مع برياني', den: '300 g shish tawook, biryani rice, curry sauce, garlic dip, puri bread', dar: '300 غرام شيش طاووق، رز برياني، صوص الكاري، مثومة، خبز بوري' },
-  34818922: { ar: 'وجبة كباب دجاج مع بطاطا', den: '300 g chicken kebab, fries, garlic dip, puri bread', dar: '300 غرام كباب دجاج، بطاطا، مثومة، خبز بوري' },
-  34818921: { ar: 'وجبة كباب دجاج مع برياني', den: '300 g chicken kebab, biryani rice, curry sauce, garlic dip, puri bread', dar: '300 غرام كباب دجاج، رز برياني، صوص الكاري، مثومة، خبز بوري' },
-  90000001: { ar: 'وجبة الأفخاذ', den: '10 chicken tikka thigh pieces (2½ chickens), 2 biryani rice, 2 curry sauces, 2 coleslaws, 6 puri breads, 1 large fries, 5 garlic dips, 5 soft drinks', dar: '10 قطع فخذ دجاج تكا (دجاجتين ونصف)، 2 رز برياني، 2 صوص الكاري، 2 سلطة ملفوف، 6 خبز بوري، بطاطا كبيرة، 5 مثومة، 5 مشروب غازي' },
+  23598066: { ar: 'الوجبة العملاقة', den: '4 chicken tikka pieces (a whole chicken), 500 g shish tawook, 500 g chicken kebab, hummus, coleslaw, 5 poori breads, 2 garlic dips, 2 sumac garlic dips, 4 colas', dar: '4 قطع دجاج تكا (دجاجة كاملة)، 500 غرام شيش طاووق، 500 غرام كباب دجاج، حمص، سلطة ملفوف، 5 خبز بوري، 2 مثومة، 2 مثومة سماقية، 4 كولا' },
+  34818918: { ar: 'وجبة كرنفال الدجاج', den: '1 chicken tikka piece (a quarter chicken), 100 g shish tawook, 100 g chicken kebab, poori bread, pickles, sumac garlic dip, 1 Kinza cola', dar: 'قطعة دجاج تكا (ربع دجاجة)، 100 غرام شيش طاووق، 100 غرام كباب دجاج، خبز بوري، مخلل، مثومة سماقية، كينزا كولا' },
+  23513825: { ar: 'وجبة دبل', den: '4 chicken tikka pieces (a whole chicken), biryani rice, coleslaw, 3 poori breads, 2 garlic dips, 2 colas', dar: '4 قطع دجاج تكا (دجاجة كاملة)، رز برياني، سلطة ملفوف، 3 خبز بوري، 2 مثومة، 2 كولا' },
+  34818917: { ar: 'وجبة التوفير', den: '6 chicken tikka pieces (1½ chickens), hummus, 2 garlic dips, 1 sumac garlic dip, 4 poori breads, 2 fries, pickles, 3 Kinza colas', dar: '6 قطع دجاج تكا (دجاجة ونصف)، حمص، 2 مثومة، مثومة سماقية، 4 خبز بوري، 2 بطاطا، مخلل، 3 كينزا كولا' },
+  34818916: { ar: 'كومبو دجاج برياني', den: '6 chicken tikka pieces (1½ chickens), 500 g shish tawook, biryani rice, curry sauce, hummus, 3 garlic dips, 5 poori breads, pickles, 4 colas', dar: '6 قطع دجاج تكا (دجاجة ونصف)، 500 غرام شيش طاووق، رز برياني، صوص الكاري، حمص، 3 مثومة، 5 خبز بوري، مخلل، 4 كولا' },
+  34818915: { ar: 'وجبة شيش طاووق مع بطاطا', den: '300 g shish tawook, fries, garlic dip, poori bread', dar: '300 غرام شيش طاووق، بطاطا، مثومة، خبز بوري' },
+  34818913: { ar: 'وجبة شيش طاووق مع برياني', den: '300 g shish tawook, biryani rice, curry sauce, garlic dip, poori bread', dar: '300 غرام شيش طاووق، رز برياني، صوص الكاري، مثومة، خبز بوري' },
+  34818922: { ar: 'وجبة كباب دجاج مع بطاطا', den: '300 g chicken kebab, fries, garlic dip, poori bread', dar: '300 غرام كباب دجاج، بطاطا، مثومة، خبز بوري' },
+  34818921: { ar: 'وجبة كباب دجاج مع برياني', den: '300 g chicken kebab, biryani rice, curry sauce, garlic dip, poori bread', dar: '300 غرام كباب دجاج، رز برياني، صوص الكاري، مثومة، خبز بوري' },
+  90000001: { ar: 'وجبة الأفخاذ', den: '10 chicken tikka thigh pieces (2½ chickens), 2 biryani rice, 2 curry sauces, 2 coleslaws, 6 poori breads, 1 large fries, 5 garlic dips, 5 soft drinks', dar: '10 قطع فخذ دجاج تكا (دجاجتين ونصف)، 2 رز برياني، 2 صوص الكاري، 2 سلطة ملفوف، 6 خبز بوري، بطاطا كبيرة، 5 مثومة، 5 مشروب غازي' },
   34818931: { ar: 'وجبة تكا', den: '2 tikka sandwiches, fries, pickles, 1 small Kinza cola', dar: '2 ساندويش دجاج تكا، بطاطا، مخلل، كينزا كولا صغيرة' },
-  90000002: { ar: 'وجبة بوري مشكل تكا وشيش', den: '1 tikka sandwich with garlic, 1 shish tawook sandwich with mayonnaise, both in puri bread, fries, 1 Kinza cola', dar: 'ساندويش تكا مع مثومة وساندويش شيش طاووق مع مايونيز، بخبز البوري، بطاطا، كينزا كولا' },
+  90000002: { ar: 'وجبة بوري مشكل تكا وشيش', den: '1 tikka sandwich with garlic, 1 shish tawook sandwich with mayonnaise, both in poori bread, fries, 1 Kinza cola', dar: 'ساندويش تكا مع مثومة وساندويش شيش طاووق مع مايونيز، بخبز البوري، بطاطا، كينزا كولا' },
 
   23359335: { ar: 'قطعتين دجاج تكا' },
   23359337: { ar: 'قطعة صدر دجاج تكا', den: 'A quarter chicken', dar: 'ربع دجاجة' },
@@ -242,12 +242,12 @@ const WORDS = {
   34818933: { ar: 'دجاج بالزبدة', den: 'Chicken cubes in creamy butter sauce, with biryani rice', dar: 'مكعبات دجاج بصلصة الزبدة الكريمية، مع رز برياني' },
 
   34818932: { ar: 'وجبة دجاج بوري', den: '2 sandwiches of your choice, fries, pickles, 1 small Kinza cola', dar: '2 ساندويش من اختيارك، بطاطا، مخلل، كينزا كولا صغيرة' },
-  34818926: { ar: 'ساندويش دجاج تكا', den: 'Boneless chicken thigh with mayonnaise, in fried puri bread. Cheese or spicy can be added', dar: 'دجاج مسحب من فخذ الدجاج مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار' },
-  34818928: { ar: 'ساندويش كباب دجاج', den: '200 g chicken kebab with mayonnaise, in fried puri bread. Cheese or spicy can be added', dar: '200 غرام كباب دجاج مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار' },
-  34818927: { ar: 'ساندويش شيش طاووق', den: 'Shish tawook with mayonnaise, in fried puri bread. Cheese or spicy can be added', dar: 'شيش طاووق مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار' },
+  34818926: { ar: 'ساندويش دجاج تكا', den: 'Boneless chicken thigh with mayonnaise, in fried poori bread. Cheese or a spicy option can be added', dar: 'دجاج مسحب من فخذ الدجاج مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار' },
+  34818928: { ar: 'ساندويش كباب دجاج', den: '200 g chicken kebab with mayonnaise, in fried poori bread. Cheese or a spicy option can be added', dar: '200 غرام كباب دجاج مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار' },
+  34818927: { ar: 'ساندويش شيش طاووق', den: 'Shish tawook with mayonnaise, in fried poori bread. Cheese or a spicy option can be added', dar: 'شيش طاووق مع مايونيز، بخبز بوري مقلي. يمكن إضافة الجبنة أو الحار' },
 
   34818925: { ar: 'وجبة الدايت', den: '1 chicken breast, rice, cucumber yoghurt, pickles, 1 Kinza cola', dar: 'قطعة صدر دجاج، رز، لبن بخيار، مخلل، كينزا كولا' },
-  90000003: { ar: 'وجبة الجمعات', den: '16 chicken tikka pieces, 2 hummus, 2 pickles, 4 small fries, 10 puri breads, 4 garlic dips, 2 smoked garlic dips, 8 Kinza drinks', dar: '16 قطعة دجاج تكا، 2 حمص، 2 مخلل، 4 بطاطا صغيرة، 10 خبز بوري، 4 مثومة، 2 مثومة مدخنة، 8 عبوات كينزا' },
+  90000003: { ar: 'وجبة الجمعات', den: '16 chicken tikka pieces, 2 hummus, 2 pickles, 4 small fries, 10 poori breads, 4 garlic dips, 2 smoked garlic dips, 8 Kinza drinks', dar: '16 قطعة دجاج تكا، 2 حمص، 2 مخلل، 4 بطاطا صغيرة، 10 خبز بوري، 4 مثومة، 2 مثومة مدخنة، 8 عبوات كينزا' },
 
   23359364: { ar: 'خبز بوري', den: 'Fried bread', dar: 'خبز مقلي' },
   23359368: { ar: 'كبة مقلية', den: 'Filled with meat', dar: 'محشية باللحم' },

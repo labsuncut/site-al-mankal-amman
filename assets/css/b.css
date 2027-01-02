@@ -1,0 +1,739 @@
+/* AL MANKAL, the second layout (/b/): the front of the shop by day. Its fronts are one plain yellow band and one plain red one, with square corners and large plain letters, so here a red
+   panel carries the names, a yellow block on red always says where one is, every title is as large as a sign, and each part is one flat colour with one thing on it.
+   Loaded after round.css, which holds the letters, the buttons, the sheets and the small parts both layouts share. Written for a phone first. What moves is in assets/js/b.js; without
+   scripts, or for a visitor who asked for less movement, everything stands there complete. */
+
+html[data-look=b]{
+  --rail:0px;--cw:100vw;--sign:0px;--day:#FDF4E1;--wall:#FDF4E1;--paper:#FFFBF2;--brick:#8C0B1F;--bar:calc(62px + env(safe-area-inset-bottom,0px));--top:calc(56px + var(--notch));
+  --w:calc(100vw - 2*var(--pad));--h2:clamp(44px,12.9vw,88px);--gap:68px;background:var(--yellow);scroll-padding-block:12px calc(var(--bar) + 16px)
+}
+html[data-look=b][lang=ar]{--h2:clamp(56px,17.4vw,108px)}
+[data-look=b] body{background:var(--day)}
+@media (hover:hover) and (pointer:fine){html[data-look=b]:has(dialog[open]){background-color:var(--night)!important}}      /* beside an open sheet the empty strip of a scroll bar that takes room is dark, not as bright as the chapter */
+@media (min-width:900px){
+  html[data-look=b]{--rail:clamp(148px,14vw,264px);--cw:calc(100vw - var(--rail));--pad:clamp(36px,calc((100vw - var(--rail))*.048),116px);--bar:0px;--top:0px;--w:calc(var(--cw) - 2*var(--pad));--h2:clamp(54px,calc(var(--cw)*.076),156px);--gap:clamp(76px,12vh,168px)}
+  html[data-look=b][lang=ar]{--h2:clamp(72px,calc(var(--cw)*.098),200px)}
+  [data-look=b] main,.s-foot{margin-inline-end:var(--rail)}
+}
+
+/* the ring of the keyboard has the colour of the letters on the same ground */
+.s-open,.s-story,.board,.s-menu,.s-says,.s-door,.s-door .ask,[data-look=b] .mhead,[data-look=b] .tabbar,.s-bar{--ring:var(--ink)}
+.rail,.s-top,.s-fire,.s-places,.s-call,.s-foot,.sheet.side,.s-bar .call{--ring:#FFF6E3}
+
+/* titles in capitals, like a sign */
+[data-look=b][lang=en] h1.t,[data-look=b][lang=en] h2.t,[data-look=b][lang=en] nav.t,[data-look=b][lang=en] .rail nav,[data-look=b][lang=en] .solo .see{text-transform:uppercase}
+[data-look=b] h2.t{letter-spacing:0;text-wrap:balance}
+[data-look=b][lang=en] h2.t{line-height:.96}
+[data-look=b] .hold.s-hold{display:grid;place-items:center;width:48px;height:48px;background:none;color:#FFF6E3}      /* quiet: a sign on the ground it stands on */
+[data-look=b] .s-says .s-hold{color:var(--ink)}
+[data-look=b] .trio .s-hold{background:rgba(20,16,13,.58)}
+[data-look=b] .hold[hidden]{display:none}
+[data-look=b] .play{width:52px;height:52px}
+
+/* ---- the panel: the red front, at the side of a wide window. A yellow block lies behind the name of the chapter one is in, and glides along with the page ---- */
+.rail{display:none}
+@media (min-width:900px){
+  .rail{position:fixed;z-index:30;inset-block:0;inset-inline-end:0;width:var(--rail);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(12px,2.6vh,36px) 0 clamp(10px,2vh,26px);background:var(--red);color:#FFF6E3;view-transition-name:sign}
+  .rail .mark{display:block;border-radius:50%}
+  .rail .mark img{width:clamp(84px,min(calc(var(--rail)*.7),19vh),184px);height:auto;aspect-ratio:1;border-radius:50%}
+  .rail nav{position:relative;width:100%}
+  .rail nav a{position:relative;display:flex;align-items:center;justify-content:center;min-height:clamp(38px,6.6vh,60px);padding-bottom:.17em;font:400 calc(var(--rail)*.099)/1.1 var(--hand);font-synthesis:none;text-align:center;white-space:nowrap}
+  html[lang=ar] .rail nav a{padding:.3em 0 0;font-size:calc(var(--rail)*.148);line-height:1}
+  .rail .now{position:absolute;inset:0 0 auto;height:calc(100%/6);background:var(--yellow);opacity:0}
+  .js .rail .now{opacity:1}
+  .rail nav a[aria-current]{color:var(--deep)}
+  .moves .rail .now{transition:transform .5s var(--out)}
+  .moves .rail nav a{transition:color .25s}
+  .rail .ends{display:grid;justify-items:center;gap:clamp(2px,.8vh,10px);width:100%;padding:0 10px}
+  .rail .btn{width:100%;min-height:clamp(44px,6.4vh,56px);padding:4px 6px;gap:7px;font-size:clamp(14.5px,calc(var(--rail)*.088),21px);white-space:nowrap}
+  .rail .btn svg{width:1.3em;height:1.3em;flex:none}
+  .rail .lang{justify-content:center;min-height:44px;min-width:64px;font-size:clamp(16px,calc(var(--rail)*.095),21px)}
+  .ig{display:grid;place-items:center;width:44px;height:44px}
+}
+@media (min-width:900px) and (max-height:640px){.rail .ends{grid-template-columns:1fr 1fr}.rail .btn{grid-column:1/3}}
+@media (min-width:900px) and (max-width:1099.9px){.rail .btn svg{display:none}}
+@media (min-width:900px) and (max-height:460px){
+  .rail{padding:8px 0 4px}
+  .rail .mark img{width:60px}
+  .rail nav a{min-height:33px}
+  .rail .btn{min-height:42px}
+}
+
+/* on a phone the panel lies across the top of the page, with the logo hanging on it, the telephone, the language and the list; it goes up with the opening, and afterwards a bar stands at the foot,
+   under the thumb */
+.s-top{position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;height:var(--top);padding:var(--notch) var(--pad) 0;background:var(--red);color:#FFF6E3}
+.s-top .mark{align-self:flex-start;margin-top:6px;margin-inline-end:auto;border-radius:50%}
+.s-top .mark img{width:72px;height:72px;border-radius:50%}
+.s-top .lang{justify-content:center;min-width:52px;font-size:16.5px}
+.all,.dial{display:grid;place-items:center;width:48px;height:48px}
+.all{margin-inline-end:-12px}
+.s-bar{position:fixed;z-index:9;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr) 1.16fr;height:var(--bar);padding:0 var(--side) env(safe-area-inset-bottom,0px);background:var(--paper);color:var(--ink);box-shadow:inset 0 1px 0 rgba(33,23,18,.16);view-transition-name:bar}
+.s-bar a{display:grid;place-items:center;align-content:center;gap:3px;min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.s-bar b{font-weight:500;font-size:13px;line-height:1.2}
+.s-bar svg{width:23px;height:23px}
+.s-bar .call{background:var(--red);color:#FFF6E3}
+.s-bar [aria-current]{background:var(--yellow)}
+.s-bar a:active{opacity:.75}
+.s-bar a:focus-visible{outline-offset:-5px}
+[data-look=b] .hold:focus-visible{outline-color:var(--ink);outline-offset:-6px}      /* on the yellow of the sign itself: it may lie over a film, a dark chapter or both */
+[data-look=b] .hold.s-hold:focus-visible{outline-color:currentColor}
+.s-story .strip [data-film]:focus-visible{outline-color:#FFF6E3;outline-offset:-9px}
+.js[data-page=home] .s-bar.off{transform:translateY(102%);visibility:hidden}
+.moves .s-bar{transition:transform .34s var(--sheet),visibility .34s}
+@media (min-width:900px){.s-top,.s-bar{display:none}}
+
+/* the panel on a phone: it comes in from the side it stands at on a wide window */
+.sheet.side{inset:0;inset-inline-start:auto;width:min(82vw,360px);height:100%;display:none;flex-direction:column;padding:calc(18px + var(--notch)) 0 calc(14px + env(safe-area-inset-bottom,0px));background:var(--red);color:#FFF6E3;touch-action:pan-y}
+.sheet.side[open]{display:flex}
+.side .mark{display:flex;padding-inline:24px}
+.side .mark img{width:84px;height:84px}
+.side nav{margin-block:auto;padding-block:14px}
+.side nav a{min-height:58px;padding:0 24px .19em;font-size:29px}
+html[lang=ar] .side nav a{min-height:62px;padding:.17em 24px 0;font-size:37px}
+.side nav a[aria-current]{background:var(--yellow);color:var(--deep)}
+.side .ends{margin:0 24px;padding:0;border:0}
+.side .num{font-size:31px;color:#FFF6E3;min-height:56px}
+.side .lang{min-height:48px;min-width:48px}
+.side .ig{display:grid;place-items:center;width:48px;height:48px;margin-inline-end:-12px}
+.sheet.side .x{inset:calc(30px + var(--notch)) auto auto;inset-inline-end:12px}
+.moves dialog.side[open].up{animation-name:side-in}
+.moves dialog.side.down{animation-name:side-out}
+@keyframes side-in{from{transform:translateX(calc(100%*var(--way)))}}
+@keyframes side-out{to{transform:translateX(calc(100%*var(--way)))}}
+@media (min-width:900px){.leaf{inset-inline-end:0}}
+
+/* ---- 1. the opening. On a phone the front of the shop, with both names on its sign, stands under the red of the panel, and the disc of the logo rises over it with the words; on a wide window the
+   disc comes in from the side. Along the foot the mankal itself ---- */
+.s-open{--g:max(clamp(88px,18.4*var(--v),176px),min(28.8vw,200px));--r:calc(var(--cw)*2.3);--at:62%;--over:32px;--soft:34px;--low:2px;--rest:calc(100% + 26px - var(--cw)*.0314);position:relative;display:flex;flex-direction:column;min-height:calc(100*var(--v));overflow:hidden;background:var(--yellow);color:var(--ink)}
+html[lang=ar] .s-open{--r:calc(var(--cw)*1.9);--at:100%;--over:9px;--soft:28px;--low:calc(var(--cw)*.29);--rest:calc(100% - var(--cw)*.31 + 6px)}
+.s-open .film{position:relative;order:-1;inset:auto;flex:999 1 0;height:auto;min-height:calc(104px + var(--low));max-height:calc(var(--cw)*.84);margin:var(--top) 0 calc(-1*var(--low))}
+.s-open .film::after{content:none}
+.s-open .film img,.s-open .film video{object-position:76% 30%}
+.s-say{--w1:min(var(--w),74*var(--v));position:relative;z-index:1;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad)}
+html[lang=ar] .s-say{--w1:min(var(--w),54*var(--v))}
+.s-say::before{content:'';position:absolute;z-index:-1;inset:calc(-1*(var(--over) + var(--soft))) 0 -1px;background:radial-gradient(circle calc(var(--r) + var(--soft)) at var(--at) calc(var(--r) + var(--soft)),var(--yellow) calc(100% - var(--soft)),rgba(245,197,24,0))}      /* the edge of the logo's own disc, a little soft over the film */
+.s-open h1{white-space:nowrap}
+.s-open h1 span{display:block}
+html[lang=en] .s-open h1{line-height:.93;font-size:calc(var(--w1)/7.86)}      /* two lines of one width, as he writes it */
+html[lang=en] .s-open :is(.l1,.l2){display:inline}
+html[lang=en] .s-open .l3{font-size:calc(var(--w1)/5.93)}
+html[lang=ar] .s-open h1{line-height:0}
+html[lang=ar] .s-open .l2{height:calc(var(--w1)*.325);padding-top:calc(var(--w1)*.21);font-size:calc(var(--w1)*.27)}
+html[lang=ar] .s-open .l3{height:calc(var(--w1)*.235);padding-top:calc(var(--w1)*.115);font-size:calc(var(--w1)*.17)}
+.s-open .lead{position:static;width:auto;margin-top:12px;font-size:15.5px;line-height:1.5;color:var(--ink)}
+.s-open .lead>span:first-child{font-weight:500}
+html[lang=ar] .s-open .lead{margin-top:6px;font-size:16px;line-height:1.6}
+.s-open .two{display:flex;gap:10px;margin-top:14px}
+.s-open .two .btn{flex:1 1 0;min-height:54px;padding:5px 10px;font-size:15.5px}
+.s-open .btn.o{box-shadow:inset 0 0 0 1px rgba(33,23,18,.55)}
+.s-open .b-film{inset:auto auto var(--rest);inset-inline-end:0;width:48px;height:48px;margin:0;background:var(--yellow);color:var(--ink)}      /* at the edge of the film, where the yellow begins */
+.disc{display:none}
+.s-open.gone .s-say{padding-top:calc(var(--top) + 40px)}      /* the page of an address that does not exist */
+.s-open.gone h1.t,html[lang=ar] .s-open.gone h1.t{font-size:var(--h2);line-height:var(--lh);white-space:normal}
+html[lang=en] .s-open.gone h1.t{line-height:.96}
+.s-open.gone .two .btn{flex:none;padding-inline:34px}
+.s-open.gone{padding-bottom:var(--bar)}
+html[lang=ar].roomy .s-open h1{padding-bottom:30px}
+[data-look=b] .mankal{flex:none;height:var(--g);margin:14px 0 calc(-1.2*var(--v))}
+[data-look=b] .mankal img,[data-look=b] .mankal canvas{width:auto;height:calc(var(--g)/.772);max-width:none}
+@media (max-width:559.9px) and (max-height:610px){      /* a small phone: the words a little closer, so that the front of the shop keeps both its names */
+  html[data-look=b]{--top:calc(50px + var(--notch))}
+  .s-top .mark{margin-top:5px}
+  .s-top .mark img{width:64px;height:64px}
+  .s-open{--g:max(13.6*var(--v),72px)}
+  .s-open .lead,html[lang=ar] .s-open .lead{margin-top:8px;font-size:14.5px;line-height:1.45}
+  html[lang=ar] .s-open .lead{margin-top:2px;font-size:15px;line-height:1.55}
+  .s-open .two{margin-top:11px}
+  .s-open .two .btn{min-height:48px;padding:3px 8px;font-size:14.5px;line-height:1.2}
+  [data-look=b] .s-open .mankal{margin-top:11px}
+  [data-look=b] .s-open .mankal img,[data-look=b] .s-open .mankal canvas{height:37.4vw;top:-8.53vw;bottom:auto}      /* as wide as the window, its legs below the edge */
+}
+@media (max-width:559.9px) and (min-aspect-ratio:11/10){.s-open .film{flex:none;height:46vw;min-height:0}}      /* a page enlarged until few words fit: one thing under the other */
+@media (min-width:600px) and (max-aspect-ratio:1/1){      /* an upright tablet: the same picture, its small parts as large as the hand that holds it */
+  html[data-look=b]{--top:calc(70px + var(--notch))}
+  .s-top .mark img{width:104px;height:104px}
+  .s-top .lang{min-width:64px;font-size:19px}
+  .s-top svg{width:27px;height:27px}
+  .s-open .lead,html[lang=ar] .s-open .lead{margin-top:clamp(12px,1.7vh,26px);font-size:clamp(18px,2.45vw,23px)}
+  .s-open .two{gap:14px;margin-top:clamp(16px,2.2vh,32px)}
+  .s-open .two .btn{min-height:64px;font-size:clamp(17px,2.2vw,20px)}
+  [data-look=b] .s-open .mankal{margin-top:clamp(18px,2.6vh,40px)}
+}
+@media (min-width:900px) and (max-aspect-ratio:1/1){html[data-look=b]{--top:0px}}
+@media (min-width:560px) and (min-aspect-ratio:11/10),(min-width:900px) and (min-aspect-ratio:1/1){      /* the words beside the film, in three lines of one width */
+  .s-say{display:block;flex:none}
+  .s-say::before{content:none}
+  html[lang=en] .s-open h1{line-height:.9;font-size:calc(var(--w1)/5.93)}
+  html[lang=en] .s-open :is(.l1,.l2){display:block}
+  html[lang=en] .s-open .l2{font-size:calc(var(--w1)/5.48)}
+  html[lang=en] .s-open .l3{font-size:1em}
+}
+@media (min-width:560px) and (max-width:899.9px) and (min-aspect-ratio:11/10){      /* a phone held sideways: the panel and the film beside the words; the grill as wide as the window, its legs below the edge */
+  html[data-look=b]{--h2:clamp(46px,7.6vw,70px);--gap:54px;--top:52px}
+  html[data-look=b][lang=ar]{--h2:clamp(60px,9.8vw,90px)}
+  .s-open{--i:calc(100vw/5.7077 + 1px);--g:calc(var(--i)*.58);height:calc(100*var(--v));min-height:390px;justify-content:flex-end}
+  [data-look=b] .s-open .mankal{margin:12px 0 0}
+  [data-look=b] .s-open .mankal img,[data-look=b] .s-open .mankal canvas{height:var(--i);top:calc(var(--i)*-.228);bottom:auto}
+  [data-page=home] .s-top{inset-inline-start:52%;padding-inline-start:16px}
+  .s-top .mark img{width:64px;height:64px}
+  .s-call .btn.btn{display:none}
+  .s-open .film{position:absolute;order:0;inset-block:var(--top) 0;inset-inline:52% 0;height:auto;min-height:0;max-height:none;margin:0}
+  .s-open .film::after{content:'';inset:0;background:linear-gradient(calc(90deg*var(--way)),var(--yellow),rgba(245,197,24,0) 24%)}
+  .s-open .film img,.s-open .film video{object-position:62% 20%}
+  .s-say{width:54%;margin-top:auto}
+  .s-open .two .btn{padding:4px 6px;font-size:14.5px}
+  html[lang] .s-say{--w1:min(44vw,60*var(--v))}
+  .s-open .b-film{inset:auto auto 4px;inset-inline-end:-46vw}
+  .s-open.gone .s-say{width:auto;margin-block:auto;padding-top:calc(var(--top) + 10px)}
+  html[lang=ar] .s-open.gone h1.t{font-size:46px;line-height:1.5}
+  html[lang=ar] .s-open.gone .s-say{padding-top:calc(var(--top) + 29px)}
+  html[lang=ar] .s-open.gone .lead{margin-top:-10px}
+  .s-open.gone .two{margin-top:8px}
+  .s-open.gone .two .btn{min-height:48px}
+}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+  .s-open{--i:max(calc(var(--cw)/5.7077),min(26*var(--v),250px));--g:calc(var(--i)*.772);height:calc(100*var(--v));min-height:520px;justify-content:center}
+  .s-open .film{position:absolute;order:0;inset-block:0 auto;inset-inline:calc(var(--cw)*.5276 - 11*var(--v)) 0;height:calc(100% - var(--g) + 12px);min-height:0;max-height:none;margin:0;background:var(--night)}      /* it reaches under the disc's edge from the top of the window down to the fire, and no further: the name on the shop's sign stands whole beside the yellow */
+  html[lang=ar] .s-open .film{inset-inline-start:calc(var(--cw)*.5146 - 11*var(--v))}
+  .s-open .film::after{content:'';inset:0;background:linear-gradient(rgba(20,16,13,0) calc(100% - 150px),rgba(20,16,13,.6))}      /* towards the fire */
+  .s-open .film img,.s-open .film video{height:111%;object-position:60% 0}
+  html[lang=ar] .s-open .film img,html[lang=ar] .s-open .film video{object-position:100% 0}
+  .s-open .film video{inset-inline:-1px;width:calc(100% + 2px);max-width:none}      /* beside a panel of broken pixels the film covers its own first picture to the edge */
+  .disc{display:block;position:absolute;inset:0;--x:calc(var(--cw)*-.503);background:radial-gradient(circle var(--cw) at var(--x) 42%,var(--yellow) calc(100% - 1px),rgba(245,197,24,0))}      /* the edge of the logo's own disc */
+  html[dir=rtl] .disc{--x:calc(100% + var(--cw)*.516)}
+  .s-say,html[lang] .s-say{--w1:min(calc(var(--cw)*.425),64*var(--v));position:static;width:calc(var(--pad) + var(--w1) + 20px);padding-inline-end:0;margin-block:0 calc(var(--g) + 1vh)}
+  .s-open .lead,html[lang=ar] .s-open .lead{margin-top:clamp(12px,2.4vh,28px);max-width:25em;font-size:1.02em;line-height:1.55}
+  html[lang=ar] .s-open .lead{max-width:23.5em}
+  .s-open .lead>span{display:block}
+  @media (min-width:1000px){.s-open .lead>span:first-child .nb{display:inline-block}}
+  .s-open .two{gap:12px;margin-top:clamp(16px,3vh,34px)}
+  .s-open .two .btn{flex:none;min-height:56px;padding-inline:clamp(18px,2vw,34px);font-size:1em}
+  .s-open .b-film{inset:auto 0 calc(var(--g) + 20px) auto;inset-inline:auto 0}
+  [data-look=b] .s-open .mankal{position:absolute;inset:auto 0 0;height:var(--g);margin:0}
+  html[lang] .s-open.gone .s-say{width:auto;padding-top:0}
+  [data-look=b] .s-open .mankal img,[data-look=b] .s-open .mankal canvas{height:var(--i)}
+}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){      /* a tablet held sideways: the whole sign of the shop needs more width than height, so the film ends a little above the fire, in the dark */
+  .s-open .film{inset-inline-start:calc(var(--cw)*.5701 - 16.5*var(--v))}
+  html[lang=ar] .s-open .film{inset-inline-start:calc(var(--cw)*.5571 - 16.5*var(--v))}
+  .s-open .film img,.s-open .film video{height:94%;object-position:46% 0}
+  .s-open .film::after{background:linear-gradient(rgba(20,16,13,0) 66%,var(--night) 93.5%)}
+}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (max-width:1359.9px){.s-open .two .btn{padding-inline:16px;font-size:.96em}}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (max-width:1139.9px){.s-say,html[lang] .s-say{--w1:min(calc(var(--cw)*.405),64*var(--v))}.s-open .two{gap:10px}.s-open .two .btn{padding-inline:11px;font-size:.9em}.s-open .two .btn.o{max-width:10em;line-height:1.2}}      /* the second label on two lines, as on a phone: the button stays on the yellow */
+@media (min-width:900px) and (max-height:519.9px){      /* a large phone held sideways: the statement, the words in a wider column and both ways on, without the grill */
+  .s-open{--g:0px;min-height:330px}
+  .s-open .film,html[lang=ar] .s-open .film{inset-inline:54.5% 0}
+  .s-open .film img,.s-open .film video{height:100%;object-position:62% 0}
+  .disc{--x:calc(var(--cw)*-.425)}
+  html[dir=rtl] .disc{--x:calc(100% + var(--cw)*.425)}
+  .s-say,html[lang] .s-say{margin-block:0}
+  .s-open .lead,html[lang=ar] .s-open .lead{width:min(calc(var(--cw)*.5),430px);max-width:none;margin-top:10px;line-height:1.5}
+  .s-open .two{gap:10px;margin-top:14px}
+  .s-open .two .btn{padding-inline:12px}
+  [data-look=b] .s-open .mankal{display:none}
+}
+
+@media (min-width:560px) and (min-aspect-ratio:1/1){html[data-look=b].roomy .s-open{height:auto;min-height:max(100*var(--v),390px)}html[data-look=b].roomy .s-say{padding-top:22px}}      /* a reader's own wide lines need more height: the opening grows with them */
+
+/* ---- 2. the story: the year as wide as the wall ---- */
+.s-story{--y:calc(var(--w)*.488);position:relative;z-index:1;padding-top:58px;background:var(--day)}
+html[lang=ar] .s-story{--y:calc(var(--w)*.441);padding-top:76px}
+.year{font-size:calc(var(--w)/2.24);line-height:.76;letter-spacing:0;pointer-events:none}
+html[lang=ar] .year{font-size:calc(var(--w)/1.5);line-height:.6}
+.y85 p:last-child{margin-top:24px;font-size:18px;font-weight:500;line-height:1.3}
+html[lang=ar] .y85 p:last-child{margin-top:calc(var(--w)*-.05)}
+.s-story h2.t{margin-top:26px;color:var(--ink);font-size:calc(var(--w)/5.98);white-space:nowrap}
+html[lang=ar] .s-story h2.t{margin-top:12px;font-size:calc(var(--w)/3.9);line-height:1.5}
+@media (min-width:700px) and (max-width:899.9px) and (max-aspect-ratio:11/10){html[lang=ar] .s-story{padding-top:128px}html[lang=ar] .s-says{padding-top:calc(68px + var(--gap))}}
+[data-look=b] .line,html[data-look=b][lang=ar] .line{margin-top:12px;font-size:19px;font-weight:500;line-height:1.45}
+html[data-look=b][lang=ar] .line{margin-top:0;line-height:1.65}
+.first{margin-top:10px;text-wrap:pretty}
+.s-story .more{margin-top:2px}
+.sums{margin:26px var(--pad) 0;padding-top:20px;border-top:1px solid var(--hair)}
+.figs{display:grid;grid-template-columns:auto 1fr;gap:0 34px;align-items:end}
+.sums b{display:block;font-size:54px;line-height:.9}
+html[lang=ar] .sums b{font-size:68px;line-height:.78;margin-bottom:-4px}
+.sums span{font-size:16.5px;line-height:1.4}
+[data-look=b] .plus{vertical-align:.3em}
+.fam{margin-top:16px;font-size:17px;line-height:1.55;text-wrap:pretty}
+/* a strip of pictures or slips: with the finger it goes as one likes, left alone it walks along */
+.strip{position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(33,23,18,.6) transparent}      /* without movement it is a plain row: a mouse finds its bar, the keyboard its ring */
+.strip:focus-visible{outline-color:var(--red);outline-offset:-2px}
+.moves .strip{scrollbar-width:none}
+.moves .strip::-webkit-scrollbar{display:none}
+.strip ul{display:flex;gap:10px;width:max-content}
+.strip li{flex:none}
+.moves .strip{overflow:hidden;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+.moves .strip.held{cursor:grabbing}
+.moves .strip ul{will-change:transform}
+.s-story .strip{scrollbar-color:#C9B799 transparent;--sh:clamp(210px,58vw,330px);margin-top:30px;height:calc(var(--sh) + 60px);background:linear-gradient(var(--day) calc(var(--sh)*.64),var(--night) 0)}
+.s-story .strip ul{padding-inline:var(--pad)}
+.s-story .strip li img{width:auto;height:var(--sh);max-width:none;-webkit-user-drag:none}
+/* the song goes first, and says beside its sign what it is */
+.s-story .tape{width:auto;margin:0}
+.s-story .tape::after{content:'';position:absolute;inset:38% 0 0;background:linear-gradient(rgba(20,16,13,0),rgba(20,16,13,.84) 74%)}
+.s-story .tape .play{z-index:2;inset:auto auto 16px;inset-inline-start:16px}
+.s-story .tape span{z-index:2;inset:auto 0 13px;inset-inline:80px 18px;max-width:20.5em;padding:0;background:none;font-size:14px;line-height:1.38;color:#FFF6E3;text-wrap:balance}
+.s-story .tape b{display:block;font-size:17px;font-weight:600}
+.strip .s-hold{position:absolute;z-index:2;inset-inline-end:0;bottom:0}      /* it stands under the strip, on no picture and no word */
+p.endline{padding:10px var(--pad) 0;background:var(--night);color:#FFF6E3;font-size:min(calc(var(--w)/11.2),52px);line-height:1.18}
+html[lang=ar] p.endline{padding-top:0;font-size:min(calc(var(--w)/8.6),66px);line-height:1.7}
+.endline span{display:block;text-wrap:balance}
+@media (min-width:900px),(min-width:640px) and (min-aspect-ratio:11/10){
+  .s-story{--side:clamp(34px,4.4vw,96px);padding-top:clamp(56px,9.4vh,130px)}
+  html[lang=ar] .s-story{padding-top:calc(clamp(56px,9.4vh,130px) + 24px)}
+  .s-story .hd,.sums{display:grid;grid-template-columns:var(--y) minmax(0,1fr);column-gap:var(--side);align-items:center}      /* one edge for the title, the lines and the families */
+  .year{font-size:calc(var(--w)*.222)}
+  html[lang=ar] .year{font-size:calc(var(--w)*.31)}
+  .y85 p:last-child{margin-top:calc(var(--w)*.026 + 6px);font-size:1.16em}
+  html[lang=ar] .y85 p:last-child{margin-top:calc(var(--w)*-.024)}
+  .s-story h2.t{margin:0;font-size:calc(var(--w)*.071)}
+  html[lang=ar] .s-story h2.t{margin:0;font-size:calc(var(--w)*.096)}
+  [data-look=b] .line,html[data-look=b][lang=ar] .line{font-size:1.16em}
+  .first{max-width:30em;margin-top:6px}
+  .sums{margin-top:clamp(22px,4vh,52px);padding-top:clamp(16px,2.6vh,34px)}
+  .figs{display:flex;gap:clamp(22px,3vw,76px)}
+  .figs p{display:flex;align-items:center;gap:clamp(10px,1vw,20px)}
+  .figs span{max-width:6.2em}
+  .sums b{font-size:clamp(50px,calc(var(--cw)*.055),110px)}
+  html[lang=ar] .sums b{font-size:clamp(62px,calc(var(--cw)*.07),140px);margin:0}
+  .sums span{font-size:1em}
+  .fam{max-width:34em;margin:0;font-size:1em}
+  .strip ul{gap:14px}
+  .s-story .strip{--sh:clamp(250px,40*var(--v),560px);margin-top:clamp(28px,5vh,64px)}
+  .s-story .tape span{font-size:15.5px}
+  .s-story .tape b{font-size:19px}
+  p.endline{padding-top:clamp(4px,1vh,14px);font-size:clamp(34px,calc(var(--cw)*.036),66px)}
+  html[lang=ar] p.endline{font-size:clamp(40px,calc(var(--cw)*.044),82px);line-height:1.62}
+}
+
+/* ---- 3. the signature: one film is open, and its words stand with its name; the line over them fills with its time ---- */
+.s-fire{position:relative;padding:var(--gap) 0 0;background:var(--night);color:var(--pale)}
+html[lang=ar] .s-fire .hd{padding-top:14px}
+.s-fire h2{color:#FFF6E3}
+.trio{--f:min(100vw,52*var(--v));position:relative;margin-top:24px}
+html[lang=ar] .trio{margin-top:6px}
+.trio ul{padding-top:var(--f)}
+.trio .ph{position:absolute;inset:0 0 auto;height:var(--f);overflow:hidden}
+.trio .ph img,.trio .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.trio video{opacity:0}
+.trio video.on{opacity:1}
+.moves .trio video{transition:opacity .4s}
+.trio .tx{position:relative}
+.trio .tx>i{position:absolute;z-index:1;inset:0 0 auto;height:3px;background:var(--yellow);transform:scaleX(0);transform-origin:0 50%}
+html[dir=rtl] .trio .tx>i{transform-origin:100% 50%}
+.trio h3{border-top:1px solid rgba(251,240,218,.22);font-size:20px;font-weight:600;line-height:1.3;text-wrap:balance}
+.trio h3 button{display:block;width:100%;min-height:52px;padding:10px var(--pad) 7px;font-weight:inherit;text-align:start}
+.trio .on h3{color:var(--yellow)}
+.trio p{padding:0 var(--pad) 18px;font-size:17px;line-height:1.5;color:#E6D6BC;text-wrap:pretty}
+.trio .s-hold{position:absolute;z-index:3;inset-inline-end:0;top:calc(var(--f) - 48px)}
+.moves .trio h3{transition:color .3s}
+/* on a phone the three names stand under the picture, and the words of the open one under its own name. All three texts have the height of the longest (--say, from b.js), so that nothing below ever moves */
+.js .trio .on p{min-height:var(--say)}
+.js .trio li:not(.on) p{position:absolute;inset:0 0 auto;visibility:hidden;opacity:0}
+.moves .trio .on p{transition:opacity .35s .2s}
+.js .trio .ph{visibility:hidden}
+.js .trio .on .ph{z-index:1;visibility:visible}
+.moves .trio .ph{transition:visibility 0s .45s}
+.moves .trio .on .ph{transition-delay:0s;animation:fire-in .45s}      /* the next picture comes up over the last one, never over a hole */
+@keyframes fire-in{from{opacity:0}}
+html:not(.js) .trio ul{padding:0}
+html:not(.js) .trio h3{padding:14px var(--pad) 0}
+html:not(.js) .trio .ph{position:static;height:auto}
+html:not(.js) .trio .ph img{position:static;height:auto}
+html:not(.js) .trio video{display:none}
+@media (min-width:900px),(min-width:640px) and (min-aspect-ratio:11/10){
+  .trio{--f:clamp(300px,56*var(--v),760px);--in:clamp(18px,2vw,44px);margin-top:clamp(22px,4vh,50px);overflow:hidden}
+  html[lang=ar] .trio{--f:clamp(220px,min(49*var(--v),100*var(--v) - 356px),760px);margin-top:clamp(4px,1vh,14px)}
+  .trio .ph img,.trio .ph video{object-position:50% 45%}
+  .trio h3{font-size:1.2em}
+  .trio p{font-size:1em}
+  html:not(.js) .trio ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  html:not(.js) .trio .ph{position:relative;height:var(--f)}
+  html:not(.js) .trio .ph img{position:absolute;height:100%}
+  html:not(.js) .trio :is(h3,p){padding-inline:var(--in)}
+  html:not(.js) .trio p{padding-bottom:clamp(40px,7vh,90px)}
+  /* three pictures in one row: the open one has 54 parts of the width, the two others 23 each. Every picture is as wide as the open one and only shows its middle while it is closed; when another
+     one opens they glide, and nothing is measured anew. The numbers: 23/54 = 42.5926 %, the rest 57.4074 %, half of it 28.7037 % */
+  .js .trio ul{display:grid;padding:0}
+  .js .trio li{--i:0;--on:0;--past:0;--x:calc(var(--i)*(42.5926% + 3px) + var(--past)*57.4074%);grid-area:1/1;display:grid;grid-template-rows:var(--f) auto;min-width:0;pointer-events:none}
+  .js .trio li:nth-child(2){--i:1}.js .trio li:nth-child(3){--i:2}
+  .js .trio li.on{--on:1}.js .trio li.on~li{--past:1}
+  .js .trio :is(.ph,.tx){width:calc((100% - 6px)*.54)}
+  .js .trio .ph{position:relative;inset:auto;z-index:auto;visibility:visible;pointer-events:auto;transform:translateX(calc(var(--way)*(var(--x) - (1 - var(--on))*28.7037%)));clip-path:inset(0 calc((1 - var(--on))*28.7037%));animation:none}
+  .js .trio li:not(.on) .ph{cursor:pointer}
+  .trio .ph::after{content:'';position:absolute;inset:0;background:var(--night);opacity:0;pointer-events:none}
+  .js .trio li:not(.on) .ph::after{opacity:.34}
+  .js .trio .tx{display:grid;grid-template-columns:42.5926% minmax(0,1fr);align-content:start;padding:clamp(18px,2.8vh,34px) 0 clamp(40px,7vh,90px);transform:translateX(calc(var(--way)*var(--x)))}
+  .js .trio h3{border:0;pointer-events:auto}
+  .js .trio h3 button{min-height:48px;padding:0 var(--in)}
+  .js .trio li:first-child h3 button{padding-inline-start:var(--pad)}
+  .js .trio .on p{min-height:0}
+  .js .trio li:not(.on) p{position:static}
+  .js .trio p{padding:.12em var(--in) 0 0}
+  html[dir=rtl].js .trio p{padding:.12em 0 0 var(--in)}
+  .moves .trio .ph{transition:transform .72s var(--out),clip-path .72s var(--out)}
+  .moves .trio .ph::after{transition:opacity .5s}
+  .moves .trio .tx{transition:transform .72s var(--out)}
+  .moves .trio .on p{transition:opacity .4s .34s}
+}
+
+/* ---- 4. the nine branches on one board; the board is a part of the next, light wall, which begins beside it ---- */
+.s-places{position:relative;padding-top:var(--gap);background:var(--brick);color:#FFF6E3}
+html[lang=ar] .s-places{padding-top:calc(var(--gap) + 6px)}
+@media (min-width:700px) and (max-width:899.9px){html[lang=ar] .s-places{padding-top:calc(var(--gap) + 24px)}}
+.s-places h2{color:var(--yellow)}
+[data-look=b] .also{margin-top:8px;font-size:17px;line-height:1.55;text-wrap:pretty}
+.s-places>h2,.s-places>.line,.about .also{padding-inline:var(--pad)}
+/* the two fronts, whole, with the sign on each, and never drawn larger than the pictures are */
+.about{padding-top:20px}
+.tours{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:24px 0 0}
+.tours .shot{padding-bottom:52px;background:var(--yellow)}      /* on a phone the name stands under its picture, so that nothing covers the sign */
+.tours .shot::after{content:none}
+#branches .shot img{width:100%;height:auto;aspect-ratio:720/518;object-fit:cover;object-position:50% 50%}
+.tours .shot .play{width:52px;height:52px}
+.tours .shot span{inset-inline-start:52px;height:52px;padding-inline:0 14px;font-size:clamp(14px,4.2vw,17px)}
+.board{margin-top:24px;padding-top:2px;background:var(--day);color:var(--ink)}
+.board .near{margin:0;border-top:0;padding-inline:var(--pad)}
+.near:not([hidden])+.s-list{border-top:1px solid var(--hair)}
+.s-list{padding-inline:var(--pad)}
+.s-br{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;min-height:clamp(50px,8*var(--v),62px);padding:3px 0;border-bottom:1px solid var(--hair)}
+.s-br h3{display:inline-block;margin-inline-end:8px;font-size:19.5px;font-weight:600;line-height:1.3}
+.s-br h3 a{display:inline-block}
+@media (max-width:899.9px){.s-br{position:relative}.s-br h3 a::after{content:'';position:absolute;inset-block:0;inset-inline:0 104px}}      /* under a finger the whole text of a branch is its link */
+.s-br small{display:inline-block;font-size:14.5px;line-height:1.3;color:var(--red)}
+.who p{font-size:14.5px;line-height:1.4;color:var(--soft)}
+.who p span:not(.hid,[hidden]){display:block;text-wrap:balance}
+/* the two signs of a branch are drawn quietly; the first of the list, the original one or the nearest, has them filled */
+[data-look=b] .s-br .do{display:flex;flex-wrap:nowrap;gap:4px;margin:0;margin-inline-end:-11px}
+.s-br .do a{display:grid;place-items:center;width:46px;height:48px;color:var(--red)}
+.s-br .do svg{width:23px;height:23px}
+[data-look=b] .near+.s-list>:first-child .do{margin-inline-end:0}
+.near+.s-list>:first-child .do a{background:var(--yellow);color:var(--ink)}
+.near+.s-list>:first-child .do a+a{background:var(--red);color:#FFF6E3}
+.s-br .do b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;font-weight:500}
+.else{padding:34px var(--pad) 10px;font-weight:600}
+.rest{padding:8px var(--pad) 18px}
+@media (min-width:900px),(min-width:640px) and (min-aspect-ratio:11/10){
+  .s-places{display:grid;grid-template-columns:minmax(0,min(41%,720px)) minmax(0,1fr);grid-template-rows:auto auto 1fr}
+  .s-places>h2{grid-area:1/1/2/3;padding-bottom:clamp(20px,3.4vh,44px)}
+  html[lang=ar] .s-places>h2{padding-bottom:0}
+  html[lang=ar] .s-places{padding-top:calc(var(--gap) + 20px)}
+  [data-look=b] .s-places>.line{grid-area:2/1;margin-top:0}
+  .s-places>.line,.about .also{padding-inline:var(--pad) clamp(20px,2.4vw,50px)}
+  .about{grid-area:3/1;display:flex;flex-direction:column;justify-content:space-between;padding:0}
+  [data-look=b] .also{font-size:1em}
+  .tours{grid-template-columns:1fr;margin-top:clamp(24px,4vh,50px)}
+  .tours .shot{padding:0;background:#5B0D17}
+  .tours .shot span{font-size:17px}
+  .board{grid-area:2/2/4/3;display:flex;flex-direction:column;margin:0;padding:6px 0 clamp(8px,1.4vh,18px)}
+  .board .near,.s-list,.rest{padding-inline:clamp(22px,2.8vw,64px) var(--pad)}
+  .rest{padding-bottom:0}
+  .s-list{flex:1;display:grid;grid-auto-rows:minmax(min-content,1fr)}
+  .s-br{gap:0 18px;min-height:clamp(54px,7.2*var(--v),84px);padding:5px 0}
+  .s-br h3{font-size:1.16em}
+  .s-br small{font-size:.86em}
+  .who p{font-size:.9em}
+  [data-look=b] .s-br .do{gap:4px;margin-inline-end:-12px}
+  .s-br .do a{display:inline-flex;align-items:center;gap:8px;width:auto;height:46px;padding:0 12px;font-size:.92em;color:var(--ink)}
+  .s-br .do svg{width:20px;height:20px;color:var(--red)}
+  .near+.s-list>:first-child .do svg{color:inherit}
+  .s-br .do b{position:static;width:auto;height:auto;clip-path:none}
+}
+@media (min-width:900px) and (max-width:1239.9px),(min-width:640px) and (max-width:899.9px) and (min-aspect-ratio:11/10){
+  .s-br .do a{width:46px;padding:0;justify-content:center}
+  .s-br .do b{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+}
+
+/* ---- 5. the menu: a large dish, and the printed card with its four tabs ---- */
+.s-menu{position:relative;z-index:1;padding-top:var(--gap);background:var(--day)}
+.s-menu [data-deck]{position:relative}
+.js .s-menu [data-deck]>ul{display:grid;touch-action:pan-y;overflow:clip}
+.s-menu [data-deck]>ul a:focus-visible{outline-offset:-4px}
+.js .s-menu [data-deck]>ul>li{grid-area:1/1;min-width:0}
+.js .s-menu [data-deck]>ul>li:not(.on):not(.by){visibility:hidden}
+html:not(.js) .s-menu .pick{display:none}
+.dish{margin-top:14px}
+.dish a{display:block;padding:0 var(--pad)}
+.dish .ph{display:block}
+.dish .ph img{width:100%;height:auto;-webkit-user-drag:none}
+.dish .ro{justify-content:space-between;margin-top:8px;font-size:clamp(18.5px,5.1vw,23px)}
+.dish .ro strong{color:var(--red)}
+.dish .pick{margin:12px var(--pad) 0}
+.dish .pick img{width:min(64px,100%);height:auto;margin:auto}
+.dish .pick button{min-height:62px}
+.dish .pick>span,.s-menu .dish .pick>span{top:auto;bottom:0;background:linear-gradient(var(--hair),var(--hair)) 0 100%/100% 1px no-repeat}
+.card{--n:4;margin:44px 14px 0;background:var(--paper);box-shadow:0 1px 2px rgba(33,23,18,.24),0 22px 44px -22px rgba(33,23,18,.5)}
+.card .pick{background:var(--red);color:#FFF6E3}
+.card .pick>span{inset:0;height:auto;background:none}
+.card .pick>span i{background:var(--yellow)}
+.card .pick button{position:relative;min-height:56px;font-weight:500;font-size:clamp(13.5px,4.05vw,17px)}
+.card .pick button[aria-pressed=true]{color:var(--ink)}
+.moves .card .pick button{transition:color .25s}
+.card ol{padding:12px 18px 2px}
+.card .ro{align-items:last baseline;min-height:46px;padding:10px 0;font-size:17px;line-height:1.3}
+.card .ro b{font-weight:500}
+.card .ro strong{color:var(--red)}
+.card .end{padding:12px 18px 18px;display:grid;gap:10px;font-size:15px;color:var(--soft)}
+.card .btn{width:100%}
+.s-menu .card{margin-bottom:-46px}
+html:not(.js) .card li+li ol{border-top:1px solid var(--hair)}
+@media (min-width:900px),(min-width:640px) and (min-aspect-ratio:11/10){
+  .s-menu{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);grid-template-rows:auto 1fr;padding-top:calc(var(--gap)*.9)}
+  .s-menu>.hd{grid-area:1/1}
+  .card{grid-area:2/1;align-self:start;margin:clamp(22px,3.6vh,48px) 0 0;margin-inline-start:var(--pad)}
+  .s-menu .card{margin-bottom:-64px}
+  .dish{grid-area:1/2/3/3;align-self:center;margin:0 0 40px;padding-inline:clamp(4px,3vw - 16px,44px) 0}
+  .dish a{padding:0;padding-inline:16px var(--pad)}
+  .dish .ph img{width:106%;margin-inline:-3%;max-width:none}
+  .dish .ro{margin-top:0;font-size:clamp(18px,calc(var(--cw)*.0205),38px)}
+  .dish .ds{font-size:1em}
+  .dish .pick{margin:clamp(12px,2vh,26px) 0 0;margin-inline:16px var(--pad)}
+  .dish .pick button{min-height:72px}
+  .dish .pick img{width:min(86px,86%)}
+  .card .pick button{min-height:clamp(54px,7.4vh,76px);font-size:1.02em}
+  .card ol{padding:clamp(12px,2vh,26px) clamp(22px,2.6vw,54px) 0}
+  .card .ro{min-height:clamp(40px,5.8vh,62px);padding:6px 0;font-size:1.04em}
+  .card .end{display:flex;align-items:center;justify-content:space-between;padding:clamp(10px,1.8vh,22px) clamp(22px,2.6vw,54px) clamp(20px,3vh,34px);font-size:.92em}
+  .card .btn{width:auto;padding-inline:clamp(18px,2.2vw,36px);white-space:nowrap}
+}
+
+@media (min-width:640px) and (max-width:779.9px) and (min-aspect-ratio:11/10){.card .pick button{font-size:14.5px}}
+
+/* ---- what guests say: their words on the yellow itself, one after the other, as large as they can be read while they go by ---- */
+.s-says{padding:calc(46px + var(--gap)) 0 var(--gap);background:var(--yellow)}
+.s-says h2{color:var(--deep)}
+.s-says .strip{margin:22px 0 -48px;padding-bottom:60px}
+html[lang=ar] .s-says .strip{margin-top:10px}
+.s-says .strip ul{gap:38px;padding-inline:var(--pad)}
+.s-says figure{width:min(81vw,350px);white-space:normal}
+@media (max-width:699.9px){.s-says .strip ul{gap:calc(2*var(--pad))}.s-says figure{width:var(--w)}}      /* on a phone one guest has the whole column */
+.s-says blockquote{font-size:20px;font-weight:500;line-height:1.42;text-wrap:pretty}
+.s-says figcaption{margin-top:14px;font-size:15.5px;line-height:1.4;color:var(--deep)}
+@media (min-width:900px){
+  .s-says{padding-top:calc(var(--gap) + 64px)}
+  .s-says .strip{margin-top:clamp(24px,4vh,48px)}
+  .s-says .strip ul{gap:clamp(54px,5.4vw,120px)}
+  .s-says figure{width:clamp(340px,calc(var(--cw)*.36),700px)}
+  .s-says blockquote{font-size:1.36em;line-height:1.4}
+  .s-says figcaption{margin-top:clamp(14px,2.2vh,26px);font-size:.95em}
+}
+
+/* ---- 6. contact: the red of the panel opens over the whole wall, with the one number on it ---- */
+.s-call{background:var(--red);color:#FFF6E3}
+.s-call .ph picture{display:block}
+.s-call .ph img{width:100%;height:auto;aspect-ratio:1/.86;object-fit:cover;object-position:50% 34%}
+.s-call .tx{padding:44px var(--pad) 0}
+.s-call h2{color:#FFF6E3}
+[data-look=b] .no{display:block;margin:14px 0 0;padding:0 var(--pad);font-size:calc(var(--w)/6.24);line-height:1.5;letter-spacing:0;color:var(--yellow)}
+[data-look=b] .s-call .do{margin-top:0;padding:0 var(--pad) 54px}
+.s-call .more::after{background:currentColor}
+.s-call .btn{display:none}
+@media (min-width:900px),(min-width:640px) and (min-aspect-ratio:11/10){
+  .s-call{display:grid;grid-template-columns:minmax(0,50fr) minmax(0,50fr);align-items:end}
+  .s-call .ph{grid-area:1/2;height:clamp(280px,50*var(--v),700px)}
+  .s-call .ph picture,.s-call .ph img{height:100%}
+  .s-call .ph img{aspect-ratio:auto;object-position:60% 50%}
+  .s-call .tx{grid-area:1/1;padding:0 var(--pad) clamp(20px,4vh,50px)}
+  html[lang=en] .s-call h2.t{font-size:min(var(--h2),calc((var(--cw)*.5 - 2*var(--pad))/5.6))}
+  html[lang=ar] .s-call h2.t{font-size:calc(var(--h2)*.8);line-height:1.4}
+  html[lang=ar] .s-call .ph{height:clamp(320px,56*var(--v),760px)}
+  [data-look=b] .no{grid-area:2/1/3/3;margin:clamp(10px,2.4vh,30px) 0 0;line-height:1.14}
+  [data-look=b] .s-call .do{grid-area:3/1/4/3;gap:12px 30px;padding-bottom:clamp(44px,8vh,100px);margin-top:clamp(10px,2vh,24px)}
+  .s-call .btn{display:inline-flex;padding-inline:44px}
+}
+
+/* ---- 7. the franchise ---- */
+.s-door{display:flex;flex-direction:column;background:var(--yellow)}
+.s-door .ph{display:none}      /* on a phone the red name on the yellow opens the chapter */
+.s-door .tx{padding:44px var(--pad) 52px}
+.s-door h2{color:var(--red)}
+.s-door h3{margin-top:26px;font-size:18.5px;font-weight:600}
+.s-door .tx ul{margin-top:8px;border-top:1px solid rgba(33,23,18,.3)}
+.s-door .tx li{display:flex;align-items:center;min-height:50px;padding:8px 0;border-bottom:1px solid rgba(33,23,18,.3);font-size:17.5px;line-height:1.35}
+.s-door .tx .btn{width:100%}
+.s-door noscript p{margin-top:20px}
+/* the inquiry is a card on the page */
+.s-door .ask{position:relative;display:none;margin:0 14px 60px;background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(33,23,18,.24),0 22px 44px -22px rgba(33,23,18,.5)}
+.asks .s-door .ask{display:block}
+.s-door .ask>.mark{position:absolute;z-index:1;bottom:-22px;inset-inline-end:12px;pointer-events:none}
+.s-door .ask>.mark img{width:84px;height:84px;border-radius:50%}
+.s-door .ask .alt{padding-inline-end:92px}
+.s-door .ask .tell:not(:empty){margin-top:14px;padding-inline-end:92px}
+.s-door .ask .in{padding:30px 20px 26px}
+.s-door .ask h2.t,html[lang=ar] .s-door .ask h2.t{padding:0;font-size:31px;line-height:1.05;color:var(--ink)}
+html[lang=ar] .s-door .ask h2.t{font-size:38px;line-height:1.45}
+.s-door .ask .done{min-height:420px}
+@media (min-width:900px),(min-width:640px) and (min-aspect-ratio:11/10){
+  .s-door{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:clamp(34px,4.4vw,96px);padding:var(--gap) var(--pad)}
+  .s-door .tx{grid-area:1/1;padding:0}
+  html[lang=en] .s-door .tx h2.t{font-size:min(var(--h2),calc((var(--w) - clamp(34px,4.4vw,96px))/12.1))}
+  .s-door h3{margin-top:clamp(20px,3.4vh,40px);font-size:1.08em}
+  .s-door .tx li{min-height:clamp(42px,5.6vh,60px);font-size:1em}
+  .js .s-door .tx [data-form]{display:none}
+  .s-door .tx .do{margin-top:12px}
+  .s-door .ph{display:block;position:relative;grid-area:2/1;min-height:260px;margin-top:clamp(20px,3.4vh,44px);overflow:hidden}
+  .s-door .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+  .s-door .ask{grid-area:1/2/3/3;align-self:start;margin:0}
+  .js .s-door .ask{display:block}
+  .s-door .ask>.mark{bottom:-30px;inset-inline-end:-18px}
+  .s-door .ask>.mark img{width:clamp(92px,calc(var(--cw)*.095),160px);height:auto;aspect-ratio:1}
+  .s-door .ask .alt,.s-door .ask .tell:not(:empty){padding-inline-end:clamp(84px,calc(var(--cw)*.085),150px)}
+  .s-door .ask .in{padding:clamp(26px,3.6vh,46px) clamp(24px,2.5vw,50px) clamp(24px,3.2vh,40px)}
+  .s-door .ask h2.t,html[lang=ar] .s-door .ask h2.t{font-size:clamp(31px,calc(var(--cw)*.034),60px)}
+  html[lang=ar] .s-door .ask h2.t{font-size:clamp(44px,calc(var(--cw)*.048),88px)}
+  .s-door .ask .f{margin-top:15px}
+  .s-door .ask input{min-height:48px}
+  .s-door .ask .btn{width:100%}
+}
+@media (min-width:900px) and (max-width:1499.9px){.s-door .ask :is(.f-email,.f-phone){grid-column:1/-1}}      /* an address needs the whole width of the card */
+@media (min-width:900px) and (max-width:1199.9px){.s-door .ask .f.h{grid-column:1/-1}}
+
+/* ---- the end ---- */
+.s-foot{padding:54px var(--pad) calc(var(--bar) + 26px);background:var(--brick);color:#FFF6E3}
+.s-foot .mark{margin-bottom:22px}
+.s-foot .mark img{width:96px;height:96px;border-radius:50%}
+.s-foot .since{margin:0;color:var(--yellow)}
+.s-foot .last{padding:0;font-size:min(calc(var(--w)/11),52px);line-height:1.15;color:#FFF6E3;margin-top:6px}
+.s-foot .last span{display:block}
+.s-foot .last span+span{margin:0;color:inherit}
+html[lang=ar] .s-foot .last{padding:0;margin-top:-6px;font-size:clamp(36px,10vw,60px);line-height:2}
+.s-foot .tel .num{min-height:64px;margin-top:8px;font:400 clamp(38px,11.4vw,60px)/1 var(--latin);color:var(--yellow)}
+.s-foot nav{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:0 44px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,246,227,.26)}
+.s-foot nav a,.s-foot .social a{display:inline-flex;align-items:center;min-height:46px}
+.s-foot .social{justify-content:flex-start;gap:0 20px;margin-top:4px;color:#F3D9C2}
+.s-foot .fine{justify-content:flex-start;margin-top:12px;color:#EBCDB6}
+@media (min-width:900px){
+  .s-foot{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:40px;padding-block:clamp(52px,9vh,120px) clamp(20px,3.4vh,40px)}
+  .s-foot .since{grid-area:1/1}
+  .s-foot .last,html[lang=ar] .s-foot .last{grid-area:2/1;font-size:clamp(38px,calc(var(--cw)*.045),92px)}
+  html[lang=ar] .s-foot .last{font-size:clamp(44px,calc(var(--cw)*.053),108px);line-height:1.95}
+  .s-foot .mark{display:none}      /* there the logo stands on the panel, in the same window */
+  .s-foot .tel{grid-area:2/2}
+  .s-foot .tel .num{margin:0;font-size:clamp(44px,calc(var(--cw)*.058),120px)}
+  .s-foot nav{grid-area:3/1/4/3;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 20px;margin-top:clamp(20px,4vh,48px);padding-top:clamp(8px,1.4vh,18px)}
+  .s-foot .social{grid-area:4/1/5/3;gap:0 34px}
+  .s-foot .fine{grid-area:5/1/6/3}
+}
+
+/* ---- the menu page: the parts of carte.css in the grammar of this layout. The bar of names is red, with the yellow block on the section one is in; on a wide window the panel itself holds
+   the nine names, as an index at the side of the page, and the yellow strip above the menu keeps the search. The dish that is being read lies on yellow, its photograph before the list. ---- */
+html[data-look=b][data-page=menu]{--bt:54px;scroll-padding-block:calc(var(--bt) + 20px) calc(var(--bar) + 16px)}
+[data-look=b] .mhead,html[lang=ar][data-look=b] .mhead{padding:calc(var(--top) + 46px) var(--pad) 24px}
+html[lang=ar][data-look=b] .mhead{padding-top:calc(var(--top) + 48px)}
+[data-look=b] .tabbar{background:var(--red);box-shadow:none}
+[data-look=b] .tabbar .note{display:none}
+[data-look=b] .cats{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+html[dir=rtl][data-look=b] .cats{-webkit-mask:linear-gradient(-90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(-90deg,#000 calc(100% - 26px),transparent)}
+[data-look=b] .cats ul{padding-inline:calc(var(--pad) - 13px) 30px}
+[data-look=b] .cats a{position:relative;z-index:1;padding:0 13px;font-weight:500;font-size:17px;color:#FFF6E3}
+[data-look=b] .cats a[aria-current]{color:var(--ink)}
+.moves[data-look=b] .cats a{transition:color .2s}
+[data-look=b] .cats .now{height:100%;background:var(--yellow)}
+[data-look=b] .b-find{color:#FFF6E3}
+[data-look=b] .find{background:var(--paper);box-shadow:inset 0 -1px 0 var(--hair)}
+[data-look=b] .walk .it{z-index:0}
+[data-look=b] .walk .it::before{content:'';position:absolute;z-index:-1;inset:0 -12px;background:var(--yellow);opacity:0}
+[data-look=b] .walk .it.on::before{opacity:1}
+.moves[data-look=b] .walk .it::before{transition:opacity .2s}
+[data-look=b] .walk .it.on .nm{color:var(--ink)}
+[data-look=b] .walk .it.on .ds{color:#4A3818}
+/* on a phone each section is a printed card of its own, with its name on the red at the head */
+@media (max-width:699.9px){
+  [data-look=b] .mhead{padding:calc(var(--top) + 38px) var(--pad) 11px}
+  html[lang=ar][data-look=b] .mhead{padding-top:calc(var(--top) + 38px)}      /* the dots of the first letter stand clear of the logo */
+  [data-look=b] .secs{padding:4px 12px 54px}
+  [data-look=b] .sec,html[lang=ar][data-look=b] .sec,[data-look=b] .sec:first-of-type,html[lang=ar][data-look=b] .sec:first-of-type{margin-top:12px;padding:0 0 12px;background:var(--paper);box-shadow:0 1px 2px rgba(33,23,18,.2),0 18px 34px -24px rgba(33,23,18,.5)}
+  [data-look=b] .sec>h2,html[lang=en][data-look=b] .sec>h2,[data-look=b] .solo .it .ro{padding:13px 16px 11px;background:var(--red);color:#FFF6E3}
+  [data-look=b] .sec>h2,html[lang=en][data-look=b] .sec>h2,html[lang=en][data-look=b] .solo .it .nm{font-size:clamp(24px,7.7vw,34px);line-height:1;color:#FFF6E3}
+  html[lang=ar][data-look=b] .sec>h2,html[lang=ar][data-look=b] .solo .it .nm{font-size:33px;line-height:1.5;color:#FFF6E3}
+  html[lang=ar][data-look=b] .sec>h2{padding:13px 16px 7px}
+  [data-look=b] .sec>h2::after,html[lang=ar][data-look=b] .sec>h2::after{inset-block:0;inset-inline-end:16px;display:flex;align-items:center;color:#FFF6E3}
+  [data-look=b] .solo .it .ro>b{color:#FFF6E3}
+  [data-look=b] .walk ul,[data-look=b] .bare ul,[data-look=b] .solo .it .ds{margin-top:4px;padding-inline:16px}
+  [data-look=b] .solo .it .ds{margin-top:12px}
+  html[data-look=b].js .pics{margin:0;padding:0 0 5px;background:var(--paper)}
+  [data-look=b] .pics::after{display:none}
+  [data-look=b] .belt{transform:translateX(16px)}
+  html[dir=rtl][data-look=b] .belt{transform:translateX(-16px)}
+  html[data-look=b].js .pic{margin:0}
+  [data-look=b] .walk .it::before{inset:0 -16px}
+  .seek[data-look=b] .walk .it::before{opacity:0}
+  [data-look=b] .none{padding-inline:8px}
+  [data-look=b] .coda{padding:34px 8px 0}
+}
+@media (max-height:480px) and (max-width:899.9px){html[data-look=b] .mhead,html[lang=ar][data-look=b] .mhead{padding-top:calc(var(--top) + 10px);padding-bottom:10px;padding-inline-start:calc(var(--pad) + 84px)}html[lang=ar][data-look=b] .mhead{padding-top:calc(var(--top) + 14px)}html[lang=ar][data-look=b] .mhead h1{font-size:52px}}      /* held sideways there is no room under the logo: the title stands beside it, its dots clear of the red */
+@media (max-height:480px) and (min-width:700px) and (max-width:899.9px){html[data-look=b][lang] .sec>h2,html[data-look=b][lang] .solo .it .nm{font-size:38px}html[lang=ar][data-look=b][dir] .sec>h2,html[lang=ar][data-look=b][dir] .solo .it .nm{font-size:48px}}
+@media (max-width:699.9px) and (min-height:480.1px) and (max-height:610px){[data-look=b] .mhead{padding-top:calc(var(--top) + 28px);padding-bottom:17px}html[lang=ar][data-look=b] .mhead{padding-top:calc(var(--top) + 32px)}}
+@media (max-width:699.9px) and (min-height:480.1px) and (max-height:700px){html[lang=ar][data-look=b] .sec>h2{padding:9px 16px 5px;font-size:30px}}
+@media (min-width:700px){
+  html[data-look=b].js .walk,html[data-look=b].js .solo .it{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html[data-look=b] .walk>h2,html[data-look=b] .walk>ul,html[data-look=b].js .solo .ro,html[data-look=b].js .solo .ds{grid-column:2;padding-inline:clamp(24px,3.4vw,80px) var(--pad)}
+  html[data-look=b].js .pics,html[data-look=b].js .pic{grid-area:1/1/3/2;justify-self:start}
+}
+@media (min-width:700px) and (max-width:899.9px){
+  [data-look=b] .sec>h2,[data-look=b] .solo .it .nm{font-size:5.9vw}
+  html[lang=ar][data-look=b] .sec>h2,html[lang=ar][data-look=b] .solo .it .nm{font-size:8.4vw}
+}
+@media (min-width:900px){
+  html[data-look=b][data-page=menu]{--bt:76px}
+  [data-look=b] .mhead,html[lang=ar][data-look=b] .mhead{display:block;padding:clamp(34px,6.4vh,88px) var(--pad) clamp(4px,1vh,16px)}
+  html[lang=ar][data-look=b] .mhead{padding-top:clamp(50px,7vh,84px)}
+  [data-look=b] .mhead .also{text-wrap:balance}
+  [data-look=b] .mhead .note{display:none}
+  [data-look=b] .tabbar{z-index:31;align-items:center;justify-content:space-between;gap:40px;background:var(--yellow)}
+  [data-look=b].stuck .tabbar{box-shadow:0 1px 0 rgba(33,23,18,.18)}
+  [data-look=b] .tabbar .note{display:flex;flex-wrap:wrap;gap:0 26px;order:3;font-size:.94em;line-height:1.5}
+  [data-look=b] .find{position:relative;inset:auto;order:1;width:min(calc(var(--cw)*.5 - var(--pad)),620px);height:50px;padding-inline:50px 0;background:var(--paper);box-shadow:none;opacity:1;visibility:visible}
+  [data-look=b] .b-find,[data-look=b].asking .b-find{position:absolute;z-index:1;inset-inline-start:var(--pad);top:13px;width:50px;height:50px;justify-items:center;color:var(--ink);visibility:visible}
+  [data-look=b] .b-clear{width:50px;justify-items:center;visibility:hidden}
+  [data-look=b].asking .b-clear{visibility:visible}
+  [data-look=b] .find input{font-size:1.06em}
+  /* the nine names in the panel */
+  .rail .ways{margin-bottom:auto;margin-top:clamp(2px,1vh,14px)}
+  .rail .ways a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;font-size:clamp(15.5px,calc(var(--rail)*.093),21px)}
+  .rail .ways b{font-weight:400}
+  .rail .ways svg{width:22px;height:22px}
+  html[data-look=b][dir] .cats,html[data-look=b].asking .cats{position:fixed;-webkit-mask:none;mask:none;inset-block:calc(clamp(12px,2.6vh,36px) + clamp(84px,min(calc(var(--rail)*.7),19vh),184px) + 50px) calc(clamp(44px,6.4vh,56px) + 118px);inset-inline-end:0;width:var(--rail);display:flex;align-items:center;visibility:visible;view-transition-name:names}
+  [data-look=b] .cats ul{flex-direction:column;width:100%;height:auto;max-height:100%;margin:0;padding:0;gap:0;overflow:visible}
+  [data-look=b] .cats a{justify-content:center;height:clamp(28px,4.7vh,54px);padding:0 2px .18em;font:400 calc(var(--rail)*.088)/1 var(--hand);font-synthesis:none;text-transform:uppercase;text-align:center}
+  html[lang=ar][data-look=b] .cats a{padding:0 2px;font:500 calc(var(--rail)*.094)/1.2 var(--ui)}
+  [data-look=b] .cats a[aria-current]{color:var(--deep)}
+  [data-look=b] .cats .now{inset:0 0 auto;width:100%;height:0}
+  .moves[data-look=b] .cats .now{transition:transform .5s var(--out)}
+  html[data-look=b].js .walk,html[data-look=b].js .solo .it{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html[data-look=b].js .pics,html[data-look=b].js .pic{--pw:min(calc(var(--cw)*.5),calc((100*var(--v) - var(--bt) - 24px)*1.3333))}
+  [data-look=b] .sec>h2,[data-look=b] .solo .it .nm{font-size:clamp(44px,calc(var(--cw)*.05),104px)}
+  html[lang=ar][data-look=b] .sec>h2,html[lang=ar][data-look=b] .solo .it .nm{font-size:clamp(62px,calc(var(--cw)*.07),140px)}
+  [data-look=b] .walk .it::before{inset:0 -18px}
+}
+@media (min-width:900px) and (max-height:640px){html[data-look=b][dir] .cats,html[data-look=b].asking .cats{bottom:calc(clamp(44px,6.4vh,56px) + 66px)}}
+@media (min-width:900px) and (max-height:520px){
+  [data-page=menu] .rail .mark{align-self:flex-start;margin-inline-start:16px}
+  [data-page=menu] .rail .mark img{width:56px}
+  [data-page=menu] .rail .ways{position:absolute;top:6px;inset-inline-end:6px;margin:0}
+  [data-page=menu] .rail .ways a{min-width:48px;min-height:56px;justify-content:center}
+  [data-page=menu] .rail .ways b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-page=menu] .rail .ends :is(.lang,.ig){display:none}
+  html[data-look=b][dir] .cats,html[data-look=b].asking .cats{inset-block:68px 56px}
+  html[data-look=b] .cats a{height:min(28px,calc((100*var(--v) - 126px)/9))}
+}
+
+/* ---- mice ---- */
+@media (hover:hover) and (pointer:fine){
+  .rail nav a:not([aria-current]):hover{color:var(--yellow)}
+  .side nav a:hover{color:var(--yellow)}
+  .side nav a[aria-current]:hover{color:var(--deep)}
+  .s-open .btn.o:hover{background:var(--ink);color:var(--yellow)}
+  .s-br .do a:hover{background:rgba(33,23,18,.07)}
+  .near+.s-list>:first-child .do a:hover{background:#FFD746}
+  .near+.s-list>:first-child .do a+a:hover{background:var(--deep)}
+  .s-br h3 a:hover,.card .ro:hover b{color:var(--red)}
+  .card .pick button:not([aria-pressed=true]):hover{color:var(--yellow)}
+  .s-foot a:hover{text-decoration:underline;text-underline-offset:6px}
+  [data-look=b] .cats a:not([aria-current]):hover{color:var(--yellow)}
+  [data-look=b] .walk .it:has(.see):hover .nm{color:var(--ink)}
+  .rail .ways a:hover{color:var(--yellow)}
+  .tours .shot:hover .play,.s-story .tape:hover .play{background:#FFD746}
+}
