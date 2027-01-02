@@ -97,13 +97,13 @@ html[lang="ar"] .brand b { text-transform: none; letter-spacing: 0; font-size: 1
 .brand:active img { transform: scale(.94); }
 @media (hover: hover) and (pointer: fine) { .brand:hover img { transform: rotate(-8deg) scale(1.06); } }
 
-/* Social links: only the accounts the restaurant has confirmed are drawn. */
+/* Social links. */
 .socials { display: flex; flex-wrap: wrap; gap: 8px; }
 .soc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; transition: transform 160ms var(--ease-out), background-color 180ms var(--ease); }
 .soc svg { width: 20px; height: 20px; flex: none; }
 .soc:active { transform: scale(.96); }
 
-/* Opening hours: a line per branch. Until the restaurant confirms them it says so. */
+/* Opening hours: a line per branch. */
 [data-hours] { font-weight: 500; }
 /* The words take the deeper green: the bright one is 4.27 to 1 on cream, under the 4.5 that small text needs. */
 [data-hours][data-state="open"] { color: var(--open-ink); }
@@ -148,7 +148,7 @@ html[dir="rtl"] .sheet-panel h2 { margin: 0 0 4px 56px; text-transform: none; li
 .sheet-br a:active { opacity: .55; }
 @media (min-width: 700px) { .sheet { align-items: center; } .sheet-panel { border-radius: 24px; } }
 
-/* ---------- the round of 19 December 2026: the accounts, the number, the branches ---------- */
+/* ---------- the accounts, the number, the branches ---------- */
 /* The accounts as round icons, top right of the page beside the language button. */
 .soc.ico { width: 46px; min-width: 46px; min-height: 46px; padding: 0; background: rgba(255, 255, 255, .6); color: var(--ink); transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 160ms var(--ease-out); }
 .soc.ico svg { width: 22px; height: 22px; }
@@ -177,10 +177,8 @@ html[lang="ar"] .still { text-transform: none; letter-spacing: 0; line-height: 1
 .big-num b { font: 400 clamp(2.4rem, 1.5rem + 3.4vw, 4.2rem)/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .big-num:active { transform: scale(.97); opacity: .8; }
 @media (hover: hover) and (pointer: fine) { .big-num:hover i svg { animation: ringing 1s ease-in-out infinite; } }
-/* A branch, without a box (a founder, 19 December 2026, after the Shows page we built for Beat FM: the two cards looked "very robotic"; "make the location a bit smaller
-   compared with the reel ... one right one left"). Each branch is a row on the page's own ground: its walk-through film, large, on one side (Al Mankal's own film; drawn
-   by core.js), and on the other its name, street and hours, its own smaller map, and Directions as a red disc with the turn arrow and its word. The second row is the
-   mirror of the first. Nothing is chosen, so nothing has to be pressed to see a map or a film. */
+/* A branch, without a box. Each branch is a row on the page's own ground: its walk-through film on one side, and on the other its name, street and hours, its own smaller
+   map, and Directions as a red disc with the turn arrow and its word. The second row is the mirror of the first. */
 .places { display: grid; gap: clamp(34px, 6vw, 76px); }
 .place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto; grid-template-areas: "tour what" "tour go" "map map"; column-gap: 14px; row-gap: 12px; min-width: 0; color: var(--ink); scroll-margin-top: 96px; }
 .place:nth-child(even) { grid-template-areas: "what tour" "go tour" "map map"; }
@@ -198,13 +196,10 @@ html[lang="ar"] .place h3 { line-height: 1.15; }
 .map-tap { position: absolute; inset: 0; z-index: 1; -webkit-tap-highlight-color: transparent; }
 .map-tap:focus-visible { outline: 3px solid var(--red); outline-offset: -5px; border-radius: 18px; }
 @media (hover: hover) and (pointer: fine) { .map-tap { display: none; } }
-/* A map's box is never empty: under the map stand a pin and the branch's street, which show while the map is on its way and stay if it cannot load.
-   On a touch screen a small label on the map says what a press does. */
+/* A map's box is never empty: under the map stand a pin and the branch's street, which show while the map is on its way and stay if it cannot load. */
 .map-wait { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 6px; padding: 14px; text-align: center; color: var(--muted); }
 .map-wait svg { width: 28px; height: 28px; color: var(--red); }
 .map-wait b { font-weight: 600; font-size: 1.02rem; line-height: 1.3; color: var(--ink); }
-.map-chip { position: absolute; inset-inline-start: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px 0 10px; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: .9rem; box-shadow: 0 3px 10px rgba(36, 27, 21, .24); }
-.map-chip svg { width: 17px; height: 17px; flex: none; color: var(--red); }
 .route { grid-area: go; justify-self: start; display: inline-flex; align-items: center; gap: 12px; min-height: 56px; text-decoration: none; color: inherit; font-weight: 700; font-size: 1.05rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .route i { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 4px 0 var(--edge); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
 .route i svg { width: 25px; height: 25px; }
@@ -277,8 +272,8 @@ html[dir="rtl"] .route svg { transform: scaleX(-1); }
 .say figcaption i { font-style: normal; }
 .say figcaption i + i::before { content: '\00B7'; margin: 0 6px; }
 
-/* The foot of every page carries the brand: the sign again (logo and name), the one number in the brand yellow, both branches each with a small map and a Directions button
-   (a founder's note of 19 December 2026 on the foot: "Here too"), and Al Mankal's accounts. */
+/* The foot of every page carries the brand: the sign again (logo and name), the one number in the brand yellow, both branches each with a small map and a Directions button,
+   and Al Mankal's accounts. */
 .ft { background: var(--char); color: rgba(247, 239, 227, .86); }
 .ft a { color: #fff; }
 .ft :focus-visible { outline-color: var(--yellow); }

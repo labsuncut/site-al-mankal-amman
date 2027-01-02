@@ -1,7 +1,10 @@
-# Old addresses of this preview, sent on to the site as it stands since 25 December 2026: the design Al Mankal chose moved from /t3/ to the main address, and the other two
-# templates left. One rule a line: old address, new address, code. The first rule that fits wins, so the exact ones come first. 302 says "for now": no browser remembers it for good
+# Old addresses of this preview, sent on to the site as it stands: one home page whose chapters carry the six names of the menu, and the full menu page; in English at / and in
+# Arabic at /ar/. One rule a line: old address, new address, code. The first rule that fits wins, so the exact ones come first. 302 says "for now": no browser remembers it for good
 # before the launch. The browser carries a place on the page (#menu, #sandwiches) over by itself.
 # /ask/ must never be caught here: the answers to the story questions wait in the owner's own browser under exactly that address.
+# The new version was first shown under /round/.
+/round              /             302
+/round/*            /:splat       302
 /t3                 /             302
 /t3/                /             302
 /t3/index           /             302
@@ -22,7 +25,28 @@
 /templates.html     /             302
 /branches           /#branches    302
 /branches.html      /#branches    302
+# The chapters under their own names.
+/story              /#story       302
+/story.html         /#story       302
+/locations          /#branches    302
+/locations.html     /#branches    302
+/contact            /#contact     302
+/contact.html       /#contact     302
 /franchise          /#franchise   302
 /franchise.html     /#franchise   302
+/ar/story           /ar/#story      302
+/ar/story.html      /ar/#story      302
+/ar/locations       /ar/#branches   302
+/ar/locations.html  /ar/#branches   302
+/ar/contact         /ar/#contact    302
+/ar/contact.html    /ar/#contact    302
+/ar/franchise       /ar/#franchise  302
+/ar/franchise.html  /ar/#franchise  302
+# The workshop: sources, tools and notes for the people who build the site. The host would show them too, so their addresses lead to the first page.
+/README.md          /             302
+/DESIGN.md          /             302
+/business.json      /             302
+/content/*          /             302
+/tools/*            /             302
 /t3/*               /             302
 /t2/*               /             302

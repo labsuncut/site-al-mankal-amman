@@ -1,4 +1,4 @@
-# PREVIEW: blocks all crawlers until Saif Khuffash approves the site. At launch, change "Disallow: /" to
+# PREVIEW: blocks all crawlers until the site is approved. At launch, change "Disallow: /" to
 # "Allow: /" and point the Sitemap line at almankal.com.
 User-agent: *
 Disallow: /

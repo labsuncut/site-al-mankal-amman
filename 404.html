@@ -1,80 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-page="lost" data-ar="*">
 <head>
+  <!-- Written by tools/write.cjs: change the words in assets/js/content.js or the parts in the tool, not this file. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- PREVIEW, the page for an address that does not exist: one screen in the look of the opening, the words on the brand yellow and the mankal along its foot. noindex like
-       the rest of the preview. The host shows this page AT the address that was asked for, however deep that is, so every path here starts at the root ("/"), and data-root
-       tells the scripts the same. -->
+  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <!-- PREVIEW: hidden from search engines until the launch. -->
   <meta name="robots" content="noindex, nofollow">
   <title>Not found | Al Mankal Chicken Tikka</title>
-  <meta name="description" content="That page is not on the menu.">
-  <meta name="theme-color" content="#F5C518">
-  <!-- The tab icon is Al Mankal's own logo (a founder, 19 December 2026). PNG, because Safari does not show an SVG one. -->
+  <meta name="description" content="This page is not here.">
+  <meta name="theme-color" content="#14100D">
   <link rel="icon" href="/assets/img/s/icon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/assets/img/s/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/assets/img/s/icon-180.png">
-  <link rel="preload" href="/assets/fonts/lilita-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/rubik-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/base.css?v=1">
-  <link rel="stylesheet" href="/assets/css/main.css?v=4">
-  <link rel="stylesheet" href="/assets/css/polish.css?v=7">
-  <script src="/assets/js/lang.js?v=7"></script>
-  <script src="/assets/js/pages.js?v=2"></script>
-  <link rel="expect" href="#bar" blocking="render">
+  <script src="/assets/js/round-first.js?v=6"></script>
+  <link rel="preload" href="/assets/fonts/aref-ruqaa-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/round.css?v=6">
+  <script src="/assets/js/round.js?v=7" defer></script>
+  <script src="/assets/js/fire.js?v=2" defer></script>
 </head>
-<body class="mk" data-page="lost" data-root="/">
-  <a class="skip" href="#main" data-t="skip_main">Skip to content</a>
-
-  <!-- Laptops: the red panel of the home page, with the same names. -->
-  <nav class="rail" id="rail" aria-label="Chapters" data-t-aria="chapters">
-    <a class="rail-brand" href="/"><span class="man" aria-hidden="true"><img class="man-head" src="/assets/img/s/logo-head-380.webp" alt="" width="380" height="380"><img src="/assets/img/s/logo-words-380.webp" alt="" width="380" height="380"></span><b data-t="brand">Al Mankal</b></a>
-    <ul>
-      <li><a href="/" data-t="nav_home">Home</a></li>
-      <li><a href="/#menu" data-t="nav_menu">Menu</a></li>
-      <li><a href="/#charcoal" data-t="ch_fire">Charcoal</a></li>
-      <li><a href="/#branches" data-t="nav_branches">Branches</a></li>
-      <li><a href="/#story" data-t="nav_story">Story</a></li>
-      <li><a href="/#franchise" data-t="nav_franchise">Franchising</a></li>
-    </ul>
-    <div class="rail-foot">
-      <button class="btn btn-yellow btn-small" type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
-      <button class="lang" type="button" data-lang data-t="lang_btn">عربي</button>
-      <a class="rail-ig" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" aria-label="Al Mankal on Instagram" data-t-aria="ig_corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a>
-    </div>
-  </nav>
-
-  <!-- The phone's bottom bar, as on every page. -->
-  <nav class="bar" id="bar" aria-label="Quick actions" data-t-aria="bar_aria">
-    <a href="/menu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="nav_menu">Menu</span></a>
-    <a href="/#branches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="nav_branches">Branches</span></a>
-    <a href="/#franchise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M3 9.5 4.6 4.5h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 19.5v-4.6h4v4.6"/></svg><span data-t="nav_franchise">Franchising</span></a>
-    <button type="button" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="call">Call</span></button>
-  </nav>
-
-  <main id="main">
-    <section class="lost" aria-labelledby="h-lost">
-      <div class="cover-top">
-        <a class="brand" href="/"><span class="man" aria-hidden="true"><img class="man-head" src="/assets/img/s/logo-head-380.webp" alt="" width="380" height="380"><img src="/assets/img/s/logo-words-380.webp" alt="" width="380" height="380"></span><span><b data-t="brand">Al Mankal</b><small data-t="brand_sub">Chicken tikka · Amman</small></span></a>
-        <div class="top-end"><a class="soc ico" href="https://www.instagram.com/almankal/" target="_blank" rel="noopener" aria-label="Al Mankal on Instagram" data-t-aria="ig_corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a><button class="lang" type="button" data-lang data-t="lang_btn">عربي</button></div>
-      </div>
-      <div class="lost-tx">
-        <h1 class="d" id="h-lost" data-t="nf_title">This plate isn't on the menu.</h1>
-        <p class="more go2">
-          <a class="btn btn-red" href="/"><span data-t="nf_home">Back to Al Mankal</span></a>
-          <a class="btn btn-line" href="/menu.html"><span data-t="explore_menu">Explore the menu</span></a>
-        </p>
-      </div>
-    </section>
-    <!-- The mankal of the home page (assets/js/mankal.js lights it). -->
-    <div class="stand" aria-hidden="true"><div class="mankal" id="mankal"><picture><source media="(max-width: 699px)" srcset="/assets/img/coal/sm-mankal.webp" width="1400" height="520"><img src="/assets/img/coal/mankal-1484.webp" srcset="/assets/img/coal/mankal-1484.webp 1484w, /assets/img/coal/mankal.webp 2968w" sizes="100vw" alt="" width="2968" height="520" decoding="async"></picture><canvas></canvas></div></div>
-  </main>
-
-  <script src="/assets/js/content.js?v=29"></script>
-  <script src="/assets/js/menu-data.js?v=11"></script>
-  <script src="/assets/js/core.js?v=2"></script>
-  <script src="/assets/js/main.js?v=4"></script>
-  <script src="/assets/js/mankal.js?v=10"></script>
-  <script src="/assets/js/polish.js?v=7"></script>
+<body data-root="/">
+<a class="skip" href="#cover">Skip to content</a>
+<header class="top" id="top">
+  <a class="num" href="tel:+962793335500" aria-label="Call Al Mankal on 079 333 5500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6.2 3.8h3l1.6 4.1-2 1.5a12 12 0 0 0 5.8 5.8l1.5-2 4.1 1.6v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.2 6a2 2 0 0 1 2-2.2z"/></svg><bdi>079 333 5500</bdi></a>
+  <nav class="side" aria-label="Parts of the site"><a href="/#cover">Home</a><a href="/#story">Our Story</a><a href="/#branches">Our Locations</a></nav>
+  <a class="crest" href="/#cover" aria-label="Al Mankal Chicken Tikka"><img src="/assets/img/s/logo-380.webp" srcset="/assets/img/s/logo-380.webp 380w, /assets/img/s/logo-760.webp 760w" sizes="(min-width: 1273px) 6.6vw, 92px" alt="" width="760" height="760"></a>
+  <nav class="side two" aria-label="More parts of the site"><a href="/#menu">Our Menu</a><a href="/#contact">Contact Us</a><a href="/#franchise">Franchise</a></nav>
+  <a class="lang" href="/ar/" hreflang="ar" lang="ar" data-lang>عربي</a>
+</header>
+<main id="main">
+<section class="lost" id="cover" aria-labelledby="h-lost">
+  <h1 class="t" id="h-lost">Page not found</h1>
+  <p class="line">The address may have changed.</p>
+  <p class="do"><a class="btn y" href="/">Back to Al Mankal</a></p>
+</section>
+</main>
+<footer class="foot" id="foot">
+  <div class="fin">
+    <div class="mark"><img src="/assets/img/s/logo-380.webp" srcset="/assets/img/s/logo-380.webp 380w, /assets/img/s/logo-760.webp 760w" sizes="(min-width: 900px) 150px, 92px" alt="Al Mankal Chicken Tikka" width="760" height="760" loading="lazy"></div>
+    <p class="since">Since 1985</p>
+    <p class="t born"><span>Born in Amman.</span> <span>Made for generations.</span></p>
+    <p class="tel"><a class="num" href="tel:+962793335500" aria-label="Call Al Mankal on 079 333 5500"><bdi>079 333 5500</bdi></a></p>
+    <nav aria-label="Parts of the site, at the foot of the page"><a href="/#cover">Home</a><a href="/#story">Our Story</a><a href="/#branches">Our Locations</a><a href="/#menu">Our Menu</a><a href="/#contact">Contact Us</a><a href="/#franchise">Franchise</a></nav>
+    <p class="social"><a href="https://www.instagram.com/almankal/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/ALMANKAL" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@almankal" target="_blank" rel="noopener">YouTube</a><a class="lang in" href="/ar/" hreflang="ar" lang="ar" data-lang>عربي</a></p>
+    <p class="fine"><span>Jordan · Est. 1985</span><span>© 2026 Al Mankal. All rights reserved.</span><span lang="en" dir="ltr">Powered by FellowFlow</span><span>Preview, not yet public</span></p>
+    <button type="button" class="hold b-fire" aria-pressed="false" data-on="Hold the fire still" data-off="Let the fire burn" aria-label="Hold the fire still" hidden><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 6h1.9v12H8.2zM13.9 6h1.9v12h-1.9z"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.6 5.6v12.8L18.6 12z"/></svg></button>
+  </div>
+  <div class="mankal" id="mankal" aria-hidden="true"><picture><source media="(max-width: 699px) and (max-aspect-ratio: 11/10)" srcset="/assets/img/coal/sm-mankal.webp" width="1400" height="520"><img src="/assets/img/coal/mankal-1484.webp" srcset="/assets/img/coal/mankal-1484.webp 1484w, /assets/img/coal/mankal.webp 2968w" sizes="(min-width: 900px) 100vw, 160vw" alt="" width="2968" height="520" loading="lazy"></picture><canvas width="1" height="1"></canvas></div>
+</footer>
+<nav class="bar" id="bar" aria-label="Quick actions">
+  <a class="b-list" href="#foot" data-leaf="sheet" aria-label="More: all parts of the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 9h18M3 15.5h18"/></svg></a>
+  <a class="m" href="/menu" data-there="View Full Menu">Explore Our Menu</a>
+  <a href="/#branches">Find Your Nearest Branch</a>
+  <a class="b-call" href="tel:+962793335500" aria-label="Call Al Mankal on 079 333 5500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6.2 3.8h3l1.6 4.1-2 1.5a12 12 0 0 0 5.8 5.8l1.5-2 4.1 1.6v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.2 6a2 2 0 0 1 2-2.2z"/></svg></a>
+</nav>
+<dialog class="sheet" id="sheet" aria-label="Parts of the site">
+  <nav class="t"><a href="/#cover">Home</a><a href="/#story">Our Story</a><a href="/#branches">Our Locations</a><a href="/#menu">Our Menu</a><a href="/#contact">Contact Us</a><a href="/#franchise">Franchise</a></nav>
+  <p class="ends"><a class="num" href="tel:+962793335500" aria-label="Call Al Mankal on 079 333 5500"><bdi>079 333 5500</bdi></a><a class="lang in" href="/ar/" hreflang="ar" lang="ar" data-lang>عربي</a></p>
+  <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</dialog>
 </body>
 </html>

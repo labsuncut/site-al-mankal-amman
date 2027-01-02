@@ -1,13 +1,11 @@
-// AL MANKAL: a strip that moves by itself. On the home page it carries the reels from Instagram (kind 'films') and what guests say (kind 'says'); two more kinds, the whole feed with
-// its photos ('feed') and the photos and films of the two branches ('inside'), are ready but stand on no page today.
+// AL MANKAL: a strip that moves by itself. On the home page it carries the restaurant's own photographs (kind 'memories'), the reels from Instagram ('films') and what guests say ('says').
 // The row drifts sideways without an end (a tile that leaves one edge comes back at the other), stops under a mouse and under keyboard focus, and a finger or a mouse can drag it
 // and let it glide. A reel in the row plays without sound while most of it is on screen; its speaker button turns the sound on and holds the strip still while it plays.
-// A press on a reel of the home page opens that same reel on Instagram (Basha Kishtaini, 26 December 2026: "when u press on the reel it takes u to that"): the link lies over the
-// film and its name, the two small controls (play, sound) stand above it, and the button beside the title stops the row and its film together.
-// "Inside Al Mankal" is one joined band: its pictures touch each other, and each one grows a little as it crosses the middle of the window and settles back as it leaves.
-// Two of its pictures are films: Al Mankal's own walks through its branches, without sound.
+// A press on a reel of the home page opens that same reel on Instagram: the link lies over the film and its name, the two small controls (play, sound) stand above it, and the button
+// beside the title stops the row and its film together.
+// The photographs are one joined band: they touch each other, and each one grows a little as it crosses the middle of the window and settles back as it leaves.
 // With Reduce Motion on nothing is mounted: the row stays a plain strip that scrolls sideways, and a reel plays when it is tapped.
-// No frameworks, no trackers. Reads FEED, REELS and INSIDE from content.js (loaded before this file). Exposes window.Strip = { fill, mount, reels, says }.
+// No frameworks, no trackers. Reads MEMORIES, REELS, WATCH and REVIEWS from content.js (loaded before this file). Exposes window.Strip = { fill, mount, reels, says }.
 (function () {
   'use strict';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,7 +28,11 @@
   function setSound(fig, yes) {
     const v = fig.querySelector('video'), b = fig.querySelector('.reel-sound');
     fig.classList.toggle('sound', yes); if (v) v.muted = !yes; if (b) b.setAttribute('aria-pressed', String(yes));
+    if (yes && v) document.dispatchEvent(new CustomEvent('sound-on', { detail: v }));   // one sound at a time on the page (song.js)
   }
+  document.addEventListener('sound-on', (e) => Array.from(document.querySelectorAll('.tile.reel.sound')).forEach((f) => {
+    if (f.querySelector('video') === e.detail) return; setSound(f, false); const s = f.closest('.feedstrip'); if (s && s._strip) s._strip.hold = false;
+  }));
 
   // Lays the row out again: how wide one round of tiles is, and where each tile sits in it.
   function measure(s) {
@@ -203,7 +205,7 @@
     if (run) { if (s.cur && s.cur !== t) { s.cur.vid.pause(); setSound(s.cur.fig, s.cur.fig === fig); } s.pick = s.cur = t; s.rest = null; const l = t.o + t.sh - s.x; if (l < 0 || l + t.w > s.view) { s.goal = t; s.v = 0; } } else { s.rest = s.cur = t; s.pick = null; }
   }
 
-  // Draws a strip's tiles from content.js. kind 'feed': FEED (posts and reels); kind 'films': WATCH (reels alone); kind 'inside': INSIDE (the restaurant's photos). t is the page's own function for words.
+  // Draws a strip's tiles from content.js. kind 'films': WATCH (reels alone); kind 'memories': MEMORIES (the restaurant's photographs). t is the page's own function for words.
   // Each label also carries data-t-aria, so a page that changes language can set it again.
   const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/js\/strip\.js.*$/, '') || 'assets/';
   const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -213,18 +215,8 @@
   function fill(el, kind, t) {
     const row = el.querySelector('.strip-row'); if (!row) return;
     const label = (k) => `aria-label="${esc(t(k))}" data-t-aria="${k}"`;
-    if (kind === 'feed' && typeof FEED !== 'undefined') {
-      row.innerHTML = FEED.map((f) => {
-        if (f.reel) {
-          return `<figure class="tile reel" style="background-image:url('${BASE}img/s/${f.reel}.webp')"><video playsinline muted loop preload="none" poster="${BASE}img/s/${f.reel}.webp" data-src="${BASE}video/${f.reel}.mp4" ${label('feed_reel')}></video>`
-            + `<button class="reel-play" type="button" tabindex="-1" ${label('reels_play')}>${PLAY}</button><button class="reel-sound" type="button" aria-pressed="false" ${label('reels_sound')}>${SPEAKER}</button></figure>`;
-        }
-        const b = `${BASE}img/feed/${f.img}`;
-        return `<a class="tile post" href="https://www.instagram.com/p/${esc(f.code)}/" target="_blank" rel="noopener" draggable="false" ${label('feed_post')}><img src="${b}-400.webp" srcset="${b}-400.webp 400w, ${b}-720.webp 720w" sizes="(min-width: 1400px) 336px, (min-width: 834px) 24vw, 200px" alt="" width="720" height="900" loading="lazy" decoding="async" draggable="false"></a>`;
-      }).join('');
-      reels(el);
-    } else if (kind === 'films' && typeof WATCH !== 'undefined' && typeof REELS !== 'undefined') {
-      // The chosen site: the restaurant's reels alone (WATCH in content.js), each with its name under it and the link to the reel itself over both, in the page's language
+    if (kind === 'films' && typeof WATCH !== 'undefined' && typeof REELS !== 'undefined') {
+      // The restaurant's reels alone (WATCH in content.js), each with its name under it and the link to the reel itself over both, in the page's language
       // (main.js writes the words).
       row.innerHTML = WATCH.map((f) => REELS.find((r) => r.file === f)).filter(Boolean).map((r) => `<div class="rl" data-reel="${esc(r.file)}"><figure class="tile reel" style="background-image:url('${BASE}img/s/${r.file}.webp')"><video playsinline muted loop preload="none" poster="${BASE}img/s/${r.file}.webp" data-src="${BASE}video/${r.file}.mp4" width="540" height="960"></video>`
         + `<i class="reel-mark" aria-hidden="true">${GRAM}</i><button class="reel-play" type="button">${PLAY}</button><button class="reel-sound" type="button" aria-pressed="false">${SPEAKER}</button></figure><p></p>`
@@ -232,20 +224,13 @@
       reels(el);
       // One at a time, also where the strip does not move (Reduce Motion): starting a film stops the others.
       el.addEventListener('play', (e) => Array.from(el.querySelectorAll('video')).forEach((v) => { if (v !== e.target && !v.paused) v.pause(); }), true);
-    } else if (kind === 'inside' && typeof INSIDE !== 'undefined') {
+    } else if (kind === 'memories' && typeof MEMORIES !== 'undefined') {
       el.classList.add('joined');
-      // A page that already shows the two tours (each on its branch's card: .place-tour) keeps them out of the band, so no film is on one page twice.
-      const list = document.querySelector('.place-tour') ? INSIDE.filter((f) => !f.film) : INSIDE;
-      row.innerHTML = list.map((f) => {
-        // A walk through a branch (the restaurant's own film, played here without sound): it plays while most of it is on screen, and a tap stops or starts it.
-        if (f.film) {
-          return `<figure class="tile reel" style="background-image:url('${BASE}img/s/${f.film}.webp')"><video playsinline muted loop preload="none" poster="${BASE}img/s/${f.film}.webp" data-src="${BASE}video/${f.film}.mp4" ${label(f.say || 'inside_film')}></video>`
-            + `<button class="reel-play" type="button" tabindex="-1" ${label('reels_play')}>${PLAY}</button></figure>`;
-        }
-        const b = `${BASE}img/s/${f.img}`, sizes = '(min-width: 900px) 440px, 330px';
-        return `<figure class="tile pic" style="--ar:${(f.w / f.h).toFixed(3)}"><picture><source type="image/avif" srcset="${b}-480.avif 480w, ${b}-960.avif 960w" sizes="${sizes}"><source type="image/webp" srcset="${b}-480.webp 480w, ${b}-960.webp 960w" sizes="${sizes}"><img src="${b}-480.webp" alt="" width="${f.w}" height="${f.h}" loading="lazy" decoding="async" draggable="false"></picture></figure>`;
+      // A photograph is as wide as its height in the band makes it (--ar); the browser takes the smaller file where that is enough.
+      row.innerHTML = MEMORIES.map((f) => {
+        const b = `${BASE}img/h/${f.img}`, set = (x) => `${b}-${f.w}.${x} ${f.w}w, ${b}-${f.w2}.${x} ${f.w2}w`, sizes = `(min-width: 900px) ${Math.round(27 * f.ar)}vw, ${Math.round(240 * f.ar)}px`;
+        return `<figure class="tile pic" style="--ar:${f.ar.toFixed(3)}"><picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img src="${b}-${f.w}.webp" srcset="${set('webp')}" sizes="${sizes}" alt="${esc(t('pic_' + f.img))}" data-t-alt="pic_${f.img}" width="${f.w2}" height="${Math.round(f.w2 / f.ar)}" loading="lazy" decoding="async" draggable="false"></picture></figure>`;
       }).join('');
-      reels(el);
     }
   }
 

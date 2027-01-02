@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://al-mankal-amman.pages.dev/</loc></url>
-  <url><loc>https://al-mankal-amman.pages.dev/menu.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://al-mankal-amman.pages.dev/</loc><xhtml:link rel="alternate" hreflang="en" href="https://al-mankal-amman.pages.dev/"/><xhtml:link rel="alternate" hreflang="ar" href="https://al-mankal-amman.pages.dev/ar/"/></url>
+  <url><loc>https://al-mankal-amman.pages.dev/ar/</loc><xhtml:link rel="alternate" hreflang="en" href="https://al-mankal-amman.pages.dev/"/><xhtml:link rel="alternate" hreflang="ar" href="https://al-mankal-amman.pages.dev/ar/"/></url>
+  <url><loc>https://al-mankal-amman.pages.dev/menu</loc><xhtml:link rel="alternate" hreflang="en" href="https://al-mankal-amman.pages.dev/menu"/><xhtml:link rel="alternate" hreflang="ar" href="https://al-mankal-amman.pages.dev/ar/menu"/></url>
+  <url><loc>https://al-mankal-amman.pages.dev/ar/menu</loc><xhtml:link rel="alternate" hreflang="en" href="https://al-mankal-amman.pages.dev/menu"/><xhtml:link rel="alternate" hreflang="ar" href="https://al-mankal-amman.pages.dev/ar/menu"/></url>
 </urlset>

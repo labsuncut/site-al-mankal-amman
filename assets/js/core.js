@@ -1,5 +1,5 @@
-// AL MANKAL, the core of every page: the words in two languages, the menu and its photos, the icons, opening hours, the call sheet, films that wait for the screen, the
-// branches' tours and maps, the foot, the moving strips, the magnet on buttons and the ringing Call. What stands on a page is drawn by assets/js/main.js with these (window.MK).
+// AL MANKAL, the core of every page: the words in two languages, the menu and its photos, the icons, opening hours, films that wait for the screen, the nine branches' slips with their
+// tours and maps, the foot, the moving strips, the magnet on buttons and the ringing Call. What stands on a page is drawn by assets/js/main.js with these (window.MK).
 // Nothing here takes an order. No frameworks, no trackers.
 (function () {
   'use strict';
@@ -9,6 +9,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const ROOT = body.dataset.root || '';   // where the site's files lie, seen from the page: beside it, or, on the page for a lost address, data-root="/"
+  const HOME = body.dataset.home || (ROOT.charAt(0) === '/' ? '/' : '');   // and where its pages lie: the Arabic address (/ar/) has its own
   const page = body.dataset.page || '';
   // The host shows index.html at "/" and menu.html at "/menu", so an address with or without the file's ending is the same page: here(url) says whether a link leads to
   // a place on the page that is open (then the page glides there) or to another page (then that page opens).
@@ -40,15 +41,9 @@
   };
 
   // ---------- words ----------
-  // The few words that are not in content.js.
-  const EXTRA = {
-    en: { nav_home: 'Home', prev: 'Previous', next: 'Next', chapters: 'Chapters', ch_fire: 'Charcoal' },
-    ar: { nav_home: 'الرئيسية', prev: 'السابق', next: 'التالي', chapters: 'الفصول', ch_fire: 'عالفحم' }
-  };
   let lang = html.lang === 'ar' ? 'ar' : 'en';
   function t(key, vars) {
-    const pick = (l) => (TEXT[l][key] != null ? TEXT[l][key] : EXTRA[l][key]);
-    let s = pick(lang); if (s == null) s = pick('en'); if (s == null) s = key;
+    let s = TEXT[lang][key]; if (s == null) s = TEXT.en[key]; if (s == null) s = key;
     if (vars) Object.keys(vars).forEach((k) => { s = s.replace('{' + k + '}', vars[k]); });
     return s;
   }
@@ -111,7 +106,7 @@
     });
   }
 
-  // ---------- opening hours (Amman time). While HOURS has no times for a branch, the line says they are to be confirmed. ----------
+  // ---------- opening hours (Amman time). While HOURS has no times for a branch, the line says to call for them. ----------
   function ammanNow() {
     try {
       const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Amman', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
@@ -134,7 +129,7 @@
   function hours() {
     $$('[data-hours]').forEach((el) => {
       const week = HOURS[el.dataset.hours];
-      if (!week) { el.dataset.state = 'tbc'; sayHours(el, t('hours_tbc')); return; }
+      if (!week) { el.dataset.state = 'tbc'; sayHours(el, t('hours_call')); return; }
       const now = ammanNow(), today = week[now.day], yest = week[(now.day + 6) % 7];
       let open = false, until = 0;
       if (today && now.min >= today[0] && now.min < today[1]) { open = true; until = today[1]; }
@@ -148,7 +143,7 @@
   setInterval(hours, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) hours(); });
 
-  // ---------- sheets (the call sheet, a dish's photo): open, close, Escape, focus back where it was ----------
+  // ---------- sheets (a dish's photo, large): open, close, Escape, focus back where it was ----------
   let sheetOpen = null, sheetFocus = null;
   function openSheet(el, focusSel) {
     if (sheetOpen) closeSheet();
@@ -162,8 +157,7 @@
     if (sheetFocus && sheetFocus.focus) sheetFocus.focus({ preventScroll: true });
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-close]')) { closeSheet(); return; }
-    const c = e.target.closest('[data-call]'); if (c && $('#call-sheet')) { e.preventDefault(); openSheet($('#call-sheet'), '.sheet-tel'); }
+    if (e.target.closest('[data-close]')) closeSheet();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeSheet();
@@ -173,16 +167,6 @@
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  // The call sheet's inside: one number for both branches, with each branch's street and directions.
-  const callSheetHtml = () => `<div class="sheet-back" data-close></div>
-    <div class="sheet-panel">
-      <h2 id="call-title" data-t="sheet_title"></h2>
-      <p class="sheet-note" data-t="sheet_lead"></p>
-      <a class="sheet-tel" dir="ltr" href="tel:${BUSINESS.phone}">${ICON.phone}<span>${BUSINESS.phoneDisplay}</span></a>
-      <ul class="sheet-br">${BUSINESS.branches.map((b) => `<li><b data-t="br_${b.key}"></b><span data-t="br_${b.key}_addr"></span><a href="${esc(dirUrl(b))}" target="_blank" rel="noopener" data-t="br_dir"></a></li>`).join('')}</ul>
-      <button class="sheet-x" type="button" data-close data-t-aria="close">${ICON.close}</button>
-    </div>`;
-
   // ---------- films: a film plays only while it is on screen and the tab is in front; with Reduce Motion on it rests on its poster.
   // A film the phone refused, stopped by itself or lost on the way starts again (see "films that the phone would not start" above). ----------
   function playSeen(video, src, threshold) {
@@ -200,15 +184,18 @@
     // The phone stopped it by itself: it starts again, four times at most by itself, after that at the next touch.
     video.addEventListener('pause', () => setTimeout(() => { if (!asked || !video.paused) return; if (auto++ < 4) go(); else again(video, go); }, 350));
   }
-  // A film's file. The opening's film and the charcoal films have a lighter cut for phones.
-  const SMALL = { 'hero-reel': 1, 'hero-plate': 1, 'hero-wide': 1, 'hero-tall': 1, 'char-coals': 1, 'char-chicken': 1, 'char-puri': 1, 'char-sides': 1, shop: 1 };
-  const film = (name) => { const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}`; };
+  // A film's file. The opening's film and the charcoal films have a lighter cut for phones. No film in use may weigh 2 MB or more: a heavier one breaks off in the middle in Safari's engine
+  // and does not come back from its memory (`keep`, above).
+  const SMALL = { 'char-coals': 1, 'char-chicken': 1, 'char-sides': 1 };
+  const film = (name) => {
+    if (name === 'open') return `${ROOT}assets/video/open-${innerWidth < 900 ? 'sm' : 'lg'}.mp4`;   // the opening: a wide cut over the words, a tall one beside them
+    const mp4 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401e"'); return `${ROOT}assets/video/${name}${mp4 && SMALL[name] && innerWidth < 700 ? '-sm' : ''}.${mp4 ? 'mp4' : 'webm'}`;
+  };
 
-  // ---------- a branch's own map: a small window. It loads when it comes near the screen. On a touch screen a press anywhere on it opens the branch in Google Maps
+  // ---------- a branch's own map: a small window. It is made when its slip is the one in front (main.js), because nine empty windows at once would hold a slow phone up. On a touch screen a press anywhere on it opens the branch in Google Maps
   // (a map that moves under the finger would catch the page's scroll); under a mouse the map itself can be moved. ----------
-  const mapHtml = (b, cls) => `<div class="${cls}"><span class="map-wait" aria-hidden="true">${ICON.pin}<b data-t="br_${esc(b.key)}_addr"></b></span><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="${esc(b.embed)}" data-map-title="${esc(b.key)}" title=""></iframe><a class="map-tap" href="${esc(b.map)}" target="_blank" rel="noopener" data-map-open="${esc(b.key)}"><span class="map-chip" aria-hidden="true">${ICON.pin}<span data-t="map_open"></span></span></a></div>`;
-  // Every branch row carries its walk-through film at its start (Al Mankal's own film of that branch, large) and its own smaller map before Directions.
-  // The film's buttons are the reels' own (strip.js): a tap stops or plays, the speaker turns that film's sound on, one at a time.
+  const mapHtml = (b, cls) => `<div class="${cls}" data-map="${esc(b.embed)}" data-map-of="${esc(b.key)}"><span class="map-wait" aria-hidden="true">${ICON.pin}<b data-t="br_${esc(b.key)}_addr"></b></span><a class="map-tap" href="${esc(b.map)}" target="_blank" rel="noopener" data-map-open="${esc(b.key)}"></a></div>`;
+  // Two branches have a walk-through film of their own (Al Mankal's), which stands large on their slip.
   const TOUR = { gardens: 'reel-8', sweifieh: 'reel-4' };
   const SPEAKER = '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>';
   const tourHtml = (b) => {
@@ -216,12 +203,16 @@
     return `<figure class="tile reel place-tour" style="background-image:url('${img}')"><video playsinline muted loop preload="none" poster="${img}" data-src="${ROOT}assets/video/${TOUR[b.key]}.mp4" width="540" height="960" data-t-aria="tour_${esc(b.key)}_a"></video>`
       + `<span class="tour-chip" data-t="tour_chip"></span><button class="reel-play" type="button" data-t-aria="tour_play">${ICON.play}</button><button class="reel-sound" type="button" aria-pressed="false" data-t-aria="reels_sound">${SPEAKER}</button></figure>`;
   };
-  $$('.place[data-place]').forEach((pl) => {
-    const b = BUSINESS.branches.find((x) => x.key === pl.dataset.place); if (!b) return;
-    if (TOUR[b.key]) pl.insertAdjacentHTML('afterbegin', tourHtml(b));
-    const go = $('.route', pl);
-    if (go) go.insertAdjacentHTML('beforebegin', mapHtml(b, 'place-map')); else pl.insertAdjacentHTML('beforeend', mapHtml(b, 'place-map'));
-  });
+  // The nine branches, each on its slip of paper (BUSINESS.branches): where it is, when it is open, the way there, the call, and its map.
+  const placeHtml = (b) => `<article class="place${TOUR[b.key] ? '' : ' bare'}" id="br-${b.key}" data-place="${b.key}">${TOUR[b.key] ? tourHtml(b) : ''}${mapHtml(b, 'place-map')}<div class="place-what">${b.first ? '<p class="first" data-t="br_first"></p>' : ''}`
+    + `<h3 class="d" data-t="br_${b.key}"></h3><p class="addr" data-t="br_${b.key}_addr"></p><p data-hours="${b.key}" data-two></p><p class="far" hidden></p>`
+    + `<div class="ways"><a class="way go" href="${esc(dirUrl(b))}" target="_blank" rel="noopener" data-dir-b="${b.key}"><i>${ICON.turn}</i><span data-t="br_dir"></span></a><a class="way" href="tel:${BUSINESS.phone}" data-call data-call-b="${b.key}"><i>${ICON.phone}</i><span data-t="br_call"></span></a></div></div></article>`;
+  const placesBox = $('#places'); if (placesBox) placesBox.innerHTML = BUSINESS.branches.map(placeHtml).join('');
+  const mapName = (key) => t('bp_map_title', { b: t('br_' + key) });
+  const showMap = (slip) => {
+    const box = slip && $('[data-map]', slip); if (!box) return; const m = document.createElement('iframe'), key = box.dataset.mapOf;
+    m.loading = 'lazy'; m.referrerPolicy = 'no-referrer-when-downgrade'; m.dataset.mapTitle = key; m.title = mapName(key); m.src = box.dataset.map; box.removeAttribute('data-map'); box.insertBefore(m, $('.map-tap', box));
+  };
   // A tour plays without sound while most of it is on screen and stops when it leaves. With Reduce Motion on, or Save-Data, it waits for a tap.
   function tours() {
     const figs = $$('.place-tour'); if (!figs.length || !window.Strip) return;
@@ -235,28 +226,18 @@
     }), { threshold: [0, .15, .6, 1] });
     figs.forEach((f) => io.observe(f));
   }
-  function lazyMaps() {
-    const maps = $$('iframe[data-src]');
-    if (!('IntersectionObserver' in window)) { maps.forEach((m) => { if (m.offsetParent !== null) { m.src = m.dataset.src; m.removeAttribute('data-src'); } }); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const m = e.target; io.unobserve(m); if (m.dataset.src) { m.src = m.dataset.src; m.removeAttribute('data-src'); } }), { rootMargin: '1400px 0px' });
-    maps.forEach((m) => io.observe(m));
-  }
-
-  // ---------- the foot of every page: the sign again, the one number, both branches (a pin that leads to the branch's map on the Branches part, the street, Directions),
-  // the accounts, and the preview notes. No map here: the maps live where the branches are shown. ----------
-  const footHtml = () => `<div class="ft-top">
-      <a class="brand" href="${ROOT}index.html"><img src="${ROOT}assets/img/s/logo-124.webp" alt="" width="124" height="124" loading="lazy" decoding="async"><span><b data-t="brand"></b><small data-t="brand_sub"></small></span></a>
-      <p class="ft-call"><span data-t="one_number"></span><a class="ft-num" dir="ltr" href="tel:${BUSINESS.phone}"><i>${ICON.phone}</i><b>${BUSINESS.phoneDisplay}</b></a></p>
+  // ---------- the foot of every page: the closing line, the six names, the one number, the accounts, and the small print ----------
+  const PLACES = [['index.html#cover', 'home'], ['index.html#story', 'story'], ['index.html#branches', 'locations'], ['menu.html', 'menu'], ['index.html#contact', 'contact'], ['index.html#franchise', 'franchise']];
+  const footHtml = () => `<p class="d ft-line" data-t="ft_line"></p>
+    <div class="ft-row">
+      <ul class="ft-nav">${PLACES.map(([to, k]) => `<li><a href="${HOME}${to}" data-t="nav_${k}"></a></li>`).join('')}</ul>
+      <div><a class="ft-num" href="tel:${BUSINESS.phone}" data-t-aria="call_a"><i>${ICON.phone}</i><b dir="ltr">${BUSINESS.phoneDisplay}</b></a><div class="socials" data-socials></div></div>
     </div>
-    <div class="ft-grid">${BUSINESS.branches.map((b) => `
-      <div class="ft-br"><a class="ft-where" href="${ROOT}index.html#branches"><i class="ft-pin">${ICON.pin}</i><div><h2 data-t="br_${b.key}"></h2><p data-t="br_${b.key}_addr"></p></div></a><a class="btn btn-yellow btn-small" href="${esc(dirUrl(b))}" target="_blank" rel="noopener">${ICON.turn}<span data-t="br_dir"></span></a></div>`).join('')}
-      <div class="ft-follow"><h2 data-t="reels_follow"></h2><div class="socials" data-socials></div></div>
-    </div>
-    <p class="credits"><span data-t="ft_preview"></span><span data-t="ft_made"></span></p>`;
+    <p class="credits"><span data-t="ft_since"></span><span data-t="ft_c"></span><span data-t="ft_preview"></span><span data-t="ft_made"></span></p>`;
   $$('[data-foot]').forEach((el) => { el.innerHTML = footHtml(); });
-  lazyMaps(); tours();
+  tours();
 
-  // ---------- the moving strips (strip.js): the Instagram feed, "Inside Al Mankal" and what guests say. The button beside a strip's title stops it and starts it again.
+  // ---------- the moving strips (strip.js): the restaurant's photographs, the reels from Instagram and what guests say. The button beside a strip's title stops it and starts it again.
   // The reviews (kind 'says') draw nothing while REVIEWS in content.js is empty, and then their part of the page stays hidden. ----------
   const strips = [];
   function stripUp(el, kind, speed) {
@@ -271,7 +252,7 @@
       btn.hidden = false;
       btn.addEventListener('click', () => {
         st.stop(!st.paused); btn.setAttribute('aria-pressed', String(st.paused));
-        btn.dataset.tAria = ({ says: 'says', films: 'watch' }[kind] || 'feed') + (st.paused ? '_play' : '_pause'); btn.setAttribute('aria-label', t(btn.dataset.tAria));
+        btn.dataset.tAria = ({ says: 'says', films: 'watch' }[kind] || 'mem') + (st.paused ? '_play' : '_pause'); btn.setAttribute('aria-label', t(btn.dataset.tAria));
       });
     }
     return st;
@@ -281,22 +262,40 @@
   const renders = [];
   function applyLang() {
     html.lang = lang; html.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    store.set('mankal-lang', lang);
     renders.forEach((fn) => fn());
     $$('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t, el.dataset.n ? { n: lang === 'ar' ? arDigits(el.dataset.n) : el.dataset.n } : null); });
     // A title written on two lines: the words carry a "|" where the line breaks.
     $$('[data-lines]').forEach((el) => { el.innerHTML = t(el.dataset.lines).split('|').map((s) => `<span>${esc(s)}</span>`).join(' '); });
     $$('[data-t-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tAria)); });
     $$('[data-t-ph]').forEach((el) => { el.placeholder = t(el.dataset.tPh); });
-    $$('[data-map-title]').forEach((el) => { el.title = t('bp_map_title', { b: t('br_' + el.dataset.mapTitle) }); });
+    $$('[data-t-alt]').forEach((el) => { el.alt = t(el.dataset.tAlt); });
+    $$('[data-call-b]').forEach((el) => { el.setAttribute('aria-label', t('call_b', { name: t('br_' + el.dataset.callB) })); });
+    $$('[data-dir-b]').forEach((el) => { el.setAttribute('aria-label', `${t('br_dir')}: ${t('br_' + el.dataset.dirB)}`); });
+    $$('[data-map-title]').forEach((el) => { el.title = mapName(el.dataset.mapTitle); });
     $$('[data-map-open]').forEach((el) => { el.setAttribute('aria-label', t('bp_open', { b: t('br_' + el.dataset.mapOpen) })); });
-    $$('[data-years]').forEach((el) => { el.textContent = t('years_on', { n: lang === 'ar' ? arDigits(YEARS) : YEARS }); });
     strips.forEach((st) => { st.way = html.dir === 'rtl' ? -1 : 1; });
-    const titles = { home: 'title_home', menu: 'title_menu' };
+    const titles = { home: 'title_home', menu: 'title_menu', lost: 'title_lost' };
     if (titles[page]) document.title = t(titles[page]);
     hours(); socials();
   }
-  function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); }
+  // The two languages are not equally long, so a page that kept its distance from the top would show another part after the change. What the visitor was looking at stays where it was: the
+  // smallest of these parts that crosses the line two fifths of the way down the window, the point of it that lay on the line.
+  const PARTS = '.dish, .msec, .dates li, .story-end, .memories, .fire-scene, .insta, .br-two, .says, .mcard, .sigs, .callc-tx, .fr-tx, .facts, .fr-why, .enq-box, .ch';
+  function hold() {
+    const y = innerHeight * .4; let el = null, r = null; if (scrollY < 8) return () => {};
+    $$(PARTS).forEach((e) => { const q = e.getBoundingClientRect(); if (q.width && q.top <= y && q.bottom > y && (!r || q.height <= r.height)) { el = e; r = q; } });
+    if (!el) return () => {};
+    const part = (y - r.top) / r.height, dish = el.dataset.id, id = el.id;
+    return () => {
+      const e = el.isConnected ? el : dish ? $(`.dish[data-id="${dish}"]`) : id ? document.getElementById(id) : null, q = e && e.getBoundingClientRect(); if (!q || !q.height) return;
+      const by = q.top + part * q.height - y; if (Math.abs(by) >= 1) { try { scrollBy({ top: by, behavior: 'instant' }); } catch (x) { scrollBy(0, by); } }
+    };
+  }
+  // The choice is kept for the visit (it wins over the address, lang.js) and for the next one.
+  function toggleLang() {
+    const back = hold(); lang = lang === 'ar' ? 'en' : 'ar'; store.set('mankal-lang', lang); try { sessionStorage.setItem('mankal-lang', lang); } catch (e) {}
+    applyLang(); back(); requestAnimationFrame(() => requestAnimationFrame(back));   // and once more when the page has measured itself anew (main.js)
+  }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-lang]')) toggleLang(); });
 
   // ---------- numbers inside sentences are written in the language's own digits ----------
@@ -307,7 +306,7 @@
 
   // ---------- the magnet: under a mouse, a button or a link leans toward the pointer and springs back when it leaves. One element at a time, eased every frame. ----------
   if (fine && !reduce) {
-    const SEL = '.btn, .navlink, .lang, .soc, .x, .brand img, .route i';
+    const SEL = '.btn, .lang, .soc, .x, .tape, .big-num i, .way i';
     const live = new Set(); let on = false, cur = null, cx = 0, cy = 0;
     const tick = () => {
       live.forEach((m) => {
@@ -355,7 +354,7 @@
 
   window.MK = {
     $, $$, esc, num, clean, count, arDigits, digits, YEARS, DISHES, fine, reduce, ROOT, page, t, byId, SIG, chilli, ICON,
-    here, openSheet, closeSheet, callSheetHtml, playSeen, film, again, keep, applyLang, ringCalls, dirUrl, stripUp,
+    here, openSheet, closeSheet, playSeen, film, showMap, again, keep, applyLang, ringCalls, dirUrl, stripUp,
     get lang() { return lang; },
     // main.js registers here what it must draw again when the language changes.
     onLang(fn) { renders.push(fn); }

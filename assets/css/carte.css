@@ -1,0 +1,276 @@
+/* THE MENU PAGE of Al Mankal: the yellow of its front with one red word on it, a bar with the nine names, and under it the menu as the house prints it, every dish on its dotted line with its
+   price. The photographs of a section stand in one row that walks along and always shows the dish that is being read; the name of that dish is red. Nothing has a frame.
+   Loaded after round.css, which holds the letters, the head, the buttons and the end of the page. The movement is in assets/js/carte.js. */
+
+:root{--bt:54px}   /* the bar with the names, which stays at the top of the window */
+html[data-page=menu]:not([data-look=b]){--yellow:#FAD409}   /* here the logo lies on the yellow itself: the ground has the yellow of its disc, so that the head and the name stand free on it */
+html[data-page=menu]{scroll-padding-block:calc(var(--bt) + 20px) calc(var(--bar) + 16px)}
+html[data-page=menu]:has(.find input:focus){scroll-padding-top:0}   /* the field stands in the bar itself: a typed letter must not push the page down */
+[data-page=menu] body{background:var(--wall)}
+.js[data-page=menu] .top,[data-page=menu] .top{position:absolute;color:var(--ink)}
+
+/* ---- the head ---- */
+.mhead{padding:calc(104px + var(--notch)) var(--pad) 26px;background:var(--yellow)}
+html[lang=ar] .mhead{padding-top:calc(86px + var(--notch))}
+.mhead h1{font-size:var(--h2)}
+.mhead p{margin-top:10px;font-size:16px;line-height:1.55}
+html[lang=ar] .mhead p{font-size:16.5px;line-height:1.7}
+html[lang=ar] .mhead .also{margin-top:0}
+.mhead .note,html[lang=ar] .mhead .note{font-size:15px}
+.mhead .note span{display:block}
+.i-chilli{display:inline-block;width:1.1em;height:1.1em;margin-inline-end:.2em;color:var(--red);vertical-align:-.14em}
+
+/* ---- the bar: the names of the nine sections, a red line under the one that is being read, and the search behind its sign ---- */
+.tabbar{position:sticky;z-index:6;top:0;display:flex;height:var(--bt);background:var(--yellow);box-shadow:inset 0 -1px 0 var(--hair)}
+.tabbar .home,.tabbar .num,.tabbar>.lang{display:none}
+.cats{flex:1;min-width:0;-webkit-mask:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}   /* the names come and go softly at both ends */
+.cats ul{position:relative;display:flex;height:100%;padding-inline:calc(var(--pad) - 11px) 22px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-padding-inline:32px;scrollbar-width:none}
+.cats ul::-webkit-scrollbar{display:none}
+.cats li{flex:none}
+.cats a{display:flex;align-items:center;height:100%;padding:0 11px;font-size:17.5px;line-height:1;white-space:nowrap}
+.cats a[aria-current]{color:var(--deep)}
+.cats .now{position:absolute;left:0;bottom:0;width:100px;height:3px;background:var(--red);transform-origin:0 50%;pointer-events:none}
+.moves .cats .now{transition:transform .36s var(--out)}
+.b-find,.b-clear{flex:none;width:54px;height:100%;display:grid;place-items:center}
+.find{position:absolute;inset:0;display:flex;align-items:center;padding-inline-start:var(--pad);background:var(--yellow);box-shadow:inset 0 -3px 0 var(--red);opacity:0;visibility:hidden}
+.asking .find{opacity:1;visibility:visible}
+.asking .cats,.asking .b-find{visibility:hidden}
+.moves .find{transition:opacity .16s,visibility .16s}
+.moves.asking .find{transition:opacity .16s}   /* there at once: a field that is still hidden takes no cursor */
+.find input{flex:1;min-width:0;height:100%;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:400 18px/1.7 var(--ui);-webkit-appearance:none;appearance:none;outline:0}
+.find input::placeholder{color:#57431A;opacity:1}
+.find input::-webkit-search-cancel-button{display:none}
+.find p{padding-inline-start:12px;font-size:15px;white-space:nowrap;pointer-events:none}
+.find p.mute{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}      /* "nothing matches" stands in the page itself; here it is only said */
+.find input,.tabbar a,.tabbar button{scroll-margin-top:calc(-20px - var(--bt))}   /* they stand in the bar: typing, or the keyboard passing through, must not move the page */
+.tabbar a:focus-visible,.tabbar button:focus-visible{outline-offset:-6px}
+
+/* ---- the menu ---- */
+.secs{position:relative;z-index:1;min-height:calc(70*var(--v));padding-bottom:84px;background:var(--wall)}
+.sec,.none{padding-inline:var(--pad)}
+.sec{padding-top:58px}
+html[lang=ar] .sec{padding-top:40px}
+.sec:first-of-type{padding-top:38px}
+html[lang=ar] .sec:first-of-type{padding-top:18px}
+.none{padding-top:46px;font-size:20px}
+.sec>h2,.solo .it .nm{font-size:clamp(36px,10.8vw,64px);letter-spacing:-.012em}
+html[lang=ar] .sec>h2,html[lang=ar] .solo .it .nm{font-size:clamp(46px,14vw,84px);letter-spacing:0}
+.it{position:relative;padding:12px 0 13px}
+.it .ro{gap:12px;align-items:last baseline;font-size:18px}
+.it .nm{flex:1;min-width:0;overflow:hidden;overflow:clip;padding-bottom:.35em;margin-bottom:-.35em;font-weight:500;font-size:inherit;line-height:1.38}
+.nb{white-space:nowrap}
+.nb::after{content:'';display:inline-block;width:100%;margin-inline:10px -100%;vertical-align:.2em;border-bottom:1.5px dotted rgba(33,23,18,.42)}   /* the dotted line begins after the last word of the name and ends before the price */
+.nb .i-chilli{margin-inline:.28em 0}
+.it .ro>b{direction:ltr;font-weight:500;color:var(--deep);font-variant-numeric:tabular-nums;pointer-events:none}
+.it .ds{margin-top:3px;padding-inline-end:3.4em;font-size:16px;line-height:1.5;color:var(--soft);text-wrap:pretty}
+html[lang=ar] .it .ds{line-height:1.65}
+button.see{display:block;width:100%;text-align:start;pointer-events:auto;user-select:auto;-webkit-user-select:auto}
+.see::after{content:'';position:absolute;inset:0 -10px}
+.see:focus-visible{outline:0}
+.see:focus-visible::after{outline:2px solid var(--ink);outline-offset:-2px}
+.walk .it.on .nm{color:var(--red)}
+.moves .walk .nm{transition:color .2s}
+
+/* the photographs of a section */
+.pics,.pic{display:none}
+.js .pics{--pw:min(74vw,38*var(--v));position:sticky;z-index:3;top:var(--bt);display:block;margin:6px calc(var(--pad)*-1) 0;padding:14px 0 8px;background:var(--wall);touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html[lang=ar].js .pics{margin-top:0}   /* the low dot of a word stands free of the photographs */
+.pics::after{content:'';position:absolute;inset:100% 0 auto;height:14px;background:linear-gradient(var(--wall),rgba(247,234,209,0));pointer-events:none}   /* the list goes under the photographs softly */
+.pics:has(.held){cursor:grabbing}
+.frame{overflow:hidden;height:calc(var(--pw)*.75)}
+.belt{display:flex;gap:4px;width:max-content}
+.moves .belt{transition:transform .52s var(--out)}
+.moves .belt.held{transition:none}
+.pane{position:relative;flex:none;width:var(--pw);aspect-ratio:4/3;opacity:.42}
+.pane.on{opacity:1}
+.pane[hidden]{display:none}
+.moves .pane{transition:opacity .32s}
+.face{position:absolute;inset:0;overflow:hidden;background:var(--plaster)}
+.face picture{display:block;min-width:0;min-height:0;overflow:hidden}
+.face img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+/* a meal without a photograph of its own: the photographs of the dishes it is made of, the main one large and the others beside it, like the frames on a wall of the house */
+.of3,.of4,.of5,.of7{display:grid;gap:3px;background:var(--wall)}
+.of3{grid-template:repeat(2,1fr)/2fr 1fr}
+.of4{grid-template:repeat(3,1fr)/2fr 1fr}
+.of3>:first-child,.of4>:first-child{grid-row:1/-1}
+.of5{grid-template:repeat(6,1fr)/repeat(3,1fr)}
+.of5>:nth-child(1){grid-area:1/1/5/3}.of5>:nth-child(2){grid-area:1/3/4/4}.of5>:nth-child(3){grid-area:4/3/7/4}.of5>:nth-child(4){grid-area:5/1/7/2}.of5>:nth-child(5){grid-area:5/2/7/3}
+.of7{grid-template:repeat(12,1fr)/repeat(4,1fr)}
+.of7>:nth-child(1){grid-area:1/1/10/4}.of7>:nth-child(2){grid-area:1/4/5/5}.of7>:nth-child(3){grid-area:5/4/9/5}.of7>:nth-child(4){grid-area:9/4/13/5}.of7>:nth-child(5){grid-area:10/1/13/2}.of7>:nth-child(6){grid-area:10/2/13/3}.of7>:nth-child(7){grid-area:10/3/13/4}
+.walk ul{margin-top:6px}
+.bare ul{margin-top:14px}
+html[lang=ar] .bare ul{margin-top:0}
+
+/* a section of one dish: its title is the dish, with the price at the end of the line */
+.solo .it{padding:0}
+.solo .it .nm{overflow:visible;font-family:var(--hand);font-weight:400;line-height:1.12;color:var(--red)}
+html[lang=ar] .solo .it .nm{line-height:var(--lh)}
+.solo .ro>b{direction:inherit;font-size:22px;white-space:nowrap}
+.jd{font-size:.72em;font-weight:400}
+.solo .it .ds{margin-top:16px}
+.js .pic{display:block;position:relative;aspect-ratio:4/3;margin:20px calc(var(--pad)*-1) 0}
+html[lang=ar].js .pic{margin-top:4px}
+
+/* on a phone the keyboard, walking back up, stops below the photographs and not behind them */
+@media (max-width:699.9px){.js:not(.seek) .walk .see{scroll-margin-top:calc(min(74vw,36*var(--v))*.75 + 30px)}}
+
+/* what the house says about its menu stands at the head of a wide page; on a phone the dishes come first, and it stands under the last of them */
+.coda{display:none}
+@media (max-width:699.9px){
+  .mhead{padding:calc(90px + var(--notch)) var(--pad) 11px}
+  html[lang=ar] .mhead{padding-top:calc(76px + var(--notch))}
+  html[lang=ar] .mhead h1{font-size:calc(var(--h2)*.92);line-height:1.5}
+  .mhead .also,.mhead .note .cur{display:none}      /* the currency stands over the prices of every section, and in full under the last of them */
+  .mhead .note{margin-top:7px}
+  html[lang=ar] .mhead .note{margin-top:1px}
+  .sec:first-of-type{padding-top:20px}
+  html[lang=ar] .sec:first-of-type{padding-top:11px}
+  .js .pics{--pw:min(74vw,36*var(--v));margin-top:3px;padding:9px 0 6px}
+  html[lang=ar].js .pics{--pw:min(74vw,33*var(--v))}      /* the Arabic titles are taller: the photographs give them the room, so that the first dish and its price stand in the first window */
+  .belt{transform:translateX(var(--pad))}
+  html[dir=rtl] .belt{transform:translateX(calc(0px - var(--pad)))}
+  .sec>h2{position:relative}
+  html[lang=en] .sec>h2,html[lang=en] .solo .it .nm{font-size:clamp(30px,9.8vw,62px)}
+  html[lang=en] .sec>h2{padding-bottom:7px}      /* room for the letters that hang under the line, and for the currency beside the longest name */
+  .sec>h2::after{content:attr(data-jd);content:attr(data-jd) / '';position:absolute;inset-inline-end:0;bottom:1em;font:400 15px/1 var(--ui);letter-spacing:0;text-transform:none;color:var(--soft)}   /* over the prices: their currency */
+  html[lang=ar] .sec>h2::after{bottom:1.3em}
+  .coda{display:block;padding:44px var(--pad) 0;font-size:17px;line-height:1.55}
+  .coda .note{margin-top:12px;font-size:15px;color:var(--soft)}
+  .coda .note span{display:block}
+  .secs{padding-bottom:64px}
+  /* while one searches, the dishes that were found stand right under the field */
+  .js.seek .pics,.js.seek .pic,.seek .coda{display:none}
+  .seek .sec,.seek .sec:first-of-type,html[lang=ar].seek .sec,html[lang=ar].seek .sec:first-of-type{padding-top:18px}
+  .seek .sec>h2{font-size:29px}
+  html[lang=ar].seek .sec>h2{font-size:38px}
+  .seek .walk .it.on .nm{color:inherit}
+}
+@media (max-width:699.9px) and (max-height:640px){html[lang=ar].js .pics{--pw:min(74vw,30*var(--v))}}
+@media (max-width:699.9px) and (max-height:610px){.mhead{padding-top:calc(84px + var(--notch))}html[lang=ar] .mhead{padding-top:calc(70px + var(--notch))}.mhead .note,html[lang=ar] .mhead .note{display:none}.js .pics{--pw:min(74vw,30*var(--v))}html[lang=ar].js .pics{--pw:min(74vw,27*var(--v))}html[lang=ar] .mhead h1{font-size:calc(var(--h2)*.84)}}
+
+/* beside the list, as large as the window lets it be: one photograph, out to the edge of the page. It stands in the middle of the window for as long as its section goes by */
+@media (min-width:700px){
+  .js .walk,.js .solo .it{display:grid;grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr)}
+  .js .walk,.js .solo{padding-inline:0}
+  .walk>h2,.walk>ul,.js .solo .ro,.js .solo .ds{grid-column:1;padding-inline:var(--pad) clamp(24px,3.6vw,90px)}
+  .js .pics,html[lang=ar].js .pics{--pw:min(50vw,calc((100*var(--v) - var(--bt) - 24px - var(--bar))*1.3333));grid-area:1/2/3/3;justify-self:end;align-self:start;top:max(var(--st,110px),calc(var(--bt) + 12px));width:var(--pw);margin:0;padding:0;background:none}
+  .pics::after{display:none}
+  .frame{height:auto}
+  .belt{gap:8px;width:100%}
+  .pane{width:100%;opacity:1}
+  .it .ds{padding-inline-end:4em}
+  .js .pic,html[lang=ar].js .pic{--pw:min(50vw,calc((100*var(--v) - var(--bt) - 24px - var(--bar))*1.3333));grid-area:1/2/3/3;justify-self:end;width:var(--pw);margin:0}
+  .js .solo .ro{align-self:start}
+  .sec>h2,.solo .it .nm{font-size:clamp(50px,7.9vw,72px)}
+  .bare ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(40px,7.2vw,180px)}
+}
+@media (min-width:900px){
+  :root{--bt:64px}
+  .mhead,html[lang=ar] .mhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:60px;padding:calc(var(--sign) + clamp(30px,6vh,80px)) var(--pad) clamp(22px,4vh,48px)}
+  html[lang=ar] .mhead{padding-top:calc(var(--sign) + clamp(12px,3vh,50px))}
+  .mhead h1{grid-column:1/3}
+  .mhead .also,html[lang=ar] .mhead .also{margin-top:clamp(8px,1.6vh,18px);max-width:38em;font-size:1em;text-wrap:balance}
+  html[lang=ar] .mhead .also{margin-top:0}
+  .mhead .note,html[lang=ar] .mhead .note{margin:0;font-size:.94em}
+  .tabbar{padding-inline:var(--pad)}
+  .tabbar .home{display:block;position:absolute;inset-inline-start:calc((var(--pad) - 48px)/2);top:8px;width:48px;height:48px;opacity:0;visibility:hidden}
+  .home img{width:100%;height:100%;border-radius:50%}
+  .stuck .tabbar .home{opacity:1;visibility:visible}
+  .tabbar .num{display:flex;gap:9px;height:100%;padding-inline:14px;font-size:clamp(16px,1.06vw,23px);opacity:0;visibility:hidden}
+  .tabbar .num svg{display:block;width:21px;height:21px}
+  .tabbar>.lang{display:flex;justify-content:center;min-width:44px;height:100%;padding-inline:8px;font-size:clamp(16px,1.06vw,23px);opacity:0;visibility:hidden}
+  .stuck .tabbar :is(.num,.lang){opacity:1;visibility:visible}
+  .stuck.asking .tabbar :is(.num,.lang){visibility:hidden}
+  .moves .tabbar :is(.home,.num,.lang){transition:opacity .3s,visibility .3s}
+  .cats{-webkit-mask:none;mask:none}
+  .cats ul{margin-inline-start:-8px;padding-inline:0 20px;gap:calc(clamp(20px,2.3vw,60px) - 16px)}
+  .cats a{padding:0 8px;font-size:clamp(16px,1.06vw,23px)}
+  .b-find{justify-items:end;width:48px}
+  .find{padding-inline:var(--pad)}
+  .find input{font-size:20px}
+  .b-clear{justify-items:end;width:48px}
+  .secs{padding-bottom:clamp(110px,16vh,220px)}
+  .js .walk,.js .solo .it{grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
+  .js .pics,html[lang=ar].js .pics,.js .pic,html[lang=ar].js .pic{--pw:min(55vw,calc((100*var(--v) - var(--bt) - 24px)*1.3333))}
+  .sec{padding-top:clamp(90px,14vh,180px)}
+  html[lang=ar] .sec{padding-top:clamp(70px,11vh,150px)}
+  .sec:first-of-type{padding-top:clamp(36px,6vh,80px)}
+  html[lang=ar] .sec:first-of-type{padding-top:clamp(20px,3vh,50px)}
+  .sec>h2,.solo .it .nm{font-size:clamp(50px,4.75vw,112px)}
+  html[lang=ar] .sec>h2,html[lang=ar] .solo .it .nm{font-size:clamp(66px,6.4vw,150px)}
+  .walk ul,.bare ul{margin-top:14px}
+  html[lang=ar] .walk ul,html[lang=ar] .bare ul{margin-top:clamp(6px,1.4vh,20px)}
+  .it{padding:.72em 0 .78em}
+  .it .ro{font-size:1.06em}
+  .it .ds{font-size:.93em}
+  .solo .ro>b{font-size:1.5em}
+}
+@media (min-width:900px) and (max-width:1499.9px){.tabbar .num{width:44px;padding:0;justify-content:center}.tabbar .num bdi{display:none}.cats ul{padding-inline-end:8px}}   /* the nine names come first: the number keeps its sign */
+@media (min-width:900px) and (max-width:1279.9px){.cats ul{margin-inline-start:0;padding-inline:0;gap:clamp(0px,(100vw - 1005px)*.07,24px)}.cats a{padding:0 4px;font-size:clamp(14.5px,.5vw + 9.9px,15.5px)}.tabbar .num{width:40px}.cats a:focus-visible{outline-offset:-3px}html[lang=ar] .cats a{padding:0 3px}}   /* all nine names fit */
+@media (min-width:900px) and (max-width:999.9px){      /* a large phone held sideways: the names lie under the finger, as on an upright one */
+  .cats{-webkit-mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+  .cats ul{gap:10px;padding-inline:12px 18px}
+  .tabbar>.lang{min-width:40px;padding-inline:4px}
+}
+
+/* ---- one dish large: the photograph lies under the finger, and the next one comes along with it ---- */
+.look{background:none;color:var(--ink);overflow:hidden}
+.look[open]{display:flex;align-items:flex-end;justify-content:center}
+.sheet1{--pw:min(100vw,calc((100*var(--v) - 290px)*1.3333));position:relative;width:100%;max-height:100%;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--wall);overflow:hidden}
+.sheet1 .x{inset-block-start:6px}
+.look .of{display:flex;align-items:center;height:64px;padding-inline:var(--pad) 74px;font:400 27px/1 var(--hand);font-synthesis:none;color:var(--red);white-space:nowrap}
+html[lang=ar] .look .of{padding-top:8px;font-size:32px}
+.lane{position:relative;height:calc(var(--pw)*.75);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.look .held{cursor:grabbing}
+.cell{position:absolute;top:0;left:50%;width:var(--pw);height:100%;margin-left:calc(var(--pw)/-2)}
+.look .tx{min-height:8em;padding:20px var(--pad) 0}
+.look .ro{align-items:last baseline;gap:12px;font-size:20px}
+.look .nm{flex:1;min-width:0;overflow:hidden;overflow:clip;padding-bottom:.35em;margin-bottom:-.35em;font-weight:500;font-size:inherit;line-height:1.35}
+.look .ro>b{font-weight:500;color:var(--deep)}
+.look .ds{text-wrap:pretty;margin-top:5px;font-size:16.5px;line-height:1.55;color:var(--soft)}
+html[lang=ar] .look .ds{line-height:1.7}
+.turns{display:flex;justify-content:space-between;padding-inline:calc(var(--pad) - 14px)}
+.turns button{width:52px;height:52px;display:grid;place-items:center}
+.turns button:disabled{opacity:.28;cursor:default}
+@media (min-width:700px){
+  .look[open]{align-items:center}
+  .sheet1{--pw:min(820px,calc(100vw - 120px),calc((100*var(--v) - 250px)*1.3333));width:var(--pw)}
+  .look .tx{min-height:5.6em;padding-inline:var(--pad) 160px}
+  .look .of,.look .tx{--pad:30px}
+  .sheet1 .x{inset-inline-end:14px}
+  .turns{position:absolute;inset-block-end:14px;inset-inline-end:16px;padding:0}
+}
+@media (max-height:520px) and (min-width:560px){   /* a phone held sideways: the photograph beside the words */
+  .sheet1{--pw:min(54vw,calc((100*var(--v) - 20px)*1.3333));width:100%;height:100%;display:grid;grid-template:auto 1fr auto/var(--pw) minmax(0,1fr);padding:0}
+  .look .of{grid-area:1/2}
+  .lane{grid-area:1/1/4/2;align-self:center}
+  .look .tx{grid-area:2/2;min-height:0;padding:0 24px 0 24px;overflow:auto}
+  .look .of{padding-inline:24px 70px}
+  .turns{position:static;grid-area:3/2;justify-content:flex-start;padding:0 10px 6px}
+}
+
+/* inside this page: the bar stays as well, while the next sheet slides over the last one */
+html.jump .tabbar{view-transition-name:tabs}
+::view-transition-group(tabs){z-index:5}
+::view-transition-old(tabs),::view-transition-new(tabs){animation:none;mix-blend-mode:normal}
+::view-transition-old(tabs){opacity:0}
+
+@media (hover:hover) and (pointer:fine){
+  .cats a:hover,.it:has(.see):hover .nm{color:var(--red)}
+}
+
+/* a phone held sideways: the head is low, so that the dishes come into the first window there too */
+@media (max-height:480px) and (max-width:959.9px){
+  .mhead,html[lang=ar] .mhead{padding-top:calc(62px + var(--notch));padding-bottom:8px}
+  html[lang=ar] .mhead{padding-top:calc(44px + var(--notch))}
+  .mhead h1{font-size:46px}
+  html[lang=ar] .mhead h1{font-size:60px;line-height:1.5}
+  .mhead .also{display:none}
+  .mhead .note,html[lang=ar] .mhead .note{margin:0}
+  .sec:first-of-type,html[lang=ar] .sec:first-of-type{padding-top:14px}
+  .sec>h2,.solo .it .nm,html[lang=en] .sec>h2,html[lang=en] .solo .it .nm{font-size:40px}
+  html[lang=ar] .sec>h2,html[lang=ar] .solo .it .nm{font-size:50px}
+  .coda{display:block;padding:44px var(--pad) 0;max-width:44em}
+}
+@media (max-height:480px) and (min-width:700px) and (max-width:959.9px){.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}.mhead .note span{display:inline}.mhead .note .cur{display:none}}
+@media (max-height:480px) and (min-width:900px) and (max-width:959.9px){.mhead,html[lang=ar] .mhead{display:flex;padding-top:calc(var(--sign) + 4px)}html[lang=ar] .mhead{padding-top:calc(var(--sign) - 14px)}}

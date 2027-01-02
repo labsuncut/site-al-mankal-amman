@@ -1,0 +1,116 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://al-mankal-amman.pages.dev/#almankal",
+   "name": "Al Mankal Chicken Tikka",
+   "alternateName": [
+    "Al Mankal",
+    "المنقل تشكن تكا",
+    "المنقل"
+   ],
+   "url": "https://al-mankal-amman.pages.dev/",
+   "foundingDate": "1985",
+   "telephone": "+962793335500",
+   "logo": "https://al-mankal-amman.pages.dev/assets/img/s/icon-192.png",
+   "sameAs": [
+    "https://www.instagram.com/almankal/",
+    "https://www.facebook.com/ALMANKAL",
+    "https://www.youtube.com/@almankal"
+   ]
+  },
+  {
+   "@type": "Restaurant",
+   "@id": "https://al-mankal-amman.pages.dev/#br-gardens",
+   "name": "Al Mankal Chicken Tikka, Gardens",
+   "parentOrganization": {
+    "@id": "https://al-mankal-amman.pages.dev/#almankal"
+   },
+   "url": "https://al-mankal-amman.pages.dev/#br-gardens",
+   "servesCuisine": [
+    "Chicken tikka",
+    "Grill",
+    "Middle Eastern"
+   ],
+   "telephone": "+962793335500",
+   "currenciesAccepted": "JOD",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Wasfi Al Tal Street 59",
+    "addressLocality": "Amman",
+    "addressCountry": "JO"
+   },
+   "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 31.984603,
+    "longitude": 35.8843997
+   },
+   "hasMap": "https://www.google.com/maps/search/?api=1&query=Al%20Mankal%20Restaurant%20Wasfi%20Al%20Tal%20St%2059%20Amman&query_place_id=ChIJm6rQRDqgHBURAbM3XToKjaE",
+   "openingHoursSpecification": [
+    {
+     "@type": "OpeningHoursSpecification",
+     "dayOfWeek": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+     ],
+     "opens": "13:00",
+     "closes": "23:00"
+    }
+   ],
+   "hasMenu": "https://al-mankal-amman.pages.dev/menu",
+   "image": "https://al-mankal-amman.pages.dev/assets/img/h/gardens-720.webp"
+  },
+  {
+   "@type": "Restaurant",
+   "@id": "https://al-mankal-amman.pages.dev/#br-sweifieh",
+   "name": "Al Mankal Chicken Tikka, Sweifieh",
+   "parentOrganization": {
+    "@id": "https://al-mankal-amman.pages.dev/#almankal"
+   },
+   "url": "https://al-mankal-amman.pages.dev/#br-sweifieh",
+   "servesCuisine": [
+    "Chicken tikka",
+    "Grill",
+    "Middle Eastern"
+   ],
+   "telephone": "+962793335500",
+   "currenciesAccepted": "JOD",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Ali Al Sarayreh Street 13",
+    "addressLocality": "Amman",
+    "addressCountry": "JO"
+   },
+   "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 31.95667,
+    "longitude": 35.8628277
+   },
+   "hasMap": "https://www.google.com/maps/search/?api=1&query=Al%20Mankal%20Ali%20As-Sarayra%20St%2013%20Amman&query_place_id=ChIJk-K2mAChHBURG5uN6TtQALE",
+   "openingHoursSpecification": [
+    {
+     "@type": "OpeningHoursSpecification",
+     "dayOfWeek": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+     ],
+     "opens": "11:00",
+     "closes": "23:30"
+    }
+   ],
+   "hasMenu": "https://al-mankal-amman.pages.dev/menu",
+   "image": "https://al-mankal-amman.pages.dev/assets/img/h/sweifieh-720.webp"
+  }
+ ]
+}
